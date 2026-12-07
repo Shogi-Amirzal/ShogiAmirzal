@@ -552,6 +552,22 @@ const GALLERY = {
     ['/img/gallery/kids-2.webp','Kids class: a group of students with their coaches on court'],
     ['/img/gallery/kids-3.webp','Students crouched in a row with their rackets, coach in the middle'],
     ['/img/gallery/kids-4.webp','Students and coach posing together after a session'],
+    ['/img/gallery/kids-5.webp','Two kids with coach Shogi and two adult players at the net'],
+    ['/img/gallery/kids-6.webp','Kids, parents and coaches together after a Solana session'],
+    ['/img/gallery/kids-7.webp','Coach Shogi explaining a drill to two students'],
+    ['/img/gallery/kids-8.webp','Coach Shogi with two young students and their rackets'],
+    ['/img/gallery/kids-9.webp','Four Kids class students posing with coach Shogi'],
+    ['/img/gallery/kids-10.webp','Coach Shogi crouching with four young students'],
+    ['/img/gallery/kids-11.webp','Coach Shogi with two Junior students at the net'],
+    ['/img/gallery/kids-12.webp','Solana x Padelito Kids Academy group with the banner'],
+    ['/img/gallery/kids-13.webp','Kids class with coach Shogi at Zenith Padel Club'],
+    ['/img/gallery/kids-14.webp','Students holding agility hexagons, coach in front'],
+    ['/img/gallery/kids-15.webp','Kids raising their rackets with coach Shogi'],
+    ['/img/gallery/kids-16.webp','Junior students with coach Shogi on court'],
+    ['/img/gallery/kids-17.webp','Coach Shogi going through the Padelito Passport with students'],
+    ['/img/gallery/kids-18.webp','Coach Shogi with four students after a session'],
+    ['/img/gallery/kids-19.webp','A group of kids with coach Shogi'],
+    ['/img/gallery/kids-20.webp','Coach Shogi with a student, a junior player and two adults'],
   ],
   adults:[
     ['/img/gallery/adults-1.webp','Adult class: five players with their coach at the net'],
@@ -559,6 +575,8 @@ const GALLERY = {
     ['/img/gallery/adults-3.webp','Two players and coach Shogi celebrating with their rackets'],
     ['/img/gallery/adults-4.webp','Coach Shogi with two adult students on court'],
     ['/img/gallery/adults-5.webp','Five players with coach Shogi around the ball cart'],
+    ['/img/gallery/adults-6.webp','Coach Shogi with two adult students'],
+    ['/img/gallery/adults-7.webp','Three adult players and coach Shogi at Solana Padel Club'],
   ]
 };
 const GAL_PAGE = 12;
@@ -568,7 +586,7 @@ function galItems(g){
   return g==='all'?all:all.filter(x=>x[2].toLowerCase()===g);
 }
 function galThumbs(){
-  return galItems(galGroup).slice(0,galShown).map((x,i)=>`<button type="button" onclick="lbOpen(${i})" aria-label="Open photo: ${x[1]}"><img src="${x[0]}" alt="${x[1]}" loading="lazy" decoding="async"></button>`).join('');
+  return galItems(galGroup).slice(0,galShown).map((x,i)=>`<button type="button" onclick="lbOpen(${i})" aria-label="Open photo: ${x[1]}"><img src="${x[0].replace('/gallery/','/gallery/thumb/')}" alt="${x[1]}" loading="lazy" decoding="async" width="480" height="480"></button>`).join('');
 }
 function galMoreBtn(){
   const n=galItems(galGroup).length;
