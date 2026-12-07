@@ -103,6 +103,10 @@
   .logos .sep{width:1px;align-self:stretch;background:#E3E1DA}
   .scene{align-self:end;width:100%;max-width:360px;color:#fff;opacity:.95}
   .scene svg{display:block;width:100%;height:auto}
+  .scene img{display:block;width:100%;height:auto}
+  .scene.work img{max-width:380px}
+  .scene.kids{max-width:260px;margin-left:auto}
+  .scene.kids img{max-width:260px;margin-left:auto}
   .ovl{display:none}
 
   .idband{text-align:center;padding-block:34px 4px}
@@ -200,6 +204,26 @@
 
   .photo-slot{border:2px dashed var(--line);border-radius:18px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:var(--ink-soft);font-size:13px;text-align:center;padding:20px}
   .photo-slot svg{opacity:.35}
+
+
+  /* ---- coach: photo gallery (flipbook) ---- */
+  .gal-tabs{display:flex;gap:8px;margin-bottom:14px}
+  .gal-tabs button{font:inherit;cursor:pointer;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-size:13.5px;font-weight:600;min-height:40px}
+  .gal-tabs button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+  .gal-view{position:relative;border-radius:18px;overflow:hidden;background:var(--green-soft);border:1px solid var(--line)}
+  .gal-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .gal-track::-webkit-scrollbar{display:none}
+  @media (prefers-reduced-motion:no-preference){.gal-track{scroll-behavior:smooth}}
+  .gal-track figure{margin:0;flex:0 0 100%;scroll-snap-align:center;aspect-ratio:4/3}
+  .gal-track img{display:block;width:100%;height:100%;object-fit:cover}
+  .gal-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;background:rgba(20,24,27,.55);color:#fff;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+  .gal-nav:hover{background:rgba(20,24,27,.75)}
+  .gal-nav.prev{left:12px}.gal-nav.next{right:12px}
+  .gal-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:13px;color:var(--ink-soft);font-weight:600}
+  .gal-dots{display:flex;gap:8px}
+  .gal-dots button{width:10px;height:10px;padding:0;border-radius:50%;border:none;background:var(--line);cursor:pointer;position:relative}
+  .gal-dots button::after{content:"";position:absolute;inset:-9px}
+  .gal-dots button[aria-current="true"]{background:var(--green);transform:scale(1.25)}
 
   .edu-item{display:flex;justify-content:space-between;gap:16px;padding-block:14px;border-top:1px solid var(--line);flex-wrap:wrap}
   .edu-item:first-child{border-top:none}
@@ -377,7 +401,7 @@ function renderHome(){
           </div>
         </div>
         <span class="go">View experience →</span>
-        <div class="scene">${SCENE_WORK}</div>
+        <div class="scene work"><img src="/img/fuso-strip.webp" width="774" height="270" alt="" aria-hidden="true" loading="eager" decoding="async"></div>
       </a>
       <a class="side r" href="#coach" onclick="event.preventDefault();go('coach')">
         <span class="tag">On court</span>
@@ -387,7 +411,7 @@ function renderHome(){
           <div class="logos"><img class="pad" src="${IMG.pad}" alt="Padelito Academy"></div>
         </div>
         <span class="go">View coaching →</span>
-        <div class="scene">${SCENE_KIDS}</div>
+        <div class="scene kids"><img src="/img/kids-strip.webp" width="417" height="270" alt="" aria-hidden="true" loading="eager" decoding="async"></div>
       </a>
     </div>
   </section>
@@ -499,6 +523,68 @@ const SESSION = [
   ['05','Cool-down','A short reflection together'],
 ];
 
+const GALLERY = {
+  kids:[
+    ['/img/gallery/kids-1.webp','Coach Shogi with four young students holding their rackets'],
+    ['/img/gallery/kids-2.webp','Kids class: a group of students with their coaches on court'],
+    ['/img/gallery/kids-3.webp','Students crouched in a row with their rackets, coach in the middle'],
+    ['/img/gallery/kids-4.webp','Students and coach posing together after a session'],
+  ],
+  adults:[
+    ['/img/gallery/adults-1.webp','Adult class: five players with their coach at the net'],
+    ['/img/gallery/adults-2.webp','Four players and coach Shogi at the net'],
+    ['/img/gallery/adults-3.webp','Two players and coach Shogi celebrating with their rackets'],
+    ['/img/gallery/adults-4.webp','Coach Shogi with two adult students on court'],
+    ['/img/gallery/adults-5.webp','Five players with coach Shogi around the ball cart'],
+  ]
+};
+let galGroup='kids';
+function galSlides(g){
+  return GALLERY[g].map((x,i)=>`<figure><img src="${x[0]}" alt="${x[1]}" loading="${i?'lazy':'eager'}" decoding="async" width="1400" height="1050"></figure>`).join('');
+}
+function galDots(g){
+  return GALLERY[g].map((_,i)=>`<button type="button" aria-label="Photo ${i+1}" ${i===0?'aria-current="true"':''} onclick="galGo(${i})"></button>`).join('');
+}
+function galBlock(){
+  galGroup='kids';
+  return `<section class="block">
+      <h2>On court</h2>
+      <div class="gal-tabs" role="group" aria-label="Photo group">
+        <button type="button" data-g="kids" aria-pressed="true" onclick="galSet('kids')">Kids</button>
+        <button type="button" data-g="adults" aria-pressed="false" onclick="galSet('adults')">Adults</button>
+      </div>
+      <div class="gal-view">
+        <div class="gal-track" id="galTrack" tabindex="0" role="region" aria-label="Photo gallery" onscroll="galSync()">${galSlides('kids')}</div>
+        <button type="button" class="gal-nav prev" aria-label="Previous photo" onclick="galMove(-1)">&#8249;</button>
+        <button type="button" class="gal-nav next" aria-label="Next photo" onclick="galMove(1)">&#8250;</button>
+      </div>
+      <div class="gal-foot"><span id="galCount">1 / ${GALLERY.kids.length}</span><div class="gal-dots" id="galDots">${galDots('kids')}</div></div>
+    </section>`;
+}
+function galIndex(){
+  const t=document.getElementById('galTrack'); if(!t) return 0;
+  return Math.round(t.scrollLeft/t.clientWidth);
+}
+function galGo(i){
+  const t=document.getElementById('galTrack'); if(!t) return;
+  const n=GALLERY[galGroup].length; i=(i+n)%n;
+  t.scrollTo({left:i*t.clientWidth});
+}
+function galMove(d){ galGo(galIndex()+d); }
+function galSync(){
+  const i=galIndex(), n=GALLERY[galGroup].length;
+  const c=document.getElementById('galCount'); if(c) c.textContent=(i+1)+' / '+n;
+  document.querySelectorAll('#galDots button').forEach((b,k)=>{ if(k===i) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); });
+}
+function galSet(g){
+  galGroup=g;
+  const t=document.getElementById('galTrack'); if(!t) return;
+  t.style.scrollBehavior='auto'; t.innerHTML=galSlides(g); t.scrollLeft=0; t.style.scrollBehavior='';
+  document.getElementById('galDots').innerHTML=galDots(g);
+  document.querySelectorAll('.gal-tabs button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.g===g?'true':'false'));
+  galSync();
+}
+
 function renderCoach(){
   return `
   <div class="pagehero gr">
@@ -532,6 +618,7 @@ function renderCoach(){
       <h2>A 60-minute session</h2>
       <div class="flow5">${SESSION.map(x=>`<div><span class="k">${x[0]}</span><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>
     </section>
+    ${galBlock()}
     <section class="block" style="border-bottom:none">
       <h2>Story</h2>
       <p style="color:var(--ink-soft);max-width:620px;font-size:15px;margin:0">Padelito Academy started as a way to bring a structured, properly coached padel programme to kids in Jakarta and South Tangerang. As Founder and Head Coach, I still run classes in South Tangerang each week and lead the coaching team across all nine partner clubs.</p>
