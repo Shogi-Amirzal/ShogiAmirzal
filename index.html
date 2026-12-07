@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Shogi Amirzal — IT & digital consultant (IT project and product manager) and Head Padel Coach, founder of Padelito Academy in Jakarta and South Tangerang.">
+<meta name="description" content="Shogi Amirzal — IT & digital consultant (IT project and product manager) and APPA-certified padel coach, Founder & Head Coach of Padelito Academy, a kids padel academy in Jakarta and South Tangerang.">
 <link rel="canonical" href="https://www.shogiamirzal.com/">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="Shogi Amirzal — IT & Digital Consultant · Head Padel Coach">
-<meta property="og:description" content="Shogi Amirzal — IT & digital consultant (IT project and product manager) and Head Padel Coach, founder of Padelito Academy in Jakarta and South Tangerang.">
+<meta property="og:description" content="Shogi Amirzal — IT & digital consultant (IT project and product manager) and APPA-certified padel coach, Founder & Head Coach of Padelito Academy, a kids padel academy in Jakarta and South Tangerang.">
 <meta property="og:url" content="https://www.shogiamirzal.com/">
 <meta property="og:image" content="https://www.shogiamirzal.com/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -356,7 +356,7 @@ const PROJECT_EXP = [
     'Ran CMMI Level 3 and Agile project methodologies end to end']},
 ];
 
-const SKILLS = ['IT Project Management','Change Management','Business Process','PMO & Governance','ERP / CRM / DMS','ETL & Data Warehouse','Agile & CMMI','ITIL / ITSM / ISO 20001'];
+const SKILLS = ['IT Project Management','Product Management','Change Management','Business Process','PMO & Governance','ERP / CRM / DMS','ETL & Data Warehouse','Agile & CMMI','ITIL / ITSM / ISO 20001'];
 
 function renderHome(){
   return `
@@ -382,7 +382,7 @@ function renderHome(){
       <a class="side r" href="#coach" onclick="event.preventDefault();go('coach')">
         <span class="tag">On court</span>
         <h2>Head Padel<br>Coach</h2>
-        <p class="sub">Founder, Padelito Academy</p>
+        <p class="sub">Founder &amp; Head Coach, Padelito Academy<br>APPA-certified coach</p>
         <div class="chipbox"><small>Kids padel programme</small>
           <div class="logos"><img class="pad" src="${IMG.pad}" alt="Padelito Academy"></div>
         </div>
@@ -399,15 +399,15 @@ function renderHome(){
     <div class="statement">
       <h2><span class="a">Building systems in the boardroom.</span><span class="b">Building players on the court.</span></h2>
       <div>
-        <p>By day I lead IT projects and digital transformation programmes for large enterprises. Outside the office I run Padelito Academy, a kids padel programme I founded and still coach every week.</p>
-        <p>Both jobs come down to the same thing: a clear plan, a structured process, and people who get better step by step.</p>
+        <p>By day I lead IT projects and digital transformation programmes for large enterprises. Outside the office I run Padelito Academy, a kids padel academy I founded in May 2026 and still coach every week.</p>
+        <p>Both jobs come down to the same thing: a clear plan, a structured process, and people who get better step by step. I even built the app Padelito runs on, where the two worlds meet.</p>
       </div>
     </div>
     <div class="nums">
       <div class="nv"><b>13+</b><span>Years in IT project delivery</span></div>
       <div class="nv"><b>4</b><span>Industries served</span></div>
       <div class="gr"><b>300+</b><span>Coaching sessions led</span></div>
-      <div class="gr"><b>9</b><span>Partner clubs at Padelito Academy</span></div>
+      <div class="gr"><b>70+</b><span>Kids training weekly at Padelito Academy</span></div>
     </div>
     ${contactBlock()}
   </div>`;
@@ -479,6 +479,15 @@ function renderConsultant(){
       </div>
     </section>
     <section class="block">
+      <h2>Side project: Padelito platform</h2>
+      <div class="grid3">
+        <div class="tile"><span class="k">01</span><h3>Coach &amp; admin app</h3><p>Attendance, class allocation, packages and billing for nine clubs, with role-based logins for owner, coaches, venue partners and parents.</p></div>
+        <div class="tile"><span class="k">02</span><h3>Leads to students</h3><p>Trial and registration forms feed one pipeline, followed up per venue from first contact to closing.</p></div>
+        <div class="tile"><span class="k">03</span><h3>Reports for parents</h3><p>Monthly skill assessments and session notes that parents can open any time, replacing the paper progress book.</p></div>
+      </div>
+      <p style="color:var(--ink-soft);font-size:14px;margin:14px 0 0">Designed and shipped end to end as product owner, from process and data model to a live web app at padelitoacademy.com.</p>
+    </section>
+    <section class="block">
       <h2>Skills</h2>
       <div class="chips">${SKILLS.map(s=>`<span class="chip">${s}</span>`).join('')}</div>
     </section>
@@ -508,14 +517,14 @@ function renderCoach(){
       <div class="eyebrow">Padel coaching</div>
       <h1>Shogi Amirzal</h1>
       <p class="role">Founder &amp; Head Coach, Padelito Academy</p>
-      <p class="lede">Founded Padelito Academy, a kids padel programme now running at nine partner clubs in Jakarta and South Tangerang. Still on court every week.</p>
+      <p class="lede">APPA-certified coach. I founded Padelito Academy in May 2026; today 70+ kids train every week in 25 classes across nine partner clubs in Jakarta and South Tangerang, with a team of nine coaches. I am still on court every week.</p>
       <div class="cta-row" style="padding-block:0">
         <a class="btn solid" href="https://www.padelitoacademy.com" target="_blank" rel="noopener">Visit Padelito Academy</a>
       </div>
       <div class="stat-row">
         <div class="stat"><b>300+</b><span>Coaching sessions led</span></div>
-        <div class="stat"><b>25+</b><span>Weekly active students</span></div>
-        <div class="stat"><b>9</b><span>Partner clubs</span></div>
+        <div class="stat"><b>25+</b><span>My own weekly students</span></div>
+        <div class="stat"><b>70+</b><span>Kids at Padelito weekly</span></div>
       </div>
     </div>
   </div>
@@ -524,17 +533,25 @@ function renderCoach(){
       <h2>How I coach</h2>
       <div class="grid3">
         <div class="tile"><span class="k">01</span><h3>Fun first</h3><p>Kids learn through games. A child who enjoys the session comes back, and that is where progress starts.</p></div>
-        <div class="tile"><span class="k">02</span><h3>One playbook</h3><p>All nine coaches teach from the same curriculum, so a child gets the same quality at any club.</p></div>
-        <div class="tile"><span class="k">03</span><h3>Visible progress</h3><p>Every child carries a Padelito Passport that records the skills they have earned.</p></div>
+        <div class="tile"><span class="k">02</span><h3>One playbook</h3><p>All nine coaches teach from the same curriculum, with at most four kids per class, so a child gets the same quality at any club.</p></div>
+        <div class="tile"><span class="k">03</span><h3>Visible progress</h3><p>Coaches log every session and rate each child's skills every month. Parents follow the progress chart in the Padelito app.</p></div>
       </div>
     </section>
     <section class="block">
       <h2>A 60-minute session</h2>
       <div class="flow5">${SESSION.map(x=>`<div><span class="k">${x[0]}</span><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>
     </section>
+    <section class="block">
+      <h2>Programmes</h2>
+      <div class="grid3">
+        <div class="tile"><span class="k">KIDS 5–9</span><h3>Kids Academy</h3><p>Fun, movement and coordination first, then forehand, backhand and rally control.</p></div>
+        <div class="tile"><span class="k">JUNIOR 10–13</span><h3>Junior Academy</h3><p>Full technique, wall play and match play for kids ready to compete.</p></div>
+        <div class="tile"><span class="k">MORE</span><h3>Camps, women &amp; schools</h3><p>School-holiday camps, a women's beginner academy with Solana Padel Club, and padel as a school extracurricular.</p></div>
+      </div>
+    </section>
     <section class="block" style="border-bottom:none">
       <h2>Story</h2>
-      <p style="color:var(--ink-soft);max-width:620px;font-size:15px;margin:0">Padelito Academy started as a way to bring a structured, properly coached padel programme to kids in Jakarta and South Tangerang. As Founder and Head Coach, I still run classes in South Tangerang each week and lead the coaching team across all nine partner clubs.</p>
+      <p style="color:var(--ink-soft);max-width:620px;font-size:15px;margin:0">Padelito Academy started in May 2026 to bring a structured, properly coached padel programme to kids in Jakarta and South Tangerang. Within months it grew to nine partner clubs, nine coaches and more than 70 kids every week. As Founder and Head Coach, I still run classes in South Tangerang each week, lead the coaching team, and built the app the academy runs on.</p>
     </section>
     ${contactBlock()}
   </div>`;
