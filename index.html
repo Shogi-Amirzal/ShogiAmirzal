@@ -238,7 +238,6 @@
   .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
   @media (max-width:900px){.grid4{grid-template-columns:1fr 1fr}}
   @media (max-width:560px){.grid4{grid-template-columns:1fr}}
-  .btn.wa{background:#1f8f4e;color:#fff;border-color:#1f8f4e}
 
   .edu-item{display:flex;justify-content:space-between;gap:16px;padding-block:14px;border-top:1px solid var(--line);flex-wrap:wrap}
   .edu-item:first-child{border-top:none}
@@ -624,8 +623,6 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape') lbClose(); else if(e.key==='ArrowRight') lbMove(1); else if(e.key==='ArrowLeft') lbMove(-1);
 });
 
-// Adult coaching: put the WhatsApp number (62...) here to show the booking button
-const WA_ADULT = '';
 const ADULT = [
   ['01','Private 1-on-1','One player, one coach. A session built around your game and your goals.'],
   ['02','Small group','Two to four players at a similar level, sharing the court and the drills.'],
@@ -633,12 +630,10 @@ const ADULT = [
   ['04','Clinics &amp; community','Themed clinics and community sessions for clubs and groups of friends.'],
 ];
 function adultBlock(){
-  const wa = WA_ADULT ? `<a class="btn wa" href="https://wa.me/${WA_ADULT}?text=${encodeURIComponent('Hi Coach Shogi, I would like to book an adult padel session.')}" target="_blank" rel="noopener">Book on WhatsApp</a>` : '';
   return `<section class="block">
       <div class="adult-head">
         <div><h2 style="margin-bottom:8px">Coaching for adults</h2>
         <p>Besides the kids at Padelito, I coach adults directly: private sessions, small groups, clinics, and the women's programme at Solana.</p></div>
-        ${wa}
       </div>
       <div class="levels"><span class="chip">First timer</span><span class="chip">Beginner</span><span class="chip">Upper beginner</span><span class="chip">Intermediate</span></div>
       <div class="grid4">${ADULT.map(a=>`<div class="tile"><span class="k">${a[0]}</span><h3>${a[1]}</h3><p>${a[2]}</p></div>`).join('')}</div>
