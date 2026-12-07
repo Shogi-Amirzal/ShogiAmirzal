@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Shogi Amirzal — IT & digital consultant (IT project and product manager) and Head Padel Coach, founder of Padelito Academy in Jakarta and South Tangerang.">
+<meta name="description" content="Shogi Amirzal — IT & digital consultant (IT project and product manager) and APPA-certified padel coach, Founder & Head Coach of Padelito Academy, a kids padel academy in Jakarta and South Tangerang.">
 <link rel="canonical" href="https://www.shogiamirzal.com/">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="Shogi Amirzal — IT & Digital Consultant · Head Padel Coach">
-<meta property="og:description" content="Shogi Amirzal — IT & digital consultant (IT project and product manager) and Head Padel Coach, founder of Padelito Academy in Jakarta and South Tangerang.">
+<meta property="og:description" content="Shogi Amirzal — IT & digital consultant (IT project and product manager) and APPA-certified padel coach, Founder & Head Coach of Padelito Academy, a kids padel academy in Jakarta and South Tangerang.">
 <meta property="og:url" content="https://www.shogiamirzal.com/">
 <meta property="og:image" content="https://www.shogiamirzal.com/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -206,24 +206,39 @@
   .photo-slot svg{opacity:.35}
 
 
-  /* ---- coach: photo gallery (flipbook) ---- */
-  .gal-tabs{display:flex;gap:8px;margin-bottom:14px}
+  /* ---- coach: photo gallery (grid + lightbox) ---- */
+  .gal-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
   .gal-tabs button{font:inherit;cursor:pointer;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-size:13.5px;font-weight:600;min-height:40px}
   .gal-tabs button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
-  .gal-view{position:relative;border-radius:18px;overflow:hidden;background:var(--green-soft);border:1px solid var(--line)}
-  .gal-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .gal-track::-webkit-scrollbar{display:none}
-  @media (prefers-reduced-motion:no-preference){.gal-track{scroll-behavior:smooth}}
-  .gal-track figure{margin:0;flex:0 0 100%;scroll-snap-align:center;aspect-ratio:4/3}
-  .gal-track img{display:block;width:100%;height:100%;object-fit:cover}
-  .gal-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;background:rgba(20,24,27,.55);color:#fff;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
-  .gal-nav:hover{background:rgba(20,24,27,.75)}
-  .gal-nav.prev{left:12px}.gal-nav.next{right:12px}
-  .gal-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:13px;color:var(--ink-soft);font-weight:600}
-  .gal-dots{display:flex;gap:8px}
-  .gal-dots button{width:10px;height:10px;padding:0;border-radius:50%;border:none;background:var(--line);cursor:pointer;position:relative}
-  .gal-dots button::after{content:"";position:absolute;inset:-9px}
-  .gal-dots button[aria-current="true"]{background:var(--green);transform:scale(1.25)}
+  .gal-tabs button small{opacity:.7;font-weight:500;margin-left:4px}
+  .gal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .gal-grid button{all:unset;cursor:zoom-in;display:block;position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--green-soft)}
+  .gal-grid button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+  .gal-grid img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+  .gal-grid button:hover img{transform:scale(1.04)}
+  .gal-more{margin-top:14px;text-align:center}
+  .gal-more button{font:inherit;cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 20px;font-size:13.5px;font-weight:600;color:var(--ink)}
+  @media (max-width:760px){.gal-grid{grid-template-columns:repeat(3,1fr);gap:4px}.gal-grid button{border-radius:6px}}
+  .lb{position:fixed;inset:0;z-index:100;background:rgba(10,12,14,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:pan-y}
+  .lb[hidden]{display:none}
+  .lb figure{margin:0;max-width:min(1200px,94vw);display:flex;flex-direction:column;align-items:center}
+  .lb img{max-width:94vw;max-height:80vh;object-fit:contain;border-radius:8px;user-select:none;-webkit-user-drag:none}
+  .lb figcaption{color:#e9ece8;font-size:13.5px;margin-top:12px;text-align:center;padding:0 56px}
+  .lb .cnt{position:absolute;top:16px;left:18px;color:#cfd4cf;font-size:13px;font-weight:600}
+  .lb button{position:absolute;border:none;cursor:pointer;background:rgba(255,255,255,.12);color:#fff;width:46px;height:46px;border-radius:50%;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center}
+  .lb button:hover{background:rgba(255,255,255,.24)}
+  .lb .x{top:12px;right:12px;font-size:22px}
+  .lb .pv{left:14px;top:50%;transform:translateY(-50%)}
+  .lb .nx{right:14px;top:50%;transform:translateY(-50%)}
+  @media (max-width:760px){.lb .pv,.lb .nx{top:auto;bottom:18px;transform:none}.lb .pv{left:calc(50% - 56px)}.lb .nx{right:calc(50% - 56px)}}
+  /* ---- coach: adults ---- */
+  .adult-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+  .adult-head p{margin:0;color:var(--ink-soft);font-size:15px;max-width:560px}
+  .levels{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  @media (max-width:900px){.grid4{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.grid4{grid-template-columns:1fr}}
+  .btn.wa{background:#1f8f4e;color:#fff;border-color:#1f8f4e}
 
   .edu-item{display:flex;justify-content:space-between;gap:16px;padding-block:14px;border-top:1px solid var(--line);flex-wrap:wrap}
   .edu-item:first-child{border-top:none}
@@ -380,7 +395,7 @@ const PROJECT_EXP = [
     'Ran CMMI Level 3 and Agile project methodologies end to end']},
 ];
 
-const SKILLS = ['IT Project Management','Change Management','Business Process','PMO & Governance','ERP / CRM / DMS','ETL & Data Warehouse','Agile & CMMI','ITIL / ITSM / ISO 20001'];
+const SKILLS = ['IT Project Management','Product Management','Change Management','Business Process','PMO & Governance','ERP / CRM / DMS','ETL & Data Warehouse','Agile & CMMI','ITIL / ITSM / ISO 20001'];
 
 function renderHome(){
   return `
@@ -406,7 +421,7 @@ function renderHome(){
       <a class="side r" href="#coach" onclick="event.preventDefault();go('coach')">
         <span class="tag">On court</span>
         <h2>Head Padel<br>Coach</h2>
-        <p class="sub">Founder, Padelito Academy</p>
+        <p class="sub">Founder &amp; Head Coach, Padelito Academy<br>APPA-certified coach</p>
         <div class="chipbox"><small>Kids padel programme</small>
           <div class="logos"><img class="pad" src="${IMG.pad}" alt="Padelito Academy"></div>
         </div>
@@ -423,15 +438,15 @@ function renderHome(){
     <div class="statement">
       <h2><span class="a">Building systems in the boardroom.</span><span class="b">Building players on the court.</span></h2>
       <div>
-        <p>By day I lead IT projects and digital transformation programmes for large enterprises. Outside the office I run Padelito Academy, a kids padel programme I founded and still coach every week.</p>
-        <p>Both jobs come down to the same thing: a clear plan, a structured process, and people who get better step by step.</p>
+        <p>By day I lead IT projects and digital transformation programmes for large enterprises. Outside the office I run Padelito Academy, a kids padel academy I founded in May 2026 and still coach every week.</p>
+        <p>Both jobs come down to the same thing: a clear plan, a structured process, and people who get better step by step. I even built the app Padelito runs on, where the two worlds meet.</p>
       </div>
     </div>
     <div class="nums">
       <div class="nv"><b>13+</b><span>Years in IT project delivery</span></div>
       <div class="nv"><b>4</b><span>Industries served</span></div>
       <div class="gr"><b>300+</b><span>Coaching sessions led</span></div>
-      <div class="gr"><b>9</b><span>Partner clubs at Padelito Academy</span></div>
+      <div class="gr"><b>70+</b><span>Kids training weekly at Padelito Academy</span></div>
     </div>
     ${contactBlock()}
   </div>`;
@@ -503,6 +518,15 @@ function renderConsultant(){
       </div>
     </section>
     <section class="block">
+      <h2>Side project: Padelito platform</h2>
+      <div class="grid3">
+        <div class="tile"><span class="k">01</span><h3>Coach &amp; admin app</h3><p>Attendance, class allocation, packages and billing for nine clubs, with role-based logins for owner, coaches, venue partners and parents.</p></div>
+        <div class="tile"><span class="k">02</span><h3>Leads to students</h3><p>Trial and registration forms feed one pipeline, followed up per venue from first contact to closing.</p></div>
+        <div class="tile"><span class="k">03</span><h3>Reports for parents</h3><p>Monthly skill assessments and session notes that parents can open any time, replacing the paper progress book.</p></div>
+      </div>
+      <p style="color:var(--ink-soft);font-size:14px;margin:14px 0 0">Designed and shipped end to end as product owner, from process and data model to a live web app at padelitoacademy.com.</p>
+    </section>
+    <section class="block">
       <h2>Skills</h2>
       <div class="chips">${SKILLS.map(s=>`<span class="chip">${s}</span>`).join('')}</div>
     </section>
@@ -538,51 +562,87 @@ const GALLERY = {
     ['/img/gallery/adults-5.webp','Five players with coach Shogi around the ball cart'],
   ]
 };
-let galGroup='kids';
-function galSlides(g){
-  return GALLERY[g].map((x,i)=>`<figure><img src="${x[0]}" alt="${x[1]}" loading="${i?'lazy':'eager'}" decoding="async" width="1400" height="1050"></figure>`).join('');
+const GAL_PAGE = 12;
+let galGroup='all', galShown=GAL_PAGE, lbIdx=0;
+function galItems(g){
+  const all=[...GALLERY.kids.map(x=>[...x,'Kids']),...GALLERY.adults.map(x=>[...x,'Adults'])];
+  return g==='all'?all:all.filter(x=>x[2].toLowerCase()===g);
 }
-function galDots(g){
-  return GALLERY[g].map((_,i)=>`<button type="button" aria-label="Photo ${i+1}" ${i===0?'aria-current="true"':''} onclick="galGo(${i})"></button>`).join('');
+function galThumbs(){
+  return galItems(galGroup).slice(0,galShown).map((x,i)=>`<button type="button" onclick="lbOpen(${i})" aria-label="Open photo: ${x[1]}"><img src="${x[0]}" alt="${x[1]}" loading="lazy" decoding="async"></button>`).join('');
+}
+function galMoreBtn(){
+  const n=galItems(galGroup).length;
+  return n>galShown?`<button type="button" onclick="galMore()">Show more photos (${n-galShown})</button>`:'';
+}
+function galTab(g,label){
+  return `<button type="button" data-g="${g}" aria-pressed="${g===galGroup}" onclick="galSet('${g}')">${label}<small>${galItems(g).length}</small></button>`;
 }
 function galBlock(){
-  galGroup='kids';
+  galGroup='all'; galShown=GAL_PAGE;
   return `<section class="block">
       <h2>On court</h2>
-      <div class="gal-tabs" role="group" aria-label="Photo group">
-        <button type="button" data-g="kids" aria-pressed="true" onclick="galSet('kids')">Kids</button>
-        <button type="button" data-g="adults" aria-pressed="false" onclick="galSet('adults')">Adults</button>
-      </div>
-      <div class="gal-view">
-        <div class="gal-track" id="galTrack" tabindex="0" role="region" aria-label="Photo gallery" onscroll="galSync()">${galSlides('kids')}</div>
-        <button type="button" class="gal-nav prev" aria-label="Previous photo" onclick="galMove(-1)">&#8249;</button>
-        <button type="button" class="gal-nav next" aria-label="Next photo" onclick="galMove(1)">&#8250;</button>
-      </div>
-      <div class="gal-foot"><span id="galCount">1 / ${GALLERY.kids.length}</span><div class="gal-dots" id="galDots">${galDots('kids')}</div></div>
+      <div class="gal-tabs" role="group" aria-label="Photo group">${galTab('all','All')}${galTab('kids','Kids')}${galTab('adults','Adults')}</div>
+      <div class="gal-grid" id="galGrid">${galThumbs()}</div>
+      <div class="gal-more" id="galMore">${galMoreBtn()}</div>
     </section>`;
 }
-function galIndex(){
-  const t=document.getElementById('galTrack'); if(!t) return 0;
-  return Math.round(t.scrollLeft/t.clientWidth);
+function galRefresh(){
+  document.getElementById('galGrid').innerHTML=galThumbs();
+  document.getElementById('galMore').innerHTML=galMoreBtn();
+  document.querySelectorAll('.gal-tabs button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.g===galGroup?'true':'false'));
 }
-function galGo(i){
-  const t=document.getElementById('galTrack'); if(!t) return;
-  const n=GALLERY[galGroup].length; i=(i+n)%n;
-  t.scrollTo({left:i*t.clientWidth});
+function galSet(g){ galGroup=g; galShown=GAL_PAGE; galRefresh(); }
+function galMore(){ galShown+=GAL_PAGE; galRefresh(); }
+
+function lbEl(){
+  let el=document.getElementById('lb');
+  if(!el){
+    el=document.createElement('div'); el.id='lb'; el.className='lb'; el.hidden=true;
+    el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','Photo viewer');
+    el.innerHTML=`<span class="cnt" id="lbCnt"></span><button type="button" class="x" aria-label="Close" onclick="lbClose()">&#10005;</button><button type="button" class="pv" aria-label="Previous photo" onclick="lbMove(-1)">&#8249;</button><figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure><button type="button" class="nx" aria-label="Next photo" onclick="lbMove(1)">&#8250;</button>`;
+    el.addEventListener('click',e=>{ if(e.target===el) lbClose(); });
+    let x0=null;
+    el.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX; },{passive:true});
+    el.addEventListener('touchend',e=>{ if(x0===null) return; const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>45) lbMove(dx<0?1:-1); x0=null; });
+    document.body.appendChild(el);
+  }
+  return el;
 }
-function galMove(d){ galGo(galIndex()+d); }
-function galSync(){
-  const i=galIndex(), n=GALLERY[galGroup].length;
-  const c=document.getElementById('galCount'); if(c) c.textContent=(i+1)+' / '+n;
-  document.querySelectorAll('#galDots button').forEach((b,k)=>{ if(k===i) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); });
+function lbShow(){
+  const items=galItems(galGroup), x=items[lbIdx];
+  document.getElementById('lbImg').src=x[0]; document.getElementById('lbImg').alt=x[1];
+  document.getElementById('lbCap').textContent=x[1];
+  document.getElementById('lbCnt').textContent=(lbIdx+1)+' / '+items.length;
+  const nx=items[(lbIdx+1)%items.length]; if(nx){ const im=new Image(); im.src=nx[0]; }
 }
-function galSet(g){
-  galGroup=g;
-  const t=document.getElementById('galTrack'); if(!t) return;
-  t.style.scrollBehavior='auto'; t.innerHTML=galSlides(g); t.scrollLeft=0; t.style.scrollBehavior='';
-  document.getElementById('galDots').innerHTML=galDots(g);
-  document.querySelectorAll('.gal-tabs button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.g===g?'true':'false'));
-  galSync();
+function lbOpen(i){ lbIdx=i; const el=lbEl(); el.hidden=false; document.body.style.overflow='hidden'; lbShow(); el.querySelector('.x').focus(); }
+function lbClose(){ const el=document.getElementById('lb'); if(el) el.hidden=true; document.body.style.overflow=''; }
+function lbMove(d){ const n=galItems(galGroup).length; lbIdx=(lbIdx+d+n)%n; lbShow(); }
+document.addEventListener('keydown',e=>{
+  const el=document.getElementById('lb'); if(!el||el.hidden) return;
+  if(e.key==='Escape') lbClose(); else if(e.key==='ArrowRight') lbMove(1); else if(e.key==='ArrowLeft') lbMove(-1);
+});
+
+// Adult coaching: put the WhatsApp number (62...) here to show the booking button
+const WA_ADULT = '';
+const ADULT = [
+  ['01','Private 1-on-1','One player, one coach. A session built around your game and your goals.'],
+  ['02','Small group','Two to four players at a similar level, sharing the court and the drills.'],
+  ['03',"Solana Women's Academy",'A beginner programme for women at Solana Padel Club, run by Padelito.'],
+  ['04','Clinics &amp; community','Themed clinics and community sessions for clubs and groups of friends.'],
+];
+function adultBlock(){
+  const wa = WA_ADULT ? `<a class="btn wa" href="https://wa.me/${WA_ADULT}?text=${encodeURIComponent('Hi Coach Shogi, I would like to book an adult padel session.')}" target="_blank" rel="noopener">Book on WhatsApp</a>` : '';
+  return `<section class="block">
+      <div class="adult-head">
+        <div><h2 style="margin-bottom:8px">Coaching for adults</h2>
+        <p>Besides the kids at Padelito, I coach adults directly: private sessions, small groups, clinics, and the women's programme at Solana.</p></div>
+        ${wa}
+      </div>
+      <div class="levels"><span class="chip">First timer</span><span class="chip">Beginner</span><span class="chip">Upper beginner</span><span class="chip">Intermediate</span></div>
+      <div class="grid4">${ADULT.map(a=>`<div class="tile"><span class="k">${a[0]}</span><h3>${a[1]}</h3><p>${a[2]}</p></div>`).join('')}</div>
+    </section>`;
 }
 
 function renderCoach(){
@@ -593,15 +653,15 @@ function renderCoach(){
       <button class="back" onclick="go('home')">← Back</button>
       <div class="eyebrow">Padel coaching</div>
       <h1>Shogi Amirzal</h1>
-      <p class="role">Founder &amp; Head Coach, Padelito Academy</p>
-      <p class="lede">Founded Padelito Academy, a kids padel programme now running at nine partner clubs in Jakarta and South Tangerang. Still on court every week.</p>
+      <p class="role">Padel coach for kids and adults · Founder &amp; Head Coach, Padelito Academy</p>
+      <p class="lede">APPA-certified coach. I founded Padelito Academy in May 2026; today 70+ kids train every week in 25 classes across nine partner clubs in Jakarta and South Tangerang, with a team of nine coaches. I also coach adults directly, from first timers to intermediate players.</p>
       <div class="cta-row" style="padding-block:0">
         <a class="btn solid" href="https://www.padelitoacademy.com" target="_blank" rel="noopener">Visit Padelito Academy</a>
       </div>
       <div class="stat-row">
         <div class="stat"><b>300+</b><span>Coaching sessions led</span></div>
-        <div class="stat"><b>25+</b><span>Weekly active students</span></div>
-        <div class="stat"><b>9</b><span>Partner clubs</span></div>
+        <div class="stat"><b>25+</b><span>My own weekly students</span></div>
+        <div class="stat"><b>70+</b><span>Kids at Padelito weekly</span></div>
       </div>
     </div>
   </div>
@@ -610,18 +670,27 @@ function renderCoach(){
       <h2>How I coach</h2>
       <div class="grid3">
         <div class="tile"><span class="k">01</span><h3>Fun first</h3><p>Kids learn through games. A child who enjoys the session comes back, and that is where progress starts.</p></div>
-        <div class="tile"><span class="k">02</span><h3>One playbook</h3><p>All nine coaches teach from the same curriculum, so a child gets the same quality at any club.</p></div>
-        <div class="tile"><span class="k">03</span><h3>Visible progress</h3><p>Every child carries a Padelito Passport that records the skills they have earned.</p></div>
+        <div class="tile"><span class="k">02</span><h3>One playbook</h3><p>All nine coaches teach from the same curriculum, with at most four kids per class, so a child gets the same quality at any club.</p></div>
+        <div class="tile"><span class="k">03</span><h3>Visible progress</h3><p>Coaches log every session and rate each child's skills every month. Parents follow the progress chart in the Padelito app.</p></div>
       </div>
     </section>
     <section class="block">
       <h2>A 60-minute session</h2>
       <div class="flow5">${SESSION.map(x=>`<div><span class="k">${x[0]}</span><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>
     </section>
+    <section class="block">
+      <h2>Kids programmes <span style="font-weight:500;color:var(--ink-soft);font-size:.7em">· through Padelito Academy</span></h2>
+      <div class="grid3">
+        <div class="tile"><span class="k">KIDS 5–9</span><h3>Kids Academy</h3><p>Fun, movement and coordination first, then forehand, backhand and rally control.</p></div>
+        <div class="tile"><span class="k">JUNIOR 10–13</span><h3>Junior Academy</h3><p>Full technique, wall play and match play for kids ready to compete.</p></div>
+        <div class="tile"><span class="k">MORE</span><h3>Camps &amp; schools</h3><p>School-holiday camps and padel as a school extracurricular.</p></div>
+      </div>
+    </section>
+    ${adultBlock()}
     ${galBlock()}
     <section class="block" style="border-bottom:none">
       <h2>Story</h2>
-      <p style="color:var(--ink-soft);max-width:620px;font-size:15px;margin:0">Padelito Academy started as a way to bring a structured, properly coached padel programme to kids in Jakarta and South Tangerang. As Founder and Head Coach, I still run classes in South Tangerang each week and lead the coaching team across all nine partner clubs.</p>
+      <p style="color:var(--ink-soft);max-width:620px;font-size:15px;margin:0">Padelito Academy started in May 2026 to bring a structured, properly coached padel programme to kids in Jakarta and South Tangerang. Within months it grew to nine partner clubs, nine coaches and more than 70 kids every week. As Founder and Head Coach, I still run classes in South Tangerang each week, lead the coaching team, and built the app the academy runs on.</p>
     </section>
     ${contactBlock()}
   </div>`;
