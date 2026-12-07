@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Shogi Amirzal — IT & digital consultant (IT project and product manager) and Head Padel Coach, founder of Padelito Academy in Jakarta and South Tangerang.">
+<meta name="description" content="Shogi Amirzal — IT & digital consultant (IT project and product manager) and L1 APPA Certified Head Padel Coach, founder of Padelito Academy in Jakarta and South Tangerang.">
 <link rel="canonical" href="https://www.shogiamirzal.com/">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="Shogi Amirzal — IT & Digital Consultant · Head Padel Coach">
-<meta property="og:description" content="Shogi Amirzal — IT & digital consultant (IT project and product manager) and Head Padel Coach, founder of Padelito Academy in Jakarta and South Tangerang.">
+<meta property="og:description" content="Shogi Amirzal — IT & digital consultant (IT project and product manager) and L1 APPA Certified Head Padel Coach, founder of Padelito Academy in Jakarta and South Tangerang.">
 <meta property="og:url" content="https://www.shogiamirzal.com/">
 <meta property="og:image" content="https://www.shogiamirzal.com/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Shogi Amirzal","url":"https://www.shogiamirzal.com/","jobTitle":["IT & Digital Consultant","Head Padel Coach"],"worksFor":{"@type":"SportsOrganization","name":"Padelito Academy","url":"https://www.padelitoacademy.com"},"sameAs":["https://www.linkedin.com/in/shogi-amirzal-2090a177/","https://www.padelitoacademy.com"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Shogi Amirzal","url":"https://www.shogiamirzal.com/","jobTitle":["IT & Digital Consultant","Head Padel Coach"],"hasCredential":{"@type":"EducationalOccupationalCredential","name":"L1 APPA Certified Coach"},"worksFor":{"@type":"SportsOrganization","name":"Padelito Academy","url":"https://www.padelitoacademy.com"},"sameAs":["https://www.linkedin.com/in/shogi-amirzal-2090a177/","https://www.padelitoacademy.com"]}</script>
 <title>Shogi Amirzal — IT & Digital Consultant · Head Padel Coach</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -163,7 +163,7 @@
   .pagehero .role{font-size:16px;font-weight:600;opacity:.9;margin:0 0 16px}
   .pagehero p.lede{max-width:600px;opacity:.85;font-size:16px;margin:0 0 22px}
   .pagehero .back{color:#fff;opacity:.8}
-  .pagehero .btn.solid{background:#fff;color:var(--ink)}
+  .pagehero .btn.solid{background:#fff;color:#15181B}
   .pagehero .btn.ghost{color:#fff}
   .pagehero .stat-row{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.22)}
   .pagehero.nv .stat{background:var(--navy)} .pagehero.gr .stat{background:var(--green)}
@@ -188,6 +188,10 @@
   .trow ul{margin:0;padding-left:18px;font-size:14px;color:var(--ink-soft);display:flex;flex-direction:column;gap:3px}
 
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .badge{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:6px 14px 6px 10px;font-size:13px;font-weight:700;letter-spacing:.01em}
+  .badge svg{flex:0 0 auto}
   .tile{border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
   .tile .k{font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--orange)}
   .tile h3{margin:8px 0 6px;font-size:17px}
@@ -275,7 +279,7 @@
     .nums div:nth-child(odd){border-left:none;padding-left:0}
     .nums div:nth-child(-n+2){border-bottom:1px solid var(--line)}
     .contact{grid-template-columns:1fr}
-    .grid3{grid-template-columns:1fr}
+    .grid3,.grid2{grid-template-columns:1fr}
     .flow5{grid-template-columns:1fr}
     .flow5 div{border-left:none;border-top:1px solid var(--line)}
     .flow5 div:first-child{border-top:none}
@@ -406,7 +410,7 @@ function renderHome(){
       <a class="side r" href="#coach" onclick="event.preventDefault();go('coach')">
         <span class="tag">On court</span>
         <h2>Head Padel<br>Coach</h2>
-        <p class="sub">Founder, Padelito Academy</p>
+        <p class="sub">Founder, Padelito Academy<br>L1 APPA Certified Coach</p>
         <div class="chipbox"><small>Kids padel programme</small>
           <div class="logos"><img class="pad" src="${IMG.pad}" alt="Padelito Academy"></div>
         </div>
@@ -442,7 +446,7 @@ function contactBlock(){
     <div class="contact">
       <div>
         <h2>Let's talk</h2>
-        <p>For consulting work, speaking, or padel programmes for kids and schools.</p>
+        <p>For consulting work, speaking, or padel coaching for kids, adults and schools.</p>
       </div>
       <div class="acts">
         <button class="btn" onclick="copyMail(this)">shogi.amirzal@gmail.com</button>
@@ -594,7 +598,8 @@ function renderCoach(){
       <div class="eyebrow">Padel coaching</div>
       <h1>Shogi Amirzal</h1>
       <p class="role">Founder &amp; Head Coach, Padelito Academy</p>
-      <p class="lede">Founded Padelito Academy, a kids padel programme now running at nine partner clubs in Jakarta and South Tangerang. Still on court every week.</p>
+      <div class="badges"><span class="badge"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M4.8 8.3l2.2 2.2 4.2-4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>L1 APPA Certified Coach</span></div>
+      <p class="lede">Founded Padelito Academy, a kids padel programme now running at nine partner clubs in Jakarta and South Tangerang. I also coach adult players. Still on court every week.</p>
       <div class="cta-row" style="padding-block:0">
         <a class="btn solid" href="https://www.padelitoacademy.com" target="_blank" rel="noopener">Visit Padelito Academy</a>
       </div>
@@ -607,11 +612,18 @@ function renderCoach(){
   </div>
   <div class="wrap">
     <section class="block">
+      <h2>Who I coach</h2>
+      <div class="grid2">
+        <div class="tile"><span class="k">KIDS</span><h3>Padelito Academy</h3><p>A structured kids padel programme with a shared curriculum across nine partner clubs in Jakarta and South Tangerang.</p></div>
+        <div class="tile"><span class="k">ADULTS</span><h3>Adult players</h3><p>Coaching for adults who want to learn the game or sharpen it, with the same focus on solid fundamentals and enjoying the court.</p></div>
+      </div>
+    </section>
+    <section class="block">
       <h2>How I coach</h2>
       <div class="grid3">
-        <div class="tile"><span class="k">01</span><h3>Fun first</h3><p>Kids learn through games. A child who enjoys the session comes back, and that is where progress starts.</p></div>
-        <div class="tile"><span class="k">02</span><h3>One playbook</h3><p>All nine coaches teach from the same curriculum, so a child gets the same quality at any club.</p></div>
-        <div class="tile"><span class="k">03</span><h3>Visible progress</h3><p>Every child carries a Padelito Passport that records the skills they have earned.</p></div>
+        <div class="tile"><span class="k">01</span><h3>Fun first</h3><p>People learn faster when they enjoy it. Kids learn through games, adults through rallies and match play, and a session that feels good is one they come back to.</p></div>
+        <div class="tile"><span class="k">02</span><h3>One playbook</h3><p>At Padelito Academy all nine coaches teach from the same curriculum, so a child gets the same quality at any club.</p></div>
+        <div class="tile"><span class="k">03</span><h3>Visible progress</h3><p>Every child carries a Padelito Passport that records the skills they have earned. Adult players get clear goals to work on from session to session.</p></div>
       </div>
     </section>
     <section class="block">
@@ -621,7 +633,7 @@ function renderCoach(){
     ${galBlock()}
     <section class="block" style="border-bottom:none">
       <h2>Story</h2>
-      <p style="color:var(--ink-soft);max-width:620px;font-size:15px;margin:0">Padelito Academy started as a way to bring a structured, properly coached padel programme to kids in Jakarta and South Tangerang. As Founder and Head Coach, I still run classes in South Tangerang each week and lead the coaching team across all nine partner clubs.</p>
+      <p style="color:var(--ink-soft);max-width:620px;font-size:15px;margin:0">Padelito Academy started as a way to bring a structured, properly coached padel programme to kids in Jakarta and South Tangerang. As Founder and Head Coach, I still run classes in South Tangerang each week and lead the coaching team across all nine partner clubs. I also coach adult players, and I hold the L1 APPA Certified Coach qualification.</p>
     </section>
     ${contactBlock()}
   </div>`;
