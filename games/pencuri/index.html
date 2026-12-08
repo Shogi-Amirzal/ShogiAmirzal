@@ -204,7 +204,6 @@ select option{background:#14182a}
   <div id="pauseLayer" class="screen"><div class="card" style="text-align:center"><h2>Permainan dijeda</h2><p class="dim" id="pauseTxt"></p><div class="field" style="justify-content:center"><button class="btn primary" id="btnResume">Lanjutkan</button></div></div></div>
   <div id="coach"></div><div id="modal"></div><div id="toast"></div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>// Pencuri di Istana — mesin aturan (murni, tanpa DOM). Dipakai di Node (tes) dan browser.
 var PDI = (function () {
   'use strict';
@@ -1600,7 +1599,6 @@ Object.assign(Scene3D.prototype, {
   }
 });
 
-const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }, { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' }, { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' }, { urls: 'turns:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }] };
 // ===== Host permainan (otoritatif) + jaringan =====
 const BOT_NAMES = ['Arya', 'Sekar', 'Bima', 'Laras', 'Dewa', 'Rara'];
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -1701,63 +1699,69 @@ class Host {
   broadcastState() { this.humans().forEach((m) => this.sendState(m)); }
 }
 
-// ---------- PeerJS ----------
+// ---------- Online: Supabase Realtime (broadcast + presence) ----------
+const SB = { url: 'https://whxglpmudiknueuzdovi.supabase.co', key: 'sb_publishable_-CE2t1csb5IsiAxTF8XT-g_BPixEX_s' };
+const MY_ID = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+let sbClient = null;
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ';
 function randCode() { let c = ''; for (let i = 0; i < 4; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]; return c; }
-function peerAvailable() { return typeof Peer !== 'undefined'; }
-
-function hostOnline(host, onLocalMessage, name) {
-  return new Promise((resolve, reject) => {
-    if (!peerAvailable()) return reject(new Error('Layanan online tidak tersedia (PeerJS gagal dimuat).'));
-    let tries = 0;
-    const open = () => {
-      const code = randCode(); host.code = code;
-      const peer = new Peer('pdi-' + code, { debug: 0, config: ICE });
-      const timeout = setTimeout(() => reject(new Error('Tidak bisa menghubungi server penghubung. Coba lagi.')), 12000);
-      peer.on('open', () => {
-        clearTimeout(timeout);
-        const me = host.addMember(name, (m) => setTimeout(() => onLocalMessage(m), 0));
-        resolve({ pid: me.pid, token: me.token, send: (msg) => host.handle(me.pid, msg), peer: peer });
-        setTimeout(() => onLocalMessage({ t: 'welcome', pid: me.pid, token: me.token }), 0);
-      });
-      peer.on('error', (e) => { if (e.type === 'unavailable-id' && tries++ < 5) { clearTimeout(timeout); try { peer.destroy(); } catch (x) { } open(); } else { clearTimeout(timeout); reject(new Error('Gagal membuat room: ' + e.type)); } });
-      peer.on('connection', (conn) => {
-        let member = null;
-        conn.on('data', (msg) => {
-          if (msg.t === 'join') {
-            member = msg.token ? host.findByToken(msg.token) : null;
-            if (member) { member.send = (m) => { try { conn.send(m); } catch (e) { } }; member.connected = true; }
-            else if (host.stage === 'lobby' && host.humans().length < 6) { member = host.addMember(msg.name, (m) => { try { conn.send(m); } catch (e) { } }); }
-            else { conn.send({ t: 'error', msg: host.stage === 'lobby' ? 'Room penuh (maks 6).' : 'Permainan sudah berjalan.' }); return; }
-            conn.send({ t: 'welcome', pid: member.pid, token: member.token });
-            host.broadcastLobby(); if (host.stage !== 'lobby') host.sendState(member);
-          } else if (member) host.handle(member.pid, msg);
-        });
-        conn.on('close', () => { if (member) host.disconnect(member.pid); });
-      });
-    };
-    open();
+function sbLoad() {
+  return new Promise((ok, bad) => {
+    if (sbClient) return ok(sbClient);
+    const go = () => { try { sbClient = window.supabase.createClient(SB.url, SB.key, { auth: { persistSession: false, autoRefreshToken: false }, realtime: { params: { eventsPerSecond: 30 } } }); ok(sbClient); } catch (e) { bad(new Error('Layanan online gagal dimuat.')); } };
+    if (window.supabase && window.supabase.createClient) return go();
+    const sc = document.createElement('script'); sc.src = new URL('vendor/supabase.js', location.href).href; sc.onload = go; sc.onerror = () => bad(new Error('Layanan online gagal dimuat.')); document.head.appendChild(sc);
   });
 }
-function joinOnline(code, name, onMessage) {
-  return new Promise((resolve, reject) => {
-    if (!peerAvailable()) return reject(new Error('Layanan online tidak tersedia (PeerJS gagal dimuat).'));
-    const peer = new Peer({ debug: 0, config: ICE }); let done = false;
-    const fail = (m) => { if (!done) { done = true; reject(new Error(m)); } };
-    const timeout = setTimeout(() => fail('Room tidak ditemukan atau host tidak menjawab.'), 12000);
-    peer.on('error', (e) => { clearTimeout(timeout); fail(e.type === 'peer-unavailable' ? 'Room ' + code + ' tidak ditemukan.' : 'Koneksi gagal: ' + e.type); });
-    peer.on('open', () => {
-      const conn = peer.connect('pdi-' + code.toUpperCase(), { reliable: true });
-      conn.on('open', () => {
-        clearTimeout(timeout);
-        const tk = sessionStorage.getItem('pdi-token-' + code.toUpperCase()) || null;
-        conn.send({ t: 'join', name: name, token: tk });
-        done = true; resolve({ send: (m) => conn.send(m), peer: peer, conn: conn });
-      });
-      conn.on('data', (m) => { if (m.t === 'welcome') sessionStorage.setItem('pdi-token-' + code.toUpperCase(), m.token); onMessage(m); });
-      conn.on('close', () => onMessage({ t: 'closed' }));
-    });
+function sbSubscribe(ch) {
+  return new Promise((ok, bad) => {
+    const t = setTimeout(() => bad(new Error('Tidak bisa menghubungi server online. Coba lagi.')), 12000);
+    ch.subscribe((st) => { if (st === 'SUBSCRIBED') { clearTimeout(t); ok(); } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { clearTimeout(t); bad(new Error('Koneksi ke server online gagal.')); } });
   });
+}
+function sbChannel(code, key) { return sbClient.channel('pdi-room-' + code, { config: { broadcast: { self: false }, presence: { key: key } } }); }
+
+async function hostOnline(host, onLocalMessage, name) {
+  await sbLoad();
+  const code = randCode(); host.code = code;
+  const ch = sbChannel(code, 'host'); const clients = {};
+  const sendTo = (id, msg) => { try { ch.send({ type: 'broadcast', event: 'to-client', payload: { to: id, msg: msg } }); } catch (e) { } };
+  ch.on('broadcast', { event: 'to-host' }, ({ payload }) => {
+    const from = payload.from, msg = payload.msg; if (!from || !msg) return;
+    if (msg.t === 'join') {
+      let member = msg.token ? host.findByToken(msg.token) : null;
+      if (member) { member.send = (m) => sendTo(from, m); member.connected = true; }
+      else if (host.stage === 'lobby' && host.humans().length < 6) { member = host.addMember(msg.name, (m) => sendTo(from, m)); }
+      else { sendTo(from, { t: 'error', msg: host.stage === 'lobby' ? 'Room penuh (maks 6).' : 'Permainan sudah berjalan.' }); return; }
+      clients[from] = member;
+      sendTo(from, { t: 'welcome', pid: member.pid, token: member.token });
+      host.broadcastLobby(); if (host.stage !== 'lobby') host.sendState(member);
+    } else if (clients[from]) host.handle(clients[from].pid, msg);
+  });
+  ch.on('presence', { event: 'leave' }, ({ key }) => { const m = clients[key]; if (m) host.disconnect(m.pid); });
+  await sbSubscribe(ch); await ch.track({ host: true });
+  const me = host.addMember(name, (m) => setTimeout(() => onLocalMessage(m), 0));
+  setTimeout(() => onLocalMessage({ t: 'welcome', pid: me.pid, token: me.token }), 0);
+  return { pid: me.pid, token: me.token, send: (msg) => host.handle(me.pid, msg), peer: { destroy: () => { try { ch.unsubscribe(); } catch (e) { } } } };
+}
+async function joinOnline(code, name, onMessage) {
+  await sbLoad(); code = code.toUpperCase();
+  const ch = sbChannel(code, MY_ID); let welcomed = false;
+  ch.on('broadcast', { event: 'to-client' }, ({ payload }) => {
+    if (payload.to !== MY_ID) return; const m = payload.msg;
+    if (m.t === 'welcome') { welcomed = true; sessionStorage.setItem('pdi-token-' + code, m.token); }
+    onMessage(m);
+  });
+  ch.on('presence', { event: 'leave' }, ({ key }) => { if (key === 'host') onMessage({ t: 'closed' }); });
+  await sbSubscribe(ch); await ch.track({ id: MY_ID });
+  const t0 = Date.now(); let hostHere = false;
+  while (Date.now() - t0 < 5000) { const st = ch.presenceState(); if (st.host && st.host.length) { hostHere = true; break; } await new Promise((r) => setTimeout(r, 250)); }
+  if (!hostHere) { try { ch.unsubscribe(); } catch (e) { } throw new Error('Room ' + code + ' tidak ditemukan. Pastikan host masih membuka halaman dan kodenya benar.'); }
+  const send = (m) => { try { ch.send({ type: 'broadcast', event: 'to-host', payload: { from: MY_ID, msg: m } }); } catch (e) { } };
+  send({ t: 'join', name: name, token: sessionStorage.getItem('pdi-token-' + code) || null });
+  const t1 = Date.now(); while (!welcomed && Date.now() - t1 < 6000) { await new Promise((r) => setTimeout(r, 200)); }
+  if (!welcomed) { try { ch.unsubscribe(); } catch (e) { } throw new Error('Host tidak menjawab. Coba lagi.'); }
+  return { send: send, peer: { destroy: () => { try { ch.unsubscribe(); } catch (e) { } } } };
 }
 function hostLocal(host, onLocalMessage, name) {
   host.code = 'LATIHAN';
