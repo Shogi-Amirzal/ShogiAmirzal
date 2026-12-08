@@ -1,0 +1,2222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta name="description" content="Pencuri di Istana: game papan 3D Pencuri vs Penjaga untuk 3-6 pemain, tiap orang di perangkatnya sendiri, dengan bot. Satu ronde sekitar 15-20 menit.">
+<meta property="og:title" content="Pencuri di Istana">
+<link rel="canonical" href="https://www.shogiamirzal.com/games/pencuri/">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pencuri di Istana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+<style>:root{--bg:#070a14;--panel:rgba(14,18,32,.86);--line:rgba(227,179,65,.28);--gold:#e3b341;--gold2:#ffd98a;--txt:#ece6d6;--dim:#9aa0b4;--bad:#ff6b5a;--good:#6cf0b0;--blue:#7ad7ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;overflow:hidden;touch-action:none}
+#app{position:fixed;inset:0}
+#stage3d{position:absolute;inset:0}
+#stage3d canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.62) 100%)}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");mix-blend-mode:overlay}
+h1,h2,h3{font-family:'Cinzel',Georgia,'Times New Roman',serif;letter-spacing:.04em;margin:.2em 0}
+.screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:16px;z-index:30;background:radial-gradient(ellipse at center,rgba(6,8,16,.35),rgba(4,5,10,.82))}
+.screen.on{display:flex}
+.card{width:min(520px,94vw);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 22px 18px;backdrop-filter:blur(10px);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);max-height:92vh;overflow:auto}
+.title{font-size:clamp(28px,6vw,44px);text-align:center;color:var(--gold2);text-shadow:0 0 24px rgba(227,179,65,.45);margin:0}
+.tag{text-align:center;color:var(--dim);margin:2px 0 16px;font-size:14px}
+.field{display:flex;gap:8px;margin:8px 0}
+input,select{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:var(--txt);border-radius:10px;padding:11px 12px;font-size:16px;outline:none;min-width:0}
+input:focus,select:focus{border-color:var(--gold)}
+select option{background:#14182a}
+.btn{background:rgba(255,255,255,.07);color:var(--txt);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:10px 14px;font-size:14px;cursor:pointer;transition:.15s;font-family:inherit}
+.btn:hover:not(:disabled){background:rgba(255,255,255,.14);transform:translateY(-1px)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.on{background:rgba(227,179,65,.22);border-color:var(--gold);color:var(--gold2)}
+.btn.primary{background:linear-gradient(180deg,#f0c24f,#c8922b);color:#201505;border-color:#ffe19a;font-weight:700}
+.btn.primary:hover:not(:disabled){filter:brightness(1.1)}
+.btn.big{width:100%;padding:13px;font-size:16px}
+.sep{height:1px;background:var(--line);margin:14px 0}
+.dim{color:var(--dim)}.good{color:var(--good)}.bad{color:var(--bad)}
+.msg{min-height:20px;color:var(--bad);font-size:13px;text-align:center}
+#lobby ul{list-style:none;padding:0;margin:10px 0}
+#lobby li{padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.05);margin:6px 0}
+#lobby li.me{border:1px solid var(--gold)}#lobby li.bot{opacity:.55}
+.code{font-family:'Cinzel',Georgia,serif;font-size:44px;letter-spacing:.3em;text-align:center;color:var(--gold2);margin:4px 0}
+.small{font-size:12px;word-break:break-all;text-align:center}
+/* HUD */
+#hud{position:absolute;left:0;right:0;top:0;display:none;z-index:10;padding:10px 12px;pointer-events:none}
+#hud.on{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#hud>div{pointer-events:auto}
+.hl,.hr{display:flex;flex-direction:column;gap:6px}.hr{align-items:flex-end}
+.hc{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:7px 14px;backdrop-filter:blur(8px)}
+#fajar{display:flex;gap:4px}#fajar i{width:18px;height:8px;border-radius:4px;background:rgba(255,255,255,.14)}
+#fajar i.past{background:#3a4366}#fajar i.now{background:var(--gold);box-shadow:0 0 10px var(--gold)}#fajar i.dawn{border-bottom:2px solid #ff9a5a}
+#fajarLbl{font-size:12px;color:var(--dim)}
+#timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--gold2)}#timer.low{color:var(--bad)}
+.chip{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12px;margin:0 4px 4px 0}
+.chip.guard{border-color:#ff7a6a;color:#ffb3a8}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 12px;min-width:132px}
+.sec .l{font-size:11px;color:var(--dim)}.sec .v{font-weight:700;font-size:17px;color:var(--gold2)}
+.bar{height:5px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:4px;overflow:hidden}.bar>div{height:100%;width:0;background:linear-gradient(90deg,#6cf0b0,#e3b341);transition:width .6s}
+.ibtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-size:16px;cursor:pointer}
+.ibtns{display:flex;gap:6px}
+/* panel */
+#panel{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;width:min(760px,96vw);z-index:12;display:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;backdrop-filter:blur(10px);box-shadow:0 10px 40px rgba(0,0,0,.55);max-height:46vh;overflow:auto;touch-action:pan-y}
+#panel.on{display:block}
+.ph{font-family:'Cinzel',Georgia,serif;color:var(--gold2);font-size:16px;margin-bottom:4px}.ph .sub{font-family:inherit;font-size:12px;color:var(--good)}
+.row,.modes{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0;align-items:center}
+.hint{font-size:12.5px;color:var(--dim);margin:3px 0}.hint.warn{color:#ffb3a0}
+.route{font-size:12.5px;color:var(--gold2)}
+.trs{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}.tr{font-size:11.5px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.07)}.tr.miss{background:rgba(255,80,60,.25);color:#ffb3a8}.tr.sec{background:rgba(108,240,176,.18);color:#bff7dc}
+/* log */
+#logbox{position:absolute;left:10px;top:92px;width:min(300px,80vw);max-height:44vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:none;z-index:11;font-size:12.5px}
+#logbox.on{display:block}#logbox ul{list-style:none;margin:0;padding:0}#logbox li{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+#logbox li.bad{color:#ffb3a8}#logbox li.good{color:#bff7dc}#logbox li.noise{color:#ffd9a0}#logbox li.sep{color:var(--gold);text-align:center;font-family:Georgia,serif}
+/* modal & toast */
+#modal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:60;background:rgba(3,4,10,.6);padding:14px}
+#modal.on{display:flex}#modal .card{text-align:center}#modal .btns{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+#modal .help{text-align:left;font-size:14px;line-height:1.5}#modal .help ul{padding-left:18px}
+.roleBig{font-size:56px;text-shadow:0 0 24px currentColor}
+#toast{position:absolute;left:50%;top:84px;transform:translate(-50%,-10px);background:rgba(20,24,40,.95);border:1px solid var(--gold);border-radius:10px;padding:9px 16px;opacity:0;pointer-events:none;transition:.25s;z-index:70;font-size:14px;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* result */
+#result .card{text-align:center}
+#resTitle{font-size:clamp(26px,6vw,38px);color:var(--gold2);text-shadow:0 0 20px rgba(227,179,65,.5)}
+#resList{list-style:none;padding:0;margin:10px 0;text-align:left}#resList li{background:rgba(255,255,255,.05);padding:8px 12px;border-radius:8px;margin:5px 0}
+.guardli{border-left:4px solid #ff6b5a}
+@media (max-width:640px){#hud.on{flex-wrap:wrap}.hc{order:3;width:100%}#panel{max-height:52vh;bottom:6px;padding:10px}.btn{padding:9px 11px;font-size:13px}.sec{min-width:100px}#logbox{top:140px}}
+
+@media (min-width:1000px){
+  #panel{left:auto;right:12px;transform:none;top:122px;bottom:auto;width:350px;max-height:calc(100vh - 140px)}
+  #logbox{left:10px;top:100px}
+}
+
+.ibtn.mini{width:26px;height:26px;font-size:13px;vertical-align:middle;margin-left:6px;display:none}
+#panel.min>*:not(.ph):not(.keep){display:none}
+@media (max-width:999px){.ibtn.mini{display:inline-block}}
+@media (max-width:640px){
+  #hud{padding:6px 8px}#hud.on{flex-wrap:wrap}
+  #roomChip{display:none}.chip{font-size:11px;padding:4px 8px}
+  .hc{order:3;width:100%;flex-direction:row;justify-content:space-between;padding:4px 10px}#fajarLbl{display:none}#fajar i{width:13px}
+  .sec{min-width:0;padding:4px 8px}.sec .l{display:none}.sec .v{font-size:14px}
+  .ibtns{gap:4px}.ibtn{width:30px;height:30px;font-size:14px}
+  #logbox{top:104px}
+  #panel{max-height:50vh}
+}
+
+.ico{vertical-align:middle;flex:none}
+.menubtn{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--gold,#d9a441);background:var(--panel);color:var(--txt);font-weight:700;font-size:14px;cursor:pointer}
+.ibtn{display:flex;align-items:center;justify-content:center;padding:0}
+.hl{flex-direction:column;align-items:flex-start}
+#roomChip:empty{display:none}
+.menuGrid{display:grid;gap:8px;margin-top:10px}
+.menuItem{display:flex;align-items:center;gap:12px;justify-content:flex-start;text-align:left;padding:13px 16px;font-size:15px}
+.btn.danger{border-color:#b04a3a;color:#ff9a8a}
+.legend{display:grid;gap:9px;margin:10px 0}.legend div{display:flex;align-items:center;gap:10px}.legend i{width:22px;height:14px;border-radius:4px;display:inline-block}
+#pauseLayer{z-index:60;background:rgba(5,6,12,.72)}
+#pauseLayer.on{display:flex}
+#banner{position:fixed;left:50%;top:26%;transform:translate(-50%,-30px);opacity:0;pointer-events:none;z-index:40;font-size:clamp(28px,6vw,56px);font-weight:900;letter-spacing:.06em;text-shadow:0 4px 24px #000;transition:all .35s}
+#banner.on{opacity:1;transform:translate(-50%,0)}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:35;opacity:0;transition:opacity .5s}
+#coach{position:fixed;inset:0;z-index:70;display:none}
+
+.mission{display:flex;gap:8px;align-items:flex-start;background:rgba(227,179,65,.12);border:1px solid rgba(227,179,65,.4);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13.5px;line-height:1.35}
+.mission .ico{color:var(--gold2);margin-top:1px}.mission .dim{display:block;margin-top:2px;font-size:12px}
+.step{display:flex;gap:10px;margin:8px 0;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.step.done{border-color:rgba(108,240,176,.35)}
+.sn{flex:none;width:24px;height:24px;border-radius:50%;background:#2a2f45;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.step.done .sn{background:#1d6b4a;color:#c9ffe5}
+.sb{flex:1;min-width:0}.st{font-weight:700;font-size:13.5px;margin-bottom:3px}.sd{font-size:13px;color:var(--dim);line-height:1.4}
+.c-blue{color:#4fc3f7}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0}
+.btn.mode{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;line-height:1.15}.btn.mode small{font-size:10.5px;color:var(--dim);font-weight:400;text-align:center}
+.btn.act{display:inline-flex;align-items:center;gap:7px}
+.btn.big{flex:1;justify-content:center;font-weight:800}
+.foot{justify-content:space-between}.foot .btn{display:inline-flex;align-items:center;gap:6px}
+.clues{margin:6px 0;font-size:12.5px;color:var(--dim)}.clues summary{cursor:pointer;padding:3px 0}
+.chip .ico{margin-right:3px}
+#recap{position:fixed;left:12px;top:112px;z-index:14;max-width:290px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:12.5px;display:none;backdrop-filter:blur(8px);cursor:pointer}
+#recap.on{display:block}#recap b{display:block;margin-bottom:4px;color:var(--gold2);font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+#recap .bad{color:#ff9a8a}#recap .good{color:#6cf0b0}#recap .noise{color:#ffc07a}#recap div{margin:3px 0}
+#coach .hole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(3,4,10,.72);border:2px solid var(--gold);pointer-events:none;transition:all .25s}
+#coach .tcard{position:fixed;left:50%;transform:translateX(-50%);width:min(380px,92vw);background:#151a2c;border:1px solid var(--gold);border-radius:14px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+#coach .tn{font-size:11px;color:var(--gold2);letter-spacing:.08em;text-transform:uppercase}#coach h3{margin:4px 0}#coach p{margin:6px 0 10px;font-size:14px;line-height:1.45}
+#coach .btns{display:flex;gap:8px;justify-content:flex-end}
+.roleBig{display:flex;justify-content:center;margin-bottom:6px}
+@media (max-width:640px){#recap{top:150px;max-width:230px}.modes{gap:4px}.btn.mode small{display:none}.step{padding:6px 8px}}
+.foot{position:sticky;bottom:-12px;margin:8px -14px -12px;padding:9px 14px;background:rgba(14,18,32,.97);border-top:1px solid var(--line);border-radius:0 0 16px 16px;z-index:2;flex-wrap:nowrap}
+.foot .btn{padding:9px 11px;font-size:13px;white-space:nowrap}.btn.big{white-space:nowrap}
+.step .row{margin:4px 0}.step .btn{padding:8px 10px;font-size:13px}
+@media (min-width:1000px){.step{margin:6px 0;padding:7px 9px}.mission{font-size:13px}}
+.modes{grid-template-columns:repeat(4,minmax(0,1fr))}
+.btn.mode{padding:7px 2px;font-size:12.5px;min-width:0}.btn.mode small{font-size:10px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="app">
+  <div id="stage3d"></div><div id="vignette"></div><div id="grain"></div>
+
+  <div id="hud">
+    <div class="hl"><button class="menubtn" id="btnMenu"></button><div id="roleChip"></div><div class="chip" id="roomChip"></div></div>
+    <div class="hc"><div id="fajar"></div><div id="fajarLbl"></div><div id="timer">0 dtk</div></div>
+    <div class="hr">
+      <div class="sec"><div class="l">Harta aman</div><div class="v" id="secVal">0 / 0</div><div class="bar"><div id="secBar"></div></div></div>
+      <div class="ibtns"><button class="ibtn" id="btnLog" title="Kabar kejadian"></button><button class="ibtn" id="btnHelp" title="Cara main"></button><button class="ibtn" id="btnLegend" title="Arti warna"></button></div>
+    </div>
+  </div>
+  <div id="recap"></div>
+  <div id="banner"></div><div id="flash"></div>
+  <div id="logbox"><ul id="logList"></ul></div>
+  <div id="panel"></div>
+
+  <div id="menu" class="screen">
+    <div class="card">
+      <h1 class="title">PENCURI DI ISTANA</h1>
+      <p class="tag">Satu malam. Tiga pintu. Harta pusaka kerajaan.<br>3–6 pemain · 15–20 menit · tiap orang di perangkatnya sendiri</p>
+      <div class="field"><input id="inName" placeholder="Namamu" maxlength="14" autocomplete="off"></div>
+      <div class="field"><button class="btn primary big" id="btnCreate">Buat room baru</button></div>
+      <div class="field"><input id="inCode" placeholder="Kode room (4 huruf)" maxlength="4" autocapitalize="characters" style="text-transform:uppercase"><button class="btn" id="btnJoin">Gabung</button></div>
+      <div class="sep"></div>
+      <div class="field"><select id="selPractice"><option value="3">Latihan: 3 pemain (kamu + 2 bot)</option><option value="4" selected>Latihan: 4 pemain (kamu + 3 bot)</option><option value="5">Latihan: 5 pemain</option><option value="6">Latihan: 6 pemain</option></select><button class="btn" id="btnPractice">Main</button></div>
+      <div class="field"><button class="btn" id="btnHelpMenu" style="flex:1">Cara bermain</button></div>
+      <div class="msg" id="menuMsg"></div>
+    </div>
+  </div>
+
+  <div id="lobby" class="screen">
+    <div class="card">
+      <h2 style="text-align:center">Ruang tunggu</h2>
+      <div class="dim" style="text-align:center">Kode room</div><div class="code" id="lobCode">----</div>
+      <div class="small dim" id="lobLink"></div>
+      <div class="field" style="justify-content:center"><button class="btn" id="btnCopy">Salin tautan</button></div>
+      <ul id="lobMembers"></ul>
+      <div class="field"><span class="dim" style="align-self:center">Total pemain</span><select id="lobFill"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
+      <div class="hint" id="lobInfo"></div>
+      <div class="field"><button class="btn primary big" id="btnStart">Mulai permainan</button></div>
+      <div class="hint" id="lobWait" style="display:none;text-align:center">Menunggu host memulai…</div>
+    </div>
+  </div>
+
+  <div id="result" class="screen">
+    <div class="card"><h1 id="resTitle"></h1><p id="resSub"></p><ul id="resList"></ul><p class="dim" id="resTreasures"></p>
+      <div class="field" style="justify-content:center"><button class="btn primary" id="btnAgain">Main lagi (peran bergilir)</button><button class="btn" id="btnExit">Keluar</button></div><div class="hint" id="resWait" style="display:none">Menunggu host…</div></div>
+  </div>
+  <div id="pauseLayer" class="screen"><div class="card" style="text-align:center"><h2>Permainan dijeda</h2><p class="dim" id="pauseTxt"></p><div class="field" style="justify-content:center"><button class="btn primary" id="btnResume">Lanjutkan</button></div></div></div>
+  <div id="coach"></div><div id="modal"></div><div id="toast"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>// Pencuri di Istana — mesin aturan (murni, tanpa DOM). Dipakai di Node (tes) dan browser.
+var PDI = (function () {
+  'use strict';
+  var COLS = 5, ROWS = 5;
+  var NAMES = [
+    ['Perpustakaan', 'Kamar Raja', 'Ruang Pusaka', 'Gudang Senjata', 'Taman Belakang'],
+    ['Ruang Arsip', 'Aula Barat', 'Balairung', 'Aula Timur', 'Rumah Kaca'],
+    ['Dapur', 'Serambi Barat', 'Pendopo', 'Serambi Timur', 'Paviliun'],
+    ['Lumbung', 'Halaman Barat', 'Halaman Tengah', 'Halaman Timur', 'Kolam'],
+    ['Saluran Air', 'Pos Jaga Barat', 'Gerbang', 'Pos Jaga Timur', 'Pintu Rahasia']
+  ];
+  // dinding (pasangan ruangan x,y yang TIDAK tersambung)
+  var BLOCKED = [
+    [[2, 0], [3, 0]], [[0, 1], [1, 1]], [[3, 1], [4, 1]], [[2, 1], [3, 1]], [[2, 1], [2, 2]],
+    [[0, 1], [0, 2]], [[4, 1], [4, 2]], [[1, 2], [1, 3]], [[3, 2], [3, 3]],
+    [[1, 3], [1, 4]], [[3, 3], [3, 4]]
+  ];
+  var EXITS = [20, 22, 24]; // y*5+x -> Saluran Air(0,4)=20, Gerbang(2,4)=22, Pintu Rahasia(4,4)=24
+  function id(x, y) { return y * COLS + x; }
+  var ROOMS = [], ADJ = [];
+  (function build() {
+    var y, x;
+    for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++) {
+      ROOMS.push({ i: id(x, y), name: NAMES[y][x], x: x, y: y, zone: x <= 1 ? 'Sayap Barat' : (x === 2 ? 'Bagian Tengah' : 'Sayap Timur'), exit: false });
+    }
+    EXITS.forEach(function (e) { ROOMS[e].exit = true; });
+    var blocked = {};
+    BLOCKED.forEach(function (b) { var a = id(b[0][0], b[0][1]), c = id(b[1][0], b[1][1]); blocked[a + '-' + c] = blocked[c + '-' + a] = true; });
+    for (var i = 0; i < ROOMS.length; i++) {
+      var r = ROOMS[i], list = [];
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+        var nx = r.x + d[0], ny = r.y + d[1];
+        if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) return;
+        var j = id(nx, ny);
+        if (!blocked[i + '-' + j]) list.push(j);
+      });
+      ADJ.push(list);
+    }
+  })();
+  // jarak antar ruangan
+  var DIST = ROOMS.map(function (_, s) {
+    var d = ROOMS.map(function () { return 99; }); d[s] = 0; var q = [s];
+    while (q.length) { var c = q.shift(); ADJ[c].forEach(function (n) { if (d[n] === 99) { d[n] = d[c] + 1; q.push(n); } }); }
+    return d;
+  });
+
+  var ROLES = {
+    kunci: { name: 'Pembuka Kunci', cd: 0, desc: 'Melewati pintu terkunci. Membobol brankas dalam 1 giliran.' },
+    bayangan: { name: 'Bayangan', cd: 0, desc: 'Semua suara yang ia buat berkurang 1 tingkat. Tidak bisa membawa harta berat.' },
+    penyamar: { name: 'Penyamar', cd: 3, desc: 'Menyamar sebagai pelayan satu giliran: lolos dari penjaga yang lewat atau berhenti di ruangannya (tapi tidak dari geledah yang menarget ruangannya).' },
+    pengintai: { name: 'Pengintai', cd: 3, desc: 'Memandu satu rekan dalam 2 ruangan: rekan itu boleh melangkah 1 ruangan lebih jauh.' },
+    jebakan: { name: 'Ahli Jebakan', cd: 2, desc: 'Memasang jebakan tersembunyi di ruangannya. Penjaga yang menginjaknya berhenti dan pingsan satu giliran.' }
+  };
+  var ROLE_KEYS = Object.keys(ROLES);
+  var MODES = ['normal', 'lari', 'senyap', 'sembunyi'];
+
+  var TREASURES = [
+    { id: 'mahkota', name: 'Mahkota Emas', value: 5, room: 2, brankas: true },
+    { id: 'keris', name: 'Keris Pusaka', value: 3, room: 1 },
+    { id: 'kitab', name: 'Kitab Kuno', value: 3, room: 0 },
+    { id: 'patung', name: 'Patung Emas', value: 2, room: 14 },
+    { id: 'cawan', name: 'Cawan Perak', value: 1, room: 10 }
+  ];
+
+  var CONFIG = {
+    3: { thieves: 2, guards: 1, pions: 2, target: 6 },
+    4: { thieves: 3, guards: 1, pions: 3, target: 6 },
+    5: { thieves: 4, guards: 1, pions: 3, target: 6 },
+    6: { thieves: 4, guards: 2, pions: 2, pionsPer: [2, 1], target: 6 }
+  };
+  var MAX_TURNS = 12;
+
+  function mulberry(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function shuffle(arr, rng) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function adjacent(a, b) { return ADJ[a].indexOf(b) >= 0; }
+  function edgeKey(a, b) { return a < b ? a + '-' + b : b + '-' + a; }
+
+  // players: [{pid,name,bot}], opts: {guardPids:[...], seed}
+  function createGame(players, opts) {
+    opts = opts || {};
+    var rng = opts.rng || Math.random;
+    var P = players.length, cfg = CONFIG[P];
+    if (!cfg) throw new Error('Jumlah pemain harus 3-6');
+    var order = shuffle(players.map(function (p) { return p.pid; }), rng);
+    var guardPids = opts.guardPids && opts.guardPids.length === cfg.guards ? opts.guardPids.slice() : order.slice(0, cfg.guards);
+    var thiefPids = players.map(function (p) { return p.pid; }).filter(function (pid) { return guardPids.indexOf(pid) < 0; });
+    var roles = shuffle(ROLE_KEYS, rng);
+    var thieves = thiefPids.map(function (pid, k) {
+      return { id: k, pid: pid, role: roles[k % roles.length], room: -1, start: -1, carrying: null, caught: false, cd: 0, startChosen: false, visited: [[]] };
+    });
+    var starts = [12, 6, 8, 18, 16];
+    var pions = [], pi = 0;
+    guardPids.forEach(function (gp, gi) {
+      var cnt = cfg.pionsPer ? cfg.pionsPer[gi] : cfg.pions;
+      for (var k = 0; k < cnt; k++) { pions.push({ id: pi, pid: gp, room: starts[pi % starts.length], stun: 0 }); pi++; }
+    });
+    var treasures = TREASURES.map(function (t) { return { id: t.id, name: t.name, value: t.value, home: t.room, room: t.room, state: 'home', by: null, progress: 0, brankas: !!t.brankas }; });
+    return {
+      turn: 1, maxTurns: MAX_TURNS, phase: 'setup', target: cfg.target, secured: 0, winner: null, winReason: '',
+      players: players.map(function (p) { return { pid: p.pid, name: p.name, bot: !!p.bot, team: guardPids.indexOf(p.pid) >= 0 ? 'guard' : 'thief' }; }),
+      thieves: thieves, pions: pions, treasures: treasures, traps: [], locks: [],
+      gadgets: { anjing: 2, kunci: 2 }, history: [], lastNoise: [], lastEvents: [], dog: [], cfg: cfg
+    };
+  }
+
+  function thiefById(s, id) { return s.thieves[id]; }
+  function thiefOfPid(s, pid) { for (var i = 0; i < s.thieves.length; i++) if (s.thieves[i].pid === pid) return s.thieves[i]; return null; }
+  function pionsOfPid(s, pid) { return s.pions.filter(function (p) { return p.pid === pid; }); }
+
+  // Pilih titik masuk rahasia (fase setup)
+  function setStart(s, thiefId, room) {
+    var t = s.thieves[thiefId];
+    if (EXITS.indexOf(room) < 0) room = EXITS[0];
+    t.start = room; t.room = room; t.startChosen = true; t.visited = [[room]];
+  }
+  function allStartsChosen(s) { return s.thieves.every(function (t) { return t.startChosen; }); }
+  function beginPlay(s) { s.phase = 'plan'; }
+
+  function isLocked(s, a, b) { var k = edgeKey(a, b); for (var i = 0; i < s.locks.length; i++) if (s.locks[i].key === k) return true; return false; }
+  function carriedTreasure(s, t) { return t.carrying ? s.treasures.filter(function (x) { return x.id === t.carrying; })[0] : null; }
+
+  function thiefSpeed(s, t, mode, pandu) {
+    if (mode === 'sembunyi') return 0;
+    var base = 3, tr = carriedTreasure(s, t);
+    if (tr && tr.value >= 3) base = 2;
+    if (mode === 'lari') base += 1;
+    if (mode === 'senyap') base = Math.min(base, 1);
+    if (pandu && mode !== 'sembunyi') base += 1;
+    return base;
+  }
+  function canAbility(s, t) { return !t.caught && t.cd === 0 && ROLES[t.role].cd > 0; }
+
+  function sanitizeThief(s, t, plan) {
+    plan = plan || {};
+    var mode = MODES.indexOf(plan.mode) >= 0 ? plan.mode : 'normal';
+    var path = (plan.path || []).filter(function (n) { return Number.isInteger(n) && n >= 0 && n < ROOMS.length; }).slice(0, 5);
+    var ability = null;
+    if (plan.ability && canAbility(s, t)) {
+      ability = { target: Number.isInteger(plan.ability.target) ? plan.ability.target : null };
+    }
+    return { path: path, mode: mode, act: !!plan.act, ability: ability };
+  }
+  function sanitizeGuard(s, pid, plan) {
+    plan = plan || {};
+    var out = { pions: {}, gadgets: [] };
+    var searchUsed = 0;
+    pionsOfPid(s, pid).forEach(function (p) {
+      var pp = (plan.pions && plan.pions[p.id]) || {};
+      var path = (pp.path || []).filter(function (n) { return Number.isInteger(n) && n >= 0 && n < ROOMS.length; }).slice(0, 2);
+      var search = null;
+      if (Number.isInteger(pp.search) && searchUsed < 1) { search = pp.search; searchUsed++; }
+      out.pions[p.id] = { path: path, search: search };
+    });
+    var usedDog = 0, usedLock = 0;
+    (plan.gadgets || []).forEach(function (g) {
+      if (g.type === 'anjing' && Number.isInteger(g.room) && usedDog < 1 && s.gadgets.anjing - usedDog > 0) { usedDog++; out.gadgets.push({ type: 'anjing', room: g.room }); }
+      else if (g.type === 'kunci' && Number.isInteger(g.a) && Number.isInteger(g.b) && adjacent(g.a, g.b) && usedLock < 1 && s.gadgets.kunci - usedLock > 0) { usedLock++; out.gadgets.push({ type: 'kunci', a: g.a, b: g.b }); }
+    });
+    return out;
+  }
+
+  function zoneOf(room) { return ROOMS[room].zone; }
+
+  // Menyelesaikan satu giliran. Mengembalikan daftar event untuk animasi/log.
+  function resolveTurn(s, thiefPlans, guardPlans) {
+    var ev = [], noise = {}, i;
+    function addNoise(room, lvl) { if (lvl <= 0) return; if (!noise[room] || noise[room] < lvl) noise[room] = lvl; }
+    var alive = s.thieves.filter(function (t) { return !t.caught; });
+    var plans = {};
+    s.thieves.forEach(function (t) { plans[t.id] = sanitizeThief(s, t, thiefPlans && thiefPlans[t.id]); });
+    var gp = {};
+    var guardPids = [];
+    s.pions.forEach(function (p) { if (guardPids.indexOf(p.pid) < 0) guardPids.push(p.pid); });
+    guardPids.forEach(function (pid) { gp[pid] = sanitizeGuard(s, pid, guardPlans && guardPlans[pid]); });
+
+    // 1. Gadget: kunci pintu
+    guardPids.forEach(function (pid) {
+      gp[pid].gadgets.forEach(function (g) {
+        if (g.type === 'kunci' && s.gadgets.kunci > 0) {
+          s.gadgets.kunci--; s.locks.push({ key: edgeKey(g.a, g.b), a: g.a, b: g.b, turns: 2 });
+          ev.push({ t: 'lock', a: g.a, b: g.b, vis: 'all' });
+        }
+      });
+    });
+
+    // 2. Pandu (Pengintai)
+    var pandu = {};
+    alive.forEach(function (t) {
+      var pl = plans[t.id];
+      if (t.role === 'pengintai' && pl.ability && pl.ability.target != null) {
+        var tgt = s.thieves[pl.ability.target];
+        if (tgt && !tgt.caught && tgt.id !== t.id && DIST[t.room][tgt.room] <= 2) pandu[tgt.id] = true;
+      }
+    });
+
+    // 3. Fase pencuri
+    var flags = {}; // hidden / disguised
+    alive.forEach(function (t) {
+      var pl = plans[t.id], mode = pl.mode, from = t.room;
+      var speed = thiefSpeed(s, t, mode, pandu[t.id]);
+      var path = [], cur = t.room, steps = 0, blockedAt = null;
+      for (var k = 0; k < pl.path.length && steps < speed; k++) {
+        var nx = pl.path[k];
+        if (nx === cur) continue;
+        if (!adjacent(cur, nx)) break;
+        if (isLocked(s, cur, nx) && t.role !== 'kunci') { blockedAt = [cur, nx]; break; }
+        cur = nx; steps++; path.push(nx);
+        if (mode === 'lari') addNoise(cur, 1);
+      }
+      t.room = cur;
+      t.visited[s.turn] = (t.visited[s.turn] || []).concat([from]).concat(path);
+      if (blockedAt) ev.push({ t: 'blocked', thief: t.id, a: blockedAt[0], b: blockedAt[1], vis: 'thief' });
+      if (path.length) ev.push({ t: 'move', side: 'thief', unit: t.id, from: from, path: path, vis: 'thief' });
+      flags[t.id] = { hidden: mode === 'sembunyi', disguised: false };
+      // kemampuan
+      if (pl.ability) {
+        if (t.role === 'penyamar') { flags[t.id].disguised = true; t.cd = ROLES.penyamar.cd + 1; ev.push({ t: 'ability', thief: t.id, role: 'penyamar', vis: 'thief' }); }
+        else if (t.role === 'jebakan') {
+          if (s.traps.length < 2 && !s.traps.some(function (tr) { return tr.room === t.room; })) {
+            s.traps.push({ room: t.room, owner: t.id }); t.cd = ROLES.jebakan.cd + 1; ev.push({ t: 'trap-set', room: t.room, vis: 'thief' });
+          }
+        } else if (t.role === 'pengintai' && pl.ability.target != null && pandu[pl.ability.target]) { t.cd = ROLES.pengintai.cd + 1; ev.push({ t: 'ability', thief: t.id, role: 'pengintai', vis: 'thief' }); }
+      }
+      // ambil harta
+      if (pl.act && !t.carrying) {
+        var tr = s.treasures.filter(function (x) { return (x.state === 'home' || x.state === 'floor') && x.room === t.room; })[0];
+        if (tr) {
+          var lvl = 2;
+          if (mode === 'senyap') lvl -= 1;
+          if (t.role === 'bayangan') lvl -= 1;
+          var heavy = tr.value >= 3;
+          if (heavy && t.role === 'bayangan') { ev.push({ t: 'refuse', thief: t.id, vis: 'thief' }); }
+          else {
+            var ok = true;
+            if (tr.brankas && tr.state === 'home' && t.role !== 'kunci') {
+              tr.progress++;
+              ev.push({ t: 'bobol', thief: t.id, room: t.room, progress: tr.progress, vis: 'thief' });
+              if (tr.progress < 2) ok = false;
+              addNoise(t.room, Math.max(lvl, 1));
+            }
+            if (ok) {
+              tr.state = 'carried'; tr.by = t.id; tr.room = -1; t.carrying = tr.id;
+              ev.push({ t: 'take', thief: t.id, treasure: tr.id, room: t.room, vis: 'thief' });
+              addNoise(t.room, lvl);
+            }
+          }
+        }
+      }
+      // amankan
+      if (t.carrying && ROOMS[t.room].exit) {
+        var tc = carriedTreasure(s, t); tc.state = 'secured'; tc.room = -1; tc.by = null; t.carrying = null; s.secured += tc.value;
+        ev.push({ t: 'secure', thief: t.id, treasure: tc.id, value: tc.value, room: t.room, vis: 'all' });
+      }
+    });
+
+    var phaseEnd = false;
+    if (s.secured >= s.target) { s.winner = 'thief'; s.winReason = 'Harta senilai ' + s.secured + ' berhasil dibawa keluar.'; phaseEnd = true; }
+
+    // 4. Fase penjaga
+    if (!phaseEnd) {
+      function catchAt(room, why, pionId, includeHidden, includeDisguised) {
+        s.thieves.forEach(function (t) {
+          if (t.caught || t.room !== room) return;
+          var f = flags[t.id] || {};
+          if (why === 'pass' && (f.hidden || f.disguised)) return;
+          if (why === 'end' && f.disguised && !includeDisguised) return;
+          if (why === 'search' && f.hidden) return;
+          t.caught = true;
+          var drop = carriedTreasure(s, t);
+          if (drop) { drop.state = 'floor'; drop.room = t.room; drop.by = null; t.carrying = null; }
+          ev.push({ t: 'catch', thief: t.id, room: room, pion: pionId, drop: drop ? drop.id : null, vis: 'all' });
+        });
+      }
+      guardPids.forEach(function (pid) {
+        pionsOfPid(s, pid).forEach(function (p) {
+          var pl = gp[pid].pions[p.id] || { path: [], search: null };
+          if (p.stun > 0) { ev.push({ t: 'stunned', pion: p.id, room: p.room, vis: 'all' }); return; }
+          var cur = p.room, mv = [], trapped = false;
+          for (var k = 0; k < pl.path.length && mv.length < 2; k++) {
+            var nx = pl.path[k];
+            if (nx === cur) continue;
+            if (!adjacent(cur, nx)) break;
+            cur = nx; mv.push(nx);
+            var isLast = (k === pl.path.length - 1) || mv.length >= 2;
+            var tr = s.traps.filter(function (x) { return x.room === cur; })[0];
+            if (tr) {
+              s.traps.splice(s.traps.indexOf(tr), 1); p.stun = 2; trapped = true;
+              addNoise(cur, 2); ev.push({ t: 'trap-hit', room: cur, pion: p.id, vis: 'all' });
+              break;
+            }
+            if (!isLast && s.turn > 1) catchAt(cur, 'pass', p.id);
+          }
+          var from = p.room; p.room = cur;
+          if (mv.length) ev.push({ t: 'move', side: 'guard', unit: p.id, from: from, path: mv, vis: 'all' });
+          if (s.turn > 1) catchAt(cur, 'end', p.id);
+          if (!trapped && s.turn > 1 && pl.search != null && adjacent(cur, pl.search)) {
+            ev.push({ t: 'search', pion: p.id, room: pl.search, vis: 'all' });
+            catchAt(pl.search, 'search', p.id, false, true);
+          }
+        });
+      });
+      if (s.thieves.every(function (t) { return t.caught; })) { s.winner = 'guard'; s.winReason = 'Semua pencuri tertangkap.'; }
+    }
+
+    // 5. Anjing pelacak (setelah gerakan)
+    s.dog = [];
+    guardPids.forEach(function (pid) {
+      gp[pid].gadgets.forEach(function (g) {
+        if (g.type === 'anjing' && s.gadgets.anjing > 0) {
+          s.gadgets.anjing--;
+          var found = null;
+          s.thieves.forEach(function (t) {
+            [s.turn, s.turn - 1].forEach(function (tt, age) {
+              if ((t.visited[tt] || []).indexOf(g.room) >= 0 || (age === 0 && t.room === g.room)) { if (found === null || age < found) found = age; }
+            });
+          });
+          s.dog.push({ room: g.room, age: found });
+          ev.push({ t: 'dog', room: g.room, age: found, vis: 'guard' });
+        }
+      });
+    });
+
+    // 6. Akhir giliran
+    s.thieves.forEach(function (t) { if (t.cd > 0) t.cd--; });
+    s.pions.forEach(function (p) { if (p.stun > 0) p.stun--; });
+    s.locks.forEach(function (l) { l.turns--; });
+    s.locks = s.locks.filter(function (l) { return l.turns > 0; });
+    s.lastNoise = Object.keys(noise).map(function (r) { return { room: +r, level: noise[r] }; });
+    s.lastNoise.forEach(function (n) { ev.push({ t: 'noise', room: n.room, level: n.level, vis: 'all' }); });
+    s.history.push({ turn: s.turn });
+    if (!s.winner) {
+      s.turn++;
+      if (s.turn > s.maxTurns) { s.winner = 'guard'; s.winReason = 'Fajar tiba. Harta yang dibawa keluar belum cukup.'; }
+    }
+    if (s.winner) s.phase = 'over';
+    s.lastEvents = ev;
+    return ev;
+  }
+
+  // ---- Tampilan terbatas ----
+  function noiseForGuard(list) {
+    return list.map(function (n) { return n.level >= 2 ? { room: n.room, level: 2 } : { zone: zoneOf(n.room), level: 1 }; });
+  }
+  function viewFor(s, pid) {
+    var me = s.players.filter(function (p) { return p.pid === pid; })[0];
+    var team = me ? me.team : 'spectator';
+    var v = {
+      turn: s.turn, maxTurns: s.maxTurns, phase: s.phase, target: s.target, secured: s.secured, winner: s.winner, winReason: s.winReason,
+      team: team, you: pid, players: s.players, gadgets: team === 'guard' ? s.gadgets : null,
+      locks: s.locks.map(function (l) { return { a: l.a, b: l.b, turns: l.turns }; })
+    };
+    v.pions = s.pions.map(function (p) { return { id: p.id, pid: p.pid, room: p.room, stun: p.stun }; });
+    var revealThieves = team === 'thief' || s.phase === 'over';
+    v.thieves = s.thieves.map(function (t) {
+      var base = { id: t.id, pid: t.pid, caught: t.caught, role: (revealThieves || t.caught) ? t.role : null, carrying: null, room: null, cd: null, startChosen: t.startChosen };
+      if (revealThieves) { base.room = t.room; base.carrying = t.carrying; base.cd = t.cd; base.start = t.start; }
+      else if (t.caught) { base.room = t.room; }
+      return base;
+    });
+    v.treasures = s.treasures.map(function (x) {
+      var o = { id: x.id, name: x.name, value: x.value, state: x.state, room: null, progress: 0, brankas: x.brankas };
+      if (revealThieves) { o.room = x.room; o.progress = x.progress; o.by = x.by; }
+      else { o.room = (x.state === 'home' || x.state === 'floor') ? x.room : null; if (x.state === 'carried') o.state = 'missing'; }
+      return o;
+    });
+    v.traps = team === 'thief' ? s.traps.slice() : [];
+    v.noise = team === 'guard' ? noiseForGuard(s.lastNoise) : s.lastNoise.slice();
+    v.dog = team === 'guard' ? s.dog : [];
+    v.events = s.lastEvents.filter(function (e) {
+      if (e.vis === 'all') return true;
+      if (e.vis === 'thief') return revealThieves;
+      if (e.vis === 'guard') return team === 'guard';
+      return false;
+    }).map(function (e) {
+      if (e.t === 'noise' && team === 'guard') { return e.level >= 2 ? { t: 'noise', room: e.room, level: 2 } : { t: 'noise', zone: zoneOf(e.room), level: 1 }; }
+      return e;
+    });
+    return v;
+  }
+
+  return {
+    COLS: COLS, ROWS: ROWS, ROOMS: ROOMS, ADJ: ADJ, DIST: DIST, EXITS: EXITS, ROLES: ROLES, ROLE_KEYS: ROLE_KEYS, MODES: MODES,
+    TREASURES: TREASURES, CONFIG: CONFIG, MAX_TURNS: MAX_TURNS, BLOCKED: BLOCKED,
+    mulberry: mulberry, shuffle: shuffle, adjacent: adjacent, edgeKey: edgeKey, zoneOf: zoneOf,
+    createGame: createGame, setStart: setStart, allStartsChosen: allStartsChosen, beginPlay: beginPlay,
+    sanitizeThief: sanitizeThief, sanitizeGuard: sanitizeGuard, resolveTurn: resolveTurn, viewFor: viewFor,
+    thiefOfPid: thiefOfPid, pionsOfPid: pionsOfPid, thiefSpeed: thiefSpeed, isLocked: isLocked, canAbility: canAbility
+  };
+})();
+if (typeof module !== 'undefined') module.exports = PDI;
+</script>
+<script>// Bot untuk Pencuri di Istana. Bot hanya memakai view (informasi terbatas) agar adil.
+var PDIBots = (function () {
+  'use strict';
+  var E = (typeof PDI !== 'undefined') ? PDI : PDI;
+  var ROOMS = E.ROOMS, ADJ = E.ADJ, DIST = E.DIST;
+
+  function within(from, steps) {
+    var res = [{ room: from, path: [] }], seen = {}; seen[from] = true; var frontier = [{ room: from, path: [] }];
+    for (var k = 0; k < steps; k++) {
+      var nf = [];
+      frontier.forEach(function (f) { ADJ[f.room].forEach(function (n) { if (!seen[n]) { seen[n] = true; var o = { room: n, path: f.path.concat([n]) }; res.push(o); nf.push(o); } }); });
+      frontier = nf;
+    }
+    return res;
+  }
+  function withinLocked(from, steps, view, canPassLock) {
+    var res = [{ room: from, path: [] }], seen = {}; seen[from] = true; var frontier = [{ room: from, path: [] }];
+    for (var k = 0; k < steps; k++) {
+      var nf = [];
+      frontier.forEach(function (f) {
+        ADJ[f.room].forEach(function (n) {
+          if (seen[n]) return;
+          if (!canPassLock && view.locks.some(function (l) { return E.edgeKey(l.a, l.b) === E.edgeKey(f.room, n); })) return;
+          seen[n] = true; var o = { room: n, path: f.path.concat([n]) }; res.push(o); nf.push(o);
+        });
+      });
+      frontier = nf;
+    }
+    return res;
+  }
+
+  // ---------- Bot pencuri ----------
+  function thiefPlan(view, thiefId, rng, teamTargets) {
+    rng = rng || Math.random;
+    var me = view.thieves[thiefId];
+    var pions = view.pions;
+    var role = me.role;
+    var carrying = me.carrying ? view.treasures.filter(function (x) { return x.id === me.carrying; })[0] : null;
+    var heavy = carrying && carrying.value >= 3;
+    function exitDist(r) { return Math.min.apply(null, E.EXITS.map(function (e) { return DIST[r][e]; })); }
+    // target harta
+    var best = null, bestScore = -1e9;
+    if (!carrying) {
+      view.treasures.forEach(function (tr) {
+        if (tr.state !== 'home' && tr.state !== 'floor') return;
+        if (teamTargets && teamTargets[tr.id] != null && teamTargets[tr.id] !== thiefId) return;
+        var d = DIST[me.room][tr.room];
+        var danger = 0; pions.forEach(function (p) { var dd = DIST[p.room][tr.room]; if (dd <= 3) danger += (4 - dd); });
+        var sc = tr.value * 6 - d * 2 - danger * 1.5 - exitDist(tr.room) * (tr.value >= 3 ? 1.5 : 0.8) + (tr.brankas && role !== 'kunci' ? -3 : 0);
+        if (role === 'bayangan' && tr.value >= 3) sc -= 100;
+        if (sc > bestScore) { bestScore = sc; best = tr; }
+      });
+      if (best && teamTargets) teamTargets[best.id] = thiefId;
+    }
+    var panduTarget = null;
+    if (role === 'pengintai' && me.cd === 0) {
+      view.thieves.forEach(function (t) { if (t.id !== thiefId && !t.caught && t.room != null && DIST[me.room][t.room] <= 2 && (t.carrying || true)) panduTarget = t.id; });
+    }
+    var cand = [];
+    var modes = ['normal', 'lari', 'senyap', 'sembunyi'];
+    modes.forEach(function (mode) {
+      var speed = E.thiefSpeed({ treasures: view.treasures.map(function (x) { return { id: x.id, value: x.value }; }) }, { carrying: me.carrying }, mode, false);
+      within(me.room, 0).length;
+      var opts = withinLocked(me.room, speed, view, role === 'kunci');
+      opts.forEach(function (o) { cand.push({ mode: mode, room: o.room, path: o.path }); });
+    });
+    var bestC = null, bestV = -1e9;
+    cand.forEach(function (c) {
+      var room = c.room, risk = 0;
+      pions.forEach(function (p) {
+        if (p.stun > 0) return;
+        var d = DIST[p.room][room];
+        var pr = 0;
+        if (d === 0) pr = 0.25; else if (d <= 2) pr = c.mode === 'sembunyi' ? 0.12 : 0.2; else if (d === 3) pr = c.mode === 'sembunyi' ? 0.0 : 0.05;
+        risk = 1 - (1 - risk) * (1 - pr);
+      });
+      // penjaga mendengar suara: menjauh dari bunyi terakhir; pintu keluar dijaga bila ada harta hilang
+      view.noise.forEach(function (n) {
+        if (n.room == null) return;
+        var dn = DIST[n.room][room];
+        var pn = n.level >= 2 ? (dn === 0 ? 0.4 : dn === 1 ? 0.25 : dn === 2 ? 0.1 : 0) : (dn === 0 ? 0.15 : 0);
+        risk = 1 - (1 - risk) * (1 - pn);
+      });
+      if (E.ROOMS[room].exit && !carrying) risk = 1 - (1 - risk) * 0.88;
+      var act = false, val = 0;
+      var trHere = view.treasures.filter(function (x) { return (x.state === 'home' || x.state === 'floor') && x.room === room; })[0];
+      if (!carrying && trHere && (!(role === 'bayangan' && trHere.value >= 3))) {
+        if (best && best.id === trHere.id) { act = true; val += 20 + trHere.value * 5; }
+        else if (trHere.value >= 1) { act = true; val += 8 + trHere.value * 3; }
+      }
+      if (carrying) {
+        val += -exitDist(room) * 3.2;
+        if (E.ROOMS[room].exit) val += 60 + carrying.value * 8;
+      } else if (best) {
+        val += -DIST[room][best.room] * 3.0;
+      }
+      var loud = 0;
+      if (c.mode === 'lari') loud += 0.8;
+      if (act && c.mode !== 'senyap') loud += 1.0;
+      if (act && c.mode === 'senyap') loud += 0.3;
+      var guardNear = pions.some(function (p) { return DIST[p.room][room] <= 4; });
+      var v = val - risk * 70 - (guardNear ? loud * 3 : loud * 0.5);
+      if (c.mode === 'sembunyi') v -= 2;
+      if (c.mode === 'senyap') v -= 0.5;
+      v += rng() * 0.3;
+      if (v > bestV) { bestV = v; bestC = { mode: c.mode, room: room, path: c.path, act: act, risk: risk }; }
+    });
+    var plan = { path: bestC.path, mode: bestC.mode, act: bestC.act, ability: null };
+    // kemampuan
+    if (me.cd === 0) {
+      if (role === 'penyamar' && pions.some(function (p) { return DIST[p.room][bestC.room] <= 3; })) plan.ability = { target: null };
+      else if (role === 'jebakan' && pions.some(function (p) { var d = DIST[p.room][bestC.room]; return d >= 1 && d <= 3; })) plan.ability = { target: null };
+      else if (role === 'pengintai' && panduTarget != null) plan.ability = { target: panduTarget };
+    }
+    return plan;
+  }
+
+  // ---------- Bot penjaga (keyakinan posisi) ----------
+  function GuardBot(pid) { this.pid = pid; this.prob = null; this.lastTurn = 0; this.thievesLeft = null; }
+  GuardBot.prototype.update = function (view) {
+    var N = ROOMS.length, i;
+    if (!this.prob) {
+      this.prob = []; for (i = 0; i < N; i++) this.prob.push(E.EXITS.indexOf(i) >= 0 ? 1 / E.EXITS.length : 0);
+      this.cleared = {};
+    }
+    if (view.turn === this.lastTurn) return;
+    if (view.turn > 1) {
+      // difusi: pencuri bergerak sampai 3 langkah
+      var np = []; for (i = 0; i < N; i++) np.push(0);
+      for (i = 0; i < N; i++) {
+        if (this.prob[i] <= 0) continue;
+        var reach = within(i, 3);
+        var share = this.prob[i] / reach.length;
+        reach.forEach(function (r) { np[r.room] += share; });
+      }
+      this.prob = np;
+      // ruangan yang dijaga/digeledah pada giliran lalu kosong
+      var self = this;
+      view.events.forEach(function (e) { if (e.t === 'search') self.prob[e.room] *= 0.05; });
+      view.pions.forEach(function (p) { self.prob[p.room] *= 0.05; });
+      view.noise.forEach(function (n) {
+        if (n.room != null) { for (var k = 0; k < N; k++) self.prob[k] *= 0.5; self.prob[n.room] += 0.6; }
+        else { ROOMS.forEach(function (r) { if (r.zone === n.zone) self.prob[r.i] *= 2; }); }
+      });
+      view.dog.forEach(function (d) { if (d.age === 0) self.prob[d.room] += 1.2; else if (d.age === 1) self.prob[d.room] += 0.5; else self.prob[d.room] *= 0.1; });
+      view.treasures.forEach(function (t) { if (t.state === 'missing' && !self['m_' + t.id]) { self['m_' + t.id] = true; ROOMS.forEach(function (r) { var d = DIST[r.i][ (E.TREASURES.filter(function (x) { return x.id === t.id; })[0]).room ]; if (d <= 2) self.prob[r.i] += 0.15; }); } });
+      view.events.forEach(function (e) { if (e.t === 'catch') { var x = e.room; self.prob[x] *= 0.2; } });
+    }
+    var sum = this.prob.reduce(function (a, b) { return a + b; }, 0) || 1;
+    for (i = 0; i < N; i++) this.prob[i] /= sum;
+    this.lastTurn = view.turn;
+  };
+  GuardBot.prototype.plan = function (view, rng) {
+    rng = rng || Math.random;
+    this.update(view);
+    var prob = this.prob.slice();
+    var mine = view.pions.filter(function (p) { return p.pid === view.you; });
+    var targetsOpen = mine.length;
+    // prior: bila ada harta hilang, naikkan bobot pintu keluar
+    var missing = view.treasures.some(function (t) { return t.state === 'missing'; });
+    var shaped = prob.map(function (p, i) { return p + (missing && E.ROOMS[i].exit ? 0.08 : 0) + (E.TREASURES.some(function (t) { return t.room === i; }) && !missing ? 0.012 : 0); });
+    var plan = { pions: {}, gadgets: [] };
+    var taken = {}, searchUsed = false;
+    mine.forEach(function (p) {
+      var best = null, bv = -1;
+      if (p.stun > 0) { plan.pions[p.id] = { path: [], search: null }; return; }
+      var opts = within(p.room, 2);
+      opts.forEach(function (o) {
+        var v = (taken[o.room] ? 0 : shaped[o.room]) * 1.0;
+        o.path.slice(0, -1).forEach(function (r) { v += (taken[r] ? 0 : shaped[r]) * 0.7; });
+        var bs = null, bsv = 0;
+        if (!searchUsed) ADJ[o.room].forEach(function (n) { var sv = (taken['s' + n] ? 0 : shaped[n]) * 0.9; if (sv > bsv) { bsv = sv; bs = n; } });
+        v += bsv; v += rng() * 0.004;
+        if (v > bv) { bv = v; best = { path: o.path, search: bs, end: o.room }; }
+      });
+      taken[best.end] = true; if (best.search != null) { taken['s' + best.search] = true; searchUsed = true; }
+      best.path.forEach(function (r) { taken[r] = true; });
+      plan.pions[p.id] = { path: best.path, search: best.search };
+    });
+    if (view.gadgets) {
+      if (view.gadgets.anjing > 0) {
+        var topR = -1, topV = 0.0;
+        for (var r = 0; r < prob.length; r++) { if (!taken[r] && prob[r] > topV) { topV = prob[r]; topR = r; } }
+        if (topR >= 0 && topV > 0.12) plan.gadgets.push({ type: 'anjing', room: topR });
+      }
+      if (view.gadgets.kunci > 0 && missing && view.turn >= 3) {
+        var tr = view.treasures.filter(function (t) { return t.state === 'missing'; })[0];
+        if (tr) {
+          var bestEdge = null, be = 0;
+          E.EXITS.forEach(function (ex) { ADJ[ex].forEach(function (n) { var sc = prob[n]; if (sc > be) { be = sc; bestEdge = { a: n, b: ex }; } }); });
+          if (bestEdge && be > 0.04) plan.gadgets.push({ type: 'kunci', a: bestEdge.a, b: bestEdge.b });
+        }
+      }
+    }
+    return plan;
+  };
+
+  return { thiefPlan: thiefPlan, GuardBot: GuardBot, within: within };
+})();
+if (typeof module !== 'undefined') module.exports = PDIBots;
+</script>
+<script type="module">import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+// ===== Ikon SVG (gaya garis, warna mengikuti teks) =====
+const ICONS = {
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  pause: '<path d="M8 5v14M16 5v14" stroke-width="2.6"/>',
+  play: '<path d="M8 5l11 7-11 7z" fill="currentColor"/>',
+  sound: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/>',
+  mute: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9.5l4 5M21 9.5l-4 5"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.6a2.5 2.5 0 114.2 1.8c-.9.8-1.8 1.3-1.8 2.6M12 17.4h.01"/>',
+  log: '<path d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>',
+  sparkle: '<path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/>',
+  exit: '<path d="M10 4H5a1 1 0 00-1 1v14a1 1 0 001 1h5M15 8l4 4-4 4M19 12H9"/>',
+  walk: '<circle cx="13" cy="4.5" r="1.8"/><path d="M11 9l-2.5 4.5M11 9l3.5 1.5 2 3.5M12.5 11l-1.5 4.5-3 4.5M12 15l3.5 5"/>',
+  run: '<path d="M5 6l6 6-6 6M12 6l6 6-6 6"/>',
+  sneak: '<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>',
+  hide: '<path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M6.4 6.6C4.3 8 3 10 3 12c2 4 5.5 6 9 6 1.4 0 2.7-.3 3.9-.9M9.9 5.2A9 9 0 0112 5c3.5 0 7 2 9 7-.6 1.4-1.4 2.6-2.4 3.6"/>',
+  gem: '<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4L7.5 9 12 20M15 4l1.5 5L12 20"/>',
+  mask: '<path d="M4 6c4-2 12-2 16 0 0 8-3 13-8 13S4 14 4 6z"/><path d="M8.5 10.5h.01M15.5 10.5h.01M9 15c2 1.5 4 1.5 6 0"/>',
+  trap: '<circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>',
+  key: '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M17.5 12v3.5M20.5 12v2.5"/>',
+  binoc: '<circle cx="7" cy="16" r="3.5"/><circle cx="17" cy="16" r="3.5"/><path d="M7 12.5V6h3v6M17 12.5V6h-3v6M10 9h4"/>',
+  ear: '<path d="M7 10a5 5 0 1110 0c0 3.2-3 3.6-3 6.6a2.6 2.6 0 01-5.2 0"/><path d="M10 10a2 2 0 014 0"/>',
+  paw: '<path d="M12 13.5c-3 0-5 2-5 4s2 2.5 5 2.5 5-.5 5-2.5-2-4-5-4z"/><circle cx="6.5" cy="10.5" r="1.6"/><circle cx="10" cy="7" r="1.6"/><circle cx="14" cy="7" r="1.6"/><circle cx="17.5" cy="10.5" r="1.6"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+  torch: '<path d="M9 3h6v4.5l-1 3.5h-4L9 7.5z"/><path d="M10.5 11h3v10h-3z"/><path d="M4 6l2 1M20 6l-2 1M3.5 11l2.5 0M20.5 11H18"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  hood: '<path d="M12 3c3 0 5 2 5 5 0 2-1 3-1 5l3 7H5l3-7c0-2-1-3-1-5 0-3 2-5 5-5z"/><path d="M10 9.5h.01M14 9.5h.01"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',
+  bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c1 1 1 2 1 3.5h6c0-1.5 0-2.5 1-3.5A6 6 0 0012 3z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  door: '<path d="M6 21V4a1 1 0 011-1h10a1 1 0 011 1v17M3 21h18M14.5 12h.01"/>',
+  mask2: '<path d="M3 11c3-3 15-3 18 0v2c-3 3-15 3-18 0z"/><path d="M8 12h.01M16 12h.01"/>',
+  chev: '<path d="M6 9l6 6 6-6"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  home: '<path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-5v-6h-4v6H5a1 1 0 01-1-1z"/>',
+  users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M16 5.2a3 3 0 010 5.6M18 14.3c2 .7 3 2.6 3 5.7"/>'
+};
+function ico(name, size, cls) {
+  return '<svg class="ico ' + (cls || '') + '" viewBox="0 0 24 24" width="' + (size || 18) + '" height="' + (size || 18) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+}
+
+// ===== Suara sintetis (tanpa berkas) =====
+const Snd = {
+  ctx: null, master: null, muted: false, amb: null,
+  init() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    try {
+      const C = window.AudioContext || window.webkitAudioContext; this.ctx = new C();
+      this.master = this.ctx.createGain(); this.master.gain.value = this.muted ? 0 : 0.7; this.master.connect(this.ctx.destination);
+      this.startAmbient();
+    } catch (e) { this.ctx = null; }
+  },
+  setMuted(m) { this.muted = m; if (this.master) this.master.gain.value = m ? 0 : 0.7; },
+  noiseBuf() { if (this._nb) return this._nb; const c = this.ctx, b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this._nb = b; return b; },
+  startAmbient() {
+    const c = this.ctx; const g = c.createGain(); g.gain.value = 0.18; g.connect(this.master);
+    [55, 82.41, 110.3].forEach((f, i) => { const o = c.createOscillator(); o.type = i === 2 ? 'sine' : 'triangle'; o.frequency.value = f; const og = c.createGain(); og.gain.value = i === 2 ? 0.05 : 0.12; o.connect(og); og.connect(g); o.start(); const lfo = c.createOscillator(); lfo.frequency.value = 0.07 + i * 0.05; const lg = c.createGain(); lg.gain.value = og.gain.value * 0.6; lfo.connect(lg); lg.connect(og.gain); lfo.start(); });
+    const n = c.createBufferSource(); n.buffer = this.noiseBuf(); n.loop = true; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 500; bp.Q.value = 0.6; const ng = c.createGain(); ng.gain.value = 0.035; n.connect(bp); bp.connect(ng); ng.connect(this.master); n.start();
+    const lf = c.createOscillator(); lf.frequency.value = 0.12; const lg = c.createGain(); lg.gain.value = 250; lf.connect(lg); lg.connect(bp.frequency); lf.start();
+    this.tension = c.createGain(); this.tension.gain.value = 0; const to = c.createOscillator(); to.type = 'sawtooth'; to.frequency.value = 73.4; const tf = c.createBiquadFilter(); tf.type = 'lowpass'; tf.frequency.value = 300; to.connect(tf); tf.connect(this.tension); this.tension.connect(this.master); to.start();
+  },
+  setTension(k) { if (this.tension) this.tension.gain.linearRampToValueAtTime(0.02 + 0.08 * k, this.ctx.currentTime + 1.5); },
+  tone(f, dur, type, vol, slideTo, delay) {
+    if (!this.ctx) return; const c = this.ctx, t = c.currentTime + (delay || 0); const o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.05);
+  },
+  burst(dur, f, q, vol, delay) {
+    if (!this.ctx) return; const c = this.ctx, t = c.currentTime + (delay || 0); const s = c.createBufferSource(); s.buffer = this.noiseBuf(); const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q || 1;
+    const g = c.createGain(); g.gain.setValueAtTime(vol || 0.2, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(bp); bp.connect(g); g.connect(this.master); s.start(t); s.stop(t + dur + 0.05);
+  },
+  play(name) {
+    if (!this.ctx || this.muted) return;
+    switch (name) {
+      case 'click': this.tone(660, 0.07, 'triangle', 0.12); break;
+      case 'ok': this.tone(523, 0.1, 'triangle', 0.15); this.tone(784, 0.14, 'triangle', 0.15, null, 0.08); break;
+      case 'step': for (let i = 0; i < 3; i++) this.burst(0.07, 220, 2, 0.12, i * 0.16); break;
+      case 'noise': this.tone(90, 0.35, 'sine', 0.3, 45); this.burst(0.2, 700, 1, 0.1); break;
+      case 'take': this.tone(440, 0.12, 'triangle', 0.2); this.tone(660, 0.12, 'triangle', 0.2, null, 0.1); this.tone(990, 0.2, 'triangle', 0.18, null, 0.2); break;
+      case 'secure': [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.35, 'triangle', 0.2, null, i * 0.09)); break;
+      case 'catch': this.tone(300, 0.5, 'sawtooth', 0.22, 60); this.burst(0.35, 400, 0.8, 0.25); this.tone(80, 0.6, 'sine', 0.35, 40); break;
+      case 'search': this.burst(0.35, 1800, 1.5, 0.12); break;
+      case 'trap': this.burst(0.3, 300, 0.7, 0.3); this.tone(180, 0.3, 'square', 0.15, 70); break;
+      case 'dog': this.tone(420, 0.1, 'sawtooth', 0.2, 300); this.tone(380, 0.12, 'sawtooth', 0.2, 260, 0.16); break;
+      case 'lock': this.tone(1200, 0.05, 'square', 0.12); this.tone(800, 0.08, 'square', 0.12, null, 0.07); break;
+      case 'ability': [880, 1175, 1480].forEach((f, i) => this.tone(f, 0.18, 'sine', 0.12, null, i * 0.06)); break;
+      case 'alarm': for (let i = 0; i < 3; i++) { this.tone(740, 0.18, 'square', 0.12, null, i * 0.3); this.tone(560, 0.18, 'square', 0.12, null, i * 0.3 + 0.15); } break;
+      case 'win': [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.5, 'triangle', 0.2, null, i * 0.13)); break;
+      case 'lose': [392, 330, 262, 196].forEach((f, i) => this.tone(f, 0.6, 'sawtooth', 0.14, null, i * 0.2)); break;
+    }
+  }
+};
+
+// ===== Tampilan 3D istana (Three.js) =====
+const S = 3; // ukuran satu ruangan
+const ROOMS = PDI.ROOMS, ADJ = PDI.ADJ;
+function roomPos(i) { return new THREE.Vector3((i % 5) * S, 0, Math.floor(i / 5) * S); }
+const THIEF_COLORS = [0x4fc3f7, 0xffb74d, 0x81c784, 0xba68c8, 0xf06292];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const easeInOut = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+function canvasTex(w, h, draw, rep) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(rep[0], rep[1]);
+  t.anisotropy = 4; return t;
+}
+function rnd(seed) { let a = seed; return () => { a = (a * 16807) % 2147483647; return (a - 1) / 2147483646; }; }
+function makeTextures() {
+  const T = {};
+  T.wood = canvasTex(256, 256, (g, w, h) => {
+    const r = rnd(7); g.fillStyle = '#6b4a2e'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 8; i++) { g.fillStyle = `hsl(28,${35 + r() * 12}%,${24 + r() * 10}%)`; g.fillRect(0, i * 32, w, 31); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, i * 32 + 30, w, 2);
+      for (let k = 0; k < 30; k++) { g.strokeStyle = `rgba(0,0,0,${0.05 + r() * 0.1})`; g.beginPath(); const y = i * 32 + r() * 30; g.moveTo(r() * w, y); g.lineTo(r() * w, y + (r() - .5) * 2); g.stroke(); } }
+  }, [1, 1]);
+  T.stone = canvasTex(256, 256, (g, w, h) => {
+    const r = rnd(11); g.fillStyle = '#4b4a52'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const l = 30 + r() * 10; g.fillStyle = `hsl(240,6%,${l}%)`; g.fillRect(x * 64 + 2, y * 64 + 2, 60, 60); }
+    for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(0,0,0,${r() * 0.12})`; g.fillRect(r() * w, r() * h, 2, 2); }
+  }, [1, 1]);
+  T.cobble = canvasTex(256, 256, (g, w, h) => {
+    const r = rnd(5); g.fillStyle = '#3d3b38'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) { const x = r() * w, y = r() * h, rad = 10 + r() * 10; g.fillStyle = `hsl(35,${6 + r() * 6}%,${28 + r() * 16}%)`; g.beginPath(); g.ellipse(x, y, rad, rad * 0.8, r() * 3, 0, 6.3); g.fill(); g.strokeStyle = 'rgba(0,0,0,.4)'; g.stroke(); }
+  }, [1, 1]);
+  T.grass = canvasTex(256, 256, (g, w, h) => {
+    const r = rnd(3); g.fillStyle = '#2f4a2a'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1400; i++) { g.fillStyle = `hsl(${95 + r() * 30},${35 + r() * 25}%,${16 + r() * 18}%)`; g.fillRect(r() * w, r() * h, 2, 5); }
+  }, [1, 1]);
+  T.tile = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#7c5a44'; g.fillRect(0, 0, w, h);
+    const r = rnd(9); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = `hsl(18,${38 + r() * 8}%,${34 + r() * 8}%)`; g.fillRect(x * 64 + 2, y * 64 + 2, 60, 60); }
+  }, [1, 1]);
+  T.marble = canvasTex(256, 256, (g, w, h) => {
+    const r = rnd(21); g.fillStyle = '#b8b2a6'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { g.fillStyle = (x + y) % 2 ? '#a69f92' : '#c4beb2'; g.fillRect(x * 128, y * 128, 128, 128); }
+    for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(80,70,60,${r() * 0.15})`; g.beginPath(); g.moveTo(r() * w, r() * h); g.bezierCurveTo(r() * w, r() * h, r() * w, r() * h, r() * w, r() * h); g.stroke(); }
+  }, [1, 1]);
+  T.carpet = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#6e1f26'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#d9b45a'; g.lineWidth = 6; g.strokeRect(14, 14, w - 28, h - 28); g.lineWidth = 2; g.strokeRect(30, 30, w - 60, h - 60);
+    g.fillStyle = '#d9b45a'; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(w / 2, 50 + i * 30); g.lineTo(w / 2 + 14, 65 + i * 30); g.lineTo(w / 2, 80 + i * 30); g.lineTo(w / 2 - 14, 65 + i * 30); g.closePath(); g.globalAlpha = .55; g.fill(); g.globalAlpha = 1; }
+  }, [1, 1]);
+  T.dirt = canvasTex(256, 256, (g, w, h) => {
+    const r = rnd(13); g.fillStyle = '#5a4630'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 700; i++) { g.fillStyle = `hsl(32,${25 + r() * 15}%,${22 + r() * 16}%)`; g.fillRect(r() * w, r() * h, 3, 3); }
+  }, [1, 1]);
+  T.wall = canvasTex(256, 256, (g, w, h) => {
+    const r = rnd(17); g.fillStyle = '#8b7a66'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 4; x++) { const off = y % 2 ? 32 : 0; g.fillStyle = `hsl(32,${12 + r() * 8}%,${34 + r() * 12}%)`; g.fillRect(x * 64 + off - 32, y * 32 + 1, 62, 30); }
+  }, [1, 1]);
+  return T;
+}
+const ROOM_FLOOR = ['wood', 'carpet', 'stone', 'stone', 'grass', 'wood', 'wood', 'marble', 'wood', 'grass', 'tile', 'wood', 'wood', 'wood', 'wood', 'dirt', 'cobble', 'cobble', 'cobble', 'grass', 'stone', 'cobble', 'stone', 'cobble', 'stone'];
+
+function mat(color, opts) { return new THREE.MeshStandardMaterial(Object.assign({ color: color, roughness: 0.85, metalness: 0.05 }, opts || {})); }
+function box(w, h, d, m, x, y, z, parent, shadow) { const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); me.position.set(x, y, z); me.castShadow = shadow !== false; me.receiveShadow = true; parent.add(me); return me; }
+function cyl(rt, rb, h, m, x, y, z, parent, seg) { const me = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 14), m); me.position.set(x, y, z); me.castShadow = true; me.receiveShadow = true; parent.add(me); return me; }
+function sph(r, m, x, y, z, parent) { const me = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), m); me.position.set(x, y, z); me.castShadow = true; parent.add(me); return me; }
+function cone(r, h, m, x, y, z, parent, seg) { const me = new THREE.Mesh(new THREE.ConeGeometry(r, h, seg || 12), m); me.position.set(x, y, z); me.castShadow = true; parent.add(me); return me; }
+function glowMat(color, intensity) { return new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: intensity || 2, roughness: 0.4 }); }
+
+function textSprite(text, color, size) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+  g.font = 'bold 64px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(text, 128, 64); g.fillStyle = color || '#fff'; g.fillText(text, 128, 64);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false }));
+  sp.scale.set((size || 1.6) * 2, (size || 1.6), 1); sp.renderOrder = 20; return sp;
+}
+
+class Scene3D {
+  constructor(parent, opts) {
+    opts = opts || {};
+    this.parent = parent; this.quality = opts.quality || 'high';
+    this.onPick = opts.onPick || function () { }; this.sfx = opts.sfx || function () { };
+    this.tweens = []; this.lights = []; this.time = 0; this.pawns = { thief: {}, guard: {} };
+    this.treasureMeshes = {}; this.trapMeshes = []; this.lockMeshes = []; this.fx = [];
+    this.overlays = []; this.fogPlanes = []; this.pathMarkers = []; this.view = null;
+    this.T = makeTextures();
+    this.initRenderer(); this.buildSky(); this.buildPalace(); this.initOverlays(); this.bindPick();
+    window.addEventListener('resize', () => this.resize());
+    this.resize(); this.loop = this.loop.bind(this); this.clock = new THREE.Clock(); requestAnimationFrame(this.loop);
+  }
+  initRenderer() {
+    const hi = this.quality === 'high';
+    this.renderer = new THREE.WebGLRenderer({ antialias: hi, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, hi ? 2 : 1.25));
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.5;
+    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = hi ? THREE.PCFSoftShadowMap : THREE.BasicShadowMap;
+    this.parent.appendChild(this.renderer.domElement);
+    this.scene = new THREE.Scene(); this.scene.background = new THREE.Color(0x0e1630);
+    this.scene.fog = new THREE.FogExp2(0x141c36, 0.007);
+    this.camera = new THREE.PerspectiveCamera(38, 1, 0.5, 120);
+    this.camera.position.set(6, 20, 21.5);
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.target.set(6, 0, 6.5); this.controls.enableDamping = true; this.controls.dampingFactor = 0.08;
+    this.controls.minDistance = 7; this.controls.maxDistance = 50; this.controls.minPolarAngle = 0.25; this.controls.maxPolarAngle = 1.3;
+    this.controls.screenSpacePanning = false; this.controls.zoomSpeed = 0.8;
+    this.camGoal = null;
+    if (hi) {
+      try {
+        this.composer = new EffectComposer(this.renderer);
+        this.composer.addPass(new RenderPass(this.scene, this.camera));
+        this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.7, 0.82);
+        this.composer.addPass(this.bloom); this.composer.addPass(new OutputPass());
+      } catch (e) { this.composer = null; }
+    }
+    // cahaya
+    this.scene.add(new THREE.HemisphereLight(0x8aa0dc, 0x3a2e24, 1.5)); this.scene.add(new THREE.AmbientLight(0xb8b0d0, 0.35));
+    const moon = new THREE.DirectionalLight(0xbfd0ff, 1.9); moon.position.set(-8, 22, 10); moon.castShadow = true;
+    moon.shadow.mapSize.set(hi ? 2048 : 1024, hi ? 2048 : 1024);
+    const sc = moon.shadow.camera; sc.left = -14; sc.right = 14; sc.top = 14; sc.bottom = -14; sc.near = 1; sc.far = 60; moon.shadow.bias = -0.0004;
+    moon.target.position.set(6, 0, 6); this.scene.add(moon); this.scene.add(moon.target); this.moon = moon;
+  }
+  buildSky() {
+    const geo = new THREE.SphereGeometry(80, 24, 16);
+    const tex = canvasTex(8, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#05070f'); gr.addColorStop(0.55, '#0e1530'); gr.addColorStop(1, '#2a1d3a'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+    const sky = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false }));
+    this.scene.add(sky);
+    const pts = []; const r = rnd(99);
+    for (let i = 0; i < 260; i++) { const a = r() * 6.28, e = 0.25 + r() * 1.1, d = 70; pts.push(Math.cos(a) * Math.cos(e) * d, Math.sin(e) * d, Math.sin(a) * Math.cos(e) * d); }
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    this.scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.7, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.8 })));
+    const moonM = new THREE.Mesh(new THREE.SphereGeometry(3.2, 24, 16), new THREE.MeshBasicMaterial({ color: 0xe8efff, fog: false }));
+    moonM.position.set(-36, 40, -40); this.scene.add(moonM);
+    // debu melayang
+    const dp = []; for (let i = 0; i < 120; i++) dp.push(r() * 15 - 1.5, 0.4 + r() * 2.2, r() * 15 - 1.5);
+    const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.Float32BufferAttribute(dp, 3));
+    this.dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xffe2a8, size: 0.05, transparent: true, opacity: 0.5, depthWrite: false }));
+    this.scene.add(this.dust);
+  }
+  addLight(x, y, z, color, intensity, dist) {
+    if (this.quality !== 'high' && this.lights.length >= 6) return null;
+    const l = new THREE.PointLight(color, intensity, dist || 7, 2); l.position.set(x, y, z); this.scene.add(l);
+    this.lights.push({ l: l, base: intensity, ph: Math.random() * 10 }); return l;
+  }
+  torch(x, z, parent, withLight) {
+    const g = new THREE.Group(); g.position.set(x, 0, z);
+    cyl(0.05, 0.07, 1.0, mat(0x3b2a1c), 0, 0.5, 0, g, 8);
+    cyl(0.12, 0.07, 0.14, mat(0x2a1d14), 0, 1.05, 0, g, 8);
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.32, 8), glowMat(0xff9a2e, 3)); flame.position.y = 1.25; g.add(flame); g.userData.flame = flame;
+    (this.flames = this.flames || []).push(flame);
+    parent.add(g);
+    if (withLight) this.addLight(x, 1.4, z, 0xff9a4d, 9, 7.5);
+    return g;
+  }
+  buildPalace() {
+    const T = this.T, P = new THREE.Group(); this.palace = P; this.scene.add(P);
+    this.roomMeshes = [];
+    // alas luar
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), mat(0x141a12, { map: T.grass })); T.grass.repeat.set(24, 24);
+    ground.rotation.x = -Math.PI / 2; ground.position.set(6, -0.32, 6); ground.receiveShadow = true; P.add(ground);
+    const base = box(S * 5 + 1.2, 0.5, S * 5 + 1.2, mat(0x3a2f26, { map: T.stone }), 6, -0.25, 6, P, false);
+    const floorMats = {};
+    ROOMS.forEach((r) => {
+      const kind = ROOM_FLOOR[r.i];
+      if (!floorMats[kind]) { const t = T[kind].clone(); t.needsUpdate = true; t.repeat.set(kind === 'carpet' ? 1 : 1.5, kind === 'carpet' ? 1 : 1.5); floorMats[kind] = mat(0xffffff, { map: t, roughness: kind === 'marble' ? 0.35 : 0.9 }); }
+      const p = roomPos(r.i);
+      const f = new THREE.Mesh(new THREE.BoxGeometry(S + 0.01, 0.12, S + 0.01), floorMats[kind]); f.position.set(p.x, 0.0, p.z); f.receiveShadow = true; P.add(f);
+      f.userData.room = r.i; this.roomMeshes.push(f);
+    });
+    // dinding & pintu
+    const wallM = mat(0xf0e0c8, { map: T.wall, roughness: 0.95 }); const trim = mat(0x3d2a1a, { roughness: 0.7 });
+    const H = 1.3, TH = 0.14;
+    const wallAt = (x, z, w, d, h) => { box(w, h || H, d, wallM, x, (h || H) / 2, z, P); box(w + 0.02, 0.08, d + 0.02, trim, x, (h || H) + 0.02, z, P, false); };
+    const doorGap = 1.3;
+    const segment = (cx, cz, horizontal, open, height) => {
+      // horizontal: dinding memanjang di sumbu X (antar baris)
+      if (!open) { wallAt(cx, cz, horizontal ? S : TH, horizontal ? TH : S, height); return; }
+      const side = (S - doorGap) / 2;
+      if (horizontal) { wallAt(cx - (doorGap / 2 + side / 2), cz, side, TH, height); wallAt(cx + (doorGap / 2 + side / 2), cz, side, TH, height); box(doorGap + 0.1, 0.16, TH + 0.06, trim, cx, height - 0.1, cz, P); }
+      else { wallAt(cx, cz - (doorGap / 2 + side / 2), TH, side, height); wallAt(cx, cz + (doorGap / 2 + side / 2), TH, side, height); box(TH + 0.06, 0.16, doorGap + 0.1, trim, cx, height - 0.1, cz, P); }
+    };
+    this.doorSegs = {};
+    const ek = (a, b) => a < b ? a + '-' + b : b + '-' + a;
+    const OPEN = ['16-17', '17-18', '21-22', '22-23', '17-22', '12-17', '14-19', '18-19', '19-24', '4-9', '20-21', '23-24'];
+    const RAIL = ['11-12', '12-13', '13-14'], LOW = ['16-21', '18-23'];
+    const railM = mat(0x5a3a22, { roughness: 0.7 });
+    const style = (a, b) => { if (ADJ[a].indexOf(b) < 0) return 'wall'; const k = ek(a, b); return OPEN.indexOf(k) >= 0 ? 'open' : RAIL.indexOf(k) >= 0 ? 'rail' : LOW.indexOf(k) >= 0 ? 'low' : 'door'; };
+    const edge = (cx, cz, horizontal, st, height) => {
+      if (st === 'open') return;
+      if (st === 'wall') { wallAt(cx, cz, horizontal ? S : TH, horizontal ? TH : S, height); return; }
+      if (st === 'rail' || st === 'low') {
+        const h = st === 'rail' ? 0.5 : 0.62, gap = 1.5, side = (S - gap) / 2;
+        const rm = st === 'rail' ? railM : wallM;
+        const put = (o, len) => { const x = horizontal ? cx + o : cx, z = horizontal ? cz : cz + o; if (st === 'rail') { box(horizontal ? len : 0.07, 0.07, horizontal ? 0.07 : len, rm, x, h, z, P, false); box(horizontal ? len : 0.05, 0.05, horizontal ? 0.05 : len, rm, x, h * 0.55, z, P, false); } else box(horizontal ? len : 0.22, h, horizontal ? 0.22 : len, rm, x, h / 2, z, P); };
+        put(-(gap / 2 + side / 2), side); put(gap / 2 + side / 2, side);
+        [-S / 2, -gap / 2, gap / 2, S / 2].forEach((o) => { const x = horizontal ? cx + o : cx, z = horizontal ? cz : cz + o; box(0.14, h + 0.12, 0.14, st === 'rail' ? mat(0x8a1f1f) : trim, x, (h + 0.12) / 2, z, P); });
+        return;
+      }
+      segment(cx, cz, horizontal, true, height);
+    };
+    ROOMS.forEach((r) => {
+      const p = roomPos(r.i);
+      if (r.x < 4) edge(p.x + S / 2, p.z, false, style(r.i, r.i + 1), H);
+      if (r.y < 4) edge(p.x, p.z + S / 2, true, style(r.i, r.i + 5), H * 0.82);
+    });
+    // keliling
+    for (let x = 0; x < 5; x++) { wallAt(x * S, -S / 2, S, TH, H + 0.25); }
+    for (let y = 0; y < 5; y++) { wallAt(-S / 2, y * S, TH, S, H + 0.25); wallAt(4 * S + S / 2, y * S, TH, S, H + 0.25); }
+    for (let x = 0; x < 5; x++) { if (x === 2) continue; wallAt(x * S, 4 * S + S / 2, S, TH, 0.7); }
+    // gerbang besar
+    const gate = new THREE.Group(); gate.position.set(2 * S, 0, 4 * S + S / 2); P.add(gate);
+    const gm = mat(0x6b1f1f, { roughness: 0.6 });
+    box(0.45, 2.6, 0.45, gm, -1.15, 1.3, 0, gate); box(0.45, 2.6, 0.45, gm, 1.15, 1.3, 0, gate);
+    box(3.3, 0.35, 0.6, gm, 0, 2.7, 0, gate); box(3.8, 0.12, 0.8, mat(0x2b1a10), 0, 2.95, 0, gate); cone(0.35, 0.5, gm, -1.15, 2.95, 0, gate, 4); cone(0.35, 0.5, gm, 1.15, 2.95, 0, gate, 4);
+    this.torch(-1.6, 4 * S + S / 2 + 0.6, P, true); this.torch(1.6, 4 * S + S / 2 + 0.6, P, true);
+    this.addProps(); this.buildRoofs(); this.buildLabels();
+    // lantai dan pagar jalan ke luar
+    const path = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 12), mat(0xffffff, { map: T.cobble })); path.rotation.x = -Math.PI / 2; path.position.set(2 * S, -0.3, 4 * S + 7); path.receiveShadow = true; P.add(path);
+    // label pintu keluar
+    [20, 22, 24].forEach((e) => {
+      const p = roomPos(e); const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.15, 40), new THREE.MeshBasicMaterial({ color: 0x6cf0b0, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
+      ring.rotation.x = -Math.PI / 2; ring.position.set(p.x, 0.09, p.z); P.add(ring); (this.exitRings = this.exitRings || []).push(ring);
+    });
+  }
+  addProps() {
+    const P = this.palace, T = this.T;
+    const wood = mat(0x4a2f1c), dark = mat(0x2a1c14), gold = mat(0xe3b341, { metalness: 0.9, roughness: 0.25 }), red = mat(0x8a2330), green = mat(0x2f5a2c), stone = mat(0x6d6a70), cloth = mat(0xb08a5a);
+    const at = (i, dx, dz) => { const p = roomPos(i); return [p.x + dx, p.z + dz]; };
+    const shelf = (i, dx, dz, rot) => { const g = new THREE.Group(); const [x, z] = at(i, dx, dz); g.position.set(x, 0, z); g.rotation.y = rot || 0; box(1.8, 1.6, 0.4, wood, 0, 0.8, 0, g);
+      const bc = [0x8a2330, 0x2b5d8a, 0x3f7a3f, 0xb08a2b, 0x5c3a7a]; for (let r = 0; r < 4; r++) for (let k = 0; k < 7; k++) box(0.16, 0.28, 0.3, mat(bc[(r * 3 + k) % bc.length]), -0.7 + k * 0.23, 0.3 + r * 0.38, 0.05, g, false); P.add(g); };
+    const pillar = (i, dx, dz, h) => { const [x, z] = at(i, dx, dz); cyl(0.17, 0.2, h || 1.3, mat(0x8a1f1f, { roughness: 0.6 }), x, (h || 1.3) / 2, z, P, 12); box(0.5, 0.1, 0.5, gold, x, (h || 1.3) + 0.03, z, P, false); };
+    const tree = (i, dx, dz, s) => { const [x, z] = at(i, dx, dz); s = s || 1; cyl(0.1 * s, 0.14 * s, 0.9 * s, mat(0x4b3420), x, 0.45 * s, z, P, 8); sph(0.55 * s, mat(0x2b5a2a), x, 1.15 * s, z, P).scale.y = 0.85; sph(0.38 * s, mat(0x3a6c33), x + 0.25 * s, 1.5 * s, z - 0.1 * s, P); };
+    const bush = (i, dx, dz, s) => { const [x, z] = at(i, dx, dz); const b = sph(0.3 * (s || 1), mat(0x335f2e), x, 0.22, z, P); b.scale.y = 0.7; };
+    const crate = (i, dx, dz, s) => { const [x, z] = at(i, dx, dz); box(0.5 * (s || 1), 0.5 * (s || 1), 0.5 * (s || 1), wood, x, 0.25 * (s || 1), z, P); };
+    const barrel = (i, dx, dz) => { const [x, z] = at(i, dx, dz); cyl(0.25, 0.25, 0.6, wood, x, 0.3, z, P, 12); box(0.52, 0.04, 0.52, dark, x, 0.4, z, P, false).scale.set(1, 1, 1); };
+    const table = (i, dx, dz, w, d) => { const [x, z] = at(i, dx, dz); box(w || 1, 0.1, d || 0.6, wood, x, 0.55, z, P); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach((q) => box(0.08, 0.5, 0.08, wood, x + q[0] * ((w || 1) / 2 - 0.08), 0.27, z + q[1] * ((d || 0.6) / 2 - 0.08), P, false)); };
+    const lantern = (i, dx, dz, light) => { const [x, z] = at(i, dx, dz); this.torch(x, z, P, light); };
+    // Perpustakaan, Arsip
+    shelf(0, 0, -1.2, 0); shelf(0, -1.2, 0.4, Math.PI / 2); table(0, 0.6, 0.6, 0.9, 0.6); lantern(0, 1.1, 1.0, true);
+    shelf(5, 0, -1.2, 0); crate(5, 0.8, 0.6); crate(5, 0.5, 0.7, 0.7);
+    // Kamar Raja
+    { const [x, z] = at(1, 0, -0.5); box(1.5, 0.35, 1.2, wood, x, 0.2, z, P); box(1.4, 0.2, 1.1, red, x, 0.42, z, P); box(1.5, 0.9, 0.12, wood, x, 0.6, z - 0.6, P); [[-0.7, -0.55], [0.7, -0.55], [-0.7, 0.55], [0.7, 0.55]].forEach((q) => cyl(0.05, 0.05, 1.2, gold, x + q[0], 0.6, z + q[1], P, 6)); }
+    { const [cx, cz] = at(1, -1.05, 0.9); box(0.7, 1.1, 0.4, wood, cx, 0.55, cz, P); } lantern(1, 1.1, 1.0, true);
+    // Ruang Pusaka
+    { const [x, z] = at(2, 0, 0); cyl(0.7, 0.8, 0.28, stone, x, 0.15, z, P, 10); box(0.9, 0.5, 0.9, mat(0x2d2d34, { metalness: 0.7, roughness: 0.4 }), x, 0.5, z, P); box(0.92, 0.03, 0.92, gold, x, 0.76, z, P, false); this.pedestals = this.pedestals || {}; this.pedestals[2] = new THREE.Vector3(x, 0.8, z);
+      lantern(2, -1.1, -1.0, false); lantern(2, 1.1, -1.0, true); }
+    // Gudang Senjata
+    { for (let k = 0; k < 4; k++) { const [x, z] = at(3, -1 + k * 0.5, -1.2); cyl(0.025, 0.025, 1.5, wood, x, 0.8, z, P, 6); cone(0.06, 0.2, mat(0xaab0b8, { metalness: 0.9 }), x, 1.6, z, P, 6); } crate(3, 1, 0.8); crate(3, 0.5, 1, 0.8); barrel(3, -1, 0.9); }
+    // Taman Belakang, Rumah Kaca
+    tree(4, -0.8, -0.6, 1.1); bush(4, 0.9, 0.7); bush(4, -0.9, 0.9, 1.2); { const [x, z] = at(4, 0.7, -0.7); cyl(0.14, 0.2, 0.8, mat(0x77747a), x, 0.4, z, P, 6); box(0.4, 0.14, 0.4, mat(0x77747a), x, 0.87, z, P); sph(0.12, glowMat(0xffd27a, 2), x, 0.87, z, P); }
+    bush(9, -0.8, -0.8, 1.2); bush(9, 0.8, -0.7); tree(9, 0.7, 0.7, 0.8); table(9, -0.6, 0.7, 0.7, 0.5);
+    // Aula, Balairung
+    [6, 8].forEach((i) => { pillar(i, -1.1, -1.1); pillar(i, 1.1, -1.1); pillar(i, -1.1, 1.1); pillar(i, 1.1, 1.1); });
+    { const [x, z] = at(7, 0, -0.6); box(1.8, 0.3, 1.2, mat(0x5a3a22), x, 0.2, z, P); box(0.8, 0.9, 0.6, mat(0x7a2830), x, 0.8, z - 0.1, P); box(1.1, 1.1, 0.14, gold, x, 1.15, z - 0.45, P); [[-1.1, -1.0], [1.1, -1.0], [-1.1, 1.0], [1.1, 1.0]].forEach((q) => pillar(7, q[0], q[1])); lantern(7, 0, 1.1, true); }
+    // Dapur, Lumbung
+    { const [x, z] = at(10, -0.5, -1.0); box(1.2, 0.8, 0.7, mat(0x5b4a40), x, 0.4, z, P); box(1.25, 0.05, 0.75, dark, x, 0.82, z, P); this.fire = glowMat(0xff7a2a, 2.5); sph(0.13, this.fire, x - 0.3, 0.95, z, P); sph(0.13, this.fire, x + 0.3, 0.95, z, P); this.addLight(x, 1.2, z + 0.3, 0xff7a3a, 7, 6); }
+    barrel(10, 1.0, -1.0); barrel(10, 1.2, -0.5); table(10, 0.4, 0.9, 1.0, 0.6); this.pedestals = this.pedestals || {}; { const p = at(10, 0.4, 0.9); this.pedestals[10] = new THREE.Vector3(p[0], 0.62, p[1]); }
+    { for (let k = 0; k < 5; k++) { const [x, z] = at(15, -0.9 + (k % 3) * 0.7, -0.9 + Math.floor(k / 3) * 0.8); const h = box(0.6, 0.4, 0.4, mat(0xc9a95a), x, 0.2, z, P); h.rotation.y = k; } barrel(15, 1.0, 0.8); crate(15, 0.9, -0.9); }
+    // Pendopo: satu aula besar (ruang 11-13) dengan atap joglo
+    { [11, 13].forEach((i) => lantern(i, i === 11 ? -1.2 : 1.2, -1.2, i === 11));
+      [[1.9, 4.65], [4.5, 4.65], [7.5, 4.65], [10.1, 4.65], [1.9, 7.35], [4.5, 7.35], [7.5, 7.35], [10.1, 7.35]].forEach((q) => { cyl(0.16, 0.19, 2.2, mat(0x8a1f1f, { roughness: 0.6 }), q[0], 1.1, q[1], P, 12); box(0.46, 0.1, 0.46, gold, q[0], 0.06, q[1], P, false); box(0.4, 0.1, 0.4, gold, q[0], 2.2, q[1], P, false); });
+      [[5.2, 5.4], [6.8, 5.4], [5.2, 6.6], [6.8, 6.6]].forEach((q) => { cyl(0.2, 0.24, 2.7, mat(0x6a1818, { roughness: 0.5 }), q[0], 1.35, q[1], P, 14); box(0.5, 0.1, 0.5, gold, q[0], 0.06, q[1], P, false); });
+      const rugT = T.carpet.clone(); rugT.needsUpdate = true; rugT.repeat.set(3, 1);
+      const rug = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 1.9), mat(0xffffff, { map: rugT })); rug.rotation.x = -Math.PI / 2; rug.position.set(6, 0.07, 6); rug.receiveShadow = true; P.add(rug);
+      box(2.2, 0.16, 0.6, mat(0x5a3a22), 6, 0.1, 4.75, P); box(0.9, 0.6, 0.5, mat(0x7a2830), 6, 0.5, 4.75, P);
+      this.addLight(6, 2.0, 6, 0xffc07a, 8, 9); this.addLight(3, 1.9, 6, 0xffb060, 5, 6); this.addLight(9, 1.9, 6, 0xffb060, 5, 6); }
+    // Paviliun
+    { [-1, 1].forEach((a) => [-1, 1].forEach((b) => { const [x, z] = at(14, a * 1.1, b * 1.0); cyl(0.07, 0.08, 1.4, mat(0x9aa05a), x, 0.7, z, P, 8); })); table(14, -0.3, -0.5, 0.9, 0.6); const p = at(14, 0.5, 0.4); cyl(0.3, 0.35, 0.5, stone, p[0], 0.28, p[1], P, 10); this.pedestals[14] = new THREE.Vector3(p[0], 0.55, p[1]); }
+    // Halaman: plaza luas dengan air mancur bertingkat
+    { const [x, z] = at(17, 0, 0);
+      const inlay = (r, tex, y) => { const d = new THREE.Mesh(new THREE.CircleGeometry(r, 48), mat(0xffffff, { map: T[tex] })); d.rotation.x = -Math.PI / 2; d.position.set(x, y, z); d.receiveShadow = true; P.add(d); };
+      inlay(2.9, 'marble', 0.075); inlay(2.45, 'stone', 0.08); inlay(2.1, 'marble', 0.085);
+      for (let k = 0; k < 8; k++) { const a2 = k * Math.PI / 4; const sp = box(0.12, 0.012, 2.1, mat(0x3a3430), x + Math.cos(a2) * 1.4 + 0, 0.09, z + Math.sin(a2) * 1.4, P, false); sp.rotation.y = -a2 + Math.PI / 2; }
+      cyl(1.6, 1.7, 0.42, stone, x, 0.21, z, P, 36);
+      const wm = new THREE.MeshStandardMaterial({ color: 0x4aa0d0, roughness: 0.08, metalness: 0.3, emissive: 0x124a72, emissiveIntensity: 0.9 });
+      this.plazaWater = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.42, 0.04, 36), wm); this.plazaWater.position.set(x, 0.42, z); P.add(this.plazaWater);
+      cyl(0.55, 0.65, 0.5, stone, x, 0.65, z, P, 20); const w2 = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.04, 24), wm); w2.position.set(x, 0.91, z); P.add(w2);
+      cyl(0.12, 0.16, 0.9, stone, x, 1.2, z, P, 10); cyl(0.3, 0.2, 0.1, stone, x, 1.7, z, P, 14);
+      const sm = new THREE.MeshBasicMaterial({ color: 0xbfe6ff, transparent: true, opacity: 0.7 });
+      this.drops = []; for (let k = 0; k < 28; k++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 5), sm); d.userData = { a: k / 28 * Math.PI * 2, ph: Math.random(), r0: x, z0: z, big: k % 2 }; P.add(d); this.drops.push(d); }
+      [[-2.3, -2.3], [2.3, -2.3], [-2.3, 2.3], [2.3, 2.3]].forEach((q, k) => { this.torch(x + q[0], z + q[1], P, k < 2); });
+      [[0, 2.65], [0, -2.65]].forEach((q) => { box(1.3, 0.14, 0.4, mat(0x6d6a70), x + q[0], 0.22, z + q[1], P); box(1.2, 0.1, 0.34, wood, x + q[0], 0.38, z + q[1], P); });
+      this.addLight(x, 2.2, z, 0x9ad8ff, 6, 8); }
+    tree(16, -1.0, -1.0, 1.2); bush(16, 1.0, 1.0); bush(16, -1.1, 1.0, 1.2); tree(18, 1.0, -1.0, 1.3); bush(18, -1.0, 0.9); bush(18, 1.1, 1.1, 1.2);
+    // Kolam
+    { const [x, z] = at(19, 0, 0); const w = new THREE.Mesh(new THREE.CircleGeometry(1.2, 28), new THREE.MeshStandardMaterial({ color: 0x2f6e91, roughness: 0.05, metalness: 0.4, emissive: 0x0a2a44, emissiveIntensity: 0.7 })); w.rotation.x = -Math.PI / 2; w.position.set(x, 0.1, z); P.add(w); this.water = w; for (let k = 0; k < 4; k++) { const l = new THREE.Mesh(new THREE.CircleGeometry(0.2, 10), mat(0x3f8f4a)); l.rotation.x = -Math.PI / 2; l.position.set(x + Math.cos(k * 1.7) * 0.7, 0.12, z + Math.sin(k * 1.7) * 0.6); P.add(l); } bush(19, 1.1, -1.0); bush(19, -1.1, 1.0, 1.2); }
+    // Pos jaga, Saluran, Pintu Rahasia
+    [21, 23].forEach((i) => { table(i, 0, -0.9, 1.1, 0.6); lantern(i, 0.9, -0.4, i === 21); barrel(i, -0.9, 0.6); });
+    { const [x, z] = at(20, 0, 0); const g = box(1.4, 0.04, 1.0, mat(0x222428, { metalness: 0.8 }), x, 0.1, z, P, false); for (let k = -2; k <= 2; k++) box(0.04, 0.05, 1.0, mat(0x6b6e75, { metalness: 0.8 }), x + k * 0.25, 0.13, z, P, false); const w = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.5), new THREE.MeshStandardMaterial({ color: 0x244a5e, roughness: 0.1, metalness: 0.3 })); w.rotation.x = -Math.PI / 2; w.position.set(x, 0.07, z + 1.0); P.add(w); lantern(20, -1.0, -1.0, true); }
+    { const [x, z] = at(24, 0, 0.6); box(1.0, 1.3, 0.12, mat(0x3a3a40), x, 0.7, z + 0.9, P); box(0.8, 1.1, 0.14, mat(0x1f1612), x, 0.6, z + 0.9, P); lantern(24, -1.0, -1.0, false); bush(24, 1.0, 0.6); }
+  }
+  buildRoofs() {
+    const P = this.palace; this.roofs = [];
+    const roofM = (c, o) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, transparent: true, opacity: o, side: THREE.DoubleSide, depthWrite: false });
+    const frustum = (cx, cz, y, hx, hz, h, topF, c, o) => { const g = new THREE.CylinderGeometry(topF * 0.7071, 0.7071, h, 4, 1, false); g.rotateY(Math.PI / 4); const m = new THREE.Mesh(g, roofM(c, o)); m.scale.set(hx * 2, 1, hz * 2); m.position.set(cx, y, cz); m.castShadow = false; P.add(m); this.roofs.push(m); return m; };
+    // atap joglo pendopo (transparan agar isi aula terlihat)
+    frustum(6, 6, 2.55, 4.9, 1.95, 0.7, 0.55, 0x8a3a24, 0.4); frustum(6, 6, 3.05, 2.2, 0.95, 0.5, 0.35, 0xa04a2a, 0.5);
+    const fin = cone(0.14, 0.5, mat(0xe3b341, { metalness: 0.9, roughness: 0.3 }), 6, 3.55, 6, P, 6);
+    // atap bertingkat balairung (ruang 7)
+    const bp = roomPos(7); [[1.45, 2.35, 0.45], [1.0, 2.75, 0.4]].forEach((q, k) => { const g = new THREE.CylinderGeometry(q[0] * 0.5, q[0] * 1.0 * 0.7071 * 1.0, q[2] + 0.1, 4, 1, false); g.rotateY(Math.PI / 4); const m = new THREE.Mesh(g, roofM(k ? 0xb8862a : 0x7a2a22, 0.34)); m.scale.set(1.0 * 1.0 * (k ? 1.05 : 1.12), 1, k ? 1.05 : 1.12); m.position.set(bp.x, q[1], bp.z); P.add(m); this.roofs.push(m); });
+    cone(0.12, 0.45, mat(0xe3b341, { metalness: 0.9, roughness: 0.3 }), bp.x, 3.15, bp.z, P, 6);
+  }
+  buildLabels() {
+    const P = this.palace; this.labels = new THREE.Group(); P.add(this.labels); this.labelsOn = true;
+    ROOMS.forEach((r) => {
+      const c = document.createElement('canvas'); c.width = 512; c.height = r.exit ? 160 : 100; const g = c.getContext('2d');
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 52px sans-serif'; g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = 'rgba(10,8,20,.9)';
+      const y1 = r.exit ? 52 : 50; g.strokeText(r.name, 256, y1); g.fillStyle = '#fff3d6'; g.fillText(r.name, 256, y1);
+      if (r.exit) { g.font = 'bold 40px sans-serif'; g.lineWidth = 10; g.strokeText('PINTU KELUAR', 256, 118); g.fillStyle = '#6cf0b0'; g.fillText('PINTU KELUAR', 256, 118); }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+      const w = 2.5, h = w * c.height / c.width; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, fog: false }));
+      m.rotation.x = -Math.PI / 2; const p = roomPos(r.i); m.position.set(p.x, 0.2, p.z + 0.62); m.renderOrder = 4; this.labels.add(m);
+    });
+  }
+  setLabels(on) { this.labelsOn = on; if (this.labels) this.labels.visible = on; }
+}
+
+// ===== Scene3D: bagian 2 (pion, harta, animasi, interaksi) =====
+Object.assign(Scene3D.prototype, {
+  initOverlays() {
+    const mk = (y, ro) => ROOMS.map((r) => {
+      const p = roomPos(r.i);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(S - 0.3, S - 0.3), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+      m.rotation.x = -Math.PI / 2; m.position.set(p.x, y, p.z); m.renderOrder = ro; m.userData = { target: 0, cur: 0, pulse: 0, color: 0xffffff }; this.scene.add(m); return m;
+    });
+    this.overlayPlan = mk(0.15, 5); this.overlayInfo = mk(0.13, 4);
+    this.fogPlanes = ROOMS.map((r) => {
+      const p = roomPos(r.i);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(S, S), new THREE.MeshBasicMaterial({ color: 0x03040a, transparent: true, opacity: 0, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2; m.position.set(p.x, 1.75, p.z); m.renderOrder = 8; m.userData = { target: 0, cur: 0 }; this.scene.add(m); return m;
+    });
+    this.glowTex = canvasTex(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+    this.pathGroup = new THREE.Group(); this.scene.add(this.pathGroup);
+  },
+  glow(color, size, opacity) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: color, transparent: true, opacity: opacity == null ? 0.8 : opacity, blending: THREE.AdditiveBlending, depthWrite: false }));
+    s.scale.set(size, size, 1); return s;
+  },
+  setOverlay(layer, map) {
+    const arr = layer === 'plan' ? this.overlayPlan : this.overlayInfo;
+    arr.forEach((m, i) => { const o = map && map[i]; m.userData.target = o ? (o.opacity != null ? o.opacity : 0.35) : 0; m.userData.pulse = o && o.pulse ? 1 : 0; if (o) m.material.color.setHex(o.color); });
+  },
+  setPath(rooms, color, startRoom) {
+    while (this.pathGroup.children.length) this.pathGroup.remove(this.pathGroup.children[0]);
+    if (!rooms || !rooms.length) return;
+    let prev = startRoom;
+    rooms.forEach((r, k) => {
+      const a = roomPos(prev), b = roomPos(r); const mid = a.clone().add(b).multiplyScalar(0.5);
+      const len = a.distanceTo(b);
+      const seg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, len), new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.9 }));
+      seg.position.set(mid.x, 0.2, mid.z); seg.lookAt(b.x, 0.2, b.z); this.pathGroup.add(seg);
+      const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.06, 20), new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.85 }));
+      dot.position.set(b.x, 0.2, b.z); this.pathGroup.add(dot);
+      const t = textSprite(String(k + 1), '#ffffff', 0.9); t.position.set(b.x, 0.7, b.z); this.pathGroup.add(t);
+      prev = r;
+    });
+  },
+  bindPick() {
+    const el = this.renderer.domElement; let down = null;
+    const ray = new THREE.Raycaster(), v = new THREE.Vector2();
+    el.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+    el.addEventListener('pointerup', (e) => {
+      if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; const moved = Math.hypot(dx, dy); const dt = performance.now() - down.t; down = null;
+      if (moved > 7 || dt > 600) return;
+      const rect = el.getBoundingClientRect(); v.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+      ray.setFromCamera(v, this.camera);
+      const hit = ray.intersectObjects(this.roomMeshes, false)[0];
+      if (hit) this.onPick(hit.object.userData.room);
+    });
+  },
+  resize() {
+    const w = this.parent.clientWidth || window.innerWidth, h = this.parent.clientHeight || window.innerHeight;
+    this.renderer.setSize(w, h); if (this.composer) this.composer.setSize(w, h);
+    this.camera.aspect = w / h;
+    // layar potret: mundur sedikit
+    this.camera.fov = w / h < 0.75 ? 52 : 38;
+    this.camera.updateProjectionMatrix();
+    this.applyOffset();
+  },
+  setLayout(dx, dy) { this.layout = { dx: dx || 0, dy: dy || 0 }; this.applyOffset(); },
+  applyOffset() {
+    const w = this.renderer.domElement.clientWidth || window.innerWidth, h = this.renderer.domElement.clientHeight || window.innerHeight; const l = this.layout || { dx: 0, dy: 0 };
+    if (l.dx || l.dy) this.camera.setViewOffset(w, h, l.dx, l.dy, w, h); else this.camera.clearViewOffset();
+    this.camera.updateProjectionMatrix();
+  },
+  homeDist() {
+    const a = this.camera.aspect || 1.6; const hf = 2 * Math.atan(Math.tan(this.camera.fov * Math.PI / 360) * a);
+    const byW = 18.5 / (2 * Math.tan(hf / 2)); return Math.max(27, Math.min(46, byW * 1.05));
+  },
+  homeCamera() { const d = this.homeDist(); this.controls.target.set(6, 0, 6.5); this.camera.position.set(6, 0.68 * d, 6.5 + 0.73 * d); this.controls.update(); },
+  resetCamera() { this.camGoal = { target: new THREE.Vector3(6, 0, 6.5), dist: this.homeDist(), t: 0 }; this.autoFocused = false; },
+  setQuality(q) { /* dimulai ulang saat memuat halaman */ },
+  tween(ms, fn, ease) {
+    return new Promise((res) => { this.tweens.push({ t: 0, d: ms / 1000, fn: fn, ease: ease || easeInOut, res: res }); });
+  },
+  focusOn(room, dist) {
+    this.autoFocused = true; const p = roomPos(room); this.camGoal = { target: new THREE.Vector3(p.x, 0, p.z), dist: dist || null, t: 0 };
+  },
+  loop() {
+    requestAnimationFrame(this.loop);
+    const dt = Math.min(this.clock.getDelta(), 0.1); this.time += dt;
+    // tween
+    for (let i = this.tweens.length - 1; i >= 0; i--) {
+      const tw = this.tweens[i]; tw.t += dt; const k = Math.min(1, tw.t / tw.d); tw.fn(tw.ease(k), k);
+      if (k >= 1) { this.tweens.splice(i, 1); tw.res(); }
+    }
+    // kamera menuju fokus
+    if (this.camGoal) {
+      const g = this.camGoal; const c = this.controls;
+      const dir = this.camera.position.clone().sub(c.target);
+      c.target.lerp(g.target, 0.06);
+      if (g.dist) { const len = dir.length(); const nl = len + (g.dist - len) * 0.05; dir.setLength(nl); }
+      this.camera.position.copy(c.target).add(dir);
+      g.t += dt; if (g.t > 1.6 || c.target.distanceTo(g.target) < 0.02) this.camGoal = null;
+    }
+    // batas pan
+    const t = this.controls.target; t.x = Math.max(-1, Math.min(13, t.x)); t.z = Math.max(-1, Math.min(13.5, t.z)); t.y = 0;
+    this.controls.update();
+    if (this.camShake > 0) { this.camShake -= dt; const s = this.camShake * 0.25; this.camera.position.x += (Math.random() - 0.5) * s; this.camera.position.y += (Math.random() - 0.5) * s; }
+    // api & cahaya
+    this.lights.forEach((o) => { o.l.intensity = o.base * (0.85 + 0.15 * Math.sin(this.time * 9 + o.ph) + 0.08 * Math.sin(this.time * 23 + o.ph * 2)); });
+    (this.flames || []).forEach((f, i) => { f.scale.y = 0.9 + 0.3 * Math.sin(this.time * 12 + i); f.scale.x = f.scale.z = 0.9 + 0.15 * Math.sin(this.time * 17 + i * 3); });
+    if (this.drops) this.drops.forEach((d) => { const u = d.userData, ph = (this.time * 0.9 + u.ph) % 1, rr = (u.big ? 1.15 : 0.6) * Math.sin(ph * Math.PI * 0.95) * (0.3 + ph); d.position.set(u.r0 + Math.cos(u.a) * rr, (u.big ? 1.7 : 1.7) + (u.big ? 0.9 : 0.5) * Math.sin(ph * Math.PI) - ph * ph * (u.big ? 1.5 : 1.0), u.z0 + Math.sin(u.a) * rr); });
+    if (this.plazaWater) this.plazaWater.material.emissiveIntensity = 0.8 + 0.2 * Math.sin(this.time * 1.7);
+    if (this.water) this.water.material.emissiveIntensity = 0.55 + 0.15 * Math.sin(this.time * 1.5);
+    if (this.dust) { this.dust.rotation.y += dt * 0.02; this.dust.position.y = Math.sin(this.time * 0.3) * 0.1; }
+    if (this.exitRings) this.exitRings.forEach((r, i) => { r.material.opacity = 0.35 + 0.2 * Math.sin(this.time * 2 + i); });
+    // overlay
+    [this.overlayPlan, this.overlayInfo].forEach((arr) => arr.forEach((m) => {
+      const u = m.userData; const tg = u.target * (u.pulse ? 0.65 + 0.35 * Math.sin(this.time * 5) : 1);
+      u.cur += (tg - u.cur) * 0.2; m.material.opacity = u.cur; m.visible = u.cur > 0.01;
+    }));
+    this.fogPlanes.forEach((m) => { const u = m.userData; u.cur += (u.target - u.cur) * 0.08; m.material.opacity = u.cur; m.visible = u.cur > 0.01; });
+    // harta & pion hidup
+    Object.keys(this.treasureMeshes).forEach((k) => { const o = this.treasureMeshes[k]; if (o.bob) { o.group.rotation.y += dt * 0.8; o.inner.position.y = o.baseY + Math.sin(this.time * 2 + o.ph) * 0.05; } if (o.glow) o.glow.material.opacity = 0.45 + 0.25 * Math.sin(this.time * 3 + o.ph); });
+    // efek
+    for (let i = this.fx.length - 1; i >= 0; i--) { const f = this.fx[i]; f.t += dt; if (f.update(f.t, dt)) { f.dispose && f.dispose(); this.fx.splice(i, 1); } }
+    this.pawnIdle(dt);
+    if (this.composer) this.composer.render(); else this.renderer.render(this.scene, this.camera);
+  },
+  pawnIdle(dt) {
+    ['thief', 'guard'].forEach((side) => Object.keys(this.pawns[side]).forEach((k) => {
+      const p = this.pawns[side][k]; if (!p.group.visible) return;
+      const walk = p.busy ? Math.sin(this.time * 15 + p.ph) * 0.75 : 0, lerp = (o, v) => { if (o) o.rotation.x += (v - o.rotation.x) * 0.25; };
+      lerp(p.legL, walk); lerp(p.legR, -walk); lerp(p.armL, p.side === 'guard' ? -walk * 0.3 : -walk); lerp(p.armR, p.side === 'guard' ? -0.25 : walk);
+      if (!p.busy) p.body.position.y = Math.sin(this.time * 2 + p.ph) * 0.015;
+      if (p.lantern) p.lantern.material.opacity = 0.6 + 0.2 * Math.sin(this.time * 7 + p.ph);
+    }));
+  },
+  // ---------- pion ----------
+  limb(parent, x, y, z, len, r, m, r2) {
+    const pivot = new THREE.Group(); pivot.position.set(x, y, z); parent.add(pivot);
+    const me = new THREE.Mesh(new THREE.CylinderGeometry(r, r2 || r * 0.85, len, 8), m); me.position.y = -len / 2; me.castShadow = true; pivot.add(me); return pivot;
+  },
+  makeThief(id, role, color) {
+    const g = new THREE.Group(); const body = new THREE.Group(); g.add(body);
+    const cloth = mat(color, { roughness: 0.7 }), dark = mat(0x16161e, { roughness: 0.85 }), skin = mat(0xd9b08c), dk2 = mat(0x2a2a36, { roughness: 0.8 });
+    const legL = this.limb(body, -0.09, 0.5, 0, 0.5, 0.075, dark), legR = this.limb(body, 0.09, 0.5, 0, 0.5, 0.075, dark);
+    box(0.17, 0.08, 0.26, dark, -0.09, 0.04, 0.03, body); box(0.17, 0.08, 0.26, dark, 0.09, 0.04, 0.03, body);
+    const torso = cyl(0.2, 0.25, 0.55, cloth, 0, 0.78, 0, body, 12);
+    box(0.5, 0.06, 0.3, dk2, 0, 0.62, 0, body, false).scale.set(0.9, 1, 0.9);
+    const skirt = cone(0.3, 0.42, cloth, 0, 0.42, -0.02, body, 14); skirt.scale.set(1, 1, 0.8); skirt.position.y = 0.5; skirt.rotation.x = 0;
+    const armL = this.limb(body, -0.27, 0.98, 0, 0.45, 0.055, cloth), armR = this.limb(body, 0.27, 0.98, 0, 0.45, 0.055, cloth);
+    sph(0.06, skin, 0, -0.46, 0, armL); sph(0.06, skin, 0, -0.46, 0, armR);
+    sph(0.2, dark, 0, 1.22, 0, body).scale.set(1, 1.05, 1.05);
+    const face = box(0.2, 0.09, 0.05, skin, 0, 1.2, 0.17, body, false); const mask = box(0.22, 0.1, 0.06, dark, 0, 1.15, 0.185, body, false);
+    const eyeM = glowMat(0xffffff, 2); sph(0.025, eyeM, -0.06, 1.22, 0.2, body); sph(0.025, eyeM, 0.06, 1.22, 0.2, body);
+    cone(0.22, 0.4, cloth, 0, 1.45, -0.05, body, 14).rotation.x = -0.25;
+    box(0.5, 0.07, 0.2, cloth, 0, 1.0, 0.0, body, false).scale.set(0.95, 1, 1);
+    const dag = cone(0.03, 0.26, mat(0xcfd6de, { metalness: 0.9, roughness: 0.2 }), 0, -0.6, 0.03, armR, 6); dag.rotation.x = Math.PI;
+    const sack = sph(0.17, mat(0x6b4a2a), 0, 0.85, -0.22, body); sack.scale.set(1, 1.2, 0.8);
+    if (role === 'kunci') { const k = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.018, 8, 14), mat(0xe3b341, { metalness: 0.9 })); k.position.set(0.24, 0.55, 0.12); body.add(k); }
+    if (role === 'bayangan') { const sh = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.04, 8, 20), mat(0x6a55a8, { transparent: true, opacity: 0.8 })); sh.rotation.x = Math.PI / 2; sh.position.y = 0.2; body.add(sh); }
+    if (role === 'penyamar') { cyl(0.3, 0.3, 0.04, mat(0xe8dcc0), 0, 1.5, 0, body, 16); cyl(0.14, 0.17, 0.14, mat(0xe8dcc0), 0, 1.58, 0, body, 16); }
+    if (role === 'pengintai') { const t = cyl(0.03, 0.035, 0.22, mat(0xaa8a4a, { metalness: 0.8 }), 0.26, 0.62, 0.15, body, 8); t.rotation.x = Math.PI / 2; }
+    if (role === 'jebakan') { sph(0.09, mat(0x6b4a2a), -0.26, 0.5, 0.1, body); cone(0.05, 0.12, mat(0xb0b6bc, { metalness: 0.9 }), -0.26, 0.62, 0.1, body, 6); }
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.44, 28), new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.9, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; g.add(ring);
+    const baseGlow = this.glow(color, 1.1, 0.35); baseGlow.position.set(0, 0.1, 0); g.add(baseGlow);
+    body.scale.setScalar(1.05);
+    this.scene.add(g); return { group: g, body: body, room: -1, ph: Math.random() * 6, color: color, side: 'thief', id: id, role: role, legL: legL, legR: legR, armL: armL, armR: armR };
+  },
+  makeGuard(id, color) {
+    const g = new THREE.Group(); const body = new THREE.Group(); g.add(body);
+    const steel = mat(0xaab4c2, { roughness: 0.3, metalness: 0.85 }), gold = mat(0xe3b341, { metalness: 0.9, roughness: 0.3 }), dark = mat(0x201a18, { roughness: 0.8 }), red = mat(0xb02a34, { roughness: 0.6 }), skin = mat(0xd9b08c), tunic = mat(0x7a1e28, { roughness: 0.7 });
+    const legL = this.limb(body, -0.11, 0.52, 0, 0.52, 0.085, steel), legR = this.limb(body, 0.11, 0.52, 0, 0.52, 0.085, steel);
+    box(0.2, 0.1, 0.3, dark, -0.11, 0.05, 0.04, body); box(0.2, 0.1, 0.3, dark, 0.11, 0.05, 0.04, body);
+    const skirt = cone(0.34, 0.34, tunic, 0, 0.55, 0, body, 14); skirt.rotation.x = Math.PI; skirt.scale.set(1, 1, 0.85); skirt.position.y = 0.55;
+    const torso = cyl(0.24, 0.28, 0.5, steel, 0, 0.88, 0, body, 14); torso.scale.set(1.1, 1, 0.85);
+    box(0.34, 0.5, 0.05, gold, 0, 0.9, 0.2, body, false).scale.set(0.8, 0.9, 1);
+    cyl(0.3, 0.3, 0.06, gold, 0, 0.62, 0, body, 14).scale.set(1, 1, 0.85);
+    sph(0.1, steel, -0.33, 1.1, 0, body); sph(0.1, steel, 0.33, 1.1, 0, body);
+    const armL = this.limb(body, -0.33, 1.08, 0, 0.42, 0.06, steel), armR = this.limb(body, 0.33, 1.08, 0, 0.42, 0.06, steel);
+    sph(0.065, skin, 0, -0.43, 0, armL); sph(0.065, skin, 0, -0.43, 0, armR);
+    // tameng (kiri)
+    const shield = new THREE.Group(); shield.position.set(-0.1, -0.3, 0.1); armL.add(shield);
+    const sb = cyl(0.3, 0.3, 0.06, red, 0, 0, 0, shield, 20); sb.rotation.z = Math.PI / 2; sb.scale.set(1, 1, 1.25);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.025, 8, 24), gold); rim.rotation.y = Math.PI / 2; rim.scale.set(1.25, 1, 1); rim.position.x = -0.03; shield.add(rim);
+    const boss = sph(0.07, gold, -0.06, 0, 0, shield); boss.scale.set(0.5, 1, 1);
+    const emb = cone(0.07, 0.2, gold, -0.07, 0.0, 0, shield, 4); emb.rotation.z = Math.PI / 2; emb.scale.set(1, 1, 0.5);
+    // tombak (kanan)
+    const spear = new THREE.Group(); spear.position.set(0.06, -0.4, 0.04); armR.add(spear);
+    cyl(0.022, 0.022, 2.0, mat(0x5a4028), 0, 0.5, 0, spear, 6); cone(0.055, 0.3, mat(0xdfe6ee, { metalness: 0.95, roughness: 0.2 }), 0, 1.65, 0, spear, 6);
+    cyl(0.04, 0.04, 0.05, gold, 0, 1.48, 0, spear, 8); cone(0.07, 0.16, red, 0, 1.36, 0, spear, 8).rotation.x = Math.PI;
+    // jubah
+    const cape = box(0.5, 0.75, 0.04, red, 0, 0.88, -0.25, body, false); cape.rotation.x = 0.1; cape.scale.set(1, 1, 1);
+    // kepala + helm
+    sph(0.15, skin, 0, 1.33, 0.01, body);
+    const hm = new THREE.Mesh(new THREE.SphereGeometry(0.19, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), steel); hm.position.set(0, 1.36, 0); hm.castShadow = true; body.add(hm);
+    box(0.04, 0.17, 0.04, steel, 0, 1.3, 0.17, body, false); cyl(0.2, 0.2, 0.04, gold, 0, 1.31, 0, body, 18);
+    const plume = cone(0.07, 0.3, red, 0, 1.62, -0.02, body, 8); plume.rotation.x = -0.3; plume.scale.set(1, 1, 2.2);
+    cyl(0.02, 0.02, 0.1, gold, 0, 1.54, 0, body, 6);
+    sph(0.018, mat(0x201a18), -0.05, 1.34, 0.145, body); sph(0.018, mat(0x201a18), 0.05, 1.34, 0.145, body);
+    // lentera di pinggang
+    cyl(0.005, 0.005, 0.12, dark, 0.3, 0.7, 0.16, body, 4);
+    const lamp = sph(0.06, glowMat(0xffc15a, 3), 0.3, 0.6, 0.16, body);
+    const lg = this.glow(0xffc15a, 0.9, 0.7); lg.position.set(0.3, 0.6, 0.16); body.add(lg);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.38, 0.5, 28), new THREE.MeshBasicMaterial({ color: 0xff5a4a, transparent: true, opacity: 0.9, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; g.add(ring);
+    body.scale.setScalar(1.12);
+    this.scene.add(g); return { group: g, body: body, room: -1, ph: Math.random() * 6, side: 'guard', id: id, lantern: lg, legL: legL, legR: legR, armL: armL, armR: armR, spear: spear };
+  },
+  slotPos(room, k, n) {
+    const p = roomPos(room); if (n <= 1) return p.clone();
+    const a = (k / n) * Math.PI * 2 + 0.6; return new THREE.Vector3(p.x + Math.cos(a) * 0.62, 0, p.z + Math.sin(a) * 0.62);
+  },
+  placePawns(animate) {
+    const per = {}; const list = [];
+    ['thief', 'guard'].forEach((side) => Object.keys(this.pawns[side]).forEach((k) => { const p = this.pawns[side][k]; if (p.group.visible && p.room >= 0) { (per[p.room] = per[p.room] || []).push(p); } }));
+    Object.keys(per).forEach((r) => per[r].forEach((p, k) => { p.group.position.copy(this.slotPos(+r, k, per[r].length)); }));
+  },
+  // ---------- harta ----------
+  makeTreasure(id) {
+    const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner);
+    const gold = mat(0xf0c040, { metalness: 0.95, roughness: 0.22, emissive: 0x6a4a08, emissiveIntensity: 0.6 });
+    const silver = mat(0xdfe6ee, { metalness: 0.95, roughness: 0.2, emissive: 0x2a3340, emissiveIntensity: 0.5 });
+    let gc = 0xffd45a;
+    if (id === 'mahkota') {
+      const t = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.06, 10, 20), gold); t.rotation.x = Math.PI / 2; t.position.y = 0.1; inner.add(t);
+      for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; const c = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.26, 6), gold); c.position.set(Math.cos(a) * 0.22, 0.28, Math.sin(a) * 0.22); inner.add(c); const s = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), glowMat(0xd02030, 1.5)); s.position.set(Math.cos(a) * 0.22, 0.43, Math.sin(a) * 0.22); inner.add(s); }
+      inner.scale.setScalar(1.15);
+    } else if (id === 'keris') {
+      const blade = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.75, 8), silver); blade.position.y = 0.38; blade.scale.z = 0.35; blade.rotation.z = 0.05; inner.add(blade);
+      const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.22, 8), mat(0x5a3a1c)); hilt.position.y = -0.1; inner.add(hilt);
+      const guard = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.04, 0.06), gold); guard.position.y = 0.0; inner.add(guard);
+      const k = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), gold); k.position.y = -0.24; inner.add(k); inner.rotation.z = 0.25; inner.position.y = 0.0; gc = 0xcfe6ff;
+    } else if (id === 'kitab') {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 0.32), mat(0x7a1f2a, { roughness: 0.6 })); b.position.y = 0.06; inner.add(b);
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.07, 0.28), mat(0xe8dcc0)); p.position.set(0.02, 0.07, 0); inner.add(p);
+      const band = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.105, 0.05), gold); band.position.set(0, 0.06, 0); inner.add(band); gc = 0xffc07a;
+    } else if (id === 'patung') {
+      const pts = [new THREE.Vector2(0.01, 0), new THREE.Vector2(0.17, 0), new THREE.Vector2(0.14, 0.08), new THREE.Vector2(0.08, 0.2), new THREE.Vector2(0.11, 0.34), new THREE.Vector2(0.06, 0.42), new THREE.Vector2(0.01, 0.43)];
+      const l = new THREE.Mesh(new THREE.LatheGeometry(pts, 14), gold); inner.add(l); const h = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), gold); h.position.y = 0.5; inner.add(h);
+      const c = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.14, 8), gold); c.position.y = 0.62; inner.add(c);
+    } else {
+      const pts = [new THREE.Vector2(0.01, 0), new THREE.Vector2(0.12, 0), new THREE.Vector2(0.04, 0.05), new THREE.Vector2(0.03, 0.2), new THREE.Vector2(0.17, 0.3), new THREE.Vector2(0.2, 0.4), new THREE.Vector2(0.18, 0.4)];
+      const l = new THREE.Mesh(new THREE.LatheGeometry(pts, 16), silver); l.material.side = THREE.DoubleSide; inner.add(l); gc = 0xcfe6ff;
+    }
+    const gl = this.glow(gc, 1.1, 0.6); gl.position.y = 0.3; g.add(gl);
+    g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    this.scene.add(g); return { group: g, inner: inner, glow: gl, bob: true, ph: Math.random() * 6, baseY: 0, id: id };
+  },
+  treasureSpot(room) {
+    if (this.pedestals && this.pedestals[room]) return this.pedestals[room].clone();
+    if (room === 0) { const p = roomPos(0); return new THREE.Vector3(p.x + 0.6, 0.66, p.z + 0.6); }
+    if (room === 1) { const p = roomPos(1); return new THREE.Vector3(p.x - 1.05, 1.2, p.z + 0.9); }
+    const p = roomPos(room); return new THREE.Vector3(p.x, 0.25, p.z);
+  },
+  // ---------- sinkron keadaan ----------
+  setState(view, opts) {
+    opts = opts || {}; const prev = this.view; this.view = view;
+    const team = view.team, revealAll = team === 'thief' || view.phase === 'over' || view.stage === 'over';
+    // pion penjaga
+    view.pions.forEach((p) => { let o = this.pawns.guard[p.id]; if (!o) { o = this.pawns.guard[p.id] = this.makeGuard(p.id); } o.group.visible = true; o.room = p.room; o.stun = p.stun; });
+    // pencuri
+    view.thieves.forEach((t) => {
+      let o = this.pawns.thief[t.id];
+      if (!o && t.role) { o = this.pawns.thief[t.id] = this.makeThief(t.id, t.role, THIEF_COLORS[t.id % THIEF_COLORS.length]); }
+      if (!o) return;
+      const show = t.room != null && t.room >= 0 && !t.caught;
+      o.group.visible = show; if (show) o.room = t.room;
+    });
+    this.placePawns();
+    // harta
+    view.treasures.forEach((tr) => {
+      let o = this.treasureMeshes[tr.id]; if (!o) o = this.treasureMeshes[tr.id] = this.makeTreasure(tr.id);
+      const visible = (tr.state === 'home' || tr.state === 'floor') && tr.room != null && tr.room >= 0;
+      const carried = tr.state === 'carried' && tr.by != null && this.pawns.thief[tr.by] && this.pawns.thief[tr.by].group.visible;
+      o.group.visible = visible || carried;
+      if (visible) { const sp = this.treasureSpot(tr.room); if (tr.state === 'floor') { const p = roomPos(tr.room); sp.set(p.x + 0.5, 0.25, p.z - 0.4); } o.group.position.copy(sp); o.baseY = 0; o.bob = true; o.group.scale.setScalar(1); o.carried = false; }
+      else if (carried) { const pw = this.pawns.thief[tr.by]; o.group.position.copy(pw.group.position); o.group.position.y = 1.55; o.baseY = 0; o.bob = true; o.group.scale.setScalar(0.55); o.carried = tr.by; }
+      o.state = tr.state; o.room = tr.room;
+    });
+    // jebakan & kunci
+    this.trapMeshes.forEach((m) => this.scene.remove(m)); this.trapMeshes = [];
+    (view.traps || []).forEach((tr) => { const p = roomPos(tr.room); const g = new THREE.Group(); cyl(0.3, 0.3, 0.04, mat(0x5a3a1a), 0, 0.1, 0, g, 12); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.28; cone(0.04, 0.16, mat(0xb0b6bd, { metalness: 0.9 }), Math.cos(a) * 0.2, 0.2, Math.sin(a) * 0.2, g, 5); } g.position.set(p.x + 0.7, 0, p.z + 0.7); this.scene.add(g); this.trapMeshes.push(g); });
+    this.lockMeshes.forEach((m) => this.scene.remove(m)); this.lockMeshes = [];
+    (view.locks || []).forEach((l) => { const a = roomPos(l.a), b = roomPos(l.b); const mid = a.clone().add(b).multiplyScalar(0.5); const horizontal = Math.abs(a.x - b.x) < 0.1;
+      const g = new THREE.Group(); box(horizontal ? 1.1 : 0.1, 0.9, horizontal ? 0.1 : 1.1, glowMat(0xff3b3b, 1.2), 0, 0.5, 0, g, false); g.position.set(mid.x, 0, mid.z); this.scene.add(g); this.lockMeshes.push(g); const ls = textSprite('🔒', '#fff', 0.8); ls.position.set(mid.x, 1.4, mid.z); this.scene.add(ls); this.lockMeshes.push(ls); });
+    // kabut penjaga: ruangan dekat pion lebih terang
+    const lit = {}; if (team === 'guard') view.pions.forEach((p) => { ROOMS.forEach((r) => { if (PDI.DIST[p.room][r.i] <= 2) lit[r.i] = true; }); });
+    this.fogPlanes.forEach((m, i) => { m.userData.target = team === 'guard' && !lit[i] ? 0.5 : 0; });
+    // tanda bunyi terakhir
+    const info = {};
+    (view.noise || []).forEach((n) => {
+      if (n.room != null) info[n.room] = { color: 0xff7a2a, opacity: 0.4, pulse: true };
+      else if (n.zone) ROOMS.forEach((r) => { if (r.zone === n.zone && !info[r.i]) info[r.i] = { color: 0xffb04a, opacity: 0.16, pulse: true }; });
+    });
+    (view.dog || []).forEach((d) => { info[d.room] = { color: d.age === 0 ? 0xff3b3b : d.age === 1 ? 0xffa53b : 0x8a96a8, opacity: 0.4, pulse: false }; });
+    this.setOverlay('info', info);
+  },
+  // ---------- efek ----------
+  ring(pos, color, maxR, dur, y) {
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 40), new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2; m.position.set(pos.x, y || 0.2, pos.z); this.scene.add(m);
+    this.fx.push({ t: 0, update: (t) => { const k = Math.min(1, t / dur); m.scale.setScalar(0.2 + k * maxR); m.material.opacity = 0.9 * (1 - k); return k >= 1; }, dispose: () => { this.scene.remove(m); } });
+  },
+  burst(pos, color, n, speed) {
+    const pts = [], vel = []; for (let i = 0; i < n; i++) { pts.push(pos.x, pos.y + 0.6, pos.z); const a = Math.random() * 6.28, e = Math.random() * 1.2 + 0.2; vel.push(Math.cos(a) * Math.cos(e) * (speed || 2), Math.sin(e) * (speed || 2) * 1.2, Math.sin(a) * Math.cos(e) * (speed || 2)); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    const m = new THREE.Points(g, new THREE.PointsMaterial({ color: color, size: 0.16, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending }));
+    this.scene.add(m);
+    this.fx.push({ t: 0, update: (t, dt) => { const a = g.attributes.position; for (let i = 0; i < n; i++) { a.array[i * 3] += vel[i * 3] * dt; a.array[i * 3 + 1] += vel[i * 3 + 1] * dt; a.array[i * 3 + 2] += vel[i * 3 + 2] * dt; vel[i * 3 + 1] -= 4 * dt; } a.needsUpdate = true; m.material.opacity = Math.max(0, 1 - t / 1.1); return t > 1.1; }, dispose: () => { this.scene.remove(m); } });
+  },
+  pop(pos, text, color, size) {
+    const s = textSprite(text, color || '#fff', size || 1.3); s.position.set(pos.x, (pos.y || 0) + 1.7, pos.z); this.scene.add(s);
+    this.fx.push({ t: 0, update: (t) => { const k = Math.min(1, t / 1.6); s.position.y = pos.y + 1.7 + k * 0.9; s.material.opacity = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3; return k >= 1; }, dispose: () => { this.scene.remove(s); } });
+  },
+  shake(d) { this.camShake = d || 0.4; },
+  beam(pos) {
+    const g = new THREE.CylinderGeometry(0.5, 0.5, 6, 20, 1, true); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x6cf0b0, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.set(pos.x, 3, pos.z); this.scene.add(m);
+    this.fx.push({ t: 0, update: (t) => { const k = Math.min(1, t / 1.3); m.material.opacity = 0.55 * (1 - k); m.scale.set(1 + k, 1, 1 + k); return k >= 1; }, dispose: () => { this.scene.remove(m); } });
+  },
+  banner(text, color, ms) { if (this.onBanner) this.onBanner(text, color, ms); },
+  spot(pos, color, dur) {
+    const g = new THREE.CylinderGeometry(1.25, 0.12, 3.4, 24, 1, true); g.translate(0, 1.7, 0);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: color || 0xffe6a0, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.copy(pos); m.position.y = 0.05; m.scale.set(1, -1, 1); m.position.y = 3.45; this.scene.add(m);
+    const d = dur || 1.0; const disc = new THREE.Mesh(new THREE.CircleGeometry(1.2, 28), new THREE.MeshBasicMaterial({ color: color || 0xffe6a0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); disc.rotation.x = -Math.PI / 2; disc.position.set(pos.x, 0.18, pos.z); this.scene.add(disc);
+    this.fx.push({ t: 0, update: (t) => { const k = Math.min(1, t / d), a = Math.sin(Math.PI * k); m.material.opacity = 0.28 * a; disc.material.opacity = 0.45 * a; m.rotation.z = Math.sin(t * 7) * 0.12; m.rotation.x = Math.cos(t * 5) * 0.1; return k >= 1; }, dispose: () => { this.scene.remove(m); this.scene.remove(disc); } });
+  },
+  async movePawn(p, path, hop) {
+    p.busy = true;
+    let cur = p.group.position.clone();
+    for (let k = 0; k < path.length; k++) {
+      const dest = roomPos(path[k]); const from = cur.clone();
+      await this.tween(hop || 360, (e) => { p.group.position.set(from.x + (dest.x - from.x) * e, Math.sin(Math.PI * e) * 0.18, from.z + (dest.z - from.z) * e); const dx = dest.x - from.x, dz = dest.z - from.z; if (e > 0.05) p.group.rotation.y = Math.atan2(dx, dz); });
+      cur = dest.clone(); cur.y = 0; p.group.position.copy(cur); p.room = path[k];
+    }
+    p.busy = false;
+  },
+  // memainkan daftar event dari satu giliran
+  async playEvents(events, finalView) {
+    const evs = events.slice(); let i = 0;
+    const sfx = this.sfx;
+    // tampilkan pawn pencuri tim sebelum bergerak (posisi awal sudah ada dari setState sebelumnya)
+    while (i < evs.length) {
+      const e = evs[i];
+      if (e.t === 'move') {
+        const batch = [];
+        while (i < evs.length && evs[i].t === 'move' && evs[i].side === e.side) { batch.push(evs[i]); i++; }
+        sfx('step');
+        await Promise.all(batch.map((m) => { const p = this.pawns[m.side][m.unit]; if (!p) return Promise.resolve(); p.group.visible = true; p.group.position.copy(roomPos(m.from)); return this.movePawn(p, m.path, 340); }));
+        await sleep(120); continue;
+      }
+      i++;
+      const pos = (r) => roomPos(r);
+      if (e.t === 'noise') {
+        const p = e.room != null ? pos(e.room) : null;
+        if (p) { this.ring(p, 0xff8a3a, 3.2, 1.2); this.ring(p, 0xffc07a, 2.2, 0.9); sfx('noise'); }
+        else if (e.zone) { ROOMS.forEach((r) => { if (r.zone === e.zone && r.x % 2 === 0) this.ring(pos(r.i), 0xffb04a, 2, 1.1); }); sfx('noise'); }
+        await sleep(100);
+      } else if (e.t === 'take') {
+        const o = this.treasureMeshes[e.treasure], p = this.pawns.thief[e.thief]; sfx('take');
+        if (o && p) { const from = o.group.position.clone(); await this.tween(500, (k) => { o.group.position.set(from.x + (p.group.position.x - from.x) * k, from.y + (1.55 - from.y) * k + Math.sin(Math.PI * k) * 0.5, from.z + (p.group.position.z - from.z) * k); o.group.scale.setScalar(1 - 0.45 * k); }); this.burst(p.group.position, 0xffd45a, 14, 1.6); }
+      } else if (e.t === 'bobol') { sfx('lock'); this.shake(0.25); this.pop(pos(e.room), 'Bobol ' + e.progress + '/2', '#ffd45a'); await sleep(450); }
+      else if (e.t === 'secure') {
+        sfx('secure'); const o = this.treasureMeshes[e.treasure]; const p = pos(e.room);
+        if (o) { const from = o.group.position.clone(); o.group.visible = true; await this.tween(700, (k) => { o.group.position.set(from.x, from.y + k * 2.6, from.z); o.group.scale.setScalar(0.55 + 0.3 * k); o.group.rotation.y += 0.2; }); o.group.visible = false; }
+        this.burst(p, 0x6cf0b0, 40, 3); this.ring(p, 0x6cf0b0, 4, 1.2); this.pop(p, '+' + e.value, '#6cf0b0', 1.8); this.banner('HARTA AMAN  +' + e.value, '#6cf0b0', 1800); this.beam(p); this.focusOn(e.room, 14); await sleep(700);
+      } else if (e.t === 'catch') {
+        sfx('catch'); const p = pos(e.room); this.focusOn(e.room, 12); this.shake(0.5);
+        let tp = this.pawns.thief[e.thief]; if (!tp) { tp = this.pawns.thief[e.thief] = this.makeThief(e.thief, 'kunci', THIEF_COLORS[e.thief % THIEF_COLORS.length]); }
+        tp.group.visible = true; tp.group.position.copy(p); this.ring(p, 0xff3b3b, 3.5, 0.9); this.burst(p, 0xff5a4a, 30, 2.6); this.pop(p, 'TERTANGKAP!', '#ff6b5a', 1.5); this.banner('TERTANGKAP!', '#ff6b5a', 1800);
+        await this.tween(650, (k) => { tp.group.scale.set(1 - k * 0.2, 1 - k, 1 - k * 0.2); tp.group.rotation.z = k * 1.2; }); tp.group.visible = false; tp.group.scale.setScalar(1); tp.group.rotation.z = 0;
+        await sleep(350);
+      } else if (e.t === 'search') {
+        sfx('search'); const p = pos(e.room); this.spot(p, 0xffe6a0, 1.0); this.ring(p, 0xffe28a, 2.4, 0.8); await sleep(520);
+      } else if (e.t === 'trap-hit') { sfx('trap'); const p = pos(e.room); this.burst(p, 0xffe28a, 26, 2.2); this.pop(p, 'JEBAKAN!', '#ffd45a', 1.4); this.banner('JEBAKAN KENA!', '#ffd45a', 1500); this.shake(0.35); await sleep(450); }
+      else if (e.t === 'stunned') { const p = pos(e.room); this.pop(p, 'pingsan', '#c9d4e8', 1.0); await sleep(200); }
+      else if (e.t === 'dog') { sfx('dog'); const p = pos(e.room); const txt = e.age === 0 ? 'Jejak baru!' : e.age === 1 ? 'Jejak lama' : 'Tidak ada jejak'; this.ring(p, e.age === 0 ? 0xff3b3b : 0xa0aec0, 2.6, 1.0); this.pop(p, txt, e.age === 0 ? '#ff7a6a' : '#cbd5e1', 1.1); this.focusOn(e.room, 13); await sleep(700); }
+      else if (e.t === 'lock') { sfx('lock'); const a = pos(e.a), b = pos(e.b); this.pop(a.clone().add(b).multiplyScalar(0.5), 'Pintu dikunci', '#ff8a7a', 1.1); await sleep(450); }
+      else if (e.t === 'blocked') { sfx('lock'); const a = pos(e.a), b = pos(e.b); this.pop(a.clone().add(b).multiplyScalar(0.5), 'Terkunci!', '#ff8a7a', 1.2); await sleep(350); }
+      else if (e.t === 'ability') { const p = this.pawns.thief[e.thief]; if (p) { this.burst(p.group.position, e.role === 'penyamar' ? 0xc9b6ff : 0x7ad7ff, 18, 1.8); sfx('ability'); } await sleep(300); }
+      else if (e.t === 'trap-set') { sfx('ability'); this.pop(pos(e.room), 'Jebakan dipasang', '#ffd45a', 1.0); await sleep(300); }
+      else if (e.t === 'refuse') { this.pop(this.pawns.thief[e.thief] ? this.pawns.thief[e.thief].group.position : new THREE.Vector3(), 'Terlalu berat', '#ffb3a0', 1.0); await sleep(300); }
+    }
+    this.setState(finalView);
+    if (this.autoFocused) { await sleep(500); this.resetCamera(); }
+  }
+});
+
+// ===== Host permainan (otoritatif) + jaringan =====
+const BOT_NAMES = ['Arya', 'Sekar', 'Bima', 'Laras', 'Dewa', 'Rara'];
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+class Host {
+  constructor() {
+    this.members = []; this.stage = 'lobby'; this.fill = 4; this.game = null; this.guardCursor = Math.floor(Math.random() * 6);
+    this.code = ''; this.hostPid = null; this.deadline = 0; this.plans = { thief: {}, guard: {} }; this.submitted = {}; this.gbots = {};
+    this.timer = setInterval(() => this.tick(), 400); this.round = 0; this.roster = null; this.paused = false; this.pausedRemain = 0;
+  }
+  addMember(name, send, token) {
+    const m = { pid: uid(), name: (name || 'Pemain').slice(0, 14), bot: false, token: token || uid() + uid(), send: send, connected: true };
+    this.members.push(m); if (!this.hostPid) this.hostPid = m.pid; this.broadcastLobby(); return m;
+  }
+  findByToken(token) { return this.members.filter((m) => m.token === token)[0]; }
+  disconnect(pid) { const m = this.members.filter((x) => x.pid === pid)[0]; if (!m) return; m.connected = false; m.send = null; if (this.stage === 'lobby') { this.members = this.members.filter((x) => x !== m); if (this.hostPid === pid && this.members[0]) this.hostPid = this.members[0].pid; } this.broadcastLobby(); if (this.stage === 'plan') this.checkAllSubmitted(); }
+  humans() { return this.members.filter((m) => !m.bot); }
+  lobbyMsg(pid) { return { t: 'lobby', code: this.code, hostPid: this.hostPid, you: pid, fill: this.fill, stage: this.stage, members: this.humans().map((m) => ({ pid: m.pid, name: m.name, connected: m.connected })) }; }
+  broadcastLobby() { this.humans().forEach((m) => m.send && m.send(this.lobbyMsg(m.pid))); }
+  handle(pid, msg) {
+    const m = this.members.filter((x) => x.pid === pid)[0]; if (!m) return;
+    if (msg.t === 'fill' && pid === this.hostPid && this.stage === 'lobby') { this.fill = Math.max(3, Math.min(6, msg.n | 0)); this.broadcastLobby(); }
+    else if (msg.t === 'start' && pid === this.hostPid && this.stage === 'lobby') this.startGame();
+    else if (msg.t === 'start-pos' && this.stage === 'setup') this.onStartPos(pid, msg.room);
+    else if (msg.t === 'plan' && this.stage === 'plan') this.onPlan(pid, msg.plan);
+    else if (msg.t === 'again' && pid === this.hostPid && this.stage === 'over') { this.stage = 'lobby'; this.game = null; this.broadcastLobby(); }
+    else if (msg.t === 'pause' && pid === this.hostPid) this.setPause(true);
+    else if (msg.t === 'resume' && pid === this.hostPid) this.setPause(false);
+    else if (msg.t === 'sync') { this.sendState(m); }
+  }
+  startGame() {
+    const hs = this.humans(); if (!hs.length || hs.length > 6) return;
+    const total = Math.max(3, Math.min(6, Math.max(this.fill, hs.length)));
+    this.members = this.members.filter((m) => !m.bot);
+    const bots = []; for (let i = 0; i < total - hs.length; i++) { bots.push({ pid: 'bot' + i, name: 'Bot ' + BOT_NAMES[(i + this.round) % BOT_NAMES.length], bot: true, connected: true }); }
+    this.members = this.members.concat(bots);
+    const players = this.members.map((m) => ({ pid: m.pid, name: m.name, bot: m.bot }));
+    const cfg = PDI.CONFIG[total]; const ids = players.map((p) => p.pid);
+    const guardPids = []; for (let k = 0; k < cfg.guards; k++) guardPids.push(ids[(this.guardCursor + k) % ids.length]);
+    this.guardCursor = (this.guardCursor + cfg.guards) % ids.length; this.round++;
+    this.game = PDI.createGame(players, { guardPids: guardPids });
+    this.gbots = {}; this.game.pions.forEach((p) => { const mm = this.members.filter((x) => x.pid === p.pid)[0]; if (mm && mm.bot && !this.gbots[p.pid]) this.gbots[p.pid] = new PDIBots.GuardBot(p.pid); });
+    this.stage = 'setup'; this.deadline = Date.now() + 25000;
+    this.game.thieves.forEach((t) => { const mm = this.members.filter((x) => x.pid === t.pid)[0]; if (mm.bot) PDI.setStart(this.game, t.id, PDI.EXITS[Math.floor(Math.random() * 3)]); });
+    if (PDI.allStartsChosen(this.game)) this.beginPlan(); else this.broadcastState();
+  }
+  onStartPos(pid, room) { const t = PDI.thiefOfPid(this.game, pid); if (!t) return; PDI.setStart(this.game, t.id, room); if (PDI.allStartsChosen(this.game)) this.beginPlan(); else this.broadcastState(); }
+  isBot(pid) { const m = this.members.filter((x) => x.pid === pid)[0]; return !m || m.bot || !m.connected; }
+  neededPids() {
+    const s = this.game, out = [];
+    s.thieves.forEach((t) => { if (!t.caught && !this.isBot(t.pid)) out.push(t.pid); });
+    s.pions.forEach((p) => { if (!this.isBot(p.pid) && out.indexOf(p.pid) < 0) out.push(p.pid); });
+    return out;
+  }
+  beginPlan() {
+    const s = this.game; PDI.beginPlay(s); this.stage = 'plan'; this.plans = { thief: {}, guard: {} }; this.submitted = {};
+    this.deadline = Date.now() + (s.turn === 1 ? 55000 : 45000);
+    const targets = {};
+    s.thieves.forEach((t) => { if (!t.caught && this.isBot(t.pid)) { this.plans.thief[t.id] = PDIBots.thiefPlan(PDI.viewFor(s, t.pid), t.id, Math.random, targets); this.submitted[t.pid] = true; } });
+    const gps = []; s.pions.forEach((p) => { if (gps.indexOf(p.pid) < 0) gps.push(p.pid); });
+    gps.forEach((gp) => { if (this.isBot(gp)) { if (!this.gbots[gp]) this.gbots[gp] = new PDIBots.GuardBot(gp); this.plans.guard[gp] = this.gbots[gp].plan(PDI.viewFor(s, gp), Math.random); this.submitted[gp] = true; } });
+    this.broadcastState();
+    if (!this.neededPids().length) setTimeout(() => { if (this.stage === 'plan') this.resolve(); }, 900);
+  }
+  onPlan(pid, plan) {
+    const s = this.game; const t = PDI.thiefOfPid(s, pid);
+    if (t && !t.caught) this.plans.thief[t.id] = PDI.sanitizeThief(s, t, plan);
+    else if (PDI.pionsOfPid(s, pid).length) this.plans.guard[pid] = PDI.sanitizeGuard(s, pid, plan);
+    else return;
+    this.submitted[pid] = true; this.broadcastState(); this.checkAllSubmitted();
+  }
+  checkAllSubmitted() { if (this.stage !== 'plan' || this.paused) return; const need = this.neededPids().filter((p) => !this.submitted[p]); if (!need.length) setTimeout(() => { if (this.stage === 'plan' && !this.paused) this.resolve(); }, 350); }
+  setPause(on) {
+    if (on === this.paused) return;
+    if (on) { if (this.stage !== 'plan' && this.stage !== 'setup') { const h = this.members.filter((x) => x.pid === this.hostPid)[0]; h && h.send && h.send({ t: 'error', msg: 'Jeda hanya bisa saat fase rencana.' }); return; } this.paused = true; this.pausedRemain = Math.max(1000, this.deadline - Date.now()); }
+    else { this.paused = false; this.deadline = Date.now() + this.pausedRemain; }
+    this.broadcastState(); if (!on) this.checkAllSubmitted();
+  }
+  tick() {
+    if (this.paused) return;
+    if (this.stage === 'setup' && Date.now() > this.deadline) { this.game.thieves.forEach((t) => { if (!t.startChosen) PDI.setStart(this.game, t.id, PDI.EXITS[Math.floor(Math.random() * 3)]); }); this.beginPlan(); }
+    else if (this.stage === 'plan' && Date.now() > this.deadline) this.resolve();
+  }
+  resolve() {
+    if (this.stage !== 'plan') return; this.stage = 'resolve';
+    const s = this.game; const ev = PDI.resolveTurn(s, this.plans.thief, this.plans.guard);
+    this.broadcastState();
+    let est = 1200; ev.forEach((e) => { est += ({ move: 450, take: 800, secure: 2200, catch: 2400, noise: 160, dog: 1000, bobol: 600, search: 350, 'trap-hit': 700, lock: 500, blocked: 400 })[e.t] || 250; });
+    est = Math.min(est, 15000);
+    setTimeout(() => { if (s.winner) { this.stage = 'over'; this.broadcastState(); } else this.beginPlan(); }, est);
+  }
+  stateMsg(m) {
+    const s = this.game; const remain = this.paused ? this.pausedRemain : Math.max(0, this.deadline - Date.now());
+    const pending = this.stage === 'plan' ? this.neededPids().filter((p) => !this.submitted[p]).map((p) => { const mm = this.members.filter((x) => x.pid === p)[0]; return mm ? mm.name : '?'; }) : [];
+    return { t: 'state', stage: this.stage, you: m.pid, hostPid: this.hostPid, view: PDI.viewFor(s, m.pid), remain: remain, pending: pending, submitted: !!this.submitted[m.pid], round: this.round, paused: this.paused };
+  }
+  sendState(m) { if (this.game && m.send) m.send(this.stateMsg(m)); }
+  broadcastState() { this.humans().forEach((m) => this.sendState(m)); }
+}
+
+// ---------- PeerJS ----------
+const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+function randCode() { let c = ''; for (let i = 0; i < 4; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]; return c; }
+function peerAvailable() { return typeof Peer !== 'undefined'; }
+
+function hostOnline(host, onLocalMessage, name) {
+  return new Promise((resolve, reject) => {
+    if (!peerAvailable()) return reject(new Error('Layanan online tidak tersedia (PeerJS gagal dimuat).'));
+    let tries = 0;
+    const open = () => {
+      const code = randCode(); host.code = code;
+      const peer = new Peer('pdi-' + code, { debug: 0 });
+      const timeout = setTimeout(() => reject(new Error('Tidak bisa menghubungi server penghubung. Coba lagi.')), 12000);
+      peer.on('open', () => {
+        clearTimeout(timeout);
+        const me = host.addMember(name, (m) => setTimeout(() => onLocalMessage(m), 0));
+        resolve({ pid: me.pid, token: me.token, send: (msg) => host.handle(me.pid, msg), peer: peer });
+        setTimeout(() => onLocalMessage({ t: 'welcome', pid: me.pid, token: me.token }), 0);
+      });
+      peer.on('error', (e) => { if (e.type === 'unavailable-id' && tries++ < 5) { clearTimeout(timeout); try { peer.destroy(); } catch (x) { } open(); } else { clearTimeout(timeout); reject(new Error('Gagal membuat room: ' + e.type)); } });
+      peer.on('connection', (conn) => {
+        let member = null;
+        conn.on('data', (msg) => {
+          if (msg.t === 'join') {
+            member = msg.token ? host.findByToken(msg.token) : null;
+            if (member) { member.send = (m) => { try { conn.send(m); } catch (e) { } }; member.connected = true; }
+            else if (host.stage === 'lobby' && host.humans().length < 6) { member = host.addMember(msg.name, (m) => { try { conn.send(m); } catch (e) { } }); }
+            else { conn.send({ t: 'error', msg: host.stage === 'lobby' ? 'Room penuh (maks 6).' : 'Permainan sudah berjalan.' }); return; }
+            conn.send({ t: 'welcome', pid: member.pid, token: member.token });
+            host.broadcastLobby(); if (host.stage !== 'lobby') host.sendState(member);
+          } else if (member) host.handle(member.pid, msg);
+        });
+        conn.on('close', () => { if (member) host.disconnect(member.pid); });
+      });
+    };
+    open();
+  });
+}
+function joinOnline(code, name, onMessage) {
+  return new Promise((resolve, reject) => {
+    if (!peerAvailable()) return reject(new Error('Layanan online tidak tersedia (PeerJS gagal dimuat).'));
+    const peer = new Peer({ debug: 0 }); let done = false;
+    const fail = (m) => { if (!done) { done = true; reject(new Error(m)); } };
+    const timeout = setTimeout(() => fail('Room tidak ditemukan atau host tidak menjawab.'), 12000);
+    peer.on('error', (e) => { clearTimeout(timeout); fail(e.type === 'peer-unavailable' ? 'Room ' + code + ' tidak ditemukan.' : 'Koneksi gagal: ' + e.type); });
+    peer.on('open', () => {
+      const conn = peer.connect('pdi-' + code.toUpperCase(), { reliable: true });
+      conn.on('open', () => {
+        clearTimeout(timeout);
+        const tk = sessionStorage.getItem('pdi-token-' + code.toUpperCase()) || null;
+        conn.send({ t: 'join', name: name, token: tk });
+        done = true; resolve({ send: (m) => conn.send(m), peer: peer, conn: conn });
+      });
+      conn.on('data', (m) => { if (m.t === 'welcome') sessionStorage.setItem('pdi-token-' + code.toUpperCase(), m.token); onMessage(m); });
+      conn.on('close', () => onMessage({ t: 'closed' }));
+    });
+  });
+}
+function hostLocal(host, onLocalMessage, name) {
+  host.code = 'LATIHAN';
+  const me = host.addMember(name, (m) => setTimeout(() => onLocalMessage(m), 0));
+  setTimeout(() => onLocalMessage({ t: 'welcome', pid: me.pid, token: me.token }), 0);
+  return { pid: me.pid, send: (msg) => host.handle(me.pid, msg) };
+}
+
+// ===== Antarmuka & alur permainan =====
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const RN = (i) => ROOMS[i].name;
+const THEX = ['#4fc3f7', '#ffb74d', '#81c784', '#ba68c8', '#f06292'];
+const A = { net: null, host: null, you: null, view: null, stage: 'menu', q: Promise.resolve(), inGame: false, planTurn: -1, plan: null, gplan: null, locked: false, deadline: 0, log: [], lobby: null, pending: [] };
+let scene = null;
+
+function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), ms || 3200); }
+function modal(html, buttons) {
+  const m = $('modal'); m.innerHTML = '<div class="card">' + html + '<div class="btns"></div></div>'; m.classList.add('on');
+  const b = m.querySelector('.btns'); (buttons || [{ label: 'Tutup' }]).forEach((bt) => { const e = document.createElement('button'); e.className = 'btn' + (bt.primary ? ' primary' : ''); e.textContent = bt.label; e.onclick = () => { Snd.play('click'); m.classList.remove('on'); bt.fn && bt.fn(); }; b.appendChild(e); });
+}
+function closeModal() { $('modal').classList.remove('on'); }
+function nameOf(pid) { const p = A.view && A.view.players.filter((x) => x.pid === pid)[0]; return p ? p.name : '?'; }
+function myThief() { return A.view && A.view.thieves.filter((t) => t.pid === A.you)[0]; }
+function myPions() { return A.view ? A.view.pions.filter((p) => p.pid === A.you) : []; }
+
+// ---------- menu & lobi ----------
+function initMenu() {
+  const nm = localStorage.getItem('pdi-name') || ''; $('inName').value = nm;
+  const code = new URLSearchParams(location.search).get('room'); if (code) $('inCode').value = code.toUpperCase();
+  const getName = () => { const n = $('inName').value.trim() || 'Pemain'; localStorage.setItem('pdi-name', n); return n; };
+  $('btnPractice').onclick = () => { Snd.init(); Snd.play('click'); startPractice(getName(), +$('selPractice').value); };
+  $('btnCreate').onclick = async () => { Snd.init(); Snd.play('click'); await connect(async () => { const host = new Host(); A.host = host; A.net = await hostOnline(host, onServer, getName()); }); };
+  $('btnJoin').onclick = async () => { Snd.init(); Snd.play('click'); const code = $('inCode').value.trim().toUpperCase(); if (code.length < 4) return toast('Masukkan kode room 4 huruf.'); await connect(async () => { A.net = await joinOnline(code, getName(), onServer); }); };
+  $('btnHelp').onclick = showHelp; $('btnHelpMenu').onclick = showHelp;
+  if (localStorage.getItem('pdi-mute') === '1') Snd.muted = true;
+  $('btnMenu').innerHTML = ico('menu', 18) + '<span>Menu</span>';
+  $('btnLog').innerHTML = ico('log', 18); $('btnHelp').innerHTML = ico('help', 18); $('btnLegend').innerHTML = ico('info', 18);
+  $('btnMenu').onclick = openMenu; $('btnLog').onclick = () => $('logbox').classList.toggle('on'); $('btnLegend').onclick = showLegend;
+  $('btnResume').onclick = () => { A.net.send({ t: 'resume' }); };
+  $('btnTutMenu') && ($('btnTutMenu').onclick = () => startTutorial(true));
+}
+async function connect(fn) {
+  $('menuMsg').textContent = 'Menghubungkan…';
+  try { await fn(); $('menuMsg').textContent = ''; } catch (e) { $('menuMsg').textContent = e.message; toast(e.message); }
+}
+function startPractice(name, n) {
+  const host = new Host(); A.host = host; A.net = hostLocal(host, onServer, name); host.fill = n;
+  const forced = new URLSearchParams(location.search).get('role'); if (forced) host.guardCursor = forced === 'guard' ? 0 : 1;
+  setTimeout(() => host.startGame(), 60);
+}
+function showLobby() {
+  const l = A.lobby; if (!l) return; $('menu').classList.remove('on'); $('result').classList.remove('on'); $('lobby').classList.add('on'); $('hud').classList.remove('on'); $('panel').classList.remove('on');
+  const isHost = l.hostPid === l.you; const total = Math.max(l.fill, l.members.length);
+  $('lobCode').textContent = l.code; $('lobLink').textContent = (l.code && l.code !== 'LATIHAN') ? location.origin + location.pathname + '?room=' + l.code : '';
+  $('lobMembers').innerHTML = l.members.map((m) => '<li class="' + (m.pid === l.you ? 'me' : '') + '">' + (m.pid === l.hostPid ? '👑 ' : '🕵️ ') + esc(m.name) + (m.connected ? '' : ' (terputus)') + '</li>').join('') + Array.from({ length: Math.max(0, total - l.members.length) }).map(() => '<li class="bot">🤖 Bot (mengisi)</li>').join('');
+  $('lobFill').value = String(l.fill); $('lobFill').disabled = !isHost; $('btnStart').style.display = isHost ? '' : 'none'; $('lobWait').style.display = isHost ? 'none' : '';
+  const cfg = PDI.CONFIG[total]; $('lobInfo').textContent = cfg ? ('Susunan: ' + cfg.guards + ' penjaga (' + (cfg.pionsPer ? cfg.pionsPer.join('+') : cfg.pions * cfg.guards) + ' pion) melawan ' + cfg.thieves + ' pencuri. Target harta: ' + cfg.target + '.') : '';
+}
+function initLobby() {
+  $('lobFill').onchange = () => { Snd.play('click'); A.net.send({ t: 'fill', n: +$('lobFill').value }); };
+  $('btnStart').onclick = () => { Snd.play('ok'); A.net.send({ t: 'start' }); };
+  $('btnCopy').onclick = () => { const txt = $('lobLink').textContent || $('lobCode').textContent; navigator.clipboard && navigator.clipboard.writeText(txt).then(() => toast('Tautan disalin')); };
+}
+function showHelp() {
+  modal('<h3>Cara bermain</h3><div class="help">' +
+    '<p><b>Pencuri</b> menyusup lewat salah satu dari 3 pintu keluar (hijau) untuk mencuri harta dan membawanya <b>kembali ke pintu keluar</b>. Kumpulkan nilai harta sesuai target sebelum <b>fajar</b> (batas giliran).</p>' +
+    '<p><b>Penjaga</b> memegang beberapa pion dan tidak bisa melihat pencuri. Penjaga mendengar <b>bunyi</b>, memakai <b>geledah</b> (1 ruangan sebelah per giliran), <b>anjing pelacak</b> dan <b>kunci pintu</b>.</p>' +
+    '<p>Tiap giliran semua pemain <b>merencanakan serentak</b>, lalu aksi dibuka bersamaan: pencuri bergerak lebih dulu, lalu penjaga.</p>' +
+    '<ul><li><b>Pencuri tertangkap</b> bila pion penjaga berhenti di ruangannya, atau melangkah lewat ruangannya.</li>' +
+    '<li><b>Jalan</b>: 3 langkah (2 jika membawa harta berat). <b>Lari</b>: +1 langkah, berisik. <b>Senyap</b>: 1 langkah, aksi hampir tak bersuara. <b>Sembunyi</b>: diam, aman dari penjaga yang lewat atau menggeledah ruangan sebelah.</li>' +
+    '<li>Mengambil harta menimbulkan bunyi. Mahkota ada di brankas: butuh 2 giliran membobol (Pembuka Kunci: 1 giliran).</li>' +
+    '<li>Pencuri bisa saling membantu: Pengintai memandu, Ahli Jebakan memasang jebakan, Penyamar mengelabui penjaga.</li></ul></div>', [{ label: 'Mengerti', primary: true }]);
+}
+
+// ---------- pesan dari host ----------
+function onServer(msg) {
+  if (msg.t === 'welcome') { A.you = msg.pid; }
+  else if (msg.t === 'lobby') { A.lobby = msg; A.you = msg.you; if (A.stage !== 'over' || msg.stage === 'lobby') { if (A.inGame && msg.stage === 'lobby') resetGameUI(); if (!A.inGame) showLobby(); } }
+  else if (msg.t === 'state') { A.q = A.q.then(() => handleState(msg)).catch((e) => console.error(e)); }
+  else if (msg.t === 'error') toast(msg.msg);
+  else if (msg.t === 'closed') toast('Koneksi ke host terputus.');
+}
+function resetGameUI() { A.hintBot = null; A.inGame = false; A.view = null; A.stage = 'lobby'; scene.clearAll && scene.clearAll(); $('result').classList.remove('on'); $('hud').classList.remove('on'); $('panel').classList.remove('on'); A.planTurn = -1; showLobby(); }
+
+async function handleState(msg) {
+  const v = msg.view; A.view = v; A.you = msg.you; A.hostPid = msg.hostPid; A.pending = msg.pending || []; A.stage = msg.stage;
+  $('menu').classList.remove('on'); $('lobby').classList.remove('on');
+  if (!A.inGame) { scene.homeCamera(); A.inGame = true; A.planTurn = -1; A.roleShown = false; A.log = []; $('logList').innerHTML = ''; $('hud').classList.add('on'); $('panel').classList.add('on'); }
+  A.paused = !!msg.paused; updateHUD();
+  if (msg.paused) { startTimer(msg.remain); clearInterval(A.tmr); } else if (A.wasPaused) startTimer(msg.remain); A.wasPaused = !!msg.paused;
+  if (msg.stage === 'setup') {
+    scene.setState(v); showRole(v); renderSetup(); startTimer(msg.remain);
+  } else if (msg.stage === 'plan') {
+    if (A.planTurn !== v.turn) {
+      A.planTurn = v.turn; A.locked = false; A.plan = { path: [], mode: 'normal', act: false, ability: null }; A.gplan = { sel: myPions()[0] ? myPions()[0].id : null, pions: {}, tool: null, gadgets: [], kunciA: null };
+      scene.setState(v); logTurnStart(v); showRecap(v); startTimer(msg.remain);
+      if (v.turn === 1 || A.view.team === 'guard') {}
+      Snd.setTension(v.turn / v.maxTurns);
+    } else { A.locked = A.locked || msg.submitted; }
+    renderPlan();
+    if (A.tutPending && !$('modal').classList.contains('on')) { A.tutPending = false; startTutorial(false); }
+  } else if (msg.stage === 'resolve') {
+    stopTimer(); renderResolving(); scene.setOverlay('plan', null); scene.setPath([]);
+    await scene.playEvents(v.events, v); logEvents(v); updateHUD();
+  } else if (msg.stage === 'over') {
+    scene.setState(v); showResult(v);
+  }
+}
+
+// ---------- HUD ----------
+function updateHUD() {
+  const v = A.view; if (!v) return;
+  $('pauseLayer').classList.toggle('on', !!A.paused); if (A.paused) $('pauseTxt').textContent = isHostMe() ? 'Tekan Lanjutkan untuk meneruskan.' : 'Menunggu host melanjutkan…'; $('btnResume').style.display = isHostMe() ? '' : 'none';
+  let h = ''; for (let i = 1; i <= v.maxTurns; i++) h += '<i class="' + (i < v.turn ? 'past' : (i === v.turn ? 'now' : '')) + (i > v.maxTurns - 2 ? ' dawn' : '') + '"></i>';
+  $('fajar').innerHTML = h; $('fajarLbl').textContent = 'Giliran ' + Math.min(v.turn, v.maxTurns) + ' / ' + v.maxTurns + (v.turn >= v.maxTurns ? ' · fajar hampir tiba' : '');
+  $('secVal').textContent = v.secured + ' / ' + v.target; $('secBar').style.width = Math.min(100, v.secured / v.target * 100) + '%';
+  let role = '';
+  if (v.team === 'guard') role = '<span class="chip guard">' + ico('shield',14) + ' Penjaga</span>';
+  else { const t = myThief(); role = t ? '<span class="chip thief" style="border-color:' + THEX[t.id % 5] + '">' + ico('hood',14) + ' ' + (t.role ? PDI.ROLES[t.role].name : '') + (t.caught ? ' · tertangkap' : '') + '</span>' : '<span class="chip">Penonton</span>'; }
+  const alive = v.thieves.filter((t) => !t.caught).length;
+  $('roleChip').innerHTML = role + '<span class="chip">Pencuri aktif ' + alive + '/' + v.thieves.length + '</span>';
+  $('roomChip').textContent = A.lobby && A.lobby.code && A.lobby.code !== 'LATIHAN' ? 'Room ' + A.lobby.code : 'Latihan';
+}
+function startTimer(remain) { A.deadline = performance.now() + remain; clearInterval(A.tmr); const f = () => { const r = Math.max(0, A.deadline - performance.now()); $('timer').textContent = Math.ceil(r / 1000) + ' dtk'; $('timer').classList.toggle('low', r < 10000); if (A.stage === 'plan' && !A.locked && r < 1200 && A.plan && !A._auto) { A._auto = true; submitPlan(true); } }; A._auto = false; f(); A.tmr = setInterval(f, 250); $('timer').style.visibility = 'visible'; }
+function stopTimer() { clearInterval(A.tmr); $('timer').style.visibility = 'hidden'; }
+
+// ---------- log ----------
+function addLog(text, cls) { const li = document.createElement('li'); li.className = cls || ''; li.textContent = text; const ul = $('logList'); ul.insertBefore(li, ul.firstChild); while (ul.children.length > 70) ul.removeChild(ul.lastChild); }
+function thiefName(v, id) { const t = v.thieves[id]; return t ? nameOf(t.pid) : '?'; }
+function logTurnStart(v) { addLog('— Giliran ' + v.turn + ' —', 'sep'); }
+function logEvents(v) {
+  v.events.forEach((e) => {
+    if (e.t === 'catch') addLog('🚨 ' + thiefName(v, e.thief) + ' tertangkap di ' + RN(e.room) + '!', 'bad');
+    else if (e.t === 'secure') addLog('💰 ' + (v.treasures.filter((x) => x.id === e.treasure)[0] || {}).name + ' dibawa keluar (+' + e.value + ')', 'good');
+    else if (e.t === 'noise') addLog(v.team === 'guard' ? (e.room != null ? '👂 Bunyi jelas terdengar di ' + RN(e.room) : '👂 Bunyi samar di ' + e.zone) : '👂 Penjaga mendengar bunyi di ' + RN(e.room) + (e.level >= 2 ? '' : ' (samar)'), 'noise');
+    else if (e.t === 'dog') addLog('🐕 Anjing di ' + RN(e.room) + ': ' + (e.age === 0 ? 'jejak baru!' : e.age === 1 ? 'jejak lama' : 'tidak ada jejak'), 'info');
+    else if (e.t === 'trap-hit') addLog('🪤 Penjaga menginjak jebakan di ' + RN(e.room), 'info');
+    else if (e.t === 'lock') addLog('🔒 Pintu ' + RN(e.a) + ' – ' + RN(e.b) + ' dikunci', 'info');
+    else if (e.t === 'blocked') addLog('🔒 Jalur pencuri terhalang pintu terkunci', 'info');
+    else if (e.t === 'search') addLog('🔦 Penjaga menggeledah ' + RN(e.room), 'info');
+  });
+}
+
+// ---------- tahap awal ----------
+function showRole(v) {
+  if (A.roleShown) return; A.roleShown = true;
+  if (v.team === 'guard') modal('<div class="roleBig">' + ico('shield', 56) + '</div><h2>Kamu Penjaga Istana</h2><p>Kamu memegang <b>' + myPions().length + ' pion</b>. Pencuri tak terlihat, jadi dengarkan bunyi, tebak jalur mereka, lalu tangkap sebelum harta dibawa keluar.</p><p class="dim">Pion bergerak 2 ruangan dan menangkap pencuri yang ada di ruangan tempat ia berhenti atau lewat. 1 geledah per giliran untuk ruangan sebelah.</p>', [{ label: 'Siap berjaga', primary: true, fn: () => { A.tutPending = true; if (A.stage === 'plan') { A.tutPending = false; startTutorial(false); } } }]);
+  else { const t = myThief(); if (t && t.role) modal('<div class="roleBig" style="color:' + THEX[t.id % 5] + '">' + ico('hood', 56) + '</div><h2>Kamu ' + PDI.ROLES[t.role].name + '</h2><p>' + PDI.ROLES[t.role].desc + '</p><p class="dim">Curi harta, bawa kembali ke pintu keluar (hijau), kumpulkan nilai <b>' + v.target + '</b> sebelum fajar.</p>', [{ label: 'Mulai menyusup', primary: true, fn: () => { A.tutPending = true; if (A.stage === 'plan') { A.tutPending = false; startTutorial(false); } } }]); }
+  Snd.play('alarm');
+}
+function renderSetup() {
+  const v = A.view, p = $('panel');
+  if (v.team === 'thief') {
+    const t = myThief();
+    if (t && !t.startChosen) {
+      p.innerHTML = '<div class="ph">Langkah awal: pilih jalur masuk</div><div class="mission">' + ico('door', 16) + '<span>Pilih pintu masuk rahasiamu. Penjaga <b>tidak tahu</b> pintu mana yang kamu pakai. Ketuk tombol di bawah atau area hijau di peta.</span></div><div class="row">' + PDI.EXITS.map((e) => '<button class="btn" data-room="' + e + '">' + RN(e) + '</button>').join('') + '</div>';
+      p.querySelectorAll('[data-room]').forEach((b) => b.onclick = () => chooseStart(+b.dataset.room));
+      const ov = {}; PDI.EXITS.forEach((e) => ov[e] = { color: 0x6cf0b0, opacity: 0.4, pulse: true }); scene.setOverlay('plan', ov);
+    } else { p.innerHTML = '<div class="ph">Menunggu pencuri lain…</div>'; scene.setOverlay('plan', null); }
+  } else { p.innerHTML = '<div class="ph">Pencuri sedang menyusup…</div><div class="hint">Bersiaplah. Mulai giliran 1 kamu mengatur patroli.</div>'; }
+  applyLayout();
+}
+function chooseStart(room) {
+  Snd.play('ok'); A.net.send({ t: 'start-pos', room: room }); const t = myThief(); t.startChosen = true; t.room = room; scene.setOverlay('plan', null);
+  scene.setState(Object.assign({}, A.view)); renderSetup();
+}
+
+// ---------- pemetaan ----------
+function bfsRoute(from, to, maxSteps, view, passLock) {
+  const prev = {}; prev[from] = -1; const q = [from]; const dist = {}; dist[from] = 0;
+  while (q.length) {
+    const c = q.shift(); if (c === to) break; if (dist[c] >= maxSteps) continue;
+    ADJ[c].forEach((n) => { if (prev[n] !== undefined) return; if (!passLock && view.locks.some((l) => PDI.edgeKey(l.a, l.b) === PDI.edgeKey(c, n))) return; prev[n] = c; dist[n] = dist[c] + 1; q.push(n); });
+  }
+  if (prev[to] === undefined) return null; const r = []; let c = to; while (c !== from) { r.unshift(c); c = prev[c]; } return r;
+}
+function reachable(from, steps, view, passLock) {
+  const res = {}; const dist = {}; dist[from] = 0; const q = [from];
+  while (q.length) { const c = q.shift(); if (dist[c] >= steps) continue; ADJ[c].forEach((n) => { if (dist[n] !== undefined) return; if (!passLock && view.locks.some((l) => PDI.edgeKey(l.a, l.b) === PDI.edgeKey(c, n))) return; dist[n] = dist[c] + 1; res[n] = dist[n]; q.push(n); }); }
+  return res;
+}
+function thiefMax() { const t = myThief(); const v = A.view; return PDI.thiefSpeed({ treasures: v.treasures.map((x) => ({ id: x.id, value: x.value })) }, { carrying: t.carrying }, A.plan.mode, false); }
+function planEnd() { const t = myThief(); return A.plan.path.length ? A.plan.path[A.plan.path.length - 1] : t.room; }
+function treasureAt(room) { return A.view.treasures.filter((x) => (x.state === 'home' || x.state === 'floor') && x.room === room)[0]; }
+
+function onRoomPick(room) {
+  if (!A.view || A.stage === 'resolve') return; Snd.init();
+  if (A.stage === 'setup') { const t = myThief(); if (t && !t.startChosen && PDI.EXITS.indexOf(room) >= 0) chooseStart(room); return; }
+  if (A.stage !== 'plan' || A.locked) return;
+  if (A.view.team === 'thief') pickThief(room); else pickGuard(room);
+}
+
+// ---------- rencana pencuri ----------
+function pickThief(room) {
+  const t = myThief(); if (!t || t.caught) return; const v = A.view; const pl = A.plan;
+  if (pl.mode === 'sembunyi') { toast('Mode Sembunyi: kamu tidak bergerak.'); return; }
+  const idx = pl.path.indexOf(room);
+  if (idx >= 0) { pl.path = pl.path.slice(0, idx); Snd.play('click'); }
+  else {
+    const maxS = thiefMax() + ((t.role !== 'pengintai' && v.thieves.some((x) => x.role === 'pengintai' && !x.caught && x.cd === 0)) ? 1 : 0);
+    const from = planEnd(); const used = pl.path.length; const route = bfsRoute(from, room, maxS - used, v, t.role === 'kunci');
+    if (!route) { toast(used >= maxS ? 'Batas langkah tercapai.' : 'Ruangan itu tidak terjangkau (jarak atau pintu terkunci).'); return; }
+    pl.path = pl.path.concat(route); Snd.play('click');
+  }
+  const end = planEnd(); const tr = treasureAt(end); if (!(tr && !t.carrying) || (t.role === 'bayangan' && tr && tr.value >= 3)) pl.act = false; else if (tr && !t.carrying && pl.path.length && idx < 0) pl.act = true;
+  renderPlan();
+}
+function setMode(m) { const pl = A.plan; pl.mode = m; if (m === 'sembunyi') pl.path = []; const maxS = thiefMax() + 1; if (pl.path.length > maxS - (m === 'sembunyi' ? 1 : 1)) pl.path = pl.path.slice(0, Math.max(0, thiefMax())); if (m === 'senyap') pl.path = pl.path.slice(0, 1); Snd.play('click'); renderPlan(); }
+function renderPlan() {
+  if (A.view.team === 'thief') renderThiefPanel(); else renderGuardPanel();
+  applyLayout();
+}
+function applyLayout() {
+  if (!scene) return; const pn = $('panel');
+  if (!pn.classList.contains('on')) { scene.setLayout(0, 0); return; }
+  if (window.innerWidth >= 1000) scene.setLayout(186, 0); else scene.setLayout(0, Math.min(pn.offsetHeight * 0.5, window.innerHeight * 0.26));
+}
+function waitingHtml() { return A.pending.length ? '<div class="hint">Menunggu: ' + A.pending.map(esc).join(', ') + '</div>' : '<div class="hint">Semua siap…</div>'; }
+function stepHtml(n, done, title, body) { return '<div class="step' + (done ? ' done' : '') + '"><div class="sn">' + (done ? ico('check', 14) : n) + '</div><div class="sb"><div class="st">' + title + '</div>' + body + '</div></div>'; }
+function missionThief(v, t) {
+  const carry = t.carrying ? v.treasures.filter((x) => x.id === t.carrying)[0] : null;
+  if (carry) { const ex = PDI.EXITS.slice().sort((x, y) => PDI.DIST[t.room][x] - PDI.DIST[t.room][y])[0]; return 'Kamu membawa <b>' + esc(carry.name) + '</b>. Bawa ke pintu keluar hijau terdekat (<b>' + RN(ex) + '</b>).'; }
+  const left = v.treasures.filter((x) => (x.state === 'home' || x.state === 'floor') && x.room >= 0).sort((x, y) => PDI.DIST[t.room][x.room] - PDI.DIST[t.room][y.room]);
+  if (left.length) return 'Curi harta lalu bawa keluar. Terdekat: <b>' + esc(left[0].name) + '</b> di <b>' + RN(left[0].room) + '</b>.';
+  return 'Semua harta sudah diambil. Selamatkan dirimu lewat pintu hijau.';
+}
+function renderThiefPanel() {
+  const v = A.view, p = $('panel'), t = myThief();
+  if (!t) { p.innerHTML = '<div class="ph">Kamu menonton</div>'; return; }
+  if (t.caught) { p.innerHTML = '<div class="ph">Kamu tertangkap</div><div class="hint">Tonton rekanmu. Semoga mereka sempat membawa cukup harta.</div>' + waitingHtml(); scene.setOverlay('plan', null); scene.setPath([]); return; }
+  if (A.locked) { p.innerHTML = '<div class="ph">' + ico('check', 16) + ' Rencana terkunci</div>' + waitingHtml() + '<div class="row"><button class="btn" id="bUnlock">Ubah rencana</button></div>'; $('bUnlock').onclick = () => { A.locked = false; A._auto = false; Snd.play('click'); renderPlan(); }; scene.setOverlay('plan', null); return; }
+  const pl = A.plan, maxS = thiefMax(), end = planEnd(), tr = treasureAt(end);
+  const guided = (t.role !== 'pengintai' && v.thieves.some((x) => x.role === 'pengintai' && !x.caught && x.cd === 0));
+  const totalS = maxS + (guided && pl.mode !== 'sembunyi' ? 1 : 0);
+  const modes = [['normal', 'Jalan', 'walk', 'tenang'], ['lari', 'Lari', 'run', 'jauh, berisik'], ['senyap', 'Senyap', 'sneak', '1 langkah, sunyi'], ['sembunyi', 'Sembunyi', 'hide', 'diam, aman']];
+  let abilityHtml = '';
+  if (t.role === 'penyamar' || t.role === 'jebakan') { const on = !!pl.ability; abilityHtml = '<button class="btn act ' + (on ? 'on' : '') + '" id="bAbility" ' + (t.cd > 0 ? 'disabled' : '') + '>' + ico(t.role === 'penyamar' ? 'mask' : 'trap', 18) + '<span>' + (t.role === 'penyamar' ? 'Menyamar' : 'Pasang jebakan') + (t.cd > 0 ? ' (siap ' + t.cd + ' giliran lagi)' : '') + '</span></button>'; }
+  if (t.role === 'pengintai') {
+    abilityHtml = v.thieves.filter((x) => x.id !== t.id && !x.caught && PDI.DIST[t.room][x.room] <= 2).map((x) => '<button class="btn act ' + (pl.ability && pl.ability.target === x.id ? 'on' : '') + '" data-pandu="' + x.id + '" ' + (t.cd > 0 ? 'disabled' : '') + '>' + ico('binoc', 18) + '<span>Pandu ' + esc(nameOf(x.pid)) + '</span></button>').join('');
+  }
+  const canTake = tr && !t.carrying && !(t.role === 'bayangan' && tr.value >= 3);
+  let takeInfo = ''; if (tr && !canTake) takeInfo = t.carrying ? 'Tanganmu penuh.' : 'Harta terlalu berat untukmu.';
+  const carry = t.carrying ? v.treasures.filter((x) => x.id === t.carrying)[0] : null;
+  const takeBtn = tr ? '<button class="btn act ' + (pl.act ? 'on' : '') + '" id="bTake" ' + (canTake ? '' : 'disabled') + '>' + ico('gem', 18) + '<span>Ambil ' + esc(tr.name) + (tr.brankas && t.role !== 'kunci' ? ' (bobol brankas ' + (tr.progress || 0) + '/2)' : '') + '</span></button>' : '';
+  const s1 = pl.mode === 'sembunyi' ? 'Kamu diam di tempat giliran ini.' : (pl.path.length ? 'Rute: ' + pl.path.map(RN).join(' → ') + ' <span class="chip">' + pl.path.length + '/' + totalS + ' langkah</span>' : 'Ketuk ruangan <b class="c-blue">biru</b> di peta. Sisa ' + totalS + ' langkah.');
+  const acts = (takeBtn || abilityHtml) ? '<div class="row">' + takeBtn + abilityHtml + '</div>' + (takeInfo ? '<div class="hint warn">' + takeInfo + '</div>' : '') : '<div class="hint">Tidak ada aksi di ruangan tujuan. Boleh dilewati.</div>';
+  p.innerHTML =
+    '<div class="ph">Giliran ' + v.turn + ' · rencanakan gerakanmu <button class="ibtn mini" id="pMin">▾</button></div>' +
+    '<div class="mission">' + ico('target', 16) + '<span>' + missionThief(v, t) + '</span></div>' +
+    stepHtml(1, pl.path.length > 0 || pl.mode === 'sembunyi', 'Pilih tujuan', '<div class="sd">' + s1 + '</div>') +
+    stepHtml(2, true, 'Pilih gaya jalan', '<div class="modes">' + modes.map((m) => '<button class="btn mode ' + (pl.mode === m[0] ? 'on' : '') + '" data-mode="' + m[0] + '">' + ico(m[2], 20) + '<b>' + m[1] + '</b><small>' + m[3] + '</small></button>').join('') + '</div>') +
+    stepHtml(3, !!pl.act || !!pl.ability, 'Aksi (opsional)', acts) +
+    '<div class="row keep foot"><button class="btn" id="bHint">' + ico('bulb', 16) + ' Saran</button><button class="btn" id="bClear">' + ico('undo', 16) + ' Ulang</button><button class="btn primary big" id="bLock">' + ico('check', 16) + ' Kunci rencana</button></div>';
+  p.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => setMode(b.dataset.mode));
+  const bt = $('bTake'); if (bt) bt.onclick = () => { pl.act = !pl.act; Snd.play('click'); renderPlan(); };
+  const ba = $('bAbility'); if (ba) ba.onclick = () => { pl.ability = pl.ability ? null : { target: null }; Snd.play('click'); renderPlan(); };
+  p.querySelectorAll('[data-pandu]').forEach((b) => b.onclick = () => { const id = +b.dataset.pandu; pl.ability = pl.ability && pl.ability.target === id ? null : { target: id }; Snd.play('click'); renderPlan(); });
+  $('bClear').onclick = () => { pl.path = []; pl.act = false; pl.ability = null; Snd.play('click'); renderPlan(); };
+  $('bHint').onclick = suggestPlan;
+  $('bLock').onclick = () => { if (!pl.path.length && pl.mode !== 'sembunyi' && !pl.act && !pl.ability) { modal('<h3>Kunci tanpa bergerak?</h3><p>Rencanamu masih kosong, jadi kamu diam di tempat. Mau lanjut?</p>', [{ label: 'Atur dulu' }, { label: 'Kunci saja', primary: true, fn: () => submitPlan(false) }]); } else submitPlan(false); };
+  bindMin();
+  // overlay
+  const ov = {}; const left = Math.max(0, maxS - pl.path.length) + (guided ? 1 : 0);
+  if (pl.mode !== 'sembunyi') { const r = reachable(end, left, v, t.role === 'kunci'); Object.keys(r).forEach((k) => ov[k] = { color: 0x4fc3f7, opacity: 0.2 }); }
+  if (carry) PDI.EXITS.forEach((e) => { ov[e] = { color: 0x6cf0b0, opacity: 0.35, pulse: true }; });
+  ov[end] = { color: 0xffd45a, opacity: 0.35, pulse: true };
+  scene.setOverlay('plan', ov); scene.setPath(pl.path, 0xffd45a, t.room);
+}
+function suggestPlan() {
+  try {
+    if (A.view.team === 'thief') {
+      const t = myThief(); const pl = PDIBots.thiefPlan(A.view, t.id, Math.random, {});
+      A.plan = { path: pl.path || [], mode: pl.mode || 'normal', act: !!pl.act, ability: pl.ability || null }; toast('Saran dipasang. Boleh kamu ubah sebelum dikunci.');
+    } else {
+      if (!A.hintBot) A.hintBot = new PDIBots.GuardBot(A.you);
+      const pl = A.hintBot.plan(A.view, Math.random); A.gplan.pions = pl.pions || {}; A.gplan.gadgets = pl.gadgets || []; A.gplan.tool = null; toast('Saran dipasang. Boleh kamu ubah sebelum dikunci.');
+    }
+    Snd.play('ability'); renderPlan();
+  } catch (e) { console.error(e); toast('Saran belum tersedia.'); }
+}
+function bindMin() { const b = $('pMin'); if (!b) return; $('panel').classList.toggle('min', !!A.panelMin); b.textContent = A.panelMin ? '▴' : '▾'; b.onclick = () => { A.panelMin = !A.panelMin; renderPlan(); }; }
+function submitPlan(auto) {
+  const pl = A.plan; const send = { t: 'plan', plan: { path: pl.path, mode: pl.mode, act: pl.act, ability: pl.ability } };
+  if (A.view.team === 'guard') { send.plan = guardPlanOut(); }
+  A.net.send(send); A.locked = true; Snd.play('ok'); if (auto) toast('Waktu habis, rencana dikirim otomatis.'); renderPlan();
+}
+
+// ---------- rencana penjaga ----------
+function gpion(id) { const g = A.gplan; if (!g.pions[id]) g.pions[id] = { path: [], search: null }; return g.pions[id]; }
+function pionEnd(id) { const p = A.view.pions.filter((x) => x.id === id)[0]; const gp = gpion(id); return gp.path.length ? gp.path[gp.path.length - 1] : p.room; }
+function guardPlanOut() { const g = A.gplan; return { pions: g.pions, gadgets: g.gadgets }; }
+function pickGuard(room) {
+  const g = A.gplan, v = A.view; if (g.sel == null && !g.tool) return;
+  if (g.tool === 'search') {
+    const e = pionEnd(g.sel); if (!PDI.adjacent(e, room)) return toast('Geledah hanya untuk ruangan yang bersebelahan dengan ujung langkah pion.');
+    Object.keys(g.pions).forEach((k) => { g.pions[k].search = null; }); gpion(g.sel).search = room; g.tool = null; Snd.play('click');
+  } else if (g.tool === 'anjing') {
+    g.gadgets = g.gadgets.filter((x) => x.type !== 'anjing'); g.gadgets.push({ type: 'anjing', room: room }); g.tool = null; Snd.play('click');
+  } else if (g.tool === 'kunci') {
+    if (g.kunciA == null) { g.kunciA = room; toast('Pilih ruangan sebelah untuk menutup pintu di antaranya.'); }
+    else if (PDI.adjacent(g.kunciA, room)) { g.gadgets = g.gadgets.filter((x) => x.type !== 'kunci'); g.gadgets.push({ type: 'kunci', a: g.kunciA, b: room }); g.kunciA = null; g.tool = null; Snd.play('lock'); }
+    else { g.kunciA = room; toast('Pilih ruangan yang bersebelahan.'); }
+  } else {
+    const gp = gpion(g.sel), p = v.pions.filter((x) => x.id === g.sel)[0]; if (p.stun > 0) { toast('Pion ini pingsan dan tidak bisa bergerak.'); return; }
+    const idx = gp.path.indexOf(room);
+    if (idx >= 0) { gp.path = gp.path.slice(0, idx); if (gp.search != null && !PDI.adjacent(pionEnd(g.sel), gp.search)) gp.search = null; }
+    else { const route = bfsRoute(pionEnd(g.sel), room, 2 - gp.path.length, v, true); if (!route) { toast('Pion hanya bergerak maksimal 2 ruangan.'); return; } gp.path = gp.path.concat(route); if (gp.search != null && !PDI.adjacent(pionEnd(g.sel), gp.search)) gp.search = null; Snd.play('click'); }
+  }
+  renderGuardPanel();
+}
+function renderGuardPanel() {
+  const v = A.view, p = $('panel'), g = A.gplan; const mine = myPions();
+  if (A.locked) { p.innerHTML = '<div class="ph">' + ico('check', 16) + ' Patroli terkunci</div>' + waitingHtml() + '<div class="row"><button class="btn" id="bUnlock">Ubah rencana</button></div>'; $('bUnlock').onclick = () => { A.locked = false; A._auto = false; Snd.play('click'); renderPlan(); }; scene.setOverlay('plan', null); scene.setPath([]); return; }
+  const status = v.treasures.map((x) => '<span class="tr ' + (x.state === 'secured' ? 'sec' : x.state === 'missing' ? 'miss' : '') + '">' + esc(x.name) + ': ' + (x.state === 'home' ? 'di tempat' : x.state === 'floor' ? 'tergeletak di ' + RN(x.room) : x.state === 'secured' ? 'dibawa keluar' : 'HILANG') + '</span>').join('');
+  const noises = v.noise.map((n) => n.room != null ? ico('ear', 14) + ' ' + RN(n.room) : ico('ear', 14) + ' ' + n.zone + ' (samar)').join(' · ') || 'Tidak ada bunyi giliran lalu.';
+  const dogs = v.dog.map((d) => ico('paw', 14) + ' ' + RN(d.room) + ': ' + (d.age === 0 ? 'jejak baru' : d.age === 1 ? 'jejak lama' : 'tak ada jejak')).join(' · ');
+  const sel = g.sel != null ? v.pions.filter((x) => x.id === g.sel)[0] : null; const gp = sel ? gpion(sel.id) : null;
+  const moved = Object.keys(g.pions).some((k) => g.pions[k].path.length);
+  const s2 = !sel ? 'Pilih pion dulu.' : (sel.stun > 0 ? 'Pion ini pingsan, tidak bisa bergerak.' : (gp.path.length ? 'Rute: ' + RN(sel.room) + ' → ' + gp.path.map(RN).join(' → ') : 'Ketuk ruangan <b class="c-blue">biru</b> (maks 2 langkah). Pion yang lewat atau berhenti di ruangan pencuri akan menangkapnya.'));
+  const toolDesc = g.tool === 'search' ? 'Ketuk ruangan sebelah ujung langkah pion untuk digeledah.' : g.tool === 'anjing' ? 'Ketuk ruangan untuk diperiksa anjing (jejak 2 giliran terakhir).' : g.tool === 'kunci' ? 'Ketuk dua ruangan bersebelahan untuk mengunci pintunya 2 giliran.' : 'Geledah: periksa 1 ruangan sebelah. Anjing: baca jejak. Kunci: tutup pintu.';
+  p.innerHTML =
+    '<div class="ph">Giliran ' + v.turn + ' · atur patroli <button class="ibtn mini" id="pMin">▾</button></div>' +
+    '<div class="mission">' + ico('target', 16) + '<span>Tangkap pencuri sebelum fajar. Harta aman <b>' + v.secured + '/' + v.target + '</b>. <span class="dim">' + noises + '</span></span></div>' +
+    stepHtml(1, sel != null, 'Pilih pion', '<div class="row">' + mine.map((pn) => '<button class="btn ' + (g.sel === pn.id && !g.tool ? 'on' : '') + '" data-pion="' + pn.id + '">' + ico('shield', 16) + ' Pion ' + (pn.id + 1) + ' · ' + RN(pn.room) + (pn.stun > 0 ? ' (pingsan)' : '') + '</button>').join('') + '</div>') +
+    stepHtml(2, moved, 'Gerakkan', '<div class="sd">' + s2 + '</div>') +
+    stepHtml(3, g.pions && Object.keys(g.pions).some((k) => g.pions[k].search != null) || g.gadgets.length > 0, 'Alat (opsional)', '<div class="row"><button class="btn act ' + (g.tool === 'search' ? 'on' : '') + '" id="tSearch">' + ico('torch', 18) + '<span>Geledah (1)</span></button><button class="btn act ' + (g.tool === 'anjing' || g.gadgets.some((x) => x.type === 'anjing') ? 'on' : '') + '" id="tDog" ' + (v.gadgets.anjing > 0 ? '' : 'disabled') + '>' + ico('paw', 18) + '<span>Anjing (' + v.gadgets.anjing + ')</span></button><button class="btn act ' + (g.tool === 'kunci' || g.gadgets.some((x) => x.type === 'kunci') ? 'on' : '') + '" id="tLock" ' + (v.gadgets.kunci > 0 ? '' : 'disabled') + '>' + ico('lock', 18) + '<span>Kunci pintu (' + v.gadgets.kunci + ')</span></button></div><div class="hint">' + toolDesc + '</div>') +
+    '<details class="clues"><summary>Petunjuk &amp; status harta</summary><div class="hint">' + (dogs || 'Belum ada hasil anjing.') + '</div><div class="trs">' + status + '</div></details>' +
+    '<div class="row keep foot"><button class="btn" id="bHint">' + ico('bulb', 16) + ' Saran</button><button class="btn" id="bClear">' + ico('undo', 16) + ' Ulang</button><button class="btn primary big" id="bLock">' + ico('check', 16) + ' Kunci rencana</button></div>';
+  p.querySelectorAll('[data-pion]').forEach((b) => b.onclick = () => { g.sel = +b.dataset.pion; g.tool = null; Snd.play('click'); renderGuardPanel(); });
+  $('tSearch').onclick = () => { g.tool = g.tool === 'search' ? null : 'search'; Snd.play('click'); renderGuardPanel(); };
+  $('tDog').onclick = () => { if (g.gadgets.some((x) => x.type === 'anjing')) { g.gadgets = g.gadgets.filter((x) => x.type !== 'anjing'); g.tool = null; } else g.tool = 'anjing'; Snd.play('click'); renderGuardPanel(); };
+  $('tLock').onclick = () => { if (g.gadgets.some((x) => x.type === 'kunci')) { g.gadgets = g.gadgets.filter((x) => x.type !== 'kunci'); g.tool = null; } else { g.tool = 'kunci'; g.kunciA = null; } Snd.play('click'); renderGuardPanel(); };
+  $('bClear').onclick = () => { g.pions = {}; g.gadgets = []; g.tool = null; Snd.play('click'); renderGuardPanel(); };
+  $('bHint').onclick = suggestPlan;
+  $('bLock').onclick = () => { if (!moved && !g.gadgets.length) { modal('<h3>Kunci tanpa bergerak?</h3><p>Pionmu belum diberi tujuan, jadi mereka diam di tempat. Mau lanjut?</p>', [{ label: 'Atur dulu' }, { label: 'Kunci saja', primary: true, fn: () => submitPlan(false) }]); } else submitPlan(false); };
+  bindMin();
+  const ov = {};
+  if (sel != null && !g.tool) { const r = reachable(pionEnd(sel.id), 2 - gpion(sel.id).path.length, v, true); Object.keys(r).forEach((k) => ov[k] = { color: 0x4fc3f7, opacity: 0.2 }); }
+  Object.keys(g.pions).forEach((k) => { const q = g.pions[k]; if (q.search != null) ov[q.search] = { color: 0xff6b5a, opacity: 0.45, pulse: true }; });
+  g.gadgets.forEach((x) => { if (x.type === 'anjing') ov[x.room] = { color: 0xc58a5a, opacity: 0.5, pulse: true }; if (x.type === 'kunci') { ov[x.a] = { color: 0xff4b4b, opacity: 0.3 }; ov[x.b] = { color: 0xff4b4b, opacity: 0.3 }; } });
+  if (g.tool === 'search' && sel != null) ADJ[pionEnd(sel.id)].forEach((r) => { ov[r] = { color: 0xff6b5a, opacity: 0.22 }; });
+  scene.setOverlay('plan', ov);
+  scene.setPath([]); if (sel != null) scene.setPath(gpion(sel.id).path, 0x7ad7ff, sel.room);
+}
+function renderResolving() { $('panel').innerHTML = '<div class="ph">Aksi dijalankan…</div><div class="hint">Pencuri bergerak lebih dulu, lalu penjaga. Perhatikan peta.</div><div class="hint" id="phaseHint"></div>'; applyLayout(); }
+
+// ---------- hasil ----------
+function showResult(v) {
+  stopTimer(); const won = (v.winner === 'thief') === (v.team === 'thief'); Snd.play(won ? 'win' : 'lose');
+  $('panel').classList.remove('on'); applyLayout();
+  $('resTitle').textContent = v.winner === 'thief' ? 'PENCURI BERHASIL' : 'PENJAGA MENANG';
+  $('resSub').textContent = (won ? 'Kamu menang. ' : 'Kamu kalah. ') + v.winReason;
+  $('resSub').className = won ? 'good' : 'bad';
+  $('resList').innerHTML = v.thieves.map((t) => '<li style="border-left:4px solid ' + THEX[t.id % 5] + '"><b>' + esc(nameOf(t.pid)) + '</b> · ' + (t.role ? PDI.ROLES[t.role].name : '') + ' · ' + (t.caught ? '<span class="bad">tertangkap</span>' : '<span class="good">lolos</span>') + '</li>').join('') + '<li class="guardli">' + ico('shield',14) + ' Penjaga: ' + Array.from(new Set(v.pions.map((p) => nameOf(p.pid)))).map(esc).join(', ') + '</li>';
+  $('resTreasures').textContent = 'Harta aman: ' + v.secured + ' dari target ' + v.target;
+  const isHost = A.hostPid === A.you; $('btnAgain').style.display = isHost ? '' : 'none'; $('resWait').style.display = isHost ? 'none' : '';
+  $('result').classList.add('on');
+}
+function initResult() { $('btnAgain').onclick = () => { Snd.play('ok'); $('result').classList.remove('on'); A.net.send({ t: 'again' }); }; $('btnExit').onclick = () => location.reload(); }
+
+// ---------- mulai ----------
+function defaultQuality() { return (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 800) ? 'low' : 'high'; }
+function boot() {
+  const q = localStorage.getItem('pdi-q') || defaultQuality();
+  scene = new Scene3D($('stage3d'), { quality: q, onPick: onRoomPick, sfx: (n) => Snd.play(n) });
+  scene.onBanner = (txt, col, ms) => { const b = $('banner'), f = $('flash'); b.textContent = txt; b.style.color = col; b.classList.add('on'); f.style.background = 'radial-gradient(ellipse at center,transparent 40%,' + col + ')'; f.style.opacity = 0.55; clearTimeout(scene._bt); scene._bt = setTimeout(() => { b.classList.remove('on'); f.style.opacity = 0; }, ms || 1600); };
+  window.__scene = scene; window.__A = A;
+  scene.clearAll = function () { ['thief', 'guard'].forEach((s) => { Object.keys(this.pawns[s]).forEach((k) => { this.scene.remove(this.pawns[s][k].group); }); this.pawns[s] = {}; }); Object.keys(this.treasureMeshes).forEach((k) => this.scene.remove(this.treasureMeshes[k].group)); this.treasureMeshes = {}; this.setOverlay('plan', null); this.setOverlay('info', null); this.setPath([]); };
+  initMenu(); initLobby(); initResult();
+  $('menu').classList.add('on');
+  const intro = () => { if (scene && !A.inGame) { const a = scene.time * 0.08; scene.camera.position.x = 6 + Math.sin(a) * 22; scene.camera.position.z = 6.5 + Math.cos(a) * 22; scene.camera.position.y = 16; scene.controls.target.set(6, 0, 6.5); } if (!A.inGame) requestAnimationFrame(intro); };
+  intro(); scene.controls.enabled = true;
+}
+window.addEventListener('DOMContentLoaded', boot);
+window.addEventListener('resize', () => applyLayout());
+
+function isHostMe() { return (A.hostPid || (A.lobby && A.lobby.hostPid)) === A.you; }
+function openMenu() {
+  Snd.init(); const inGame = A.inGame;
+  const q = (localStorage.getItem('pdi-q') || defaultQuality()) === 'high';
+  const items = [
+    ['resume', 'play', 'Lanjutkan permainan', true],
+    ['pause', 'pause', A.paused ? 'Lanjutkan dari jeda' : 'Jeda permainan', inGame && isHostMe()],
+    ['help', 'help', 'Cara bermain', true], ['tut', 'bulb', 'Tutorial interaktif', inGame],
+    ['snd', Snd.muted ? 'mute' : 'sound', Snd.muted ? 'Suara: mati' : 'Suara: hidup', true],
+    ['gfx', 'sparkle', 'Grafis: ' + (q ? 'Tinggi' : 'Hemat'), true],
+    ['lbl', 'target', 'Label ruangan: ' + (scene && scene.labelsOn !== false ? 'tampil' : 'sembunyi'), inGame],
+    ['leave', 'exit', 'Keluar ke menu utama', true]
+  ].filter((x) => x[3]);
+  const m = $('modal'); m.innerHTML = '<div class="card"><h3>Menu</h3><div class="menuGrid">' + items.map((it) => '<button class="btn menuItem ' + (it[0] === 'resume' ? 'primary' : '') + (it[0] === 'leave' ? ' danger' : '') + '" data-k="' + it[0] + '">' + ico(it[1], 20) + '<span>' + it[2] + '</span></button>').join('') + '</div></div>'; m.classList.add('on');
+  m.onclick = (e) => { if (e.target === m) closeModal(); };
+  m.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => {
+    const k = b.dataset.k; Snd.play('click'); closeModal();
+    if (k === 'pause') A.net.send({ t: A.paused ? 'resume' : 'pause' });
+    else if (k === 'help') showHelp(); else if (k === 'tut') startTutorial(true);
+    else if (k === 'snd') { Snd.setMuted(!Snd.muted); localStorage.setItem('pdi-mute', Snd.muted ? '1' : '0'); toast(Snd.muted ? 'Suara dimatikan' : 'Suara dihidupkan'); }
+    else if (k === 'gfx') { const nq = q ? 'low' : 'high'; localStorage.setItem('pdi-q', nq); toast('Grafis ' + (nq === 'high' ? 'Tinggi' : 'Hemat') + '. Memuat ulang…'); setTimeout(() => location.reload(), 700); }
+    else if (k === 'lbl') { scene.setLabels(scene.labelsOn === false); }
+    else if (k === 'leave') confirmLeave();
+  });
+}
+function confirmLeave() {
+  const host = isHostMe() && A.lobby && A.lobby.code !== 'LATIHAN';
+  modal('<h3>Keluar ke menu utama?</h3><p>' + (host ? 'Kamu host room ini. Jika keluar, permainan berakhir untuk semua pemain.' : 'Permainan ini akan ditinggalkan.') + '</p>', [{ label: 'Tetap main' }, { label: 'Keluar', primary: true, fn: leaveGame }]);
+}
+function leaveGame() { try { A.net && A.net.peer && A.net.peer.destroy(); } catch (e) { } location.href = location.pathname; }
+function showLegend() {
+  modal('<h3>Arti warna di peta</h3><div class="legend"><div><i style="background:#4fc3f7"></i>Ruangan yang bisa dituju</div><div><i style="background:#ffd45a"></i>Rute rencanamu</div><div><i style="background:#6cf0b0"></i>Pintu keluar (bawa harta ke sini)</div><div><i style="background:#ff6b5a"></i>Ruangan yang digeledah</div><div><i style="background:#ff7a2a"></i>Bunyi terdengar (penjaga)</div><div><i style="background:#c58a5a"></i>Diperiksa anjing pelacak</div></div>', [{ label: 'Mengerti', primary: true }]);
+}
+
+
+// ---------- ringkasan giliran lalu ----------
+function showRecap(v) {
+  const el = $('recap'); if (!v.events || !v.events.length || v.turn <= 1) { el.classList.remove('on'); return; }
+  const L = [];
+  v.events.forEach((e) => {
+    if (e.t === 'catch') L.push(['bad', ico('shield', 14) + ' ' + esc(thiefName(v, e.thief)) + ' tertangkap di ' + RN(e.room)]);
+    else if (e.t === 'secure') L.push(['good', ico('gem', 14) + ' Harta dibawa keluar (+' + e.value + ')']);
+    else if (e.t === 'noise') L.push(['noise', ico('ear', 14) + ' Bunyi ' + (v.team === 'guard' && e.room == null ? 'samar di ' + esc(e.zone) : 'di ' + RN(e.room))]);
+    else if (e.t === 'trap-hit') L.push(['info', ico('trap', 14) + ' Jebakan kena di ' + RN(e.room)]);
+    else if (e.t === 'dog') L.push(['info', ico('paw', 14) + ' Anjing di ' + RN(e.room) + ': ' + (e.age === 0 ? 'jejak baru' : e.age === 1 ? 'jejak lama' : 'tak ada jejak')]);
+  });
+  if (!L.length) L.push(['info', ico('info', 14) + ' Giliran lalu tenang, tak ada kejadian.']);
+  el.innerHTML = '<b>Giliran lalu</b>' + L.slice(0, 4).map((x) => '<div class="' + x[0] + '">' + x[1] + '</div>').join('');
+  el.classList.add('on'); clearTimeout(showRecap._t); showRecap._t = setTimeout(() => el.classList.remove('on'), 9000); el.onclick = () => el.classList.remove('on');
+}
+
+// ---------- tutorial ----------
+function tutorialSteps() {
+  const th = A.view && A.view.team === 'thief';
+  const common = [
+    { sel: '#fajar', t: 'Waktu terbatas', d: 'Ada 12 giliran sebelum fajar. Setiap giliran kamu punya batas waktu untuk menyusun rencana.' },
+    { sel: '#secBar', t: 'Target permainan', d: th ? 'Bawa harta ke pintu keluar hijau sampai nilainya cukup. Bar ini menunjukkan harta yang sudah aman.' : 'Cegah pencuri membawa harta keluar. Bar ini menunjukkan harta yang sudah lolos.' }
+  ];
+  const mine = th ? [
+    { sel: '#panel', t: 'Langkah 1: pilih tujuan', d: 'Ketuk ruangan berwarna biru di peta. Jalurmu muncul sebagai garis emas. Ketuk lagi untuk membatalkan.' },
+    { sel: '#panel', t: 'Langkah 2 dan 3', d: 'Pilih gaya jalan (Lari lebih jauh tapi berisik, Senyap lebih sunyi), lalu ambil harta bila ada di tujuan.' },
+    { sel: '#bHint', t: 'Bingung? Pakai Saran', d: 'Tombol ini mengisi rencana yang masuk akal. Kamu tetap bisa mengubahnya sebelum dikunci.' }
+  ] : [
+    { sel: '#panel', t: 'Langkah 1 dan 2', d: 'Pilih pion, lalu ketuk ruangan biru untuk menggerakkannya (maksimal 2 langkah). Pion menangkap pencuri yang ada di jalurnya.' },
+    { sel: '#panel', t: 'Langkah 3: alat', d: 'Geledah ruangan sebelah, kirim anjing membaca jejak, atau kunci pintu. Pencuri tak terlihat, jadi pakai petunjuk bunyi.' },
+    { sel: '#bHint', t: 'Bingung? Pakai Saran', d: 'Tombol ini mengisi patroli yang masuk akal. Kamu tetap bisa mengubahnya sebelum dikunci.' }
+  ];
+  return common.concat(mine, [{ sel: '#bLock', t: 'Kunci rencana', d: 'Setelah semua pemain mengunci, aksi dijalankan: pencuri bergerak dulu, lalu penjaga. Tombol Menu di kiri atas untuk Jeda, Cara main, dan Keluar.' }]);
+}
+function startTutorial(force) {
+  if (!force && localStorage.getItem('pdi-tut') === '1') return;
+  if (!A.view) return; localStorage.setItem('pdi-tut', '1');
+  const steps = tutorialSteps(); let i = 0; const el = $('coach');
+  const done = () => { el.style.display = 'none'; el.innerHTML = ''; };
+  const show = () => {
+    const st = steps[i], tg = document.querySelector(st.sel); const r = tg && tg.getBoundingClientRect(); const ok = r && r.width > 0;
+    const hole = ok ? '<div class="hole" style="left:' + (r.left - 6) + 'px;top:' + (r.top - 6) + 'px;width:' + (r.width + 12) + 'px;height:' + (r.height + 12) + 'px"></div>' : '';
+    const below = ok ? (r.top < window.innerHeight / 2) : false;
+    el.innerHTML = hole + '<div class="tcard" style="' + (below ? 'top:' + Math.min(window.innerHeight - 190, r.bottom + 16) + 'px' : 'bottom:' + (ok ? Math.max(16, window.innerHeight - r.top + 16) : 40) + 'px') + '"><div class="tn">Tutorial ' + (i + 1) + '/' + steps.length + '</div><h3>' + st.t + '</h3><p>' + st.d + '</p><div class="btns"><button class="btn" id="tSkip">Lewati</button><button class="btn primary" id="tNext">' + (i === steps.length - 1 ? 'Mulai main' : 'Lanjut') + '</button></div></div>';
+    el.style.display = 'block'; $('tSkip').onclick = done; $('tNext').onclick = () => { Snd.play('click'); i++; if (i >= steps.length) done(); else show(); };
+  };
+  setTimeout(show, 500);
+}
+</script>
+</body>
+</html>
