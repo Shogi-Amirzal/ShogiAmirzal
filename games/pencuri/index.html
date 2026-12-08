@@ -1600,6 +1600,7 @@ Object.assign(Scene3D.prototype, {
   }
 });
 
+const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }, { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' }, { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' }, { urls: 'turns:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }] };
 // ===== Host permainan (otoritatif) + jaringan =====
 const BOT_NAMES = ['Arya', 'Sekar', 'Bima', 'Laras', 'Dewa', 'Rara'];
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -1711,7 +1712,7 @@ function hostOnline(host, onLocalMessage, name) {
     let tries = 0;
     const open = () => {
       const code = randCode(); host.code = code;
-      const peer = new Peer('pdi-' + code, { debug: 0 });
+      const peer = new Peer('pdi-' + code, { debug: 0, config: ICE });
       const timeout = setTimeout(() => reject(new Error('Tidak bisa menghubungi server penghubung. Coba lagi.')), 12000);
       peer.on('open', () => {
         clearTimeout(timeout);
@@ -1741,7 +1742,7 @@ function hostOnline(host, onLocalMessage, name) {
 function joinOnline(code, name, onMessage) {
   return new Promise((resolve, reject) => {
     if (!peerAvailable()) return reject(new Error('Layanan online tidak tersedia (PeerJS gagal dimuat).'));
-    const peer = new Peer({ debug: 0 }); let done = false;
+    const peer = new Peer({ debug: 0, config: ICE }); let done = false;
     const fail = (m) => { if (!done) { done = true; reject(new Error(m)); } };
     const timeout = setTimeout(() => fail('Room tidak ditemukan atau host tidak menjawab.'), 12000);
     peer.on('error', (e) => { clearTimeout(timeout); fail(e.type === 'peer-unavailable' ? 'Room ' + code + ' tidak ditemukan.' : 'Koneksi gagal: ' + e.type); });
