@@ -341,7 +341,7 @@ function ribbon(curve,w,segs,uScale,mat,yOff){
   var m=new THREE.Mesh(g,mat);m.receiveShadow=true;return m}
 
 /* ---------- characters, abilities, cards ---------- */
-var CH=[{n:'Pilot Cat',em:'🐱',col:'#ffa94d',k:'cat'},{n:'Garden Bot',em:'🤖',col:'#8ab4ff',k:'robot'},{n:'Tiny Whale',em:'🐳',col:'#4fd1c5',k:'whale'},{n:'Baby Dragon',em:'<img class="ic" alt="" src="data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 64 64\'><path d=\'M30 32 L5 12 Q10 23 3 27 Q12 29 7 37 Q18 34 22 42Z\' fill=\'%23a8283a\'/><path d=\'M34 32 L59 12 Q54 23 61 27 Q52 29 57 37 Q46 34 42 42Z\' fill=\'%23a8283a\'/><path d=\'M38 50 Q50 60 57 50\' stroke=\'%23e04848\' stroke-width=\'5\' fill=\'none\' stroke-linecap=\'round\'/><path d=\'M55 45 L62 50 L54 54Z\' fill=\'%23ffb347\'/><ellipse cx=\'32\' cy=\'41\' rx=\'11\' ry=\'13\' fill=\'%23e04848\'/><ellipse cx=\'32\' cy=\'44\' rx=\'6\' ry=\'9\' fill=\'%23ffe0b0\'/><path d=\'M25 16 L20 5 L29 13Z M39 16 L44 5 L35 13Z\' fill=\'%23fff1d6\'/><ellipse cx=\'32\' cy=\'22\' rx=\'10\' ry=\'9\' fill=\'%23e04848\'/><ellipse cx=\'32\' cy=\'28\' rx=\'6.5\' ry=\'4.5\' fill=\'%23f2735f\'/><circle cx=\'28\' cy=\'21\' r=\'2.8\' fill=\'%23fff\'/><circle cx=\'36\' cy=\'21\' r=\'2.8\' fill=\'%23fff\'/><circle cx=\'28.4\' cy=\'21.6\' r=\'1.5\' fill=\'%231e1b3a\'/><circle cx=\'36.4\' cy=\'21.6\' r=\'1.5\' fill=\'%231e1b3a\'/><circle cx=\'30\' cy=\'28\' r=\'.9\' fill=\'%237a1a2a\'/><circle cx=\'34\' cy=\'28\' r=\'.9\' fill=\'%237a1a2a\'/></svg>">',txt:'',col:'#e04848',k:'dragon'}];
+var CH=[{n:'Brave Lion',em:'🦁',col:'#f2b544',k:'cat'},{n:'Garden Bot',em:'🤖',col:'#8ab4ff',k:'robot'},{n:'Tiny Whale',em:'🐳',col:'#4fd1c5',k:'whale'},{n:'Baby Dragon',em:'<img class="ic" alt="" src="data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 64 64\'><path d=\'M30 32 L5 12 Q10 23 3 27 Q12 29 7 37 Q18 34 22 42Z\' fill=\'%23a8283a\'/><path d=\'M34 32 L59 12 Q54 23 61 27 Q52 29 57 37 Q46 34 42 42Z\' fill=\'%23a8283a\'/><path d=\'M38 50 Q50 60 57 50\' stroke=\'%23e04848\' stroke-width=\'5\' fill=\'none\' stroke-linecap=\'round\'/><path d=\'M55 45 L62 50 L54 54Z\' fill=\'%23ffb347\'/><ellipse cx=\'32\' cy=\'41\' rx=\'11\' ry=\'13\' fill=\'%23e04848\'/><ellipse cx=\'32\' cy=\'44\' rx=\'6\' ry=\'9\' fill=\'%23ffe0b0\'/><path d=\'M25 16 L20 5 L29 13Z M39 16 L44 5 L35 13Z\' fill=\'%23fff1d6\'/><ellipse cx=\'32\' cy=\'22\' rx=\'10\' ry=\'9\' fill=\'%23e04848\'/><ellipse cx=\'32\' cy=\'28\' rx=\'6.5\' ry=\'4.5\' fill=\'%23f2735f\'/><circle cx=\'28\' cy=\'21\' r=\'2.8\' fill=\'%23fff\'/><circle cx=\'36\' cy=\'21\' r=\'2.8\' fill=\'%23fff\'/><circle cx=\'28.4\' cy=\'21.6\' r=\'1.5\' fill=\'%231e1b3a\'/><circle cx=\'36.4\' cy=\'21.6\' r=\'1.5\' fill=\'%231e1b3a\'/><circle cx=\'30\' cy=\'28\' r=\'.9\' fill=\'%237a1a2a\'/><circle cx=\'34\' cy=\'28\' r=\'.9\' fill=\'%237a1a2a\'/></svg>">',txt:'',col:'#e04848',k:'dragon'}];
 var ABIL={
  cat:{n:'Swift Claw',em:'🐾',d:'Lempar 2x, ambil yang terbaik',cd:3,fx:function(p){p.fx.best=true}},
  robot:{n:'Turbo Boost',em:'⚙️',d:'+3 pada lemparan ini',cd:3,fx:function(p){p.fx.plus=3}},
@@ -366,21 +366,19 @@ function makePawn(ch){
   var root=new THREE.Group(),body=new THREE.Group(),A={tick:null};root.add(body);
   var m=std(ch.col,{roughness:.55}),m2=std(new THREE.Color(ch.col).multiplyScalar(.78).getStyle(),{roughness:.6}),cream=std('#fff3dc',{roughness:.6}),pink=std('#ff9eb5');
   if(ch.k==='cat'){
-    body.add(mesh(sphG,m,0,.36,0,.3,.33,.28));body.add(mesh(sphG,cream,0,.33,.17,.19,.22,.12));
-    [-1,1].forEach(function(s){body.add(mesh(sphG,m2,s*.14,.06,.08,.1,.07,.14));body.add(mesh(sphG,m,s*.3,.42,.06,.08,.13,.08))});
-    var head=new THREE.Group();head.position.y=.84;body.add(head);head.add(mesh(sphG,m,0,0,0,.33,.29,.3));
-    [-1,1].forEach(function(s){var e=mesh(coneG,m,s*.19,.27,-.02,.11,.22,.08);e.rotation.z=-s*.3;head.add(e);var ei=mesh(coneG,pink,s*.185,.25,.03,.06,.14,.03);ei.rotation.z=-s*.3;head.add(ei)});
-    head.add(mesh(sphG,cream,0,-.09,.24,.14,.09,.08));head.add(mesh(sphG,pink,0,-.04,.3,.04,.03,.03));
-    eye(-.12,.03,.24,.075,head);eye(.12,.03,.24,.075,head);
-    [-1,1].forEach(function(s){for(var w=0;w<2;w++){var wk=mesh(cylG,white,s*.24,-.07+w*.04,.24,.006,.17,.006);wk.rotation.z=Math.PI/2+s*(w?.15:-.1);wk.castShadow=false;head.add(wk)}});
-    var gm=std('#7a4b2a',{roughness:.5}),lens=std('#9ff0ff',{roughness:.1,metalness:.3,emissive:C('#3ab0d0'),emissiveIntensity:.35});
-    [-1,1].forEach(function(s){var r=mesh(new THREE.TorusGeometry(.065,.022,6,14),gm,s*.1,.17,.25);r.rotation.x=-.35;head.add(r);var l=mesh(sphG,lens,s*.1,.17,.25,.055,.055,.02);l.rotation.x=-.35;head.add(l)});
-    var band=mesh(new THREE.TorusGeometry(.305,.025,6,24),gm,0,.15,0);band.rotation.x=Math.PI/2-.25;head.add(band);
-    var sc=std('#ff5d73',{roughness:.7}),sr=mesh(new THREE.TorusGeometry(.19,.055,8,20),sc,0,.6,0);sr.rotation.x=Math.PI/2;body.add(sr);
-    var tailS=new THREE.Group();tailS.position.set(.12,.6,-.15);body.add(tailS);tailS.add(mesh(new THREE.BoxGeometry(.09,.28,.03),sc,0,-.14,0));
-    var tg=new THREE.Group();tg.position.set(0,.22,-.24);body.add(tg);
-    var tc=new THREE.CatmullRomCurve3([new V3(0,0,0),new V3(0,.08,-.2),new V3(0,.38,-.3),new V3(.06,.6,-.2)]);tg.add(mesh(new THREE.TubeGeometry(tc,16,.045,6,false),m));tg.add(mesh(sphG,cream,.06,.6,-.2,.06));
-    A.tick=function(T){tg.rotation.y=Math.sin(T*2.2)*.5;tailS.rotation.x=.3+Math.sin(T*6)*.25;head.rotation.z=Math.sin(T*1.1)*.06}}
+    var mane=std('#b8612a',{roughness:.9}),mane2=std('#d9803a',{roughness:.9}),face=std('#f7c86e',{roughness:.6});
+    body.add(mesh(sphG,m,0,.36,-.02,.3,.3,.35));body.add(mesh(sphG,cream,0,.32,.16,.18,.2,.12));
+    [-1,1].forEach(function(s){body.add(mesh(sphG,m2,s*.14,.07,.15,.09,.08,.12));body.add(mesh(sphG,m2,s*.15,.08,-.17,.1,.09,.13));body.add(mesh(sphG,m,s*.17,.2,.12,.08,.14,.08))});
+    var head=new THREE.Group();head.position.set(0,.8,.08);body.add(head);
+    var mn=new THREE.Group();head.add(mn);mn.add(mesh(sphG,mane,0,0,-.08,.31,.31,.15));mn.add(mesh(sphG,mane,0,-.21,-.04,.22,.14,.18));
+    for(var q=0;q<16;q++){var a=q/16*Math.PI*2,r=.27+(q%2)*.03;mn.add(mesh(sphG,q%2?mane:mane2,Math.cos(a)*r,Math.sin(a)*r,-.04,.11,.11,.1))}
+    head.add(mesh(sphG,face,0,0,.05,.22,.2,.2));
+    [-1,1].forEach(function(s){head.add(mesh(sphG,face,s*.15,.16,.02,.065,.065,.035));var ie=mesh(sphG,pink,s*.15,.16,.045,.035,.035,.015);ie.castShadow=false;head.add(ie);eye(s*.08,.045,.2,.055,head)});
+    head.add(mesh(sphG,cream,0,-.075,.2,.12,.075,.075));var ns=mesh(sphG,std('#5a2e1e'),0,-.03,.265,.045,.028,.022);head.add(ns);
+    var mt=mesh(new THREE.TorusGeometry(.04,.009,5,12,Math.PI),dark,0,-.105,.262);mt.rotation.x=Math.PI;mt.castShadow=false;head.add(mt);
+    var tg=new THREE.Group();tg.position.set(0,.3,-.33);body.add(tg);
+    var tc=new THREE.CatmullRomCurve3([new V3(0,0,0),new V3(0,-.04,-.18),new V3(0,.12,-.32),new V3(0,.34,-.3)]);tg.add(mesh(new THREE.TubeGeometry(tc,16,.035,6,false),m));tg.add(mesh(sphG,mane,0,.37,-.29,.07,.09,.07));
+    A.tick=function(T){tg.rotation.y=Math.sin(T*2)*.45;head.rotation.z=Math.sin(T*1.1)*.05;var b=1+Math.sin(T*2.4)*.025;mn.scale.set(b,b,1)}}
   if(ch.k==='robot'){
     var metal=std('#e1e4ef',{metalness:.45,roughness:.35}),dk=std('#3a3560',{roughness:.5}),scr=std('#1b2440',{roughness:.3}),glow=new THREE.MeshBasicMaterial({color:C('#5ef0ff'),toneMapped:false});
     [-1,1].forEach(function(s){body.add(mesh(new THREE.BoxGeometry(.14,.17,.5),dk,s*.21,.09,0));[-.18,.18,0].forEach(function(zz){var w=mesh(cylG,metal,s*.215,.09,zz,.075,.16,.075);w.rotation.z=Math.PI/2;body.add(w)})});
