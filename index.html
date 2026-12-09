@@ -70,8 +70,12 @@
   nav.top .wrap{display:flex;align-items:center;justify-content:space-between;padding-block:14px}
   .brand{white-space:nowrap;font-family:var(--font-display);font-weight:700;font-size:17px;text-decoration:none;cursor:pointer}
   .navlinks{display:flex;gap:6px}
-  .navlinks button,.navlinks .navgame{text-decoration:none;font:inherit;background:none;border:none;color:var(--ink-soft);font-size:13.5px;font-weight:600;padding:8px 12px;border-radius:999px;cursor:pointer}
+  .navlinks button{text-decoration:none;font:inherit;background:none;border:none;color:var(--ink-soft);font-size:13.5px;font-weight:600;padding:8px 12px;border-radius:999px;cursor:pointer}
   .navlinks button.active{color:var(--ink);background:var(--line)}
+  .navright{display:flex;align-items:center;gap:14px}
+  .navgame{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:600;padding:7px 13px;border:1.5px solid var(--line);border-radius:999px;white-space:nowrap;transition:border-color .15s,transform .15s}
+  .navgame:hover{border-color:var(--ink);transform:translateY(-1px)}
+  .navgame svg{flex:none}
 
   /* ---------- HOME ---------- */
   /* ---- hero: one photo, two worlds ---- */
@@ -285,11 +289,14 @@
     .flow5 div{border-left:none;border-top:1px solid var(--line)}
     .flow5 div:first-child{border-top:none}
     .pagehero .motif{display:none}
-    .navlinks button,.navlinks .navgame{padding:8px 9px}
+    .navlinks button{padding:8px 9px}
+    .navright{gap:8px}
   }
   @media (max-width:440px){
     .navlinks{gap:0}
-    .navlinks button,.navlinks .navgame{padding:7px 7px;font-size:12.5px}
+    .navlinks button{padding:7px 7px;font-size:12.5px}
+    .navgame{padding:7px 9px}
+    .navgame span{display:none}
     .brand{font-size:15px}
     .stat{padding:14px 6px}
     .trow{grid-template-columns:1fr;gap:4px}
@@ -302,11 +309,13 @@
 <nav class="top">
   <div class="wrap">
     <span class="brand" onclick="go('home')">Shogi Amirzal</span>
-    <div class="navlinks">
-      <button data-r="home" onclick="go('home')">Home</button>
-      <button data-r="consultant" onclick="go('consultant')">Consultant</button>
-      <button data-r="coach" onclick="go('coach')">Coach</button>
-      <a class="navgame" href="/games/">Games</a>
+    <div class="navright">
+      <div class="navlinks">
+        <button data-r="home" onclick="go('home')">Home</button>
+        <button data-r="consultant" onclick="go('consultant')">Consultant</button>
+        <button data-r="coach" onclick="go('coach')">Coach</button>
+      </div>
+      <a class="navgame" href="/games/" aria-label="Games"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r=".7"/><circle cx="18.5" cy="13.5" r=".7"/></svg><span>Games</span></a>
     </div>
   </div>
 </nav>
