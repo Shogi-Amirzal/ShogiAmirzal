@@ -247,6 +247,7 @@ body.cam-map #zbar{display:none}
 <div class="screen" id="nogl" style="display:none"><div class="panel">Perangkat atau peramban ini belum mendukung WebGL, jadi papan 3D tidak bisa ditampilkan. Coba peramban lain.</div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 (function(){
 'use strict';
@@ -594,7 +595,16 @@ function makePawn(ch){
   var ring=mesh(new THREE.TorusGeometry(.44,.035,6,28),new THREE.MeshBasicMaterial({color:C(ch.col),toneMapped:false,transparent:true}),0,.03,0);ring.rotation.x=Math.PI/2;ring.castShadow=false;root.add(ring);root.userData.ring=ring;
   var bub=new THREE.Mesh(sphG,bubbleM);bub.position.y=.6;bub.scale.set(.8,.88,.8);bub.visible=false;root.add(bub);root.userData.bubble=bub;
   root.traverse(function(o){if(o.isMesh&&o!==bub&&o!==ring&&o.castShadow!==false){o.castShadow=true}});
-  root.userData.body=body;root.userData.anim=A.tick;root.userData.gs=A.gs||10;root.userData.style={cat:'pounce',wolf:'dash',bear:'lumber',elephant:'stomp',unicorn:'gallop',whale:'swim',dragon:'fly'}[ch.k]||'hop';scene.add(root);return root}
+  root.userData.body=body;root.userData.anim=A.tick;root.userData.gs=A.gs||10;root.userData.style={cat:'pounce',wolf:'dash',bear:'lumber',elephant:'stomp',unicorn:'gallop',whale:'swim',dragon:'fly'}[ch.k]||'hop';root.userData.k=ch.k;
+  if(MODELS[ch.k])applyModel(root);else if(MODEL_URLS[ch.k])PENDING.push(root);scene.add(root);return root}
+/* ---------- 3D model heroes (GLB) ---------- */
+var MODEL_URLS={cat:{url:'models/lion.glb',h:.95}},MODELS={},PENDING=[];
+function applyModel(root){var M=MODELS[root.userData.k];if(!M||root.userData.glb)return;var body=root.userData.body;while(body.children.length)body.remove(body.children[0]);
+  var m=M.clone(true);body.add(m);root.userData.glb=m;var ud=root.userData;
+  ud.anim=function(T,dt,r){var mv=r.userData.mv||0,ph=r.userData.ph||0;m.rotation.z=Math.sin(ph)*.07*mv;m.rotation.x=mv*.06+Math.sin(T*1.3)*.01;m.position.y=Math.abs(Math.sin(ph))*.04*mv;m.rotation.y=Math.sin(T*.6)*.06*(1-mv)}}
+(function(){if(!THREE.GLTFLoader)return;var L=new THREE.GLTFLoader();Object.keys(MODEL_URLS).forEach(function(k){var cfg=MODEL_URLS[k];try{L.load(cfg.url,function(g){var sc=g.scene,bb=new THREE.Box3().setFromObject(sc),sz=new V3();bb.getSize(sz);var f=cfg.h/(sz.y||1),wrap=new THREE.Group();
+    sc.scale.setScalar(f);var c=new V3();bb.getCenter(c);sc.position.set(-c.x*f,-bb.min.y*f,-c.z*f);sc.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=false;if(o.material){o.material.metalness=0;o.material.roughness=Math.max(.6,o.material.roughness||.8)}}});wrap.add(sc);MODELS[k]=wrap;
+    PENDING=PENDING.filter(function(r){if(r.userData.k===k){applyModel(r);return false}return true})},undefined,function(e){console.warn('model gagal dimuat',k,e)})}catch(e){console.warn('model dilewati',k,e)}})})();
 var arrow=mesh(coneG,std('#ffd166',{emissive:C('#ffb300'),emissiveIntensity:.8}),0,0,0,.16,.3,.16);arrow.rotation.x=Math.PI;arrow.castShadow=false;arrow.visible=false;scene.add(arrow);
 
 /* ---------- dice overlay scene ---------- */
@@ -888,7 +898,7 @@ function buildLembah(){
     var W2=1.55,H2=2.5,pc=fin?['#ffffff','#1b1b1b']:['#ffffff','#22c38e'];
     [-1,1].forEach(function(sd){for(var k=0;k<6;k++)gg.add(mesh(cylG,std(pc[k%2],{roughness:.5}),sd*W2,k*H2/6+H2/12,0,.11,H2/6,.11));gg.add(mesh(sphG,std(fin?'#ffd166':'#ffffff',{metalness:.4,roughness:.3,emissive:C(fin?'#8a5a00':'#2a6a50'),emissiveIntensity:.3}),sd*W2,H2+.08,0,.17));
       for(var b=0;b<(fin?4:3);b++){(function(b){var bx=sd*(W2+.15+b%2*.25),bz=(b-1.5)*.18,bh=H2+.6+b*.3,bl=mesh(sphG,std(BAL[(b+(sd>0?2:0))%6],{roughness:.25}),bx,bh,bz,.2,.25,.2);gg.add(bl);var A3=new V3(bx,bh-.25,bz),B3=new V3(sd*W2,H2,0),d3=B3.clone().sub(A3),str=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,d3.length(),4),std('#ffffff'));str.position.copy(A3).add(B3).multiplyScalar(.5);str.quaternion.setFromUnitVectors(new V3(0,1,0),d3.normalize());gg.add(str);var ph=Math.random()*6;feats.push(function(T){bl.position.y=bh+Math.sin(T*1.6+ph)*.08})})(b)}});
-    var bn=new THREE.Mesh(new THREE.PlaneGeometry(W2*2+.3,.62),new THREE.MeshStandardMaterial({map:bannerTex(txt,fin),side:THREE.DoubleSide,roughness:.7}));bn.position.y=H2-.2;gg.add(bn);
+    var bmat=new THREE.MeshStandardMaterial({map:bannerTex(txt,fin),roughness:.7});[0,Math.PI].forEach(function(ry){var bn=new THREE.Mesh(new THREE.PlaneGeometry(W2*2+.3,.62),bmat);bn.position.set(0,H2-.2,ry?-.012:.012);bn.rotation.y=ry;gg.add(bn)});
     gg.add(mesh(new THREE.BoxGeometry(W2*2+.4,.08,.08),std(fin?'#ffd166':'#ffffff',{metalness:.3}),0,H2+.12,0));gg.add(mesh(new THREE.BoxGeometry(W2*2+.4,.08,.08),std(fin?'#ffd166':'#ffffff',{metalness:.3}),0,H2-.52,0));
     var pts=[];for(var k=0;k<=14;k++){var u=k/14;pts.push(new V3(lerp(-W2,W2,u),H2-.62-Math.sin(Math.PI*u)*.35,0))}var bc=new THREE.CatmullRomCurve3(pts);gg.add(new THREE.Mesh(new THREE.TubeGeometry(bc,20,.01,4,false),std('#ffffff')));
     for(k=1;k<14;k++){var pp=bc.getPointAt(k/14),fl2=mesh(new THREE.ConeGeometry(.09,.2,3),std(BAL[k%6],{side:THREE.DoubleSide}),pp.x,pp.y-.1,0);fl2.rotation.x=Math.PI;fl2.scale.z=.15;gg.add(fl2)}
@@ -1571,7 +1581,7 @@ function guideHtml(){var h='<h2>📖 Panduan Cloud Hop!</h2><p style="margin:0;f
   h+='<h3>Petak</h3>'+row('🃏','Petak kartu','Mendarat di sini = ambil 1 kartu (maksimal 3 di tangan)')+row('🎈','Balon udara','Naik maju ke petak tujuan')+row('🌪️','Angin naik','Terbang maju ke petak tujuan')+row('🌊','Sungai deras','Hanyut mundur mengikuti arus')+row('⛰️','Longsor','Meluncur mundur')+row('⛈️','Badai petir','Tersambar dan terlempar mundur')+'<p style="font-size:12.5px;opacity:.75;margin:4px 0">Tanda ↑/↓ di petak menunjukkan petak tujuan.</p>';
   if(selMap==='lembah')h+='<h3>Kejadian zona (kadang muncul di petak biasa)</h3>'+ZEV.map(function(e,i){return e.map(function(v){return row(v.em,ZONES[i].em+' '+v.n,v.d)}).join('')}).join('');
   h+='<h3>Kartu</h3>'+CARDS.map(function(c){return row(c.em,c.n,c.d)}).join('');
-  h+='<h3>Ability karakter</h3>'+CH.map(function(c){var a=ABIL[c.k];return row(c.em,c.n+' · '+a.em+' '+a.n,a.d+' (jeda '+a.cd+' giliran)')}).join('');return h}
+  h+='<h3>Ability karakter</h3>'+CH.map(function(c){var a=ABIL[c.k];return row(c.em,c.n+' · '+a.em+' '+a.n,a.d+' (jeda '+a.cd+' giliran)')}).join('');h+='<p style="font-size:11.5px;opacity:.6;margin:12px 0 0">Model 3D Brave Lion dibuat dengan Tripo AI (lisensi CC BY 4.0).</p>';return h}
 function profileHtml(p){var a=ABIL[p.ch.k],z=zoneName(p.node);return'<h2>'+p.ch.em+' '+p.ch.n+'</h2><h3>Ability</h3>'+row(a.em,a.n,a.d+'<br>'+(p.cd>0?'⏳ Siap lagi dalam '+p.cd+' giliran':'✅ Siap dipakai')+' · jeda '+a.cd+' giliran setelah dipakai')
   +'<h3>Kartu di tangan ('+p.hand.length+'/3)</h3>'+(p.hand.length?p.hand.map(function(c){return row(c.em,c.n,c.d)}).join(''):'<p style="opacity:.7;font-size:14px;margin:4px 0">Belum ada kartu. Mendarat di petak 🃏 untuk mengambil.</p>')
   +'<h3>Posisi</h3>'+row('📍','Petak '+p.node.num,z)+(p.shield?row('🛡️','Perisai aktif','Menahan 1 rintangan mundur'):'')+(p.skip?row('❄️','Membeku','Lewat '+p.skip+' giliran'):'')}
