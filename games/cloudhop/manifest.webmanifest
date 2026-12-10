@@ -1,0 +1,15 @@
+{
+  "name": "Cloud Hop!",
+  "short_name": "Cloud Hop!",
+  "description": "A 3D board-game race across floating islands. 2-4 players on one device.",
+  "start_url": "/games/cloudhop/",
+  "scope": "/games/cloudhop/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#3a47c2",
+  "theme_color": "#3a47c2",
+  "icons": [
+    {"src": "/games/cloudhop/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/games/cloudhop/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.shogiamirzal.com/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://www.shogiamirzal.com/games/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.shogiamirzal.com/games/life/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.shogiamirzal.com/games/conquer/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.shogiamirzal.com/games/conquer/en/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://www.shogiamirzal.com/games/cloudhop/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.shogiamirzal.com/games/pencuri/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.shogiamirzal.com/games/kenanga/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.shogiamirzal.com/</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://www.shogiamirzal.com/games/</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.shogiamirzal.com/games/life/</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.shogiamirzal.com/games/conquer/</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.shogiamirzal.com/games/conquer/en/</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://www.shogiamirzal.com/games/cloudhop/</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.shogiamirzal.com/games/pencuri/</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.shogiamirzal.com/games/kenanga/</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>

@@ -3,10 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W6M66XRQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 <meta name="description" content="Shogi Amirzal — IT & digital consultant (IT project and product manager) and L1 APPA Certified Head Padel Coach, founder of Padelito Academy in Jakarta and South Tangerang.">
 <link rel="canonical" href="https://www.shogiamirzal.com/">
 <meta property="og:type" content="profile">
-<meta property="og:title" content="Shogi Amirzal — IT & Digital Consultant · Head Padel Coach">
+<meta property="og:title" content="Shogi Amirzal — Official Website">
+<meta property="og:site_name" content="Shogi Amirzal">
 <meta property="og:description" content="Shogi Amirzal — IT & digital consultant (IT project and product manager) and L1 APPA Certified Head Padel Coach, founder of Padelito Academy in Jakarta and South Tangerang.">
 <meta property="og:url" content="https://www.shogiamirzal.com/">
 <meta property="og:image" content="https://www.shogiamirzal.com/og.jpg">
@@ -15,8 +22,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Shogi Amirzal","url":"https://www.shogiamirzal.com/","jobTitle":["IT & Digital Consultant","Head Padel Coach"],"hasCredential":{"@type":"EducationalOccupationalCredential","name":"L1 APPA Certified Coach"},"worksFor":{"@type":"SportsOrganization","name":"Padelito Academy","url":"https://www.padelitoacademy.com"},"sameAs":["https://www.linkedin.com/in/shogi-amirzal-2090a177/","https://www.padelitoacademy.com"]}</script>
-<title>Shogi Amirzal — IT & Digital Consultant · Head Padel Coach</title>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.shogiamirzal.com/#website","url":"https://www.shogiamirzal.com/","name":"Shogi Amirzal","alternateName":["shogiamirzal","Shogi Amirzal Official Website"],"inLanguage":"en","publisher":{"@id":"https://www.shogiamirzal.com/#person"}},{"@type":"Person","@id":"https://www.shogiamirzal.com/#person","name":"Shogi Amirzal","alternateName":"Shogi Amirzal Official","url":"https://www.shogiamirzal.com/","image":"https://www.shogiamirzal.com/og.jpg","description":"IT & digital consultant and L1 APPA Certified Head Padel Coach, founder of Padelito Academy.","jobTitle":["IT & Digital Consultant","Head Padel Coach"],"hasCredential":{"@type":"EducationalOccupationalCredential","name":"L1 APPA Certified Coach"},"worksFor":{"@type":"SportsOrganization","name":"Padelito Academy","url":"https://www.padelitoacademy.com"},"mainEntityOfPage":{"@id":"https://www.shogiamirzal.com/#website"},"sameAs":["https://www.linkedin.com/in/shogi-amirzal-2090a177/","https://www.padelitoacademy.com"]}]}</script>
+<title>Shogi Amirzal — Official Website</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -69,8 +76,12 @@
   nav.top .wrap{display:flex;align-items:center;justify-content:space-between;padding-block:14px}
   .brand{white-space:nowrap;font-family:var(--font-display);font-weight:700;font-size:17px;text-decoration:none;cursor:pointer}
   .navlinks{display:flex;gap:6px}
-  .navlinks button,.navlinks .navgame{text-decoration:none;font:inherit;background:none;border:none;color:var(--ink-soft);font-size:13.5px;font-weight:600;padding:8px 12px;border-radius:999px;cursor:pointer}
+  .navlinks button{text-decoration:none;font:inherit;background:none;border:none;color:var(--ink-soft);font-size:13.5px;font-weight:600;padding:8px 12px;border-radius:999px;cursor:pointer}
   .navlinks button.active{color:var(--ink);background:var(--line)}
+  .navright{display:flex;align-items:center;gap:14px}
+  .navgame{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:600;padding:7px 13px;border:1.5px solid var(--line);border-radius:999px;white-space:nowrap;transition:border-color .15s,transform .15s}
+  .navgame:hover{border-color:var(--ink);transform:translateY(-1px)}
+  .navgame svg{flex:none}
 
   /* ---------- HOME ---------- */
   /* ---- hero: one photo, two worlds ---- */
@@ -284,33 +295,44 @@
     .flow5 div{border-left:none;border-top:1px solid var(--line)}
     .flow5 div:first-child{border-top:none}
     .pagehero .motif{display:none}
-    .navlinks button,.navlinks .navgame{padding:8px 9px}
+    .navlinks button{padding:8px 9px}
+    .navright{gap:8px}
   }
   @media (max-width:440px){
     .navlinks{gap:0}
-    .navlinks button,.navlinks .navgame{padding:7px 7px;font-size:12.5px}
+    .navlinks button{padding:7px 7px;font-size:12.5px}
+    .navgame{padding:7px 9px}
+    .navgame span{display:none}
     .brand{font-size:15px}
     .stat{padding:14px 6px}
     .trow{grid-template-columns:1fr;gap:4px}
   }
 </style>
 <style>body{margin:0;font-family:Inter,ui-sans-serif,system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 
 <nav class="top">
   <div class="wrap">
     <span class="brand" onclick="go('home')">Shogi Amirzal</span>
-    <div class="navlinks">
-      <button data-r="home" onclick="go('home')">Home</button>
-      <button data-r="consultant" onclick="go('consultant')">Consultant</button>
-      <button data-r="coach" onclick="go('coach')">Coach</button>
-      <a class="navgame" href="/games/">Games</a>
+    <div class="navright">
+      <div class="navlinks">
+        <button data-r="home" onclick="go('home')">Home</button>
+        <button data-r="consultant" onclick="go('consultant')">Consultant</button>
+        <button data-r="coach" onclick="go('coach')">Coach</button>
+      </div>
+      <a class="navgame" href="/games/" aria-label="Games"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r=".7"/><circle cx="18.5" cy="13.5" r=".7"/></svg><span>Games</span></a>
     </div>
   </div>
 </nav>
 
-<main id="app"></main>
+<main id="app"><div style="max-width:720px;margin:0 auto;padding:96px 24px">
+<h1>Shogi Amirzal</h1>
+<p>Official website of Shogi Amirzal: IT &amp; digital consultant and L1 APPA Certified Head Padel Coach, founder of Padelito Academy in Jakarta and South Tangerang.</p>
+<p><a href="https://www.padelitoacademy.com">Padelito Academy</a> · <a href="https://www.linkedin.com/in/shogi-amirzal-2090a177/">LinkedIn</a> · <a href="/games/">Games</a></p>
+</div></main>
 
 <footer>
   <div class="wrap">
