@@ -124,7 +124,7 @@ export class Stage {
     if (me) { const ring = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.58, 28), new THREE.MeshBasicMaterial({ color: 0xffd27a, side: THREE.DoubleSide, transparent: true, opacity: 0.95 })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; f.add(ring); f.userData.ring = ring; }
     return f;
   }
-  slot(i, n) { const cols = 6; const row = Math.floor(i / cols); const inRow = row === 0 ? Math.min(n, cols) : Math.min(n - cols, cols); const c = i % cols; const sp = 1.2; const x = (c - (inRow - 1) / 2) * sp + (row ? 0.0 : 0.0) + (row % 2 ? 0.3 : -0.3); return [x, 1.1 + row * 1.3]; }
+  slot(i, n) { const cols = 6, sp = 1.06; const row = Math.floor(i / cols); const inRow = row === 0 ? Math.min(n, cols) : Math.min(n - cols, cols); const c = i % cols; const x = (c - (inRow - 1) / 2) * sp + (row % 2 ? 0.3 : -0.3); return [Math.max(-2.55, Math.min(2.55, x)), 0.9 + row * 1.25]; } // jaga jarak dari pintu di dinding kiri
   setFigures(roomId, list) {
     Object.keys(this.figs).forEach((k) => { const f = this.figs[k]; f.parent && f.parent.remove(f); }); this.figs = {};
     if (roomId == null) return; const rm = this.rooms[roomId]; if (!rm) return;

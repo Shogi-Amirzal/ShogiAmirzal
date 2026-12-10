@@ -96,7 +96,7 @@ export function wall(parent, o) {
       if (h.k === 'win') {
         box(g2, h.w + 0.3, 0.07, 0.16, 0, x, y0 - 0.035, 0.1, { mat: fm });
         if (spec.curt && h.curt !== false) { const cm2 = MT(T.velvet(spec.curt), { roughness: 0.95 }); [-1, 1].forEach((s2) => box(g2, 0.42, h.h + 0.5, 0.12, 0, x + s2 * (h.w / 2 + 0.22), y0 + h.h / 2 - 0.05, 0.12, { mat: cm2, ry: 0 })); box(g2, h.w + 1.1, 0.26, 0.14, 0, x, y0 + h.h + 0.28, 0.12, { mat: cm2 }); cyl(g2, 0.025, 0.025, h.w + 1.3, 0xb88a3a, x, y0 + h.h + 0.46, 0.14, { rz: Math.PI / 2, m: { metalness: 0.7, roughness: 0.3 } }); }
-      } else if (h.k === 'door' && spec.leaf !== false) {
+      } else if (h.k === 'door' && spec.leaf === true) {
         const pv = new THREE.Group(); pv.position.set(x - (sd < 0 ? -1 : 1) * 0 + (-h.w / 2), 0, 0.06); g2.add(pv); pv.rotation.y = -(h.open === undefined ? 1.45 : h.open);
         box(pv, h.w * 0.94, 2.2, 0.07, 0, h.w * 0.47, 1.1, 0, { mat: MT(rep(T.panel(spec.leafc || '#4a2f1b'), 0.8, 1.2), { roughness: 0.6 }) }); sph(pv, 0.045, 0xd9ab5b, h.w * 0.86, 1.05, 0.07, { m: { metalness: 0.8, roughness: 0.25 } });
       }
