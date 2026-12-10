@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Wisma Kenanga: Misteri Pembunuhan</title>
-<meta name="description" content="Wisma Kenanga: game misteri pembunuhan online untuk 2 sampai 8 pemain. Satu malam badai, satu pembunuhan, pelaku ada di antara kalian. Peran tersembunyi, kaki tangan, dan pemain yang bisa bergabung di tengah permainan.">
-<meta property="og:title" content="Wisma Kenanga: Misteri Pembunuhan">
+<title>Kenanga Manor: Online Murder Mystery Game</title>
+<meta name="description" content="Kenanga Manor: game misteri pembunuhan online untuk 2 sampai 8 pemain. Satu malam badai, satu pembunuhan, pelaku ada di antara kalian. Peran tersembunyi, kaki tangan, dan pemain yang bisa bergabung di tengah permainan.">
+<meta property="og:title" content="Kenanga Manor: Online Murder Mystery Game">
 <meta property="og:description" content="Game misteri pembunuhan online bertema vila tua dan badai. Tiap pemain di perangkatnya sendiri.">
 <link rel="canonical" href="https://www.shogiamirzal.com/games/kenanga/">
 <link rel="icon" href="/favicon.png">
@@ -102,7 +102,7 @@ input:focus,select:focus{border-color:var(--gold)}select option{background:#141a
   <div id="stage3d"></div><div id="vignette"></div>
 
   <div id="menu" class="screen on"><div class="card">
-    <h1 class="title">Wisma Kenanga</h1>
+    <h1 class="title">Kenanga Manor</h1>
     <p class="tag">Misteri pembunuhan satu malam badai · 2 sampai 8 pemain · tiap orang di perangkatnya sendiri</p>
     <div class="field"><input id="inName" maxlength="14" placeholder="Nama kamu" autocomplete="off"></div>
     <button class="btn primary big" id="btnCreate">Buat ruangan baru</button>
@@ -273,7 +273,7 @@ function initMenu() {
 }
 async function connect(fn) { $('menuMsg').textContent = 'Menghubungkan…'; try { await fn(); $('menuMsg').textContent = ''; } catch (e) { $('menuMsg').textContent = e.message; toast(e.message); } }
 function showHelp() {
-  modal('<h3>Cara bermain Wisma Kenanga</h3><div style="font-size:14px;line-height:1.55"><p>Eyang Hartono tewas saat wasiat akan dibacakan. Badai memutus jembatan, jadi pelakunya pasti salah satu orang di rumah. Permainan berjalan enam ronde (jam malam) lalu subuh.</p><p><b>Tiap ronde</b> kamu memilih <b>satu ruangan</b> dan <b>satu aksi</b>: cari petunjuk, tanya tokoh pendukung, pakai kemampuan khas, atau diam dan amati. Semua pemain memilih bersamaan, lalu hasilnya dibagikan secara pribadi.</p><p><b>Petunjuk</b> berupa aroma, alas kaki, atau serat pakaian. Tiap tokoh punya tiga ciri itu. Saat satu ruangan denganmu, kamu perlahan tahu ciri mereka, lalu mencocokkannya dengan petunjuk di tab Tersangka.</p><p><b>Peran tersembunyi:</b> pelaku bisa salah satu pemain atau tokoh pendukung. Pelaku punya kaki tangan bila pemain banyak. Mereka bisa menghapus atau menanam jejak palsu. Jumlah pelaku tidak diumumkan.</p><p><b>Obrolan</b> adalah senjata utama: bagikan petunjuk, interogasi, dan curigai. Hanya yang kamu bagikan yang diketahui orang lain, dan siapa pun boleh berbohong.</p><p><b>Subuh:</b> semua menuduh. Yang dipilih lebih dari separuh pemain dianggap tertangkap. Tamu menang jika pelaku utama tertangkap. Pelaku menang jika ia lolos.</p><p><b>Pemain baru</b> bisa bergabung kapan saja lewat kode ruangan sampai ronde terakhir, sebagai Inspektur, tamu terlambat, atau penyelundup.</p></div>', [{ label: 'Mengerti', primary: true }]);
+  modal('<h3>Cara bermain Kenanga Manor</h3><div style="font-size:14px;line-height:1.55"><p>Eyang Hartono tewas saat wasiat akan dibacakan. Badai memutus jembatan, jadi pelakunya pasti salah satu orang di rumah. Permainan berjalan enam ronde (jam malam) lalu subuh.</p><p><b>Tiap ronde</b> kamu memilih <b>satu ruangan</b> dan <b>satu aksi</b>: cari petunjuk, tanya tokoh pendukung, pakai kemampuan khas, atau diam dan amati. Semua pemain memilih bersamaan, lalu hasilnya dibagikan secara pribadi.</p><p><b>Petunjuk</b> berupa aroma, alas kaki, atau serat pakaian. Tiap tokoh punya tiga ciri itu. Saat satu ruangan denganmu, kamu perlahan tahu ciri mereka, lalu mencocokkannya dengan petunjuk di tab Tersangka.</p><p><b>Peran tersembunyi:</b> pelaku bisa salah satu pemain atau tokoh pendukung. Pelaku punya kaki tangan bila pemain banyak. Mereka bisa menghapus atau menanam jejak palsu. Jumlah pelaku tidak diumumkan.</p><p><b>Obrolan</b> adalah senjata utama: bagikan petunjuk, interogasi, dan curigai. Hanya yang kamu bagikan yang diketahui orang lain, dan siapa pun boleh berbohong.</p><p><b>Subuh:</b> semua menuduh. Yang dipilih lebih dari separuh pemain dianggap tertangkap. Tamu menang jika pelaku utama tertangkap. Pelaku menang jika ia lolos.</p><p><b>Pemain baru</b> bisa bergabung kapan saja lewat kode ruangan sampai ronde terakhir, sebagai Inspektur, tamu terlambat, atau penyelundup.</p></div>', [{ label: 'Mengerti', primary: true }]);
 }
 
 // ---------- lobi ----------

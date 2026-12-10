@@ -380,8 +380,8 @@ function addLatePlayer(g, pid, name) {
   g.pos[g.round - 1] = g.pos[g.round - 1] || {}; g.pos[g.round - 1][p.id] = 0; g.pos[g.round] = g.pos[g.round] || {}; g.pos[g.round][p.id] = 0;
   initPlayerState(g, p);
   if (pick === 15) { g.clues.filter((c) => c.kind === 'asli' && !c.removed).slice(0, 2).forEach((c) => { g.found[pid][c.id] = 1; }); rep(g, pid, 'info', 'Dari persembunyianmu di loteng kamu sempat melihat dua jejak penting. Kamu menang jika tidak dituduh siapa pun.'); }
-  addPub(g, p.name + ' (' + p.title + ') tiba di Wisma Kenanga di tengah badai.');
-  rep(g, pid, 'info', 'Kamu tiba di Wisma Kenanga pada ronde ' + g.round + '. ' + (pick === 12 ? 'Sebagai polisi kamu pasti tidak bersalah.' : pick === 15 ? '' : 'Kamu tidak punya sangkut paut dengan pembunuhan.'));
+  addPub(g, p.name + ' (' + p.title + ') tiba di Kenanga Manor di tengah badai.');
+  rep(g, pid, 'info', 'Kamu tiba di Kenanga Manor pada ronde ' + g.round + '. ' + (pick === 12 ? 'Sebagai polisi kamu pasti tidak bersalah.' : pick === 15 ? '' : 'Kamu tidak punya sangkut paut dengan pembunuhan.'));
   return { ok: true, personId: p.id };
 }
 
