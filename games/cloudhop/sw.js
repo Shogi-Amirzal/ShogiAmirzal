@@ -1,5 +1,5 @@
 // Cloud Hop! offline cache: the page is fetched fresh when online, everything else is served from cache first.
-const CACHE = 'cloudhop-v7';
+const CACHE = 'cloudhop-v8';
 const CORE = ['/games/cloudhop/', '/games/cloudhop/icon-192.png', '/games/cloudhop/apple-touch-icon.png',
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });
