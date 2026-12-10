@@ -1266,7 +1266,7 @@ async function rideLink(p,L){
     var bolt=new THREE.Mesh(new THREE.CylinderGeometry(.05,.14,9,5),new THREE.MeshBasicMaterial({color:0xfff27a,toneMapped:false}));bolt.position.set(A.x,A.y+4.5,A.z);scene.add(bolt);
     emit(new V3(A.x,A.y+.8,A.z),['#fff27a','#ffffff','#9d8af0'],36,3,2.5,8,.4*s,.7);p.so=-.3;await wait(.5);scene.remove(bolt);
     await follow(p,arcCurve(A,B),1.0+dist*.045,function(t,dt){p.g.rotation.z+=dt*11;p.g.rotation.y+=dt*6;if(Math.random()<.6)emit(p.g.position,['#fff27a','#ff9a8e'],1,.8,.3,0,.35*s,.5)})}
-  emit(new V3(B.x,B.y+.3,B.z),['#ffffff','#fff1d6','#ffd166'],14,2,1.5,4,.32*s,.6);p.so=-.3;p.sv=0;AU.land();p.g.rotation.x=p.g.rotation.z=0;p.busy=false;await wait(.25)}
+  emit(new V3(B.x,B.y+.3,B.z),['#ffffff','#fff1d6','#ffd166'],14,2,1.5,4,.32*s,.6);p.so=-.3;p.sv=0;AU.land();p.g.rotation.x=p.g.rotation.z=0;p.node=L.to;p.g.position.copy(B);p.busy=false;await wait(.25)}
 
 /* ----- cards & abilities ----- */
 async function drawCard(p){
