@@ -265,7 +265,7 @@ const SCENES = {
   },
 
   fajar: {
-    id: 'fajar', title: 'Fajar di Lereng', at: 'square', mood: 'dawn',
+    id: 'fajar', final: true, title: 'Fajar di Lereng', at: 'square', mood: 'dawn',
     text: 'Cahaya pertama menyentuh sawah. Apa pun yang terjadi semalam sudah terjadi. Sekarang saatnya memutuskan apa arti pagi ini bagi mereka yang tersisa.',
     opts: [
       o('lanjut', 'Tegakkan desa', 'Hitung korban, bangun ulang, dan bertahan.', { stay: 2 }, { res: 'Kamu mulai membangun ulang desa.' }),
@@ -304,5 +304,18 @@ const PLAN = [
   ['fajar']
 ];
 
-return { CH, START, STAT_NAMES, SCENES, PLAN };
+function wabahFinal(t) { const st = t.stay || 0, go = t.go || 0, en = t.end || 0; return (en > st && en >= go) ? 'akhiri' : (go > st ? 'pergi' : 'lanjut'); }
+function wabahEnding(g, w) {
+  const s = g.s, f = g.flags; const alive = g.players.filter((p) => !p.gone && !p.down).length; let id, title, text, win = true;
+  if (w === 'akhiri' && f.tahu_sarang && (f.penawar_ada || f.serbuan_menang) && s.thr <= 7) { id = 'penawar'; title = 'Jantung Hutan Padam'; text = 'Kalian masuk ke bawah rumpun bambu membawa api dan penawar. Akar-akar hijau itu berpendar sekali, lalu padam. Kabut surut dalam beberapa hari, dan desa pelan-pelan hidup kembali.'; }
+  else if (w === 'pergi' && (f.serbuan_mundur || s.food >= 3) && alive >= 1) { id = 'evakuasi'; title = 'Jalan Gunung'; text = 'Kalian berjalan sehari semalam melewati jalur gunung dan tiba di kota dengan tubuh kurus dan mata merah. Desa ditinggalkan, tapi sebagian besar warganya selamat dan membawa kisahnya.'; }
+  else if (w === 'lanjut' && s.def >= 2 && s.mor >= 4 && s.thr <= 7) { id = 'bertahan'; title = 'Lereng yang Bertahan'; text = 'Pagar diperbaiki dan api tidak pernah dipadamkan. Kabut masih turun saat senja, tapi desa sudah belajar menghadapinya. Lereng Sunyi bertahan, entah sampai kapan.'; }
+  else if (f.bukti_foto && (w === 'lanjut' || w === 'pergi') && alive >= 1 && s.def >= 1) { id = 'dijemput'; title = 'Foto yang Sampai'; text = 'Foto-foto yang diambil sebelum badai sampai ke kota lewat sinyal terakhir. Tim penyelamat tiba dengan tabung penawar dan lampu sorot. Desa tidak lagi sendirian.'; }
+  else if (w === 'akhiri') { id = 'gugur'; title = 'Terlalu Dalam'; text = 'Kalian masuk ke hutan tanpa persiapan yang cukup. Sebagian besar tidak kembali, dan kabut hanya semakin pekat.'; win = false; }
+  else { id = 'jatuh'; title = 'Desa yang Hilang'; text = 'Pagi datang, tapi tidak membawa kemenangan. Lereng Sunyi kosong, dan kabut hijau menutup sawah satu per satu sampai tidak ada yang tersisa selain cerita.'; win = false; }
+  return { id: id, title: title, text: text, win: win };
+}
+function wabahCollapse(g) { return g.s.mor <= 0 || (g.s.def <= 0 && g.s.thr >= 7); }
+const PACKS = { wabah: { id: 'wabah', name: 'Wabah di Desa Lereng', tag: 'Horor dan bertahan hidup', blurb: 'Badai memutus jembatan dan kabut hijau turun dari rumpun bambu. Wabah aneh menyebar di desa lereng.', CH: CH, START: START, SCENES: SCENES, PLAN: PLAN, final: wabahFinal, ending: wabahEnding, collapse: wabahCollapse, lastBattle: 'serbuan', theme: { fig: 15, glow: 0x6dff6a }, thrLabel: ['☣ Ancaman', '#ff6a50'] } };
+return { PACKS: PACKS, CH, START, STAT_NAMES, SCENES, PLAN };
 });
