@@ -217,7 +217,6 @@ function renderPanel(v, waiting) {
   if (waiting) h += '<div class="story">Semua orang membaca hasil adegan. Adegan berikutnya akan segera dimulai.</div>';
   else if (sc) {
     h += '<div class="story">' + esc(sc.text) + '</div>';
-    if (sc.vote) h += '<div class="small" style="color:var(--blue);margin-bottom:4px">Keputusan bersama: pilihan terbanyak menang.</div>';
     h += sc.opts.map((o) => '<button class="opt' + (me && me.pick === o.id ? ' sel' : '') + '" data-o="' + o.id + '">' + (o.bonus ? '<span class="st">★ keahlianmu</span>' : '') + (sc.vote && sc.votes && sc.votes[o.id] ? '<span class="vt">' + sc.votes[o.id] + ' suara</span>' : '') + '<b>' + esc(o.label) + '</b><span>' + esc(o.desc) + '</span></button>').join('');
   }
   h += '<div class="plist">' + v.players.filter((p) => !p.gone).map((p) => '<div title="' + esc(p.name) + '" style="text-align:center">' + av(p.charId, 'sm' + (p.down ? ' off' : ''), p.done && !waiting ? '<div class="ck">✓</div>' : '') + '<div class="hp">' + (p.down ? '✚' : '♥'.repeat(p.hp)) + '</div></div>').join('') + '</div>';
@@ -235,7 +234,7 @@ function showResult(v) {
   if (A.resMin) { $('result').classList.remove('on'); $('chip').classList.add('on'); return; }
   $('chip').classList.remove('on');
   const mine = L.lines.filter((x) => x.pid === you), others = L.lines.filter((x) => x.pid !== you);
-  $('rCard').innerHTML = '<div class="dim small">Ronde ' + L.round + '</div><h2 style="color:var(--gold2)">' + esc(L.title) + '</h2>' + (L.win ? '<div class="small" style="color:var(--blue)">Keputusan bersama: ' + esc(L.win) + '</div>' : '') +
+  $('rCard').innerHTML = '<div class="dim small">Ronde ' + L.round + '</div><h2 style="color:var(--gold2)">' + esc(L.title) + '</h2>' + 
     '<p class="story">' + esc(L.text) + '</p><div>' + fxChips(L.fx) + '</div><h3 style="font-size:14px;margin-top:12px">Apa yang dilakukan tiap orang</h3>' +
     mine.concat(others).map((x) => '<div class="line"><b>' + esc(x.name) + (x.pid === you ? ' (kamu)' : '') + ':</b> ' + esc(x.pid === you ? x.text : x.text.replace(/Kamu /g, x.name.replace(/ \(bot\)/, '') + ' ')) + '</div>').join('') +
     '<div class="row" style="margin-top:14px"><button class="btn" id="rMin">Lipat</button><button class="btn primary" style="flex:1" id="rNext">Lanjut</button></div><div class="small dim" id="rTm" style="margin-top:6px"></div>';
@@ -247,7 +246,7 @@ setInterval(() => { const e = $('rTm'); if (e && A.phase === 'result') e.textCon
 
 function intro(v) {
   const me = v.me; const c = CHI(me.charId);
-  modal('<div class="row" style="align-items:center;gap:14px">' + av(me.charId, '', '').replace('class="av ', 'class="av ') + '<div><h2 style="margin:0;color:var(--gold2)">' + esc(c.name) + '</h2><div class="dim">' + esc(c.title) + '</div></div></div><p class="story" style="margin-top:12px">' + esc(c.blurb) + '</p><div class="small dim">Keahlian: ' + c.traits.join(', ') + (me.items.length ? ' · membawa: ' + me.items.join(', ') : '') + '</div><div class="sec"><b>Rahasia (hanya kamu yang tahu):</b><br>' + esc(c.secret) + '</div><p class="small dim">Setiap adegan, semua pemain memilih bersamaan. Pilihan yang cocok dengan keahlianmu bernilai dua kali lipat.</p>', [{ label: 'Mulai', primary: true }]);
+  modal('<div class="row" style="align-items:center;gap:14px">' + av(me.charId, '', '').replace('class="av ', 'class="av ') + '<div><h2 style="margin:0;color:var(--gold2)">' + esc(c.name) + '</h2><div class="dim">' + esc(c.title) + '</div></div></div><p class="story" style="margin-top:12px">' + esc(c.blurb) + '</p><div class="small dim">Keahlian: ' + c.traits.join(', ') + (me.items.length ? ' · membawa: ' + me.items.join(', ') : '') + '</div><div class="sec"><b>Rahasia (hanya kamu yang tahu):</b><br>' + esc(c.secret) + '</div><p class="small dim">Setiap adegan, semua pemain memilih bersamaan dan bebas memilih apa yang dilakukan karakternya. Gabungan semua pilihan menentukan hasilnya. Pilihan yang cocok dengan keahlianmu bernilai dua kali lipat.</p>', [{ label: 'Mulai', primary: true }]);
   $('mCard').querySelector('.av').style.cssText += ';width:80px;height:96px'; paint();
 }
 function ending(v) {

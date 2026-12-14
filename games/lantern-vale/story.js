@@ -7,14 +7,14 @@
 // ---------- tokoh yang bisa dimainkan ----------
 // fig = id model di figs.js, traits memberi bonus pada pilihan yang cocok
 const CH = [
-  { id: 0, name: 'Pak Karto', title: 'Petani tua', fig: 9, traits: ['tani'], color: '#8fb85a', blurb: 'Tahu tanah, ternak, dan cuaca desa ini lebih baik dari siapa pun.', items: ['minyak'], secret: 'Sawahnya tumbuh terlalu subur sejak musim lalu. Ia tidak pernah bilang kenapa.' },
-  { id: 1, name: 'dr. Laras', title: 'Dokter puskesmas', fig: 1, traits: ['medis', 'cendekia'], color: '#5fc9b2', blurb: 'Satu-satunya tenaga medis di lereng, dengan tas obat yang hampir habis.', items: ['obat'], secret: 'Ia pernah melihat gejala yang sama di rumah sakit kota, dan laporannya dibungkam.' },
-  { id: 2, name: 'Wira', title: 'Mantan polisi', fig: 12, traits: ['tempur'], color: '#6f8fd8', blurb: 'Kembali ke desa setelah dipecat. Masih menyimpan senter dan keberanian.', items: ['senter'], secret: 'Ia dipecat karena menolak menutup sebuah kasus. Kasus itu ada hubungannya dengan hutan bambu.' },
-  { id: 3, name: 'Bu Mirah', title: 'Kepala desa', fig: 2, traits: ['pemimpin'], color: '#d89ab0', blurb: 'Disegani warga. Keputusannya sering menjadi suara penentu.', items: ['kunci'], secret: 'Ia tahu desa ini menjual hasil panen ke pihak yang tidak pernah ia sebut pada warga.' },
-  { id: 4, name: 'Anjani', title: 'Anak penjaga lumbung', fig: 10, traits: ['gesit'], color: '#f0b050', blurb: 'Kecil, cepat, dan hafal setiap lorong di desa serta hutan.', items: [], secret: 'Ia pernah masuk ke gua di balik air terjun dan melihat sesuatu yang bersinar hijau.' },
-  { id: 5, name: 'Jaka', title: 'Tukang kayu', fig: 5, traits: ['tukang', 'tempur'], color: '#b0b858', blurb: 'Tangannya bisa memperbaiki apa saja, termasuk pagar yang hampir roboh.', items: ['paku'], secret: 'Ia yang menebang rumpun bambu pertama. Sejak itu kabut mulai muncul.' },
-  { id: 6, name: 'Mbak Ayu', title: 'Guru dan pencatat', fig: 6, traits: ['cendekia'], color: '#e07a9a', blurb: 'Menyimpan catatan sejarah desa dan cerita-cerita tua tentang hutan.', items: ['catatan'], secret: 'Catatan leluhur menyebut ritual untuk menenangkan hutan. Ritual itu berhenti dua generasi lalu.' },
-  { id: 7, name: 'Bram', title: 'Fotografer pendatang', fig: 11, traits: ['asing', 'gesit'], color: '#9a8fd8', blurb: 'Tiba tadi sore untuk memotret sawah. Sekarang terjebak badai bersama semua orang.', items: ['kamera'], secret: 'Ia bukan wisatawan. Ia dikirim untuk memotret sesuatu di desa ini.' }
+  { id: 0, name: 'Petani Karto', title: 'Petani tua', fig: 9, traits: ['tani'], color: '#8fb85a', blurb: 'Tahu tanah, ternak, dan cuaca desa ini lebih baik dari siapa pun.', items: ['minyak'], secret: 'Sawahnya tumbuh terlalu subur sejak musim lalu. Ia tidak pernah bilang kenapa.' },
+  { id: 1, name: 'Dokter Laras', title: 'Dokter puskesmas', fig: 1, traits: ['medis', 'cendekia'], color: '#5fc9b2', blurb: 'Satu-satunya tenaga medis di lereng, dengan tas obat yang hampir habis.', items: ['obat'], secret: 'Ia pernah melihat gejala yang sama di rumah sakit kota, dan laporannya dibungkam.' },
+  { id: 2, name: 'Polisi Wira', title: 'Mantan polisi yang dipecat', fig: 12, traits: ['tempur'], color: '#6f8fd8', blurb: 'Kembali ke desa setelah dipecat. Masih menyimpan senter dan keberanian.', items: ['senter'], secret: 'Ia dipecat karena menolak menutup sebuah kasus. Kasus itu ada hubungannya dengan hutan bambu.' },
+  { id: 3, name: 'Kades Mirah', title: 'Kepala desa', fig: 2, traits: ['pemimpin'], color: '#d89ab0', blurb: 'Disegani warga. Keputusannya sering menjadi suara penentu.', items: ['kunci'], secret: 'Ia tahu desa ini menjual hasil panen ke pihak yang tidak pernah ia sebut pada warga.' },
+  { id: 4, name: 'Kurir Anjani', title: 'Anak kurir desa, hafal semua jalan', fig: 10, traits: ['gesit'], color: '#f0b050', blurb: 'Kecil, cepat, dan hafal setiap lorong di desa serta hutan.', items: [], secret: 'Ia pernah masuk ke gua di balik air terjun dan melihat sesuatu yang bersinar hijau.' },
+  { id: 5, name: 'Tukang Jaka', title: 'Tukang kayu', fig: 5, traits: ['tukang', 'tempur'], color: '#b0b858', blurb: 'Tangannya bisa memperbaiki apa saja, termasuk pagar yang hampir roboh.', items: ['paku'], secret: 'Ia yang menebang rumpun bambu pertama. Sejak itu kabut mulai muncul.' },
+  { id: 6, name: 'Guru Ayu', title: 'Guru dan pencatat', fig: 6, traits: ['cendekia'], color: '#e07a9a', blurb: 'Menyimpan catatan sejarah desa dan cerita-cerita tua tentang hutan.', items: ['catatan'], secret: 'Catatan leluhur menyebut ritual untuk menenangkan hutan. Ritual itu berhenti dua generasi lalu.' },
+  { id: 7, name: 'Fotografer Bram', title: 'Fotografer pendatang', fig: 11, traits: ['asing', 'gesit'], color: '#9a8fd8', blurb: 'Tiba tadi sore untuk memotret sawah. Sekarang terjebak badai bersama semua orang.', items: ['kamera'], secret: 'Ia bukan wisatawan. Ia dikirim untuk memotret sesuatu di desa ini.' }
 ];
 
 // ---------- nilai awal desa ----------
@@ -121,17 +121,18 @@ const SCENES = {
   },
 
   pengungsi: {
-    id: 'pengungsi', title: 'Pengungsi di Jembatan', at: 'bridge', mood: 'night', vote: true,
-    text: 'Enam orang dari desa seberang berdiri di ujung jembatan kayu, basah kuyup dan membawa anak-anak. Dua di antaranya batuk. Mereka memohon dibukakan gerbang. Semua warga harus menentukan bersama.',
+    id: 'pengungsi', title: 'Pengungsi di Jembatan', at: 'bridge', mood: 'night',
+    text: 'Enam orang dari desa seberang berdiri di ujung jembatan kayu, basah kuyup dan membawa anak-anak. Dua di antaranya batuk. Mereka memohon dibukakan gerbang.',
     opts: [
-      o('buka', 'Terima semuanya', 'Mereka akan memakan persediaan, dan mungkin membawa penyakit.', {}, { res: 'Kamu memilih menerima mereka.' }),
-      o('karantina', 'Terima, tapi pisahkan di gubuk karantina', 'Butuh tenaga dan obat, tapi paling aman.', {}, { res: 'Kamu memilih karantina.' }),
-      o('tolak', 'Tolak, beri mereka bekal saja', 'Menyelamatkan desa, mungkin kehilangan kemanusiaan.', {}, { res: 'Kamu memilih menolak.' })
+      o('buka', 'Terima semuanya', 'Mereka akan memakan persediaan, dan mungkin membawa penyakit.', { open: 2 }, { bonus: 'pemimpin', res: 'Kamu membukakan jalan untuk para pengungsi.' }),
+      o('karantina', 'Terima, tapi pisahkan di gubuk karantina', 'Butuh tenaga dan obat, tapi paling aman.', { quar: 2 }, { bonus: 'medis', res: 'Kamu menyiapkan gubuk karantina dan memeriksa mereka.' }),
+      o('tolak', 'Tolak, beri mereka bekal saja', 'Menyelamatkan desa, mungkin kehilangan kemanusiaan.', { shut: 2 }, { bonus: 'tempur', res: 'Kamu menahan gerbang tetap tertutup dan menyerahkan bekal.' })
     ],
     outcomes: [
-      { if: (t) => t.win === 'buka', text: 'Pengungsi masuk dan disambut. Desa lebih ramai, lebih hangat, dan lebih lapar. Dua hari kemudian, yang batuk mulai demam.', fx: { food: -2, mor: 1, thr: 2 }, flag: 'pengungsi_masuk' },
-      { if: (t, g) => t.win === 'karantina' && g.s.med >= 1, text: 'Mereka ditempatkan di gubuk terpisah dan diperiksa satu per satu. Yang sehat dipindahkan ke balai keesokan pagi, yang sakit dirawat.', fx: { med: -1, food: -1, mor: 1 }, flag: 'pengungsi_masuk' },
-      { if: (t) => t.win === 'karantina', text: 'Gubuk karantina dibuat seadanya tanpa obat. Penjagaan longgar, dan beberapa pengungsi menyelinap keluar.', fx: { thr: 1, food: -1 }, flag: 'pengungsi_masuk' },
+      { if: (t) => t.open > 0 && t.shut > 0, text: 'Warga terpecah di ujung jembatan. Sebagian membukakan jalan, sebagian menahan gerbang. Dalam keributan itu beberapa pengungsi menyelinap masuk tanpa diperiksa.', fx: { mor: -1, thr: 1, food: -1 }, flag: 'pengungsi_masuk' },
+      { if: (t, g) => t.quar > 0 && t.open === 0 && g.s.med >= 1, text: 'Pengungsi ditempatkan di gubuk terpisah dan diperiksa satu per satu. Yang sehat dipindahkan ke balai keesokan pagi, yang sakit dirawat.', fx: { med: -1, food: -1, mor: 1 }, flag: 'pengungsi_masuk' },
+      { if: (t) => t.quar > 0, text: 'Gubuk karantina dibuat seadanya tanpa obat atau tenaga cukup. Penjagaan longgar, dan beberapa pengungsi menyelinap keluar.', fx: { thr: 1, food: -1 }, flag: 'pengungsi_masuk' },
+      { if: (t) => t.open > 0, text: 'Pengungsi masuk dan disambut. Desa lebih ramai, lebih hangat, dan lebih lapar. Dua hari kemudian, yang batuk mulai demam.', fx: { food: -2, mor: 1, thr: 2 }, flag: 'pengungsi_masuk' },
       { if: () => true, text: 'Gerbang tetap tertutup. Pengungsi pergi sambil menoleh ke belakang. Tidak ada yang bicara malam itu.', fx: { mor: -2 }, flag: 'tolak_pengungsi' }
     ]
   },
@@ -228,16 +229,18 @@ const SCENES = {
   },
 
   strategi: {
-    id: 'strategi', title: 'Bertahan atau Pergi?', at: 'square', mood: 'dawn', vote: true,
+    id: 'strategi', title: 'Bertahan atau Pergi?', at: 'square', mood: 'dawn',
     text: 'Fajar belum benar-benar terbit. Warga berkumpul di balai. Jalan setapak tua lewat gunung bisa membawa mereka ke kota, tapi sulit dilewati. Bertahan di desa berarti menahan serbuan malam berikutnya. Atau mereka bisa menyerang sumbernya sekarang.',
     opts: [
-      o('tahan', 'Bertahan dan perkuat desa', 'Pagar, api, dan jaga bergilir.', {}, { res: 'Kamu memilih bertahan.' }),
-      o('pergi', 'Evakuasi lewat jalan gunung', 'Bawa yang bisa dibawa dan tinggalkan sisanya.', {}, { res: 'Kamu memilih evakuasi.' }),
-      o('serang', 'Serang sarang di bawah bambu', 'Akhiri sumbernya, kalau tahu di mana letaknya.', {}, { req: { flag: 'tahu_sarang' }, res: 'Kamu memilih menyerang sarang.' })
+      o('tahan', 'Bertahan dan perkuat desa', 'Pagar, api, dan jaga bergilir.', { hold: 2, def: 1 }, { bonus: 'tukang', res: 'Kamu memperkuat pagar dan mengatur jaga bergilir.' }),
+      o('pergi', 'Siapkan jalur evakuasi lewat gunung', 'Bawa yang bisa dibawa dan tinggalkan sisanya.', { go: 2, evac: 1 }, { bonus: 'gesit', res: 'Kamu menandai jalur gunung dan mengemas bekal.' }),
+      o('serang', 'Intai sarang di bawah bambu', 'Siapkan serangan ke sumbernya, kalau tahu di mana letaknya.', { strike: 2, scout: 1 }, { bonus: 'tempur', req: { flag: 'tahu_sarang' }, hurt: 0.25, res: 'Kamu mengendap ke rumpun bambu dan memetakan sarang.' })
     ],
     outcomes: [
-      { if: (t) => t.win === 'serang', text: 'Warga bersiap menyerbu rumpun bambu sebelum malam. Semua orang tahu ini mungkin yang terakhir.', fx: { mor: 1 }, flag: 'rencana_serang' },
-      { if: (t) => t.win === 'pergi', text: 'Warga mulai mengemas bekal dan menyiapkan jalur gunung. Setiap orang memikul sesuatu.', fx: { food: -1 }, flag: 'rencana_pergi' },
+      { if: (t) => t.strike >= 2 && t.hold >= 1, text: 'Sebagian warga menjaga pagar sementara yang lain memetakan sarang. Desa siap bertahan sekaligus punya peta jantung hutan.', fx: { def: 1, mor: 1 }, flag: 'rencana_serang' },
+      { if: (t) => t.strike >= 2, text: 'Pemetaan sarang selesai, tapi pagar dibiarkan tanpa penjaga. Desa mengambil risiko besar.', fx: { def: -1, mor: 1 }, flag: 'rencana_serang' },
+      { if: (t) => t.go >= 2 && t.hold >= 2, text: 'Warga terbelah antara pergi dan bertahan. Jalur gunung ditandai, tapi tenaga terbagi dua.', fx: { def: 0, mor: -1 }, flag: 'rencana_pergi' },
+      { if: (t) => t.go >= 2, text: 'Jalur gunung ditandai dan bekal dikemas. Setiap orang tahu ke mana harus lari kalau malam gagal.', fx: { food: -1, mor: 1 }, flag: 'rencana_pergi' },
       { if: () => true, text: 'Desa memilih bertahan. Pagar diperkuat dan jaga bergilir diatur sampai malam.', fx: { def: 1 }, flag: 'rencana_tahan' }
     ]
   },
@@ -262,14 +265,14 @@ const SCENES = {
   },
 
   fajar: {
-    id: 'fajar', title: 'Fajar di Lereng', at: 'square', mood: 'dawn', vote: true,
+    id: 'fajar', title: 'Fajar di Lereng', at: 'square', mood: 'dawn',
     text: 'Cahaya pertama menyentuh sawah. Apa pun yang terjadi semalam sudah terjadi. Sekarang saatnya memutuskan apa arti pagi ini bagi mereka yang tersisa.',
     opts: [
-      o('lanjut', 'Tegakkan desa', 'Hitung korban, bangun ulang, dan bertahan.', { final: 1 }, { res: 'Kamu memilih tinggal dan membangun ulang.' }),
-      o('pergi', 'Bawa semua keluar dari lereng', 'Jalur gunung, menuju kota.', { final: 1 }, { res: 'Kamu memilih keluar dari lereng.' }),
-      o('akhiri', 'Pergi ke hutan dan akhiri semuanya', 'Gunakan apa yang kalian tahu tentang sarang.', { final: 1 }, { req: { flag: 'tahu_sarang' }, res: 'Kamu memilih mengakhiri sumbernya.' })
+      o('lanjut', 'Tegakkan desa', 'Hitung korban, bangun ulang, dan bertahan.', { stay: 2 }, { res: 'Kamu mulai membangun ulang desa.' }),
+      o('pergi', 'Bawa warga keluar dari lereng', 'Jalur gunung, menuju kota.', { go: 2 }, { res: 'Kamu memimpin warga menuju jalur gunung.' }),
+      o('akhiri', 'Masuk ke hutan dan akhiri sumbernya', 'Gunakan apa yang kalian tahu tentang sarang.', { end: 2 }, { bonus: 'tempur', req: { flag: 'tahu_sarang' }, res: 'Kamu membawa api dan penawar ke rumpun bambu.' })
     ],
-    outcomes: [{ if: () => true, text: 'Matahari terbit di atas lereng.', fx: {} }]
+    outcomes: [{ if: () => true, text: 'Matahari terbit di atas lereng, dan setiap orang melangkah ke arahnya masing-masing.', fx: {} }]
   }
 };
 

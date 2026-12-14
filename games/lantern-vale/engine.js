@@ -83,7 +83,7 @@ function resolveRound(g) {
   // runtuh lebih awal: lompat ke serbuan
   const si = S.PLAN.findIndex((x) => x[0] === 'serbuan');
   if (g.round < si - 1 && (g.s.mor <= 0 || (g.s.def <= 0 && g.s.thr >= 7))) { g.round = si - 1; g.log.push({ r: g.round + 1, kind: 'sys', text: 'Desa runtuh ke dalam kekacauan. Malam terakhir datang lebih cepat.' }); }
-  if (def.id === 'fajar') { g.finalWin = t.win; finish(g); return; }
+  if (def.id === 'fajar') { const st = t.stay || 0, go = t.go || 0, en = t.end || 0; g.finalWin = (en > st && en >= go) ? 'akhiri' : (go > st ? 'pergi' : 'lanjut'); finish(g); return; }
   startRound(g);
 }
 function finish(g) {
@@ -93,14 +93,14 @@ function finish(g) {
   else if (w === 'lanjut' && s.def >= 2 && s.mor >= 4 && s.thr <= 7) { id = 'bertahan'; title = 'Lereng yang Bertahan'; text = 'Pagar diperbaiki dan api tidak pernah dipadamkan. Kabut masih turun saat senja, tapi desa sudah belajar menghadapinya. Lereng Sunyi bertahan, entah sampai kapan.'; }
   else if (w === 'akhiri') { id = 'gugur'; title = 'Terlalu Dalam'; text = 'Kalian masuk ke hutan tanpa persiapan yang cukup. Sebagian besar tidak kembali, dan kabut hanya semakin pekat.'; }
   else { id = 'jatuh'; title = 'Desa yang Hilang'; text = 'Pagi datang, tapi tidak membawa kemenangan. Lereng Sunyi kosong, dan kabut hijau menutup sawah satu per satu sampai tidak ada yang tersisa selain cerita.'; }
-  const epi = g.players.map((p) => { const c = CHAR(p.charId); const st = p.down ? 'jatuh sakit parah' : (p.hp >= 3 ? 'selamat tanpa luka berarti' : 'selamat dengan luka'); return { pid: p.pid, name: p.name, charId: p.charId, char: c.name, text: c.name + ' (' + c.title + ') ' + st + '.' }; });
+  const epi = g.players.map((p) => { const c = CHAR(p.charId); const st = p.down ? 'jatuh sakit parah' : (p.hp >= 3 ? 'selamat tanpa luka berarti' : 'selamat dengan luka'); return { pid: p.pid, name: p.name, charId: p.charId, char: c.name, text: c.name + ' ' + st + '.' }; });
   g.ending = { id: id, title: title, text: text, epilogues: epi, stats: Object.assign({}, g.s) }; g.stage = 'over'; g.scene = null;
 }
 function addLatePlayer(g, pid, name) {
   const used = {}; g.players.forEach((p) => { used[p.charId] = 1; }); const free = S.CH.filter((c) => !used[c.id]);
   if (!free.length) return { ok: false, msg: 'Semua karakter sudah dipakai.' };
   const c = free[Math.floor(g.rng() * free.length)]; const p = addPlayer(g, pid, name, c.id); p.late = true; if (g.scene) g.picks[pid] = null;
-  g.log.push({ r: g.round + 1, kind: 'sys', text: c.name + ' (' + c.title + ') tiba di desa dari jalan setapak, basah kuyup dan membawa kabar.' });
+  g.log.push({ r: g.round + 1, kind: 'sys', text: c.name + ' tiba di desa dari jalan setapak, basah kuyup dan membawa kabar.' });
   return { ok: true, charId: c.id };
 }
 function botAct(g, pid) {
