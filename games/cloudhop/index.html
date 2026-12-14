@@ -344,14 +344,14 @@ function updP(dt){
 
 /* ---------- audio ---------- */
 var AU={ctx:null,out:null,muted:false,ten:0,tenT:0,
- init:function(){if(this.ctx){this.resume();return}
+ init:function(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}if(this.ctx){this.resume();return}
   try{var AC=window.AudioContext||window.webkitAudioContext,c=this.ctx=new AC();this.out=c.createGain();this.out.gain.value=this.muted?0:.7;this.out.connect(c.destination);
    this.mus=c.createGain();this.mus.gain.value=.55;var lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;this.mus.connect(lp);lp.connect(this.out);
    this.sfxb=c.createGain();this.sfxb.gain.value=.85;this.sfxb.connect(this.out);
    this.ambB=c.createGain();this.ambB.gain.value=.9;this.ambB.connect(this.out);
    this.nb=c.createBuffer(1,c.sampleRate,c.sampleRate);var d=this.nb.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
    this.music()}catch(e){this.ctx=null}},
- resume:function(){if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume()},
+ resume:function(){var c=this.ctx;if(!c)return;if(c.state!=='running'){try{c.resume()}catch(e){}}try{var b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}},
  tone:function(f,d,type,v,t0,bus,f2){var c=this.ctx;if(!c)return;var t=t0||c.currentTime,o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(bus||this.sfxb);o.start(t);o.stop(t+d+.05)},
  noise:function(d,v,f0,f1){var c=this.ctx;if(!c)return;var t=c.currentTime,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=this.nb;f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);
@@ -1758,7 +1758,9 @@ function profileHtml(p){var a=ABIL[p.ch.k],z=zoneName(p.node);return'<h2>'+p.ch.
 $('tutAgain').onclick=function(){tutForce=true;AU.click();this.textContent='🎓 Tutorial on ✓'};
 $('help').onclick=function(){AU.click();openInfo(guideHtml())};$('guide2').onclick=function(){openInfo(guideHtml())};
 $('chips').onclick=function(e){var c=e.target.closest('.chip');if(c&&players[+c.dataset.i]){AU.click();openInfo(profileHtml(players[+c.dataset.i]))}};
-$('mute').onclick=function(){AU.setMute(!AU.muted);$('mute').textContent=AU.muted?'🔇':'🔊'};
+$('mute').onclick=function(){AU.init();AU.setMute(!AU.muted);$('mute').textContent=AU.muted?'🔇':'🔊'};
+['touchend','click','keydown'].forEach(function(ev){document.addEventListener(ev,function(){AU.init();AU.resume()},{capture:true,passive:true})});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&AU.ctx){AU.resume()}});
 
 /* ---------- resize / loop ---------- */
 var VW=innerWidth,VH=innerHeight;
@@ -1789,7 +1791,7 @@ function frame(now){
   if(dRoot.visible){var r=dRect;renderer.setScissorTest(true);renderer.setViewport(r.x,r.y,r.s,r.s);renderer.setScissor(r.x,r.y,r.s,r.s);renderer.clearDepth();renderer.render(dScene,dCam);renderer.setScissorTest(false);renderer.setViewport(0,0,W,Hh)}}
 requestAnimationFrame(frame);
 var obs=new MutationObserver(resize);obs.observe($('hand'),{childList:true});
-window.__PA={net:function(){return NET},dn:function(c){DN.c=c},mk:function(c){return makePawn(c)},CH:CH,THREE:THREE,ev:function(){return zoneEvent(players[turn],0)},players:function(){return players},map:function(){return curMap},land:function(p){return land(p,0)},draw:function(p){return drawCard(p)},card:function(id){var c=CARDS.filter(function(x){return x.id===id})[0];players[turn].hand.push(c);updateHud();renderHand()},ride:function(i){var L=curMap.links[i];players[turn].node=L.from;return land(players[turn],0)},start:startGame};
+window.__PA={au:function(){return AU.ctx?AU.ctx.state:'none'},net:function(){return NET},dn:function(c){DN.c=c},mk:function(c){return makePawn(c)},CH:CH,THREE:THREE,ev:function(){return zoneEvent(players[turn],0)},players:function(){return players},map:function(){return curMap},land:function(p){return land(p,0)},draw:function(p){return drawCard(p)},card:function(id){var c=CARDS.filter(function(x){return x.id===id})[0];players[turn].hand.push(c);updateHud();renderHand()},ride:function(i){var L=curMap.links[i];players[turn].node=L.from;return land(players[turn],0)},start:startGame};
 })();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/games/cloudhop/sw.js',{scope:'/games/cloudhop/'}).catch(function(){})</script>
