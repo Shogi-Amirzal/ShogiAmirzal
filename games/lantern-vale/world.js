@@ -233,12 +233,13 @@ const rain = new THREE.Points(rainG, new THREE.PointsMaterial({ color: 0xcfe0ee,
 
 // warga terinfeksi
 const SPAWN = [12.5, -4.5]; const infected = [];
-for (let i = 0; i < 12; i++) { const f = buildFigure(15); f.scale.multiplyScalar(1.25); f.visible = false; const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glow, color: 0x6dff6a, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending })); gl.scale.set(0.9, 0.9, 1); gl.position.y = 1.7; f.add(gl); scene.add(f); infected.push({ f: f, a: rnd() * 6.28, o: R(-2.2, 2.2), p: rnd(), cur: 0 }); }
+function buildInfected(figId, glow) { infected.forEach((n) => scene.remove(n.f)); infected.length = 0; for (let i = 0; i < 12; i++) { const f = buildFigure(figId); f.scale.multiplyScalar(1.25); f.visible = false; const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glow, color: glow, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending })); gl.scale.set(0.9, 0.9, 1); gl.position.y = 1.7; f.add(gl); scene.add(f); infected.push({ f: f, a: rnd() * 6.28, o: R(-2.2, 2.2), p: rnd(), cur: 0 }); } }
+buildInfected(15, 0x6dff6a);
 // palang pertahanan
 const stakes = []; { const mat = new THREE.MeshStandardMaterial({ map: TX.wood, roughness: 0.9 }); for (let i = 0; i < 24; i++) { const a = -1.15 + (i / 23) * 2.3; const g = new THREE.Mesh(new THREE.ConeGeometry(0.1, 1.5, 6), mat); g.castShadow = true; const gx = SPOTS.gate[0] + Math.sin(a) * 4.8, gz = SPOTS.gate[1] - 1.2 + Math.cos(a) * 3.4; g.position.set(gx, hAt(gx, gz) + 0.7, gz); g.rotation.z = (i % 2 ? 1 : -1) * 0.25; g.rotation.x = 0.22; g.visible = false; scene.add(g); stakes.push(g); } }
 // pemain
 const actors = {}; const ringGeo = new THREE.RingGeometry(0.62, 0.8, 24); ringGeo.rotateX(-Math.PI / 2);
-const CHARS = opts.chars || [];
+let CHARS = opts.chars || [];
 let curSpot = 'square', slotOf = {};
 function placeActors() { const ids = Object.keys(actors); const c = SPOTS[curSpot]; ids.forEach((pid, i) => { const n = ids.length; const a = (i / n) * 6.283 + 0.4; const r = 0.9 + n * 0.22; const x = c[0] + Math.cos(a) * r * 1.15, z = c[1] + Math.sin(a) * r; actors[pid].tx = x; actors[pid].tz = z; actors[pid].face = Math.atan2(c[0] - x, c[1] - z); }); }
 const cam = { az: 0.3, pol: 0.95, dist: 46, tx: 0.5, ty: 2.2, tz: -4.2 }; const goal = { dist: 30, tx: SPOTS.square[0], tz: SPOTS.square[1], ty: 1.2 }; let user = { az: 0, pol: 0, dist: 0 };
@@ -284,6 +285,8 @@ const api = {
   frame: frame, resize: resize, canvas: canvas,
   setScene(spot, mood) { curSpot = SPOTS[spot] ? spot : 'square'; const c = SPOTS[curSpot]; goal.tx = c[0]; goal.tz = c[1]; goal.ty = 1.3; goal.dist = baseDist(); tgt.mood = MOODS[mood] ? mood : 'dusk'; Object.keys(actors).forEach((p) => { if (actors[p].icon) actors[p].icon.visible = false; }); if (followCam) { user.az = 0; user.pol = 0; user.px = 0; user.pz = 0; } placeActors(); },
   showActions(lines) { const cnt = {}; let sx = 0, sz = 0, n = 0; (lines || []).forEach((l) => { const A = actors[l.pid]; if (!A) return; const sp = CAT_SPOT[l.cat] || 'square'; const c = SPOTS[sp]; const k = (cnt[sp] = (cnt[sp] || 0) + 1) - 1; const a = k * 2.0 + 0.5; A.tx = c[0] + Math.cos(a) * (1.2 + k * 0.25); A.tz = c[1] + Math.sin(a) * (1.0 + k * 0.2); A.face = Math.atan2(c[0] - A.tx, c[1] - A.tz); setIcon(A, CAT_ICON[l.cat] || '❔'); sx += A.tx; sz += A.tz; n++; }); if (n && followCam) { goal.tx = sx / n; goal.tz = sz / n; goal.ty = 1.4; goal.dist = baseDist() * 1.5; } },
+  setChars(c) { CHARS = c; Object.keys(actors).forEach((p) => { scene.remove(actors[p].f); scene.remove(actors[p].ring); delete actors[p]; }); },
+  setTheme(t) { if (t && t.fig !== undefined) buildInfected(t.fig, t.glow); },
   follow(v) { followCam = !!v; if (v) { user.az = user.pol = user.dist = user.px = user.pz = 0; } return followCam; },
   snap() { cam.tx = goal.tx; cam.tz = goal.tz; cam.ty = goal.ty; cam.dist = goal.dist; applyMood(1, true); Object.keys(actors).forEach((p) => { const A = actors[p]; A.f.position.x = A.tx; A.f.position.z = A.tz; }); },
   setPlayers(list) { const seen = {}; list.forEach((p) => { if (p.gone) return; seen[p.pid] = 1; let A = actors[p.pid]; if (!A) { const ch = CHARS[p.charId] || { fig: 9, color: '#ffd890' }; const f = buildFigure(ch.fig); f.scale.multiplyScalar(1.3); const x0 = SPOTS.gate[0] + R(-1, 1), z0 = SPOTS.gate[1] + 2 + R(0, 1); f.position.set(x0, 0, z0); scene.add(f); const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(ch.color), transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(ring); A = actors[p.pid] = { f: f, ring: ring, tx: x0, tz: z0, face: 0, down: false }; placeActors(); } A.down = !!p.down; });
