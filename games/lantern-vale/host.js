@@ -4,7 +4,7 @@
 const MAX = 8, PLAY_MS = 80000, VOTE_MS = 60000, RESULT_MS = 16000;
 const NAMES = ['Dika', 'Sari', 'Budi', 'Lina', 'Agus', 'Tia', 'Rudi'];
 class Host {
-  constructor(opts) { opts = opts || {}; this.members = []; this.stage = 'lobby'; this.g = null; this.code = ''; this.seq = 0; this.phase = 'lobby'; this.deadline = 0; this.timer = null; this.rng = opts.rng || Math.random; this.fast = !!opts.fast; this.botAt = {}; this.ack = {}; }
+  constructor(opts) { opts = opts || {}; this.members = []; this.stage = 'lobby'; this.g = null; this.code = ''; this.seq = 0; this.phase = 'lobby'; this.deadline = 0; this.timer = null; this.rng = opts.rng || Math.random; this.fast = !!opts.fast; this.botAt = {}; this.ack = {}; this.paused = false; this.pauseAt = 0; }
   uid() { return 'p' + (++this.seq) + Math.floor(this.rng() * 1e4).toString(36); }
   token() { return Math.floor(this.rng() * 1e9).toString(36) + Math.floor(this.rng() * 1e9).toString(36); }
   find(pid) { return this.members.filter((m) => m.pid === pid)[0]; }
@@ -21,7 +21,7 @@ class Host {
   out(m, msg) { if (m.send && !m.bot) { try { m.send(msg); } catch (e) { } } }
   lobbyMsg(m) { return { t: 'lobby', code: this.code, you: m.pid, members: this.members.map((x) => ({ pid: x.pid, name: x.name, charId: x.charId, bot: x.bot, host: x.host, on: x.on })) }; }
   broadcastLobby() { this.members.forEach((m) => this.out(m, this.lobbyMsg(m))); }
-  viewMsg(m) { const v = K.viewFor(this.g, m.pid); return { t: 'state', phase: this.phase, left: Math.max(0, this.deadline - Date.now()), view: v }; }
+  viewMsg(m) { const v = K.viewFor(this.g, m.pid); return { t: 'state', phase: this.phase, paused: this.paused, left: Math.max(0, this.deadline - (this.paused ? this.pauseAt : Date.now())), view: v }; }
   sendFull(m) { if (this.stage === 'lobby') this.out(m, this.lobbyMsg(m)); else this.out(m, this.viewMsg(m)); }
   broadcastState() { this.members.forEach((m) => this.out(m, this.viewMsg(m))); }
   handle(pid, msg) {
@@ -31,7 +31,8 @@ class Host {
     else if (msg.t === 'addBot' && this.stage === 'lobby' && m.host) { if (this.members.length < MAX) { const b = this.addMember(NAMES[this.members.length % NAMES.length] + ' (bot)', null, true); if (b) this.broadcastLobby(); } }
     else if (msg.t === 'rmBot' && this.stage === 'lobby' && m.host) { const b = this.members.filter((x) => x.bot).pop(); if (b) { this.members = this.members.filter((x) => x !== b); this.broadcastLobby(); } }
     else if (msg.t === 'start' && this.stage === 'lobby' && m.host) this.start();
-    else if (msg.t === 'pick' && this.stage === 'play' && this.phase === 'play') { const e = K.submit(this.g, pid, msg.id); if (e) this.out(m, { t: 'error', msg: e }); else { this.broadcastState(); this.checkAll(); } }
+    else if (msg.t === 'pause' && this.stage === 'play' && m.host) this.setPause(!this.paused);
+    else if (msg.t === 'pick' && this.stage === 'play' && this.phase === 'play' && !this.paused) { const e = K.submit(this.g, pid, msg.id); if (e) this.out(m, { t: 'error', msg: e }); else { this.broadcastState(); this.checkAll(); } }
     else if (msg.t === 'next' && this.phase === 'result') { this.ack[pid] = 1; if (this.members.filter((x) => !x.bot && x.on).every((x) => this.ack[x.pid])) this.openRound(); }
     else if (msg.t === 'again' && this.stage === 'over' && m.host) this.reset();
   }
@@ -48,8 +49,9 @@ class Host {
     if (this.g.stage === 'over') { this.stage = 'over'; this.phase = 'over'; clearInterval(this.timer); this.broadcastState(); return; }
     this.phase = 'result'; this.ack = {}; this.deadline = Date.now() + (this.fast ? 50 : RESULT_MS); this.broadcastState();
   }
+  setPause(p) { if (p === this.paused) return; if (p) { this.paused = true; this.pauseAt = Date.now(); } else { this.deadline += Date.now() - this.pauseAt; for (const k in this.botAt) this.botAt[k] += Date.now() - this.pauseAt; this.paused = false; } this.broadcastState(); }
   tick() {
-    if (!this.g || this.stage !== 'play') return; const now = Date.now();
+    if (!this.g || this.stage !== 'play' || this.paused) return; const now = Date.now();
     if (this.phase === 'play') {
       let changed = false; this.g.players.forEach((p) => { if (p.bot && !this.g.picks[p.pid] && this.botAt[p.pid] && now >= this.botAt[p.pid]) { const a = K.botAct(this.g, p.pid); if (a) { K.submit(this.g, p.pid, a); changed = true; } } });
       if (changed) { this.broadcastState(); this.checkAll(); }

@@ -78,8 +78,9 @@ input:focus{border-color:var(--gold)}
 </head>
 <body>
 <div id="stage"><canvas id="c"></canvas></div>
-<div id="hud"><div id="hTop"><div id="hTitle"></div><div class="row"><span class="pill" id="bLog">Catatan</span><span class="pill" id="bQ">Grafik: tinggi</span></div></div><div id="bars"></div></div>
+<div id="hud"><div id="hTop"><div id="hTitle"></div><div class="row"><span class="pill" id="bMenu">☰ Menu</span><span class="pill" id="bLog">Catatan</span><span class="pill" id="bQ">Grafik: tinggi</span></div></div><div id="bars"></div></div>
 <div id="panel"><div id="pHead"><h3 id="pTitle"></h3><span id="tmr"></span><span class="dim" id="pArrow">▾</span></div><div id="pBody"></div></div>
+<div id="pausebar" style="position:fixed;left:0;right:0;top:46%;z-index:36;display:none;text-align:center;font-family:Georgia,serif;font-size:26px;color:var(--gold2);text-shadow:0 2px 12px #000;pointer-events:none">Permainan dijeda</div>
 <div id="chip"><span class="pill" id="chipB">Hasil adegan ▸</span></div>
 <div id="toast"></div>
 
@@ -99,6 +100,7 @@ input:focus{border-color:var(--gold)}
   <div id="lMem"></div>
   <h3 style="font-size:15px;margin-top:12px">Pilih karakter</h3><div class="chars" id="lChars"></div>
   <div class="row" id="lHost" style="margin-top:8px"><button class="btn" id="bAddBot">+ Bot</button><button class="btn" id="bRmBot">− Bot</button><button class="btn primary" style="flex:1" id="bStart">Mulai cerita</button></div>
+  <button class="btn block" id="bLeave" style="margin-top:8px">Keluar ke menu</button>
   <p class="small dim" id="lWait" style="text-align:center;display:none">Menunggu pembuat ruangan memulai…</p>
 </div></div>
 
@@ -202,7 +204,7 @@ function renderLobby() {
   const isHost = mine && mine.host; $('lHost').style.display = isHost ? 'flex' : 'none'; $('lWait').style.display = isHost ? 'none' : 'block'; $('bStart').disabled = L.members.length < 2; paint();
 }
 function onState(m) {
-  const v = m.view; A.view = v; A.phase = m.phase; A.deadline = Date.now() + m.left; show('game');
+  const v = m.view; A.view = v; A.phase = m.phase; A.paused = !!m.paused; A.deadline = Date.now() + m.left; $('pausebar').style.display = A.paused ? 'block' : 'none'; show('game');
   if (!A.net) return; world && (world.setPlayers(v.players), world.setState(v.s));
   if (v.me && A.introFor !== v.me.pid) { A.introFor = v.me.pid; intro(v); }
   renderBars(v);
@@ -226,7 +228,7 @@ function renderPanel(v, waiting) {
   $('panel').classList.toggle('min', A.panelMin); $('pArrow').textContent = A.panelMin ? '▴' : '▾';
 }
 $('pHead').onclick = () => { A.panelMin = !A.panelMin; $('panel').classList.toggle('min', A.panelMin); $('pArrow').textContent = A.panelMin ? '▴' : '▾'; };
-setInterval(() => { if (A.view && A.phase !== 'over') $('tmr').textContent = FMT(A.deadline - Date.now()); }, 250);
+setInterval(() => { if (A.view && A.phase !== 'over') { if (A.paused) A.deadline += 250; $('tmr').textContent = FMT(A.deadline - Date.now()); } }, 250);
 
 function fxChips(fx) { return Object.keys(fx || {}).filter((k) => fx[k]).map((k) => '<span class="fx ' + ((k === 'thr') === (fx[k] > 0) ? 'dn' : 'up') + '">' + STAT[k][0].split(' ')[0] + ' ' + (fx[k] > 0 ? '+' : '') + fx[k] + '</span>').join(''); }
 function showResult(v) {
@@ -253,11 +255,20 @@ function ending(v) {
   const e = v.ending; $('hud').classList.add('on'); $('panel').classList.remove('on'); world && world.setScene('square', e.id === 'penawar' || e.id === 'bertahan' || e.id === 'evakuasi' ? 'dawn' : 'night');
   const isHost = A.lobby && A.lobby.members && A.lobby.members.some((m) => m.host && m.pid === A.you) || (A.host && true);
   $('rCard').innerHTML = '<div class="dim small">Akhir cerita</div><h2 class="title" style="font-size:34px;text-align:left">' + esc(e.title) + '</h2><p class="story">' + esc(e.text) + '</p><div>' + Object.keys(STAT).map((k) => '<span class="fx">' + STAT[k][0] + ' ' + e.stats[k] + '</span>').join('') + '</div><h3 style="font-size:14px;margin-top:12px">Nasib tiap tokoh</h3>' + e.epilogues.map((x) => '<div class="mem">' + av(x.charId, 'sm') + '<div><b>' + esc(x.name) + '</b><div class="small dim">' + esc(x.text) + '</div></div></div>').join('') + '<div class="row" style="margin-top:14px"><button class="btn" id="eLog">Catatan</button><button class="btn primary" style="flex:1" id="eAgain">Main lagi</button></div>';
-  $('result').classList.add('on'); paint(); $('eAgain').onclick = () => { if (A.host) { A.view = null; A.introFor = null; A.lastScene = ''; $('result').classList.remove('on'); send({ t: 'again' }); } else location.reload(); }; $('eLog').onclick = openLog;
+  $('result').classList.add('on'); paint(); $('eAgain').onclick = () => { if (A.host) { A.view = null; A.introFor = null; A.lastScene = ''; $('result').classList.remove('on'); send({ t: 'again' }); } else location.reload(); }; $('eLog').onclick = openLog; $('eAgain').insertAdjacentHTML('afterend', '<button class="btn" id="eExit">Menu</button>'); $('eExit').onclick = leave;
   if (!A.host) $('eAgain').textContent = 'Keluar';
 }
 function openLog() { const v = A.view; if (!v) return; modal('<h3>Catatan perjalanan</h3>' + v.log.map((l) => '<div class="line">' + (l.kind === 'scene' ? '<b>Ronde ' + l.r + ': ' + esc(l.title) + '</b>' : esc(l.text)) + '</div>').join(''), [{ label: 'Tutup' }]); }
 $('bLog').onclick = openLog;
+function leave() { try { A.host && A.host.stop(); A.net && A.net.close && A.net.close(); } catch (e) { } location.href = location.pathname; }
+function openMenu() {
+  const isHost = !!A.host && A.view; const btns = [{ label: 'Lanjut main', primary: true }, { label: 'Catatan', fn: openLog }, { label: 'Cara main', fn: () => $('bHow').click() }];
+  if (isHost && A.view.stage !== 'over') btns.splice(1, 0, { label: A.paused ? 'Lanjutkan' : 'Jeda permainan', fn: () => send({ t: 'pause' }) });
+  btns.push({ label: 'Keluar ke menu', fn: () => modal('<h3>Keluar dari permainan?</h3><p class="story">' + (A.host ? 'Kamu pembuat ruangan. Kalau keluar, permainan berhenti untuk semua pemain.' : 'Kamu bisa bergabung lagi dengan kode ruangan yang sama selama permainan berjalan.') + '</p>', [{ label: 'Batal' }, { label: 'Keluar', primary: true, fn: leave }]) });
+  modal('<h3>Menu</h3>' + (A.host && A.view && A.view.stage !== 'over' ? '<p class="small dim">Jeda hanya bisa dilakukan pembuat ruangan, dan menghentikan timer untuk semua orang.</p>' : ''), btns);
+}
+$('bMenu').onclick = openMenu;
+$('bLeave').onclick = leave;
 
 // ---------- menu ----------
 function startHostLocal(solo) {
