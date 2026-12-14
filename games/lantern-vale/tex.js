@@ -1,4 +1,4 @@
-// Tekstur prosedural untuk Wisma Kenanga (digambar di canvas, tanpa berkas gambar)
+// Tekstur prosedural untuk Lantern Vale (digambar di canvas, tanpa berkas gambar)
 import * as THREE from 'three';
 
 let seed = 20261210;

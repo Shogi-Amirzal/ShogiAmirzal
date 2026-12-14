@@ -1,4 +1,4 @@
-// Hollow Ridge: host (otoritas permainan). Berjalan di peramban pembuat ruangan.
+// Lantern Vale: host (otoritas permainan). Berjalan di peramban pembuat ruangan.
 (function (root, factory) { if (typeof module === 'object' && module.exports) module.exports = factory(require('./engine.js')); else root.HRHost = factory(root.HR); })(this, function (K) {
 'use strict';
 const MAX = 8, PLAY_MS = 80000, VOTE_MS = 60000, RESULT_MS = 16000;

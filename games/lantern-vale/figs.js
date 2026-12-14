@@ -1,4 +1,4 @@
-// Tokoh Wisma Kenanga: tiap orang punya siluet, wajah, rambut, pakaian, dan benda khas sendiri.
+// Tokoh Lantern Vale: tiap orang punya siluet, wajah, rambut, pakaian, dan benda khas sendiri.
 import * as THREE from 'three';
 import { T, rep } from './tex.js';
 

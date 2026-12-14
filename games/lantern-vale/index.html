@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Hollow Ridge: Online Story Survival Game</title>
-<meta name="description" content="Hollow Ridge: game cerita bertahan hidup online. Satu desa lereng, kabut hijau, dan keputusan bersama yang menentukan akhir cerita. 2 sampai 8 pemain, bisa bergabung di tengah permainan.">
-<meta name="robots" content="noindex">
+<title>Lantern Vale: Online Story Survival Game</title>
+<meta name="description" content="Lantern Vale: game cerita bertahan hidup online. Satu desa lereng, kabut hijau, dan keputusan bersama yang menentukan akhir cerita. 2 sampai 8 pemain, bisa bergabung di tengah permainan.">
+<link rel="canonical" href="https://www.shogiamirzal.com/games/lantern-vale/">
+<meta property="og:title" content="Lantern Vale: Online Story Survival Game">
+<meta property="og:description" content="Kabut hijau turun di desa lereng. Keputusan bersama menentukan akhir cerita.">
 <link rel="icon" href="/favicon.png">
 <style>
 :root{--bg:#0b0d12;--panel:rgba(18,16,14,.9);--line:rgba(236,190,110,.32);--gold:#e8b765;--gold2:#ffe2ad;--txt:#f1eadb;--dim:#a99f8c;--bad:#ff7a5c;--good:#8fe6a0;--blue:#8fc7ff}
@@ -82,7 +84,7 @@ input:focus{border-color:var(--gold)}
 <div id="toast"></div>
 
 <div class="screen on" id="menu"><div class="card">
-  <h1 class="title">Hollow Ridge</h1>
+  <h1 class="title">Lantern Vale</h1>
   <p class="tag">Kabut hijau turun di desa lereng. Satu malam, banyak keputusan, satu akhir cerita yang kalian tentukan bersama.</p>
   <div class="field"><input id="nm" maxlength="14" placeholder="Nama kamu"></div>
   <button class="btn primary block" id="bMake">Buat ruangan</button>
@@ -110,7 +112,7 @@ input:focus{border-color:var(--gold)}
 <script src="./host.js"></script>
 <script type="module">
 import { createWorld } from './world.js';
-import { portraits } from '../kenanga/figs.js';
+import { portraits } from './figs.js';
 const K = window.HR, S = window.HRS, $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const CHS = S.CH, CHI = (id) => CHS[id];

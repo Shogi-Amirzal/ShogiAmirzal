@@ -1,4 +1,4 @@
-// Hollow Ridge: konten cerita "Wabah di Desa Lereng" (data murni, tanpa DOM).
+// Lantern Vale: konten cerita "Wabah di Desa Lereng" (data murni, tanpa DOM).
 // Setiap adegan adalah objek data. Mesin (engine.js) tidak peduli dari mana adegan berasal,
 // jadi nanti sebuah penghasil adegan berbasis AI cukup mengembalikan objek berbentuk sama.
 (function (root, factory) { if (typeof module === 'object' && module.exports) module.exports = factory(); else root.HRS = factory(); })(this, function () {

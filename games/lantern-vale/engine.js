@@ -1,4 +1,4 @@
-// Hollow Ridge: mesin aturan (murni, tanpa DOM). Dipakai di browser dan di Node (tes).
+// Lantern Vale: mesin aturan (murni, tanpa DOM). Dipakai di browser dan di Node (tes).
 (function (root, factory) { if (typeof module === 'object' && module.exports) module.exports = factory(require('./story.js')); else root.HR = factory(root.HRS); })(this, function (S) {
 'use strict';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
