@@ -198,6 +198,13 @@ for (let i = 0; i < 46; i++) { const a = rnd() * 6.283; const r = R(22, 36); con
 // obor di sepanjang jalan desa
 [[-1.0, 9.2], [8.2, 9.0], [-7.4, 5.5], [10.8, 5.0]].forEach((p) => lantern(p[0], p[1], 1.2));
 
+
+// ---- aksi pemain terlihat di diorama ----
+const CAT_SPOT = { def: 'gate', force: 'gate', fire: 'gate', hold: 'gate', open: 'gate', shut: 'gate', scout: 'forest', strike: 'forest', end: 'forest', heal: 'house', med: 'house', quar: 'bridge', go: 'bridge', evac: 'bridge', lore: 'falls', cure: 'falls', food: 'paddy', mor: 'square', calm: 'square', stay: 'square', clean: 'well', secret: 'square', rest: 'square' };
+const CAT_ICON = { def: '🛡️', force: '⚔️', fire: '🔥', hold: '🛡️', open: '🚪', shut: '🔒', scout: '🔍', strike: '🗡️', end: '🔥', heal: '💊', med: '💊', quar: '🚧', go: '🏃', evac: '🏃', lore: '📜', cure: '🌿', food: '🌾', mor: '🕯️', calm: '🤝', stay: '🏠', clean: '💧', secret: '🗝️', rest: '💤' };
+const iconTex = {}; function emojiTex(e) { if (iconTex[e]) return iconTex[e]; const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'); g.fillStyle = 'rgba(20,16,10,.72)'; g.beginPath(); g.arc(48, 48, 44, 0, 6.283); g.fill(); g.strokeStyle = 'rgba(255,220,150,.8)'; g.lineWidth = 3; g.stroke(); g.font = '52px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 48, 52); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (iconTex[e] = t); }
+function setIcon(A, e) { if (!A.icon) { A.icon = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false })); A.icon.scale.set(1.15, 1.15, 1); A.icon.position.y = 2.9; A.icon.renderOrder = 10; A.f.add(A.icon); } A.icon.material.map = emojiTex(e); A.icon.material.needsUpdate = true; A.icon.visible = true; }
+
 // ======================= API dunia cerita =======================
 
 const MOODS = {
@@ -275,7 +282,8 @@ function frame(t) {
 let thr = 1, def = 2;
 const api = {
   frame: frame, resize: resize, canvas: canvas,
-  setScene(spot, mood) { curSpot = SPOTS[spot] ? spot : 'square'; const c = SPOTS[curSpot]; goal.tx = c[0]; goal.tz = c[1]; goal.ty = 1.3; goal.dist = baseDist(); tgt.mood = MOODS[mood] ? mood : 'dusk'; if (followCam) { user.az = 0; user.pol = 0; user.px = 0; user.pz = 0; } placeActors(); },
+  setScene(spot, mood) { curSpot = SPOTS[spot] ? spot : 'square'; const c = SPOTS[curSpot]; goal.tx = c[0]; goal.tz = c[1]; goal.ty = 1.3; goal.dist = baseDist(); tgt.mood = MOODS[mood] ? mood : 'dusk'; Object.keys(actors).forEach((p) => { if (actors[p].icon) actors[p].icon.visible = false; }); if (followCam) { user.az = 0; user.pol = 0; user.px = 0; user.pz = 0; } placeActors(); },
+  showActions(lines) { const cnt = {}; let sx = 0, sz = 0, n = 0; (lines || []).forEach((l) => { const A = actors[l.pid]; if (!A) return; const sp = CAT_SPOT[l.cat] || 'square'; const c = SPOTS[sp]; const k = (cnt[sp] = (cnt[sp] || 0) + 1) - 1; const a = k * 2.0 + 0.5; A.tx = c[0] + Math.cos(a) * (1.2 + k * 0.25); A.tz = c[1] + Math.sin(a) * (1.0 + k * 0.2); A.face = Math.atan2(c[0] - A.tx, c[1] - A.tz); setIcon(A, CAT_ICON[l.cat] || '❔'); sx += A.tx; sz += A.tz; n++; }); if (n && followCam) { goal.tx = sx / n; goal.tz = sz / n; goal.ty = 1.4; goal.dist = baseDist() * 1.5; } },
   follow(v) { followCam = !!v; if (v) { user.az = user.pol = user.dist = user.px = user.pz = 0; } return followCam; },
   snap() { cam.tx = goal.tx; cam.tz = goal.tz; cam.ty = goal.ty; cam.dist = goal.dist; applyMood(1, true); Object.keys(actors).forEach((p) => { const A = actors[p]; A.f.position.x = A.tx; A.f.position.z = A.tz; }); },
   setPlayers(list) { const seen = {}; list.forEach((p) => { if (p.gone) return; seen[p.pid] = 1; let A = actors[p.pid]; if (!A) { const ch = CHARS[p.charId] || { fig: 9, color: '#ffd890' }; const f = buildFigure(ch.fig); f.scale.multiplyScalar(1.3); const x0 = SPOTS.gate[0] + R(-1, 1), z0 = SPOTS.gate[1] + 2 + R(0, 1); f.position.set(x0, 0, z0); scene.add(f); const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(ch.color), transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(ring); A = actors[p.pid] = { f: f, ring: ring, tx: x0, tz: z0, face: 0, down: false }; placeActors(); } A.down = !!p.down; });

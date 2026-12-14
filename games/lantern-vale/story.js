@@ -7,14 +7,14 @@
 // ---------- tokoh yang bisa dimainkan ----------
 // fig = id model di figs.js, traits memberi bonus pada pilihan yang cocok
 const CH = [
-  { id: 0, name: 'Petani Karto', title: 'Petani tua', fig: 9, traits: ['tani'], color: '#8fb85a', blurb: 'Tahu tanah, ternak, dan cuaca desa ini lebih baik dari siapa pun.', items: ['minyak'], secret: 'Sawahnya tumbuh terlalu subur sejak musim lalu. Ia tidak pernah bilang kenapa.' },
-  { id: 1, name: 'Dokter Laras', title: 'Dokter puskesmas', fig: 1, traits: ['medis', 'cendekia'], color: '#5fc9b2', blurb: 'Satu-satunya tenaga medis di lereng, dengan tas obat yang hampir habis.', items: ['obat'], secret: 'Ia pernah melihat gejala yang sama di rumah sakit kota, dan laporannya dibungkam.' },
-  { id: 2, name: 'Polisi Wira', title: 'Mantan polisi yang dipecat', fig: 12, traits: ['tempur'], color: '#6f8fd8', blurb: 'Kembali ke desa setelah dipecat. Masih menyimpan senter dan keberanian.', items: ['senter'], secret: 'Ia dipecat karena menolak menutup sebuah kasus. Kasus itu ada hubungannya dengan hutan bambu.' },
-  { id: 3, name: 'Kades Mirah', title: 'Kepala desa', fig: 2, traits: ['pemimpin'], color: '#d89ab0', blurb: 'Disegani warga. Keputusannya sering menjadi suara penentu.', items: ['kunci'], secret: 'Ia tahu desa ini menjual hasil panen ke pihak yang tidak pernah ia sebut pada warga.' },
-  { id: 4, name: 'Kurir Anjani', title: 'Anak kurir desa, hafal semua jalan', fig: 10, traits: ['gesit'], color: '#f0b050', blurb: 'Kecil, cepat, dan hafal setiap lorong di desa serta hutan.', items: [], secret: 'Ia pernah masuk ke gua di balik air terjun dan melihat sesuatu yang bersinar hijau.' },
-  { id: 5, name: 'Tukang Jaka', title: 'Tukang kayu', fig: 5, traits: ['tukang', 'tempur'], color: '#b0b858', blurb: 'Tangannya bisa memperbaiki apa saja, termasuk pagar yang hampir roboh.', items: ['paku'], secret: 'Ia yang menebang rumpun bambu pertama. Sejak itu kabut mulai muncul.' },
-  { id: 6, name: 'Guru Ayu', title: 'Guru dan pencatat', fig: 6, traits: ['cendekia'], color: '#e07a9a', blurb: 'Menyimpan catatan sejarah desa dan cerita-cerita tua tentang hutan.', items: ['catatan'], secret: 'Catatan leluhur menyebut ritual untuk menenangkan hutan. Ritual itu berhenti dua generasi lalu.' },
-  { id: 7, name: 'Fotografer Bram', title: 'Fotografer pendatang', fig: 11, traits: ['asing', 'gesit'], color: '#9a8fd8', blurb: 'Tiba tadi sore untuk memotret sawah. Sekarang terjebak badai bersama semua orang.', items: ['kamera'], secret: 'Ia bukan wisatawan. Ia dikirim untuk memotret sesuatu di desa ini.' }
+  { id: 0, name: 'Petani Karto', title: 'Petani tua', fig: 9, traits: ['k_karto', 'tani'], color: '#8fb85a', blurb: 'Tahu tanah, ternak, dan cuaca desa ini lebih baik dari siapa pun.', items: ['minyak'], secret: 'Sawahnya tumbuh terlalu subur sejak musim lalu. Ia tidak pernah bilang kenapa.' },
+  { id: 1, name: 'Dokter Laras', title: 'Dokter puskesmas', fig: 1, traits: ['k_laras', 'medis', 'cendekia'], color: '#5fc9b2', blurb: 'Satu-satunya tenaga medis di lereng, dengan tas obat yang hampir habis.', items: ['obat'], secret: 'Ia pernah melihat gejala yang sama di rumah sakit kota, dan laporannya dibungkam.' },
+  { id: 2, name: 'Polisi Wira', title: 'Mantan polisi yang dipecat', fig: 12, traits: ['k_wira', 'tempur'], color: '#6f8fd8', blurb: 'Kembali ke desa setelah dipecat. Masih menyimpan senter dan keberanian.', items: ['senter'], secret: 'Ia dipecat karena menolak menutup sebuah kasus. Kasus itu ada hubungannya dengan hutan bambu.' },
+  { id: 3, name: 'Kades Mirah', title: 'Kepala desa', fig: 2, traits: ['k_mirah', 'pemimpin'], color: '#d89ab0', blurb: 'Disegani warga. Keputusannya sering menjadi suara penentu.', items: ['kunci'], secret: 'Ia tahu desa ini menjual hasil panen ke pihak yang tidak pernah ia sebut pada warga.' },
+  { id: 4, name: 'Kurir Anjani', title: 'Anak kurir desa, hafal semua jalan', fig: 10, traits: ['k_anjani', 'gesit'], color: '#f0b050', blurb: 'Kecil, cepat, dan hafal setiap lorong di desa serta hutan.', items: [], secret: 'Ia pernah masuk ke gua di balik air terjun dan melihat sesuatu yang bersinar hijau.' },
+  { id: 5, name: 'Tukang Jaka', title: 'Tukang kayu', fig: 5, traits: ['k_jaka', 'tukang', 'tempur'], color: '#b0b858', blurb: 'Tangannya bisa memperbaiki apa saja, termasuk pagar yang hampir roboh.', items: ['paku'], secret: 'Ia yang menebang rumpun bambu pertama. Sejak itu kabut mulai muncul.' },
+  { id: 6, name: 'Guru Ayu', title: 'Guru dan pencatat', fig: 6, traits: ['k_ayu', 'cendekia'], color: '#e07a9a', blurb: 'Menyimpan catatan sejarah desa dan cerita-cerita tua tentang hutan.', items: ['catatan'], secret: 'Catatan leluhur menyebut ritual untuk menenangkan hutan. Ritual itu berhenti dua generasi lalu.' },
+  { id: 7, name: 'Fotografer Bram', title: 'Fotografer pendatang', fig: 11, traits: ['k_bram', 'asing', 'gesit'], color: '#9a8fd8', blurb: 'Tiba tadi sore untuk memotret sawah. Sekarang terjebak badai bersama semua orang.', items: ['kamera'], secret: 'Ia bukan wisatawan. Ia dikirim untuk memotret sesuatu di desa ini.' }
 ];
 
 // ---------- nilai awal desa ----------
@@ -202,7 +202,7 @@ const SCENES = {
       o('gua', 'Cari sumber penawar di gua air terjun', 'Kamu pernah mendengar tentang tempat itu.', { cure: 3 }, { bonus: 'gesit', hurt: 0.5, res: 'Kamu berlari menembus hujan menuju air terjun.' })
     ],
     outcomes: [
-      { if: (t) => t.cure >= 3 && t.heal >= 1, text: 'Dari balik air terjun, kamu membawa lumut yang berpendar. Dicampur dengan obat, ia meredakan demam hampir seketika. Penawar sebenarnya mungkin ada di sana.', fx: { mor: 2, thr: -2 }, flag: 'penawar_ada' },
+      { if: (t, g) => (t.cure >= 3 || (t.cure >= 1 && g.flags.tahu_gua)) && t.heal >= 1, text: 'Dari balik air terjun, kamu membawa lumut yang berpendar. Dicampur dengan obat, ia meredakan demam hampir seketika. Penawar sebenarnya mungkin ada di sana.', fx: { mor: 2, thr: -2 }, flag: 'penawar_ada' },
       { if: (t) => t.ritual >= 3 && t.heal >= 1, text: 'Ritual lama menenangkan suara-suara di benak mereka. Demam turun perlahan dan banyak yang tertidur.', fx: { mor: 2, thr: -1 } },
       { if: (t) => t.heal >= 3, text: 'Obat dan perawatan menahan demam di kebanyakan orang. Beberapa yang parah masih bisa diselamatkan.', fx: { mor: 1, thr: -1, med: -1 } },
       { if: (t) => t.quar >= 2, text: 'Yang sakit dipisah. Tidak menyembuhkan, tapi penyebaran melambat.', fx: { thr: -1, mor: -1 } },
@@ -275,6 +275,20 @@ const SCENES = {
     outcomes: [{ if: () => true, text: 'Matahari terbit di atas lereng, dan setiap orang melangkah ke arahnya masing-masing.', fx: {} }]
   }
 };
+
+
+// ---------- rahasia karakter: pilihan khusus yang hanya muncul untuk pemilik rahasia ----------
+const SEC = {
+  karto: { scenes: ['jejak', 'curi', 'sumur'], opt: o('rahasia_karto', 'Akui rahasiamu: sawahmu terlalu subur sejak musim lalu', 'Mungkin spora ikut memupuk padimu. Mengaku akan membuat warga cemas, tapi petunjuknya berharga.', { lore: 3, scout: 1 }, { req: { trait: 'k_karto', noflag: 'sec_rahasia_karto' }, flag: 'rahasia_karto', reveal: true, fx: { food: 1, mor: -1 }, res: 'Kamu akhirnya mengaku: padimu tumbuh aneh sejak musim lalu.' }) },
+  laras: { scenes: ['demam', 'tamu', 'gudang'], opt: o('rahasia_laras', 'Ungkap laporan penyakit serupa yang dibungkam di kota', 'Kamu tahu gejalanya dan cara menahannya. Membukanya berarti mengakui kamu menyimpannya.', { heal: 3, lore: 2 }, { req: { trait: 'k_laras', noflag: 'sec_rahasia_laras' }, flag: 'rahasia_laras', reveal: true, fx: { med: 1, mor: -1 }, res: 'Kamu membuka catatan rahasia tentang penyakit serupa di kota.' }) },
+  wira: { scenes: ['anak', 'jejak', 'lonceng'], opt: o('rahasia_wira', 'Ceritakan kasus lama di hutan bambu yang dulu kamu tutup', 'Kamu tahu di mana sesuatu pernah ditemukan. Mengaku berarti membuka kesalahanmu.', { scout: 3, lore: 1 }, { req: { trait: 'k_wira', noflag: 'sec_rahasia_wira' }, flag: 'tahu_sarang', reveal: true, fx: { mor: -1 }, res: 'Kamu menceritakan kasus lama di rumpun bambu dan titik temunya.' }), flag2: 'rahasia_wira' },
+  mirah: { scenes: ['curi', 'pengungsi', 'strategi'], opt: o('rahasia_mirah', 'Akui gudang rahasia untuk pembeli luar desa', 'Ada persediaan yang kamu sembunyikan. Warga akan marah, tapi persediaan itu bisa menolong.', { calm: 2, food: 2 }, { req: { trait: 'k_mirah', noflag: 'sec_rahasia_mirah' }, flag: 'rahasia_mirah', reveal: true, fx: { food: 2, mor: -2 }, res: 'Kamu membuka gudang cadangan yang kamu sembunyikan dari warga.' }) },
+  anjani: { scenes: ['anak', 'demam', 'jejak'], opt: o('rahasia_anjani', 'Tunjukkan gua bercahaya hijau yang pernah kamu masuki', 'Hanya kamu yang hafal jalannya. Gua itu mungkin sumber, mungkin juga penawar.', { scout: 3, cure: 1 }, { req: { trait: 'k_anjani', noflag: 'sec_rahasia_anjani' }, flag: 'tahu_gua', reveal: true, fx: { mor: 1 }, hurt: 0.25, res: 'Kamu memimpin ke gua di balik air terjun yang pernah kamu lihat.' }) },
+  jaka: { scenes: ['strategi', 'pagar', 'sumur'], opt: o('rahasia_jaka', 'Mengaku: kamu yang menebang rumpun bambu pertama', 'Sejak itu kabut muncul. Pengakuanmu membuka arah ke sarang.', { lore: 2, strike: 1, def: 1 }, { req: { trait: 'k_jaka', noflag: 'sec_rahasia_jaka' }, flag: 'tahu_sarang', reveal: true, fx: { mor: -1 }, res: 'Kamu mengaku menebang bambu pertama dan menunjukkan tempatnya.' }) },
+  ayu: { scenes: ['jejak', 'demam', 'strategi'], opt: o('rahasia_ayu', 'Bacakan catatan leluhur tentang ritual penenang hutan', 'Ritual itu berhenti dua generasi lalu. Membacanya bisa menolong atau membuat warga takut.', { lore: 3, calm: 1 }, { req: { trait: 'k_ayu', noflag: 'sec_rahasia_ayu' }, flag: 'tahu_ritual', reveal: true, fx: { mor: 0 }, res: 'Kamu membacakan catatan leluhur tentang ritual yang sudah berhenti.' }) },
+  bram: { scenes: ['pengungsi', 'tamu', 'strategi'], opt: o('rahasia_bram', 'Ungkap: kamu dikirim untuk memotret desa ini', 'Fotomu bisa jadi bukti dan membawa bantuan. Warga mungkin merasa dikhianati.', { lore: 2, calm: 1 }, { req: { trait: 'k_bram', noflag: 'sec_rahasia_bram' }, flag: 'bukti_foto', reveal: true, fx: { mor: -1 }, res: 'Kamu menunjukkan foto-foto yang kamu ambil sebelum badai.' }) }
+};
+Object.keys(SEC).forEach((k) => SEC[k].scenes.forEach((id) => { if (SCENES[id]) SCENES[id].opts.push(Object.assign({}, SEC[k].opt)); }));
 
 // ---------- urutan ronde ----------
 // tiap elemen adalah daftar adegan kandidat. Mesin memilih satu yang syaratnya terpenuhi.

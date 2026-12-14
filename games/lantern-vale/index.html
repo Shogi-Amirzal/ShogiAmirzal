@@ -18,6 +18,9 @@ h1,h2,h3{font-family:Georgia,'Times New Roman',serif;letter-spacing:.03em;margin
 .screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:14px;z-index:40;background:radial-gradient(ellipse at center,rgba(8,7,6,.35),rgba(6,5,4,.86));overflow:auto}
 .screen.on{display:flex}
 #result{background:rgba(6,5,4,.28)}
+body.res #panel{display:none}
+@media(min-width:900px){body:not(.end) #result{background:transparent;justify-content:flex-end;align-items:flex-start;padding:86px 16px 16px;pointer-events:none}body:not(.end) #result .card{width:430px;max-height:calc(100vh - 110px);pointer-events:auto}}
+@media(max-width:899px){body:not(.end) #result{background:transparent;align-items:flex-end;padding:0;pointer-events:none}body:not(.end) #result .card{width:100%;max-height:52vh;border-radius:18px 18px 0 0;pointer-events:auto}}
 .card{width:min(560px,96vw);max-height:94vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;backdrop-filter:blur(10px);box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .card.wide{width:min(820px,96vw)}
 .title{font-size:clamp(30px,8vw,52px);text-align:center;color:var(--gold2);text-shadow:0 0 28px rgba(232,183,101,.45);margin:0}
@@ -216,12 +219,12 @@ function renderLobby() {
   const isHost = mine && mine.host; $('lHost').style.display = isHost ? 'flex' : 'none'; $('lWait').style.display = isHost ? 'none' : 'block'; $('bStart').disabled = L.members.length < 2; paint();
 }
 function onState(m) {
-  const v = m.view; A.view = v; A.phase = m.phase; A.paused = !!m.paused; A.deadline = Date.now() + m.left; $('pausebar').style.display = A.paused ? 'block' : 'none'; show('game');
+  const v = m.view; document.body.classList.toggle('res', m.phase === 'result'); document.body.classList.toggle('end', m.phase === 'over' || v.stage === 'over'); A.view = v; A.phase = m.phase; A.paused = !!m.paused; A.deadline = Date.now() + m.left; $('pausebar').style.display = A.paused ? 'block' : 'none'; show('game');
   if (!A.net) return; world && (world.setPlayers(v.players), world.setState(v.s));
   if (v.me && A.introFor !== v.me.pid) { A.introFor = v.me.pid; intro(v); }
   renderBars(v);
   if (m.phase === 'over' || v.stage === 'over') { $('result').classList.remove('on'); $('chip').classList.remove('on'); ending(v); return; }
-  if (m.phase === 'result') { renderPanel(v, true); if (A.resRound !== v.last.round) { A.resRound = v.last.round; A.resMin = false; speak(v.last.text); } showResult(v); }
+  if (m.phase === 'result') { renderPanel(v, true); if (A.resRound !== v.last.round) { A.resRound = v.last.round; A.resMin = false; speak(v.last.text); world && world.showActions(v.last.lines); } showResult(v); }
   else { $('result').classList.remove('on'); $('chip').classList.remove('on'); if (v.scene) { const key = v.scene.id + ':' + v.round; if (key !== A.lastScene) { A.lastScene = key; world && world.setScene(v.scene.at, v.scene.mood); speak(v.scene.title + '. ' + v.scene.text); } } renderPanel(v, false); }
 }
 function renderBars(v) { $('bars').innerHTML = Object.keys(STAT).map((k) => '<div class="bar" title="' + STAT[k][0] + '">' + STAT[k][0].split(' ')[0] + '<i style="--c:' + STAT[k][1] + '"><b style="width:' + (v.s[k] * 10) + '%"></b></i></div>').join(''); $('hTitle').textContent = 'Ronde ' + Math.min(v.round, v.total) + '/' + v.total + (v.scene ? ' · ' + v.scene.title : ''); }
@@ -231,7 +234,7 @@ function renderPanel(v, waiting) {
   if (waiting) h += '<div class="story">Semua orang membaca hasil adegan. Adegan berikutnya akan segera dimulai.</div>';
   else if (sc) {
     h += '<div class="story">' + esc(sc.text) + ' <a href="#" id="rd" style="color:var(--gold);font-size:12px;white-space:nowrap">▶ Bacakan</a></div>';
-    h += sc.opts.map((o) => '<button class="opt' + (me && me.pick === o.id ? ' sel' : '') + '" data-o="' + o.id + '">' + (o.bonus ? '<span class="st">★ keahlianmu</span>' : '') + (sc.vote && sc.votes && sc.votes[o.id] ? '<span class="vt">' + sc.votes[o.id] + ' suara</span>' : '') + '<b>' + esc(o.label) + '</b><span>' + esc(o.desc) + '</span></button>').join('');
+    h += sc.opts.map((o) => '<button class="opt' + (me && me.pick === o.id ? ' sel' : '') + '" data-o="' + o.id + '">' + (o.secret ? '<span class="st" style="background:rgba(255,120,90,.25);color:#ffb59e">🗝 rahasiamu</span>' : '') + (o.bonus ? '<span class="st">★ keahlianmu</span>' : '') + (sc.vote && sc.votes && sc.votes[o.id] ? '<span class="vt">' + sc.votes[o.id] + ' suara</span>' : '') + '<b>' + esc(o.label) + '</b><span>' + esc(o.desc) + '</span></button>').join('');
   }
   h += '<div class="plist">' + v.players.filter((p) => !p.gone).map((p) => '<div title="' + esc(p.name) + '" style="text-align:center">' + av(p.charId, 'sm' + (p.down ? ' off' : ''), p.done && !waiting ? '<div class="ck">✓</div>' : '') + '<div class="hp">' + (p.down ? '✚' : '♥'.repeat(p.hp)) + '</div></div>').join('') + '</div>';
   if (me) h += '<div class="me">' + esc(me.char) + (me.down ? ' · <span style="color:var(--bad)">lemah, butuh pertolongan</span>' : '') + (me.items.length ? ' · membawa: ' + me.items.join(', ') : '') + '</div>';
@@ -250,7 +253,7 @@ function showResult(v) {
   $('chip').classList.remove('on');
   const mine = L.lines.filter((x) => x.pid === you), others = L.lines.filter((x) => x.pid !== you);
   $('rCard').innerHTML = '<div class="dim small">Ronde ' + L.round + '</div><h2 style="color:var(--gold2)">' + esc(L.title) + '</h2>' + 
-    '<p class="story">' + esc(L.text) + '</p><div>' + fxChips(L.fx) + '</div><h3 style="font-size:14px;margin-top:12px">Apa yang dilakukan tiap orang</h3>' +
+    '<p class="story">' + esc(L.text) + '</p>' + (L.reveals && L.reveals.length ? L.reveals.map((r) => '<div class="sec"><b>🗝 Rahasia terbuka, ' + esc(r.name) + ':</b><br>' + esc(r.text) + '</div>').join('') : '') + '<div>' + fxChips(L.fx) + '</div><h3 style="font-size:14px;margin-top:12px">Apa yang dilakukan tiap orang</h3>' +
     mine.concat(others).map((x) => '<div class="line"><b>' + esc(x.name) + (x.pid === you ? ' (kamu)' : '') + ':</b> ' + esc(x.pid === you ? x.text : x.text.replace(/Kamu /g, x.name.replace(/ \(bot\)/, '') + ' ')) + '</div>').join('') +
     '<div class="row" style="margin-top:14px"><button class="btn" id="rMin">Lipat</button><button class="btn primary" style="flex:1" id="rNext">Lanjut</button></div><div class="small dim" id="rTm" style="margin-top:6px"></div>';
   $('result').classList.add('on'); $('rNext').onclick = () => { send({ t: 'next' }); $('rNext').disabled = true; $('rNext').textContent = 'Menunggu yang lain…'; };
