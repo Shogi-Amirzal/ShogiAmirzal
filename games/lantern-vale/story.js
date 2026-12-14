@@ -313,7 +313,8 @@ function wabahEnding(g, w) {
   else if (f.bukti_foto && (w === 'lanjut' || w === 'pergi') && alive >= 1 && s.def >= 1) { id = 'dijemput'; title = 'Foto yang Sampai'; text = 'Foto-foto yang diambil sebelum badai sampai ke kota lewat sinyal terakhir. Tim penyelamat tiba dengan tabung penawar dan lampu sorot. Desa tidak lagi sendirian.'; }
   else if (w === 'akhiri') { id = 'gugur'; title = 'Terlalu Dalam'; text = 'Kalian masuk ke hutan tanpa persiapan yang cukup. Sebagian besar tidak kembali, dan kabut hanya semakin pekat.'; win = false; }
   else { id = 'jatuh'; title = 'Desa yang Hilang'; text = 'Pagi datang, tapi tidak membawa kemenangan. Lereng Sunyi kosong, dan kabut hijau menutup sawah satu per satu sampai tidak ada yang tersisa selain cerita.'; win = false; }
-  return { id: id, title: title, text: text, win: win };
+  const tail = (s.def <= 1 ? ' Pagar nyaris tak tersisa.' : '') + (s.mor <= 1 ? ' Warga kelelahan dan nyaris putus asa.' : '') + (s.thr >= 7 ? ' Bayangan hijau masih mengintai di tepi sawah.' : '') + (alive <= 2 ? ' Hanya segelintir yang selamat.' : '');
+  return { id: id, title: title, text: text + tail, win: win };
 }
 function wabahCollapse(g) { return g.s.mor <= 0 || (g.s.def <= 0 && g.s.thr >= 7); }
 const PACKS = { wabah: { id: 'wabah', name: 'Wabah di Desa Lereng', tag: 'Horor dan bertahan hidup', blurb: 'Badai memutus jembatan dan kabut hijau turun dari rumpun bambu. Wabah aneh menyebar di desa lereng.', CH: CH, START: START, SCENES: SCENES, PLAN: PLAN, final: wabahFinal, ending: wabahEnding, collapse: wabahCollapse, lastBattle: 'serbuan', theme: { fig: 15, glow: 0x6dff6a }, thrLabel: ['☣ Ancaman', '#ff6a50'] } };

@@ -273,7 +273,7 @@ function frame(t) {
   Object.keys(actors).forEach((pid) => { const A = actors[pid]; const f = A.f; const dx = A.tx - f.position.x, dz = A.tz - f.position.z; const d = Math.hypot(dx, dz); const mv = d > 0.05; if (mv) { const s = Math.min(d, dt * 5.5); f.position.x += dx / d * s; f.position.z += dz / d * s; f.rotation.y = Math.atan2(dx, dz); } else { f.rotation.y = lp(f.rotation.y, A.face, 0.1); }
     const gy = inPaddy(f.position.x, f.position.z, 0) ? -0.1 : hAt(f.position.x, f.position.z); f.position.y = gy + (A.down ? 0.25 : 0); f.rotation.z = lp(f.rotation.z, A.down ? 1.35 : 0, 0.15); animFigure(f, A.down ? 0 : (mv ? t * 2.4 : t * 0.6)); A.ring.position.set(f.position.x, gy + 0.05, f.position.z); A.ring.material.opacity = A.down ? 0.25 : (0.65 + 0.25 * Math.sin(t * 3)); });
   // infeksi mendekat sesuai ancaman
-  const nInf = Math.round(Math.min(12, thr * 1.25)); const frac = Math.min(0.88, 0.22 + thr * 0.07);
+  const nInf = Math.round(Math.min(12, 3 + thr * 1.0)); const frac = Math.min(0.92, 0.45 + thr * 0.05);
   infected.forEach((n, i) => { const on = i < nInf; n.f.visible = on; if (!on) return; const k = frac - (i % 4) * 0.06; n.cur = lp(n.cur, k, Math.min(1, dt * 0.35)); const gx = SPOTS.gate[0] - 2, gz = SPOTS.gate[1] - 2; const sx = SPAWN[0] + Math.cos(n.a) * 1.8, sz = SPAWN[1] + Math.sin(n.a) * 1.8; const x = lp(sx, gx + n.o, n.cur) + Math.sin(t * 0.7 + i) * 0.25, z = lp(sz, gz + n.o * 0.6, n.cur) + Math.cos(t * 0.6 + i) * 0.25; n.f.position.set(x, hAt(x, z), z); n.f.rotation.y = Math.atan2(gx - x, gz - z); animFigure(n.f, t * 0.5 + i); });
   stakes.forEach((s, i) => { s.visible = i < def * 2.4; });
   // hujan
