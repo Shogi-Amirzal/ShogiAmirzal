@@ -54,7 +54,7 @@ function allSubmitted(g) { return live(g).every((p) => g.picks[p.pid]); }
 function unsubmitted(g) { return live(g).filter((p) => !g.picks[p.pid]); }
 function applyFx(g, fx) { Object.keys(fx || {}).forEach((k) => { g.s[k] = clamp(g.s[k] + fx[k], 0, 10); }); }
 function resolveRound(g) {
-  const def = g.scene.def; const t = { by: {} }; const lines = []; const rng = g.rng;
+  const def = g.scene.def; const t = { by: {} }; const lines = []; const reveals = []; const rng = g.rng;
   const tally = {};
   live(g).forEach((p) => {
     const opts = optionsFor(g, p); const oid = g.picks[p.pid] || (opts[0] && opts[0].id); const op = opts.filter((x) => x.id === oid)[0] || opts[0]; if (!op) return;
@@ -62,8 +62,10 @@ function resolveRound(g) {
     const mult = hasTrait(p, op.bonus) ? 2 : 1;
     Object.keys(op.tags || {}).forEach((k) => { t[k] = (t[k] || 0) + op.tags[k] * mult; });
     if (op.use) { const i = p.items.indexOf(op.use); if (i >= 0) p.items.splice(i, 1); }
+    if (op.flag) g.flags[op.flag] = 1; if (op.reveal) g.flags['sec_' + op.id] = 1; if (op.fx) applyFx(g, op.fx); if (op.reveal) { const sec = CHAR(p.charId).secret; reveals.push({ name: CHAR(p.charId).name, text: sec }); g.log.push({ r: g.round + 1, kind: 'sys', text: CHAR(p.charId).name + ' membuka rahasianya: ' + sec }); }
     let extra = ''; if (op.hurt && rng() < op.hurt * (hasTrait(p, op.bonus) ? 0.6 : 1)) { p.hp--; extra = ' Kamu terluka.'; if (p.hp <= 0) { p.hp = 0; p.down = true; extra = ' Kamu roboh kehabisan tenaga.'; } }
-    if (op.res) lines.push({ pid: p.pid, name: p.name, text: op.res + extra, bonus: mult > 1 });
+    let cat = op.reveal ? 'secret' : 'rest'; { let bv = 0; Object.keys(op.tags || {}).forEach((k) => { if (op.tags[k] > bv) { bv = op.tags[k]; cat = k; } }); if (op.reveal) cat = 'secret'; }
+    if (op.res) lines.push({ pid: p.pid, name: p.name, text: op.res + extra, bonus: mult > 1, cat: cat });
   });
   if (def.vote) {
     let best = null, bn = -1; Object.keys(tally).forEach((k) => { if (tally[k] > bn) { bn = tally[k]; best = [k]; } else if (tally[k] === bn) best.push(k); });
@@ -77,7 +79,7 @@ function resolveRound(g) {
   if (out.hurtAll) live(g).forEach((p) => { if (!p.down && rng() < out.hurtAll) { p.hp--; if (p.hp <= 0) { p.hp = 0; p.down = true; } } });
   if ((t.heal || 0) >= 2) live(g).forEach((p) => { if (p.down) { p.down = false; p.hp = 1; } else if (p.hp < 3 && (t.heal || 0) >= 3) p.hp++; });
   const winOpt = t.win ? def.opts.filter((x) => x.id === t.win)[0] : null;
-  g.last = { round: g.round + 1, title: def.title, text: out.text, fx: out.fx || {}, lines: lines, win: winOpt ? winOpt.label : null, tally: t.tally || null };
+  g.last = { round: g.round + 1, title: def.title, text: out.text, fx: out.fx || {}, lines: lines, reveals: reveals, win: winOpt ? winOpt.label : null, tally: t.tally || null };
   g.log.push({ r: g.round + 1, kind: 'result', text: out.text });
   g.s.thr = clamp(g.s.thr + (g.s.mor <= 2 ? 1 : 0), 0, 10);
   // runtuh lebih awal: lompat ke serbuan
@@ -91,6 +93,7 @@ function finish(g) {
   if (w === 'akhiri' && f.tahu_sarang && (f.penawar_ada || f.serbuan_menang) && s.thr <= 7) { id = 'penawar'; title = 'Jantung Hutan Padam'; text = 'Kalian masuk ke bawah rumpun bambu membawa api dan penawar. Akar-akar hijau itu berpendar sekali, lalu padam. Kabut surut dalam beberapa hari, dan desa pelan-pelan hidup kembali.'; }
   else if (w === 'pergi' && (f.serbuan_mundur || s.food >= 3) && alive >= 1) { id = 'evakuasi'; title = 'Jalan Gunung'; text = 'Kalian berjalan sehari semalam melewati jalur gunung dan tiba di kota dengan tubuh kurus dan mata merah. Desa ditinggalkan, tapi sebagian besar warganya selamat dan membawa kisahnya.'; }
   else if (w === 'lanjut' && s.def >= 2 && s.mor >= 4 && s.thr <= 7) { id = 'bertahan'; title = 'Lereng yang Bertahan'; text = 'Pagar diperbaiki dan api tidak pernah dipadamkan. Kabut masih turun saat senja, tapi desa sudah belajar menghadapinya. Lereng Sunyi bertahan, entah sampai kapan.'; }
+  else if (f.bukti_foto && (w === 'lanjut' || w === 'pergi') && alive >= 1 && s.def >= 1) { id = 'dijemput'; title = 'Foto yang Sampai'; text = 'Foto-foto yang diambil sebelum badai sampai ke kota lewat sinyal terakhir. Tim penyelamat tiba dengan tabung penawar dan lampu sorot. Desa tidak lagi sendirian.'; }
   else if (w === 'akhiri') { id = 'gugur'; title = 'Terlalu Dalam'; text = 'Kalian masuk ke hutan tanpa persiapan yang cukup. Sebagian besar tidak kembali, dan kabut hanya semakin pekat.'; }
   else { id = 'jatuh'; title = 'Desa yang Hilang'; text = 'Pagi datang, tapi tidak membawa kemenangan. Lereng Sunyi kosong, dan kabut hijau menutup sawah satu per satu sampai tidak ada yang tersisa selain cerita.'; }
   const epi = g.players.map((p) => { const c = CHAR(p.charId); const st = p.down ? 'jatuh sakit parah' : (p.hp >= 3 ? 'selamat tanpa luka berarti' : 'selamat dengan luka'); return { pid: p.pid, name: p.name, charId: p.charId, char: c.name, text: c.name + ' ' + st + '.' }; });
@@ -114,7 +117,7 @@ function viewFor(g, pid) {
   const v = { round: g.round + 1, total: S.PLAN.length, stage: g.stage, s: Object.assign({}, g.s), players: players, last: g.last, log: g.log.slice(-40), flags: Object.keys(g.flags).filter((k) => k.indexOf('done_') !== 0) };
   if (me) { const c = CHAR(me.charId); v.me = { pid: me.pid, name: me.name, charId: me.charId, char: c.name, title: c.title, blurb: c.blurb, secret: c.secret, hp: me.hp, down: me.down, items: me.items.slice(), pick: g.picks[pid] || null, traits: c.traits }; }
   if (def && g.stage === 'play') {
-    v.scene = { id: def.id, title: def.title, text: def.text, at: def.at, mood: def.mood, vote: !!def.vote, opts: me ? optionsFor(g, me).map((o) => ({ id: o.id, label: o.label, desc: o.desc, bonus: hasTrait(me, o.bonus) })) : [] };
+    v.scene = { id: def.id, title: def.title, text: def.text, at: def.at, mood: def.mood, vote: !!def.vote, opts: me ? optionsFor(g, me).map((o) => ({ id: o.id, label: o.label, desc: o.desc, bonus: hasTrait(me, o.bonus), secret: !!o.reveal })) : [] };
     if (def.vote) { const tl = {}; g.players.forEach((p) => { const k = g.picks[p.pid]; if (k) tl[k] = (tl[k] || 0) + 1; }); v.scene.votes = tl; }
   }
   if (g.ending) v.ending = g.ending; return v;
