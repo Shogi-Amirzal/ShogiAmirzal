@@ -235,11 +235,17 @@ const CHARS = opts.chars || [];
 let curSpot = 'square', slotOf = {};
 function placeActors() { const ids = Object.keys(actors); const c = SPOTS[curSpot]; ids.forEach((pid, i) => { const n = ids.length; const a = (i / n) * 6.283 + 0.4; const r = 0.9 + n * 0.22; const x = c[0] + Math.cos(a) * r * 1.15, z = c[1] + Math.sin(a) * r; actors[pid].tx = x; actors[pid].tz = z; actors[pid].face = Math.atan2(c[0] - x, c[1] - z); }); }
 const cam = { az: 0.3, pol: 0.95, dist: 46, tx: 0.5, ty: 2.2, tz: -4.2 }; const goal = { dist: 30, tx: SPOTS.square[0], tz: SPOTS.square[1], ty: 1.2 }; let user = { az: 0, pol: 0, dist: 0 };
-let drag = null;
-canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', (e) => { if (!drag) return; user.az -= (e.clientX - drag.x) * 0.005; user.pol = Math.max(-0.5, Math.min(0.3, user.pol - (e.clientY - drag.y) * 0.004)); drag = { x: e.clientX, y: e.clientY }; });
-canvas.addEventListener('pointerup', () => { drag = null; });
-canvas.addEventListener('wheel', (e) => { e.preventDefault(); user.dist = Math.max(-10, Math.min(24, user.dist + e.deltaY * 0.02)); }, { passive: false });
+const ptrs = new Map(); let pinch = 0, followCam = true; user.px = 0; user.pz = 0;
+const panBy = (dx, dy) => { const a = cam.az + user.az, k = Math.max(12, cam.dist + user.dist) * 0.0017; user.px = Math.max(-32, Math.min(32, user.px - Math.cos(a) * dx * k - Math.sin(a) * dy * k)); user.pz = Math.max(-32, Math.min(32, user.pz + Math.sin(a) * dx * k - Math.cos(a) * dy * k)); };
+canvas.addEventListener('pointerdown', (e) => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button }); canvas.setPointerCapture(e.pointerId); if (ptrs.size === 2) { const v = [...ptrs.values()]; pinch = Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y); } });
+canvas.addEventListener('pointermove', (e) => { const p = ptrs.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; const old = [...ptrs.values()].map((q) => ({ x: q.x, y: q.y })); p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size >= 2) { const v = [...ptrs.values()]; const d = Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y); if (pinch > 0) { user.dist = Math.max(-26, Math.min(40, user.dist - (d - pinch) * 0.09)); } pinch = d; panBy(dx / 2, dy / 2); if (followCam && (Math.abs(user.px) + Math.abs(user.pz) > 0.5)) { } }
+  else if (p.b === 2 || e.shiftKey) panBy(dx, dy);
+  else { user.az -= dx * 0.005; user.pol = Math.max(-0.6, Math.min(0.35, user.pol - dy * 0.004)); } });
+const endP = (e) => { ptrs.delete(e.pointerId); pinch = 0; };
+canvas.addEventListener('pointerup', endP); canvas.addEventListener('pointercancel', endP); canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); user.dist = Math.max(-26, Math.min(40, user.dist + e.deltaY * 0.03)); }, { passive: false });
+canvas.addEventListener('dblclick', () => { user.az = user.pol = user.dist = user.px = user.pz = 0; });
 let inset = 0;
 function baseDist() { return (camera.aspect < 1 ? 44 + (1 - camera.aspect) * 26 : 38); }
 function resize() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; if (w >= 900) camera.setViewOffset(w, h, 205, 0, w, h); else camera.setViewOffset(w, h, 0, h * 0.13, w, h); camera.updateProjectionMatrix(); tilt.uniforms.res.value.set(w * renderer.getPixelRatio(), h * renderer.getPixelRatio()); goal.dist = baseDist(); }
@@ -247,8 +253,8 @@ let last = 0, tcur = 0;
 function frame(t) {
   const dt = Math.min(0.1, Math.max(0.001, t - last)); last = t; tcur = t;
   const kk = Math.min(1, dt * 2.2); cam.tx = lp(cam.tx, goal.tx, kk); cam.tz = lp(cam.tz, goal.tz, kk); cam.ty = lp(cam.ty, goal.ty, kk); cam.dist = lp(cam.dist, goal.dist, kk);
-  const a = cam.az + user.az + Math.sin(t * 0.1) * 0.07; const pol = cam.pol + user.pol; const sp = Math.sin(pol), cp = Math.cos(pol); const D = Math.max(12, cam.dist + user.dist);
-  camera.position.set(cam.tx + D * sp * Math.sin(a), cam.ty + D * cp, cam.tz + D * sp * Math.cos(a)); camera.lookAt(cam.tx, cam.ty + (inset ? -inset * 0.012 * D : 0), cam.tz);
+  const a = cam.az + user.az + Math.sin(t * 0.1) * 0.07; const pol = cam.pol + user.pol; const sp = Math.sin(pol), cp = Math.cos(pol); const D = Math.max(7, cam.dist + user.dist);
+  camera.position.set(cam.tx + D * sp * Math.sin(a), cam.ty + D * cp, cam.tz + D * sp * Math.cos(a)); camera.position.x += user.px; camera.position.z += user.pz; camera.lookAt(cam.tx + user.px, cam.ty + (inset ? -inset * 0.012 * D : 0), cam.tz + user.pz);
   applyMood(dt, false);
   windU.forEach((u) => { u.value = t; }); wheel.rotation.z = -t * 0.5;
   TX.water.offset.y = -t * 0.12; TX.fall.offset.y = -t * 0.9; mist.forEach((s) => { s.position.y = s.userData.y0 + Math.sin(t * 0.8 + s.userData.ph) * 0.2; s.material.opacity = 0.3 + 0.12 * Math.sin(t * 0.6 + s.userData.ph); });
@@ -269,7 +275,8 @@ function frame(t) {
 let thr = 1, def = 2;
 const api = {
   frame: frame, resize: resize, canvas: canvas,
-  setScene(spot, mood) { curSpot = SPOTS[spot] ? spot : 'square'; const c = SPOTS[curSpot]; goal.tx = c[0]; goal.tz = c[1]; goal.ty = 1.3; goal.dist = baseDist(); tgt.mood = MOODS[mood] ? mood : 'dusk'; user.az = lp(user.az, 0, 0.5); placeActors(); },
+  setScene(spot, mood) { curSpot = SPOTS[spot] ? spot : 'square'; const c = SPOTS[curSpot]; goal.tx = c[0]; goal.tz = c[1]; goal.ty = 1.3; goal.dist = baseDist(); tgt.mood = MOODS[mood] ? mood : 'dusk'; if (followCam) { user.az = 0; user.pol = 0; user.px = 0; user.pz = 0; } placeActors(); },
+  follow(v) { followCam = !!v; if (v) { user.az = user.pol = user.dist = user.px = user.pz = 0; } return followCam; },
   snap() { cam.tx = goal.tx; cam.tz = goal.tz; cam.ty = goal.ty; cam.dist = goal.dist; applyMood(1, true); Object.keys(actors).forEach((p) => { const A = actors[p]; A.f.position.x = A.tx; A.f.position.z = A.tz; }); },
   setPlayers(list) { const seen = {}; list.forEach((p) => { if (p.gone) return; seen[p.pid] = 1; let A = actors[p.pid]; if (!A) { const ch = CHARS[p.charId] || { fig: 9, color: '#ffd890' }; const f = buildFigure(ch.fig); f.scale.multiplyScalar(1.3); const x0 = SPOTS.gate[0] + R(-1, 1), z0 = SPOTS.gate[1] + 2 + R(0, 1); f.position.set(x0, 0, z0); scene.add(f); const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(ch.color), transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(ring); A = actors[p.pid] = { f: f, ring: ring, tx: x0, tz: z0, face: 0, down: false }; placeActors(); } A.down = !!p.down; });
     Object.keys(actors).forEach((pid) => { if (!seen[pid]) { scene.remove(actors[pid].f); scene.remove(actors[pid].ring); delete actors[pid]; placeActors(); } }); },
