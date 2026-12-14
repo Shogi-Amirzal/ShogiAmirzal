@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Lantern Vale: Online Story Survival Game</title>
+<meta name="description" content="Lantern Vale: game cerita bertahan hidup online. Satu desa lereng, kabut hijau, dan keputusan bersama yang menentukan akhir cerita. 2 sampai 8 pemain, bisa bergabung di tengah permainan.">
+<link rel="canonical" href="https://www.shogiamirzal.com/games/lantern-vale/">
+<meta property="og:title" content="Lantern Vale: Online Story Survival Game">
+<meta property="og:description" content="Kabut hijau turun di desa lereng. Keputusan bersama menentukan akhir cerita.">
+<link rel="icon" href="/favicon.png">
+<style>
+:root{--bg:#0b0d12;--panel:rgba(18,16,14,.9);--line:rgba(236,190,110,.32);--gold:#e8b765;--gold2:#ffe2ad;--txt:#f1eadb;--dim:#a99f8c;--bad:#ff7a5c;--good:#8fe6a0;--blue:#8fc7ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0}#c{display:block;width:100%;height:100%;touch-action:none;outline:none}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;letter-spacing:.03em;margin:.2em 0}
+.screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:14px;z-index:40;background:radial-gradient(ellipse at center,rgba(8,7,6,.35),rgba(6,5,4,.86));overflow:auto}
+.screen.on{display:flex}
+#result{background:rgba(6,5,4,.28)}
+.card{width:min(560px,96vw);max-height:94vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;backdrop-filter:blur(10px);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.card.wide{width:min(820px,96vw)}
+.title{font-size:clamp(30px,8vw,52px);text-align:center;color:var(--gold2);text-shadow:0 0 28px rgba(232,183,101,.45);margin:0}
+.tag{text-align:center;color:var(--dim);margin:4px 0 16px;font-size:14px}
+.field{display:flex;gap:8px;margin:8px 0}
+input{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:var(--txt);border-radius:10px;padding:11px 12px;font-size:16px;outline:none;min-width:0}
+input:focus{border-color:var(--gold)}
+.btn{background:rgba(255,255,255,.08);color:var(--txt);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:11px 16px;font-size:15px;cursor:pointer;font-family:inherit}
+.btn:hover{background:rgba(255,255,255,.14)}.btn.primary{background:linear-gradient(#f0c070,#cf9a3c);color:#2a1c06;border-color:#ffe2ad;font-weight:700}
+.btn.block{width:100%;margin:5px 0}.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.dim{color:var(--dim)}.small{font-size:13px}
+.code{font-family:Georgia,serif;font-size:40px;letter-spacing:.3em;text-align:center;color:var(--gold2);margin:4px 0}
+.mem{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05);margin:4px 0}
+.av{width:44px;height:52px;border-radius:9px;background:#2a2620 center/cover no-repeat;border:2px solid var(--c,#555);flex:none;position:relative}
+.av.sm{width:34px;height:40px}.av .ck{position:absolute;right:-5px;bottom:-5px;background:#4fd27a;color:#06210f;border-radius:50%;width:16px;height:16px;font-size:11px;line-height:16px;text-align:center;font-weight:700}
+.av.off{filter:grayscale(1) brightness(.6)}
+.chars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.ch{border:2px solid transparent;border-radius:12px;padding:6px 4px;text-align:center;background:rgba(255,255,255,.05);cursor:pointer;font-size:12px}
+.ch.sel{border-color:var(--gold);background:rgba(232,183,101,.15)}.ch.taken{opacity:.35;cursor:default}
+.ch .av{margin:0 auto 4px;width:100%;height:64px}
+/* HUD */
+#hud{position:fixed;left:0;right:0;top:0;z-index:10;padding:8px 10px;display:none;pointer-events:none;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+#hud.on{display:block}
+#hTop{display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:auto}
+#hTitle{font-family:Georgia,serif;color:var(--gold2);font-size:15px;text-shadow:0 1px 6px #000}
+.pill{background:rgba(0,0,0,.5);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12px;color:var(--txt);cursor:pointer;pointer-events:auto}
+#bars{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.bar{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 8px;font-size:11px;color:var(--dim)}
+.bar i{display:block;width:44px;height:6px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden}.bar b{display:block;height:100%;background:var(--c);transition:width .6s}
+/* panel */
+#panel{position:fixed;z-index:20;display:none;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#panel.on{display:flex}
+@media(max-width:899px){#panel{left:0;right:0;bottom:0;max-height:56vh;border-radius:18px 18px 0 0}#panel.min #pBody{display:none}}
+@media(min-width:900px){#panel{right:16px;top:86px;bottom:16px;width:410px;border-radius:16px}#panel.min{bottom:auto}#panel.min #pBody{display:none}}
+#pHead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer}
+#pHead h3{flex:1;font-size:17px;color:var(--gold2);margin:0}
+#tmr{font-variant-numeric:tabular-nums;font-size:14px;color:var(--gold);background:rgba(0,0,0,.4);border-radius:8px;padding:3px 8px}
+#pBody{overflow:auto;padding:12px 14px 16px}
+.story{line-height:1.55;font-size:15px;margin:2px 0 12px}
+.opt{display:block;width:100%;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:var(--txt);border-radius:12px;padding:10px 12px;margin:7px 0;cursor:pointer;font-family:inherit}
+.opt:hover{background:rgba(255,255,255,.12)}.opt.sel{border-color:var(--gold);background:rgba(232,183,101,.2)}
+.opt b{display:block;font-size:15px}.opt span{display:block;font-size:12.5px;color:var(--dim);margin-top:2px}
+.opt .st{float:right;font-size:11px;color:var(--gold2);background:rgba(232,183,101,.18);border-radius:999px;padding:1px 8px;margin-left:6px}
+.opt .vt{float:right;font-size:12px;color:var(--blue)}
+.plist{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 4px}
+.hp{font-size:10px;letter-spacing:1px;text-align:center;color:var(--bad)}
+.me{font-size:13px;color:var(--dim);margin-top:8px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(0,0,0,.85);border:1px solid var(--line);border-radius:12px;padding:10px 16px;z-index:90;display:none;max-width:90vw;font-size:14px}
+#toast.on{display:block}
+#chip{position:fixed;left:50%;transform:translateX(-50%);top:78px;z-index:35;display:none}
+#chip.on{display:block}
+.fx{display:inline-block;margin:3px 4px 3px 0;padding:2px 9px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.1)}
+.fx.up{color:var(--good)}.fx.dn{color:var(--bad)}
+.line{font-size:13.5px;margin:5px 0;color:#d9d0bd}.line b{color:var(--gold2)}
+.sec{background:rgba(255,80,60,.1);border:1px dashed rgba(255,122,92,.5);border-radius:10px;padding:8px 10px;margin:10px 0;font-size:13.5px}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas></div>
+<div id="hud"><div id="hTop"><div id="hTitle"></div><div class="row"><span class="pill" id="bLog">Catatan</span><span class="pill" id="bQ">Grafik: tinggi</span></div></div><div id="bars"></div></div>
+<div id="panel"><div id="pHead"><h3 id="pTitle"></h3><span id="tmr"></span><span class="dim" id="pArrow">▾</span></div><div id="pBody"></div></div>
+<div id="chip"><span class="pill" id="chipB">Hasil adegan ▸</span></div>
+<div id="toast"></div>
+
+<div class="screen on" id="menu"><div class="card">
+  <h1 class="title">Lantern Vale</h1>
+  <p class="tag">Kabut hijau turun di desa lereng. Satu malam, banyak keputusan, satu akhir cerita yang kalian tentukan bersama.</p>
+  <div class="field"><input id="nm" maxlength="14" placeholder="Nama kamu"></div>
+  <button class="btn primary block" id="bMake">Buat ruangan</button>
+  <div class="field"><input id="cd" maxlength="4" placeholder="Kode ruangan" style="text-transform:uppercase"><button class="btn" id="bJoin">Gabung</button></div>
+  <button class="btn block" id="bSolo">Latihan sendiri (dengan bot)</button>
+  <button class="btn block" id="bHow">Cara main</button>
+  <p class="small dim" id="mErr" style="color:var(--bad);min-height:18px;text-align:center"></p>
+</div></div>
+
+<div class="screen" id="lobby"><div class="card">
+  <div class="dim small" style="text-align:center">Kode ruangan, bagikan ke teman</div><div class="code" id="lCode"></div>
+  <div id="lMem"></div>
+  <h3 style="font-size:15px;margin-top:12px">Pilih karakter</h3><div class="chars" id="lChars"></div>
+  <div class="row" id="lHost" style="margin-top:8px"><button class="btn" id="bAddBot">+ Bot</button><button class="btn" id="bRmBot">− Bot</button><button class="btn primary" style="flex:1" id="bStart">Mulai cerita</button></div>
+  <p class="small dim" id="lWait" style="text-align:center;display:none">Menunggu pembuat ruangan memulai…</p>
+</div></div>
+
+<div class="screen" id="modal"><div class="card" id="mCard"></div></div>
+<div class="screen" id="result"><div class="card wide" id="rCard"></div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script src="./vendor/supabase.js"></script>
+<script src="./story.js"></script>
+<script src="./engine.js"></script>
+<script src="./host.js"></script>
+<script type="module">
+import { createWorld } from './world.js';
+import { portraits } from './figs.js';
+const K = window.HR, S = window.HRS, $ = (id) => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+const CHS = S.CH, CHI = (id) => CHS[id];
+const FMT = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const STAT = { food: ['🌾 Pangan', '#9bd35a'], med: ['💊 Obat', '#6fd6c4'], def: ['🛡 Pertahanan', '#7fa8f0'], mor: ['🕯 Semangat', '#f0c060'], thr: ['☣ Ancaman', '#ff6a50'] };
+
+// ---------- dunia 3D ----------
+let world = null;
+try { world = createWorld($('c'), { low: Q.get('q') === 'low' || /Android|iPhone|iPad/i.test(navigator.userAgent) && Q.get('q') !== 'high', chars: CHS }); } catch (e) { console.warn('3D gagal', e); }
+if (world) {
+  addEventListener('resize', () => world.resize());
+  if (Q.has('still')) { window.__render = (t) => world.frame(t); window.__ready = true; window.__world = world; world.frame(1); }
+  else { const T0 = performance.now(); const loop = () => { world.frame((performance.now() - T0) / 1000); requestAnimationFrame(loop); }; loop(); }
+}
+let hq = true; $('bQ').onclick = () => { hq = !hq; world && world.hq(hq); $('bQ').textContent = 'Grafik: ' + (hq ? 'tinggi' : 'rendah'); };
+
+// ---------- potret ----------
+const PORT = {}; function paint() { document.querySelectorAll('[data-fig]').forEach((el) => { const u = PORT[el.dataset.fig]; if (u && !el.dataset.pp) { el.style.backgroundImage = 'url(' + u + ')'; el.style.backgroundPosition = 'center 16%'; el.dataset.pp = 1; } }); }
+setTimeout(() => { try { Object.assign(PORT, portraits(CHS.map((c) => c.fig))); paint(); new MutationObserver(paint).observe(document.body, { childList: true, subtree: true }); } catch (e) { console.warn('potret', e); } }, 900);
+const av = (charId, cls, extra) => '<div class="av ' + (cls || '') + '" data-fig="' + CHI(charId).fig + '" style="--c:' + CHI(charId).color + '">' + (extra || '') + '</div>';
+
+// ---------- jaringan (Supabase Realtime) ----------
+const SB = { url: 'https://whxglpmudiknueuzdovi.supabase.co', key: 'sb_publishable_-CE2t1csb5IsiAxTF8XT-g_BPixEX_s' };
+const MY_ID = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+let sbClient = null; const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+const randCode = () => { let c = ''; for (let i = 0; i < 4; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]; return c; };
+function sbLoad() { if (sbClient) return Promise.resolve(sbClient); return new Promise((ok, bad) => { try { sbClient = window.supabase.createClient(SB.url, SB.key, { auth: { persistSession: false, autoRefreshToken: false }, realtime: { params: { eventsPerSecond: 30 } } }); ok(sbClient); } catch (e) { bad(new Error('Layanan online gagal dimuat.')); } }); }
+function sbSubscribe(ch) { return new Promise((ok, bad) => { const t = setTimeout(() => bad(new Error('Tidak bisa menghubungi server online. Coba lagi.')), 12000); ch.subscribe((st) => { if (st === 'SUBSCRIBED') { clearTimeout(t); ok(); } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { clearTimeout(t); bad(new Error('Koneksi ke server online gagal.')); } }); }); }
+const sbChannel = (code, key) => sbClient.channel('hr-room-' + code, { config: { broadcast: { self: false }, presence: { key: key } } });
+async function hostOnline(host, onLocal, name) {
+  await sbLoad(); const code = randCode(); host.code = code; const ch = sbChannel(code, 'host'); const clients = {};
+  const sendTo = (id, msg) => { try { ch.send({ type: 'broadcast', event: 'to-client', payload: { to: id, msg: msg } }); } catch (e) { } };
+  ch.on('broadcast', { event: 'to-host' }, ({ payload }) => {
+    const from = payload.from, msg = payload.msg; if (!from || !msg) return;
+    if (msg.t === 'join') {
+      const send = (m) => sendTo(from, m); let member = msg.token ? host.findByToken(msg.token) : null;
+      if (member) host.reconnect(member, send);
+      else if (host.stage === 'lobby') { if (host.members.length >= 8) { sendTo(from, { t: 'error', msg: 'Ruangan penuh (maks 8).' }); return; } member = host.addMember(msg.name, send); }
+      else { const r = host.joinLate(msg.name, send); if (!r || r.error) { sendTo(from, { t: 'error', msg: (r && r.error) || 'Tidak bisa bergabung.' }); return; } member = r; }
+      clients[from] = member; sendTo(from, { t: 'welcome', pid: member.pid, token: member.token }); host.sendFull(member); if (host.stage === 'lobby') host.broadcastLobby();
+    } else if (clients[from]) host.handle(clients[from].pid, msg);
+  });
+  ch.on('presence', { event: 'leave' }, ({ key }) => { const m = clients[key]; if (m) host.disconnect(m.pid); });
+  await sbSubscribe(ch); await ch.track({ host: true });
+  const me = host.addMember(name, (m) => setTimeout(() => onLocal(m), 0));
+  setTimeout(() => onLocal({ t: 'welcome', pid: me.pid, token: me.token }), 0); setTimeout(() => host.broadcastLobby(), 10);
+  return { pid: me.pid, send: (msg) => host.handle(me.pid, msg), close: () => { try { ch.unsubscribe(); } catch (e) { } } };
+}
+async function joinOnline(code, name, onMessage) {
+  await sbLoad(); code = code.toUpperCase(); const ch = sbChannel(code, MY_ID); let welcomed = false;
+  ch.on('broadcast', { event: 'to-client' }, ({ payload }) => { if (payload.to !== MY_ID) return; const m = payload.msg; if (m.t === 'welcome') { welcomed = true; try { sessionStorage.setItem('hr-token-' + code, m.token); } catch (e) { } } onMessage(m); });
+  ch.on('presence', { event: 'leave' }, ({ key }) => { if (key === 'host') onMessage({ t: 'closed' }); });
+  await sbSubscribe(ch); await ch.track({ id: MY_ID });
+  const t0 = Date.now(); let here = false; while (Date.now() - t0 < 5000) { const st = ch.presenceState(); if (st.host && st.host.length) { here = true; break; } await new Promise((r) => setTimeout(r, 250)); }
+  if (!here) { try { ch.unsubscribe(); } catch (e) { } throw new Error('Ruangan ' + code + ' tidak ditemukan. Pastikan pembuatnya masih membuka halaman dan kodenya benar.'); }
+  const send = (m) => { try { ch.send({ type: 'broadcast', event: 'to-host', payload: { from: MY_ID, msg: m } }); } catch (e) { } };
+  let tok = null; try { tok = sessionStorage.getItem('hr-token-' + code); } catch (e) { } send({ t: 'join', name: name, token: tok });
+  const t1 = Date.now(); while (!welcomed && Date.now() - t1 < 6000) await new Promise((r) => setTimeout(r, 200));
+  if (!welcomed) { try { ch.unsubscribe(); } catch (e) { } throw new Error('Pembuat ruangan tidak menjawab. Coba lagi.'); }
+  return { send: send, close: () => { try { ch.unsubscribe(); } catch (e) { } } };
+}
+
+// ---------- aplikasi ----------
+const A = { net: null, host: null, you: null, lobby: null, view: null, phase: 'lobby', deadline: 0, introFor: null, lastScene: '', resRound: -1, resMin: false, panelMin: false };
+const toast = (m, ms) => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), ms || 3000); };
+const show = (id) => { ['menu', 'lobby'].forEach((s) => $(s).classList.toggle('on', s === id)); const g = id === 'game'; $('hud').classList.toggle('on', g); $('panel').classList.toggle('on', g); };
+function modal(html, btns) { $('mCard').innerHTML = html + '<div class="row" style="margin-top:14px" id="mB"></div>'; $('modal').classList.add('on'); (btns || [{ label: 'Tutup' }]).forEach((b) => { const e = document.createElement('button'); e.className = 'btn' + (b.primary ? ' primary' : ''); e.textContent = b.label; e.onclick = () => { $('modal').classList.remove('on'); b.fn && b.fn(); }; $('mB').appendChild(e); }); }
+const send = (m) => A.net && A.net.send(m);
+const myName = () => ($('nm').value.trim() || 'Pemain'); $('nm').value = (() => { try { return localStorage.getItem('hr-name') || ''; } catch (e) { return ''; } })();
+const saveName = () => { try { localStorage.setItem('hr-name', $('nm').value.trim()); } catch (e) { } };
+const err = (m) => { $('mErr').textContent = m || ''; };
+
+function onMsg(m) {
+  if (m.t === 'welcome') { A.you = m.pid; }
+  else if (m.t === 'lobby') { A.lobby = m; if (!A.view) { show('lobby'); renderLobby(); } else if (m.members) { /* ronde lain */ } }
+  else if (m.t === 'state') onState(m);
+  else if (m.t === 'error') toast(m.msg, 4000);
+  else if (m.t === 'closed') { toast('Pembuat ruangan keluar. Permainan berhenti.', 6000); }
+}
+function renderLobby() {
+  const L = A.lobby; if (!L) return; $('lCode').textContent = L.code === 'LATIHAN' ? '— —' : L.code;
+  $('lMem').innerHTML = L.members.map((m) => '<div class="mem">' + av(m.charId, 'sm') + '<div style="flex:1"><b>' + esc(m.name) + '</b>' + (m.host ? ' <span class="small dim">(pembuat)</span>' : '') + (m.pid === L.you ? ' <span class="small dim">(kamu)</span>' : '') + '<div class="small dim">' + CHI(m.charId).name + ', ' + CHI(m.charId).title + '</div></div></div>').join('');
+  const taken = {}; L.members.forEach((m) => { taken[m.charId] = m.pid; }); const mine = L.members.filter((m) => m.pid === L.you)[0];
+  $('lChars').innerHTML = CHS.map((c) => '<div class="ch' + (mine && mine.charId === c.id ? ' sel' : '') + (taken[c.id] && taken[c.id] !== L.you ? ' taken' : '') + '" data-c="' + c.id + '">' + av(c.id) + c.name + '</div>').join('');
+  $('lChars').querySelectorAll('.ch').forEach((e) => { e.onclick = () => { if (!e.classList.contains('taken')) send({ t: 'pickChar', charId: +e.dataset.c }); }; });
+  const isHost = mine && mine.host; $('lHost').style.display = isHost ? 'flex' : 'none'; $('lWait').style.display = isHost ? 'none' : 'block'; $('bStart').disabled = L.members.length < 2; paint();
+}
+function onState(m) {
+  const v = m.view; A.view = v; A.phase = m.phase; A.deadline = Date.now() + m.left; show('game');
+  if (!A.net) return; world && (world.setPlayers(v.players), world.setState(v.s));
+  if (v.me && A.introFor !== v.me.pid) { A.introFor = v.me.pid; intro(v); }
+  renderBars(v);
+  if (m.phase === 'over' || v.stage === 'over') { $('result').classList.remove('on'); $('chip').classList.remove('on'); ending(v); return; }
+  if (m.phase === 'result') { renderPanel(v, true); if (A.resRound !== v.last.round) { A.resRound = v.last.round; A.resMin = false; } showResult(v); }
+  else { $('result').classList.remove('on'); $('chip').classList.remove('on'); if (v.scene) { const key = v.scene.id + ':' + v.round; if (key !== A.lastScene) { A.lastScene = key; world && world.setScene(v.scene.at, v.scene.mood); } } renderPanel(v, false); }
+}
+function renderBars(v) { $('bars').innerHTML = Object.keys(STAT).map((k) => '<div class="bar" title="' + STAT[k][0] + '">' + STAT[k][0].split(' ')[0] + '<i style="--c:' + STAT[k][1] + '"><b style="width:' + (v.s[k] * 10) + '%"></b></i></div>').join(''); $('hTitle').textContent = 'Ronde ' + Math.min(v.round, v.total) + '/' + v.total + (v.scene ? ' · ' + v.scene.title : ''); }
+function renderPanel(v, waiting) {
+  const sc = v.scene; const me = v.me; $('pTitle').textContent = waiting ? 'Hasil adegan' : (sc ? sc.title : '');
+  let h = '';
+  if (waiting) h += '<div class="story">Semua orang membaca hasil adegan. Adegan berikutnya akan segera dimulai.</div>';
+  else if (sc) {
+    h += '<div class="story">' + esc(sc.text) + '</div>';
+    if (sc.vote) h += '<div class="small" style="color:var(--blue);margin-bottom:4px">Keputusan bersama: pilihan terbanyak menang.</div>';
+    h += sc.opts.map((o) => '<button class="opt' + (me && me.pick === o.id ? ' sel' : '') + '" data-o="' + o.id + '">' + (o.bonus ? '<span class="st">★ keahlianmu</span>' : '') + (sc.vote && sc.votes && sc.votes[o.id] ? '<span class="vt">' + sc.votes[o.id] + ' suara</span>' : '') + '<b>' + esc(o.label) + '</b><span>' + esc(o.desc) + '</span></button>').join('');
+  }
+  h += '<div class="plist">' + v.players.filter((p) => !p.gone).map((p) => '<div title="' + esc(p.name) + '" style="text-align:center">' + av(p.charId, 'sm' + (p.down ? ' off' : ''), p.done && !waiting ? '<div class="ck">✓</div>' : '') + '<div class="hp">' + (p.down ? '✚' : '♥'.repeat(p.hp)) + '</div></div>').join('') + '</div>';
+  if (me) h += '<div class="me">' + esc(me.char) + (me.down ? ' · <span style="color:var(--bad)">lemah, butuh pertolongan</span>' : '') + (me.items.length ? ' · membawa: ' + me.items.join(', ') : '') + '</div>';
+  $('pBody').innerHTML = h; paint();
+  $('pBody').querySelectorAll('.opt').forEach((b) => { b.onclick = () => send({ t: 'pick', id: b.dataset.o }); });
+  $('panel').classList.toggle('min', A.panelMin); $('pArrow').textContent = A.panelMin ? '▴' : '▾';
+}
+$('pHead').onclick = () => { A.panelMin = !A.panelMin; $('panel').classList.toggle('min', A.panelMin); $('pArrow').textContent = A.panelMin ? '▴' : '▾'; };
+setInterval(() => { if (A.view && A.phase !== 'over') $('tmr').textContent = FMT(A.deadline - Date.now()); }, 250);
+
+function fxChips(fx) { return Object.keys(fx || {}).filter((k) => fx[k]).map((k) => '<span class="fx ' + ((k === 'thr') === (fx[k] > 0) ? 'dn' : 'up') + '">' + STAT[k][0].split(' ')[0] + ' ' + (fx[k] > 0 ? '+' : '') + fx[k] + '</span>').join(''); }
+function showResult(v) {
+  const L = v.last; if (!L) return; const you = v.me && v.me.pid;
+  if (A.resMin) { $('result').classList.remove('on'); $('chip').classList.add('on'); return; }
+  $('chip').classList.remove('on');
+  const mine = L.lines.filter((x) => x.pid === you), others = L.lines.filter((x) => x.pid !== you);
+  $('rCard').innerHTML = '<div class="dim small">Ronde ' + L.round + '</div><h2 style="color:var(--gold2)">' + esc(L.title) + '</h2>' + (L.win ? '<div class="small" style="color:var(--blue)">Keputusan bersama: ' + esc(L.win) + '</div>' : '') +
+    '<p class="story">' + esc(L.text) + '</p><div>' + fxChips(L.fx) + '</div><h3 style="font-size:14px;margin-top:12px">Apa yang dilakukan tiap orang</h3>' +
+    mine.concat(others).map((x) => '<div class="line"><b>' + esc(x.name) + (x.pid === you ? ' (kamu)' : '') + ':</b> ' + esc(x.pid === you ? x.text : x.text.replace(/Kamu /g, x.name.replace(/ \(bot\)/, '') + ' ')) + '</div>').join('') +
+    '<div class="row" style="margin-top:14px"><button class="btn" id="rMin">Lipat</button><button class="btn primary" style="flex:1" id="rNext">Lanjut</button></div><div class="small dim" id="rTm" style="margin-top:6px"></div>';
+  $('result').classList.add('on'); $('rNext').onclick = () => { send({ t: 'next' }); $('rNext').disabled = true; $('rNext').textContent = 'Menunggu yang lain…'; };
+  $('rMin').onclick = () => { A.resMin = true; $('result').classList.remove('on'); $('chip').classList.add('on'); };
+}
+$('chipB').onclick = () => { A.resMin = false; $('chip').classList.remove('on'); A.view && showResult(A.view); };
+setInterval(() => { const e = $('rTm'); if (e && A.phase === 'result') e.textContent = 'Lanjut otomatis dalam ' + FMT(A.deadline - Date.now()); }, 500);
+
+function intro(v) {
+  const me = v.me; const c = CHI(me.charId);
+  modal('<div class="row" style="align-items:center;gap:14px">' + av(me.charId, '', '').replace('class="av ', 'class="av ') + '<div><h2 style="margin:0;color:var(--gold2)">' + esc(c.name) + '</h2><div class="dim">' + esc(c.title) + '</div></div></div><p class="story" style="margin-top:12px">' + esc(c.blurb) + '</p><div class="small dim">Keahlian: ' + c.traits.join(', ') + (me.items.length ? ' · membawa: ' + me.items.join(', ') : '') + '</div><div class="sec"><b>Rahasia (hanya kamu yang tahu):</b><br>' + esc(c.secret) + '</div><p class="small dim">Setiap adegan, semua pemain memilih bersamaan. Pilihan yang cocok dengan keahlianmu bernilai dua kali lipat.</p>', [{ label: 'Mulai', primary: true }]);
+  $('mCard').querySelector('.av').style.cssText += ';width:80px;height:96px'; paint();
+}
+function ending(v) {
+  const e = v.ending; $('hud').classList.add('on'); $('panel').classList.remove('on'); world && world.setScene('square', e.id === 'penawar' || e.id === 'bertahan' || e.id === 'evakuasi' ? 'dawn' : 'night');
+  const isHost = A.lobby && A.lobby.members && A.lobby.members.some((m) => m.host && m.pid === A.you) || (A.host && true);
+  $('rCard').innerHTML = '<div class="dim small">Akhir cerita</div><h2 class="title" style="font-size:34px;text-align:left">' + esc(e.title) + '</h2><p class="story">' + esc(e.text) + '</p><div>' + Object.keys(STAT).map((k) => '<span class="fx">' + STAT[k][0] + ' ' + e.stats[k] + '</span>').join('') + '</div><h3 style="font-size:14px;margin-top:12px">Nasib tiap tokoh</h3>' + e.epilogues.map((x) => '<div class="mem">' + av(x.charId, 'sm') + '<div><b>' + esc(x.name) + '</b><div class="small dim">' + esc(x.text) + '</div></div></div>').join('') + '<div class="row" style="margin-top:14px"><button class="btn" id="eLog">Catatan</button><button class="btn primary" style="flex:1" id="eAgain">Main lagi</button></div>';
+  $('result').classList.add('on'); paint(); $('eAgain').onclick = () => { if (A.host) { A.view = null; A.introFor = null; A.lastScene = ''; $('result').classList.remove('on'); send({ t: 'again' }); } else location.reload(); }; $('eLog').onclick = openLog;
+  if (!A.host) $('eAgain').textContent = 'Keluar';
+}
+function openLog() { const v = A.view; if (!v) return; modal('<h3>Catatan perjalanan</h3>' + v.log.map((l) => '<div class="line">' + (l.kind === 'scene' ? '<b>Ronde ' + l.r + ': ' + esc(l.title) + '</b>' : esc(l.text)) + '</div>').join(''), [{ label: 'Tutup' }]); }
+$('bLog').onclick = openLog;
+
+// ---------- menu ----------
+function startHostLocal(solo) {
+  const host = new window.HRHost.Host({ fast: Q.has('fast') }); A.host = host;
+  if (solo) { host.code = 'LATIHAN'; const me = host.addMember(myName(), (m) => setTimeout(() => onMsg(m), 0)); setTimeout(() => { onMsg({ t: 'welcome', pid: me.pid, token: me.token }); for (let i = 0; i < 3; i++) host.handle(me.pid, { t: 'addBot' }); }, 0); A.net = { send: (msg) => host.handle(me.pid, msg) }; }
+  return host;
+}
+$('bSolo').onclick = () => { saveName(); startHostLocal(true); };
+$('bMake').onclick = async () => { saveName(); err(''); $('bMake').disabled = true; try { const host = new window.HRHost.Host({ fast: Q.has('fast') }); A.host = host; A.net = await hostOnline(host, onMsg, myName()); } catch (e) { A.host = null; err(e.message); } $('bMake').disabled = false; };
+$('bJoin').onclick = async () => { saveName(); err(''); const c = $('cd').value.trim().toUpperCase(); if (c.length !== 4) { err('Masukkan kode 4 huruf.'); return; } $('bJoin').disabled = true; try { A.net = await joinOnline(c, myName(), onMsg); } catch (e) { err(e.message); } $('bJoin').disabled = false; };
+$('bStart').onclick = () => send({ t: 'start' }); $('bAddBot').onclick = () => send({ t: 'addBot' }); $('bRmBot').onclick = () => send({ t: 'rmBot' });
+$('bHow').onclick = () => modal('<h3>Cara main</h3><p class="story">Desa Lereng Sunyi terjebak badai dan kabut hijau. Kalian adalah warga dengan keahlian berbeda. Setiap adegan, semua orang memilih bersamaan. Pilihan yang cocok dengan keahlianmu bernilai dua kali lipat, dan sesekali seluruh desa memberi suara bersama.</p><p class="story">Pangan, obat, pertahanan, semangat, dan ancaman berubah mengikuti pilihan. Ceritanya berbeda tiap permainan. Teman bisa bergabung kapan saja dengan kode ruangan, dan datang sebagai pendatang baru di desa.</p>', [{ label: 'Mengerti' }]);
+if (Q.get('room')) $('cd').value = Q.get('room').slice(0, 4).toUpperCase();
+window.__hr = { A, K, world, onMsg };
+</script>
+</body>
+</html>
