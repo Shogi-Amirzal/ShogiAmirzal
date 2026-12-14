@@ -50,8 +50,8 @@ input:focus{border-color:var(--gold)}
 #hTitle{font-family:Georgia,serif;color:var(--gold2);font-size:15px;text-shadow:0 1px 6px #000}
 .pill{background:rgba(0,0,0,.5);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12px;color:var(--txt);cursor:pointer;pointer-events:auto}
 #bars{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
-.bar{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 8px;font-size:11px;color:var(--dim)}
-.bar i{display:block;width:44px;height:6px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden}.bar b{display:block;height:100%;background:var(--c);transition:width .6s}
+.bar{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.55);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--txt)}.bar em{font-style:normal;font-weight:700;color:var(--gold);min-width:12px;text-align:right}@media(max-width:700px){.bar span{display:none}.bar{padding:4px 8px}}
+.bar i{display:block;width:52px;height:7px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden}.bar b{display:block;height:100%;background:var(--c);transition:width .6s}
 /* panel */
 #panel{position:fixed;z-index:20;display:none;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 #panel.on{display:flex}
@@ -238,7 +238,7 @@ function onState(m) {
   if (m.phase === 'result') { renderPanel(v, true); if (A.resRound !== v.last.round) { A.resRound = v.last.round; A.resMin = false; speak(v.last.text); world && world.showActions(v.last.lines); resultSfx(v.last); } showResult(v); }
   else { $('result').classList.remove('on'); $('chip').classList.remove('on'); if (v.scene) { const key = v.scene.id + ':' + v.round; if (key !== A.lastScene) { A.lastScene = key; world && world.setScene(v.scene.at, v.scene.mood); SFX.mood(v.scene.mood); SFX.scene(); speak(v.scene.title + '. ' + v.scene.text); } } renderPanel(v, false); }
 }
-function renderBars(v) { $('bars').innerHTML = Object.keys(STAT).map((k) => '<div class="bar" title="' + STAT[k][0] + '">' + STAT[k][0].split(' ')[0] + '<i style="--c:' + STAT[k][1] + '"><b style="width:' + (v.s[k] * 10) + '%"></b></i></div>').join(''); $('hTitle').textContent = 'Ronde ' + Math.min(v.round, v.total) + '/' + v.total + (v.scene ? ' · ' + v.scene.title : ''); }
+function renderBars(v) { $('bars').innerHTML = Object.keys(STAT).map((k) => '<div class="bar" title="' + STAT[k][0] + '"><span>' + STAT[k][0] + '</span><em>' + v.s[k] + '</em><i style="--c:' + STAT[k][1] + '"><b style="width:' + (v.s[k] * 10) + '%"></b></i></div>').join(''); $('hTitle').textContent = 'Ronde ' + Math.min(v.round, v.total) + '/' + v.total + (v.scene ? ' · ' + v.scene.title : ''); }
 function renderPanel(v, waiting) {
   const sc = v.scene; const me = v.me; $('pTitle').textContent = waiting ? 'Hasil adegan' : (sc ? sc.title : '');
   let h = '';
