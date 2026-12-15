@@ -10,6 +10,10 @@ html,body{margin:0;height:100%;background:#8fc7ee;overflow:hidden;font-family:sy
 #hud{left:10px;top:10px;line-height:1.35}#hud b{font-size:16px}
 #mm{right:10px;top:10px;padding:4px;border-radius:10px}#mm canvas{display:block;width:144px;height:96px;image-rendering:pixelated;border-radius:6px}
 #toast{left:50%;top:70px;transform:translateX(-50%);font-size:20px;font-weight:700;opacity:0;transition:opacity .5s;pointer-events:none}
+#nt{position:fixed;right:10px;top:160px;display:flex;flex-direction:column;gap:5px;align-items:flex-end;pointer-events:none;z-index:5}
+.ni{background:rgba(20,28,20,.86);color:#fff;border-radius:10px;padding:6px 12px;font-size:14px;font-weight:700;border-left:4px solid #8bc34a;max-width:72vw;animation:nin .25s ease-out;transition:opacity .4s,transform .4s;box-shadow:0 2px 8px #0005}
+.ni.neg{border-left-color:#ef5350}.ni.out{opacity:0;transform:translateX(30px)}
+@keyframes nin{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
 #joy{position:fixed;left:18px;bottom:22px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.3);display:none}
 #knob{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.55)}
 @media (pointer:coarse){#joy{display:block}}
@@ -27,14 +31,14 @@ html,body{margin:0;height:100%;background:#8fc7ee;overflow:hidden;font-family:sy
 #dlg b{font-size:18px}#dlg p{white-space:pre-line;line-height:1.45;margin:10px 0 14px}
 .btn{display:block;width:100%;margin:6px 0;padding:12px;border-radius:12px;border:0;background:#4a7a3a;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
 #inv{font-size:13px;white-space:pre-line}#dlg .box{max-height:88vh;overflow:auto}
-@media (max-width:600px){#hud{font-size:12px;max-width:calc(100vw - 190px);padding:5px 9px}#hud b{font-size:14px}#mm canvas{width:120px;height:80px}#bMenu{top:104px}#banner{top:100px}}
+@media (max-width:600px){#hud{font-size:12px;max-width:calc(100vw - 190px);padding:5px 9px}#hud b{font-size:14px}#mm canvas{width:120px;height:80px}#bMenu{top:104px}#nt{top:148px}#banner{top:100px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
 <canvas id="c"></canvas><div id="vig"></div><div id="labels"></div>
 <div id="hud" class="pill"><b id="zn">Kebun Kakek</b><br><span id="tm"></span><br><span id="inv"></span></div>
 <div id="mm" class="pill"><canvas id="mmc" width="96" height="64"></canvas></div>
-<div id="toast" class="pill"></div>
+<div id="toast" class="pill"></div><div id="nt"></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="help" class="pill">WASD/panah = jalan · Spasi/E = aksi · Shift = lari · M = peta</div>
 <div id="fps" class="pill"></div>
@@ -397,14 +401,25 @@ const dgeo=new THREE.PlaneGeometry(24/16,14/16).translate(0,14/32,0);
 // ===== state =====
 const SEAS=['Semi','Panas','Gugur','Dingin'],WD=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
 const cal=d=>({s:Math.floor((d-1)/30)%4,dom:(d-1)%30+1,y:Math.floor((d-1)/120)+1,wd:(d+1)%7});
-const fresh=()=>({v:1,day:1,min:8*60,coins:60,seeds:5,crops:0,dog:null,done:{},sta:100,sm:100,nostam:false,tools:{hoe:0,can:0,rod:0},own:{},fit:{shirt:0,pants:0,hat:0,hair:0},an:{ayam:[],sapi:[],domba:[]},cat:null,wool:0,mine:{},o_batu:0,o_tembaga:0,o_perak:0,o_emas:0,o_kristal:0,capL:0,horse:null,feed:3,egg:0,milk:0,fishn:0,fishv:0});
+const fresh=()=>({v:1,day:1,min:8*60,coins:0,wal:60,col:{},seeds:5,crops:0,dog:null,done:{},sta:100,sm:100,nostam:false,tools:{hoe:0,can:0,rod:0},own:{},fit:{shirt:0,pants:0,hat:0,hair:0},an:{ayam:[],sapi:[],domba:[]},cat:null,wool:0,mine:{},o_batu:0,o_tembaga:0,o_perak:0,o_emas:0,o_kristal:0,capL:0,horse:null,feed:3,egg:0,milk:0,fishn:0,fishv:0});
 let G=fresh();
 const clearedKeys=[];
 function clearObst(k,silent){const o=obst.get(k);if(!o)return;hideI(o.mesh,o.i);obst.delete(k);solid[k]=0;if(!clearedKeys.includes(k))clearedKeys.push(k)}
 // ===== UI =====
 const dlgE=$('dlg'),fade=$('fade'),actB=$('bAct'),bannerE=$('banner'),toast=$('toast');
 let paused=false,busy=false,mode='out',cur=null,outPos={x:10.5,z:36.3},lastZ='',tt=0,bt=0;
-function say(s,ms=2000){toast.textContent=s;toast.style.opacity=1;tt=ms/1000}
+function toastZ(s,ms=1800){toast.textContent=s;toast.style.opacity=1;tt=ms/1000}
+const NT=$('nt'),ntm=new Map(),ntRm=e=>{e.el.classList.add('out');setTimeout(()=>e.el.remove(),420)};
+function notif(txt,o={}){const k=o.key,ms=o.ms||3200;let e=k?ntm.get(k):null;
+ if(e&&e.el.isConnected&&!e.el.classList.contains('out')){e.sum+=o.d;e.el.textContent=o.fmt(e.sum);e.el.className='ni'+(e.sum<0?' neg':'');clearTimeout(e.t);e.t=setTimeout(()=>ntRm(e),ms);return}
+ const el=document.createElement('div');el.className='ni'+(o.d<0?' neg':'')+(o.cls?' '+o.cls:'');el.textContent=txt;NT.appendChild(el);while(NT.children.length>6)NT.firstChild.remove();
+ const e2={el,sum:o.d||0};e2.t=setTimeout(()=>ntRm(e2),ms);if(k)ntm.set(k,e2)}
+function say(s,ms=2200){notif(s,{ms})}
+let lastV=null;const IVL={wal:'🪙 koin',coins:'🏠 Kas keluarga',seeds:'Benih',feed:'Pakan',crops:'Labu',egg:'Telur',milk:'Susu',wool:'Wol',fishn:'Ikan',o_batu:'Batu',o_tembaga:'Bijih Tembaga',o_perak:'Bijih Perak',o_emas:'Bijih Emas',o_kristal:'Kristal'};
+function watchInv(){if(!MP.ready){lastV=null;return}const cv={wal:G.wal|0,coins:G.coins|0};INVK.forEach(k=>cv[k]=G[k]|0);if(!lastV){lastV=cv;return}
+ const walUp=cv.wal>lastV.wal;for(const k in cv){const d=cv[k]-lastV[k];if(!d)continue;if(k==='fishv')continue;
+  if(d<0&&k!=='wal'&&k!=='coins')continue;if(d<0&&walUp)continue;
+  const lb=IVL[k]||k,fmt=(k==='wal'||k==='coins')?(v=>(v>0?'+':'−')+Math.abs(v)+' '+lb):(v=>'+'+v+' '+lb);notif(fmt(d),{key:'v_'+k,d,fmt,ms:3000})}lastV=cv}
 function bn(s,ms=4000){bannerE.textContent=s;bannerE.style.opacity=1;bt=ms/1000}
 function closeDlg(){dlgE.style.display='none';paused=false}
 function dlg(title,text,btns){paused=true;$('dt').textContent=title;$('dx').textContent=text;const b=$('db');b.innerHTML='';btns.forEach(o=>{const e=document.createElement('button');e.className='btn';e.textContent=o.t;e.onclick=()=>{if(!o.stay)closeDlg();if(o.f)o.f()};b.appendChild(e)});dlgE.style.display='flex'}
@@ -426,7 +441,7 @@ const inter=new THREE.Group();inter.visible=false;scene.add(inter);
 const roomCache={};
 const bx=(g,w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),L(c));m.position.set(x,y,z);g.add(m);return m};
 const ROOMS={
- 'Rumah Kakek':{w:10,h:8,fl:'#b98a55',wl:'#e3d3ad',it:[{k:'bed',x:1,y:1,w:2,h:2,id:'bed',lab:'Tidur'},{k:'chest',x:8,y:1,id:'chest',lab:'Periksa'},{k:'stove',x:6,y:0},{k:'wardrobe',x:8,y:3,id:'ward',lab:'Ganti baju'},{k:'cal',x:4,y:0,id:'cal',lab:'Lihat kalender'},{k:'photo',x:3,y:0,id:'photo',lab:'Lihat foto'},{k:'table',x:6,y:4,w:2,h:2},{k:'rug',x:2,y:4,w:3,h:3}]},
+ 'Rumah Kakek':{w:10,h:8,fl:'#b98a55',wl:'#e3d3ad',it:[{k:'bed',x:1,y:1,w:2,h:2,id:'bed',lab:'Tidur'},{k:'chest',x:8,y:1,id:'chest',lab:'Periksa'},{k:'stove',x:6,y:0},{k:'wardrobe',x:8,y:3,id:'ward',lab:'Ganti baju'},{k:'cal',x:4,y:0,id:'cal',lab:'Lihat kalender'},{k:'photo',x:3,y:0,id:'photo',lab:'Lihat foto'},{k:'table',x:6,y:4,w:2,h:2},{k:'rug',x:3,y:4,w:3,h:3}]},
  'Toko':{w:9,h:7,fl:'#c9a06b',wl:'#efe1c0',it:[{k:'counter',x:1,y:2,w:7,h:1,id:'shop',lab:'Belanja'},{npc:'Bu Sari',x:4,y:1,pal:'sari'},{k:'shelf',x:1,y:0},{k:'shelf',x:2,y:0},{k:'shelf',x:6,y:0},{k:'shelf',x:7,y:0}]},
  'Klinik':{w:8,h:6,fl:'#dfe9e6',wl:'#f2f6f4',it:[{k:'bed',x:1,y:1,w:2,h:2},{npc:'Dr. Ayu',x:5,y:1,pal:'ayu',id:'talk',lab:'Ngobrol'},{k:'shelf',x:6,y:0},{k:'shelf',x:7,y:0}]},
  'Penginapan':{w:9,h:7,fl:'#b98a55',wl:'#e6d2b0',it:[{k:'counter',x:5,y:1,w:3,h:1,id:'talk',lab:'Ngobrol',npcName:'Pak Hasan'},{npc:'Pak Hasan',x:6,y:0,pal:'hasan'},{k:'board',x:1,y:0,id:'board',lab:'Baca pengumuman'},{k:'table',x:1,y:3,w:2,h:2},{k:'rug',x:5,y:4,w:3,h:2}]},
@@ -462,7 +477,8 @@ function buildItem(g,it){const x=it.x,y=it.y,w=it.w||1,h=it.h||1,cx=x+w/2,cz=y+h
   case'stairs':bx(g,.9,.05,.9,'#0d0d10',cx,.03,cz);for(let i=0;i<4;i++)bx(g,.9,.04,.2,'#3a3a44',cx,.07,cz-.3+i*.2);break;
   case'wardrobe':bx(g,.9,1.7,.6,'#7a5228',cx,.85,cz);bx(g,.04,1.5,.02,'#3e2711',cx,.85,cz+.31);bx(g,.1,.1,.05,'#e6c35a',cx+.15,.9,cz+.32);break;
  }}
-function buildRoom(b){const key=b.name==='Rumah Warga'?b.name+b.x:b.name;if(roomCache[key])return roomCache[key];const D=ROOMS[b.name]||ROOMS['Rumah Warga'],w=D.w,h=D.h,g=new THREE.Group(),sol=new Uint8Array(w*h),items=[];
+function buildRoom(b){const key=b.name==='Rumah Warga'?b.name+b.x:b.name;if(b.name==='Rumah Kakek'){const lv=houseLv(),old=roomCache[key];if(old&&old.lv!==lv){inter.remove(old.group);delete roomCache[key]}const D0=ROOMS[key];D0.it=D0.it.filter(i=>!i.x2);if(lv>=1)D0.it.push({k:'bed',x:4,y:1,w:2,h:2,id:'bed',lab:'Tidur',x2:1});if(lv>=2)D0.it.push({k:'bed',x:1,y:5,w:2,h:2,id:'bed',lab:'Tidur',x2:1})}
+ if(roomCache[key])return roomCache[key];const D=ROOMS[b.name]||ROOMS['Rumah Warga'],w=D.w,h=D.h,g=new THREE.Group(),sol=new Uint8Array(w*h),items=[];
  const fl=new THREE.Mesh(new THREE.PlaneGeometry(w,h).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({map:floorTex(D.fl,w,h)}));fl.position.set(w/2,0,h/2);g.add(fl);
  bx(g,w+.6,2.6,.3,D.wl,w/2,1.3,-.15);bx(g,w+.6,.18,.34,'#7a5228',w/2,.09,-.13);bx(g,.3,1.3,h+.3,D.wl,-.15,.65,h/2);bx(g,.3,1.3,h+.3,D.wl,w+.15,.65,h/2);
  const dx=w>>1;bx(g,dx,.45,.2,D.wl,dx/2,.22,h-.1);bx(g,w-dx-1,.45,.2,D.wl,dx+1+(w-dx-1)/2,.22,h-.1);bx(g,.9,.03,.9,'#8a2f2f',dx+.5,.02,h-.5);
@@ -472,7 +488,7 @@ function buildRoom(b){const key=b.name==='Rumah Warga'?b.name+b.x:b.name;if(room
   if(it.k!=='rug'&&it.k!=='cal'&&it.k!=='photo'&&it.k!=='board'&&it.k!=='sign'||true){if(it.k!=='rug')for(let j=0;j<ih;j++)for(let i=0;i<iw;i++)sol[(it.y+j)*w+it.x+i]=1}
   if(it.npc){const m=npcMesh(typeof it.pal==='string'?PF[it.pal]:PALS[it.pal||0]);m.position.set(it.x+.5,0,it.y+.7);g.add(m);it.m=m;it.name=it.npc}else buildItem(g,it);items.push(it)});
  // lamp light
- const room={group:g,w,h,sol,items,dx,name:b.name,key,cave:D.cave,f:D.f};g.visible=false;inter.add(g);roomCache[key]=room;return room}
+ const room={group:g,w,h,sol,items,dx,name:b.name,key,cave:D.cave,f:D.f,lv:b.name==='Rumah Kakek'?houseLv():0};g.visible=false;inter.add(g);roomCache[key]=room;return room}
 const itemAt=(r,x,z)=>r.items.find(it=>x>=it.x&&x<it.x+(it.w||1)&&z>=it.y&&z<it.y+(it.h||1)&&it.id&&!(it.npc&&npcOut(it.name)));
 // ===== dialogs & handlers =====
 const TALK={'Bu Sari':['Selamat datang di toko! Benih labu paling laris musim ini.'],'Dr. Ayu':['Jaga kesehatan ya. Kerja di kebun jangan lupa minum.','Kakekmu dulu sering mampir ke sini.'],'Pak Hasan':['Penginapan ramai kalau ada lomba. Baca papan pengumuman di sana ya.','Kakekmu dulu juara kontes panen tiga kali, lho.'],'Bu Rini':['Roti hangat baru matang! Sayang belum ada yang jual di sini, hehe.','Bawakan aku labu besar, nanti kubuatkan kue.'],'Pendeta Yusuf':['Semoga panenmu berkah.','Kebun Kakek dulu paling subur di desa.'],'Bu Lastri':['Selamat pagi, tetangga baru!','Anjing balap paling cepat itu punya Pak Joko.'],'Pak Dedi':['Kebunmu masih penuh gulma ya? Pelan-pelan saja.','Musim berikutnya aku ikut kontes panen juga.'],'Udin':['Ikan di dermaga lagi banyak. Nanti kuajari memancing.','Lautnya tenang hari ini.']};
@@ -481,15 +497,18 @@ const talkIdx={};
 function talk(it){const n=it.npcName||it.name,L2=TALK[n]||['...'];talkIdx[n]=((talkIdx[n]||0)+1)%L2.length;dlg(n,L2[talkIdx[n]],[{t:'Tutup'}])}
 const DOGN=['Bruno','Mochi','Komet','Si Belang','Pochi','Kilat'];
 function dogMenu(){const d=G.dog;const st='Kecepatan '+d.spd.toFixed(1)+' · Stamina '+d.sta.toFixed(1)+' · Kesetiaan '+d.loy;dlg(d.name,st,[
-  {t:d.fed>=G.day?'Sudah kenyang':'Beri makan (3 koin)',f:()=>{if(d.fed>=G.day)return say('Sudah diberi makan hari ini');if(G.coins<3)return say('Koin kurang');G.coins-=3;d.fed=G.day;d.loy++;say(d.name+' senang!')}},
+  {t:d.fed>=G.day?'Sudah kenyang':'Beri makan (3 koin)',f:()=>{if(d.fed>=G.day)return say('Sudah diberi makan hari ini');if(G.wal<3)return say('Koin kurang');G.wal-=3;d.fed=G.day;d.loy++;say(d.name+' senang!')}},
   {t:d.tr>=G.day?'Sudah dilatih hari ini':'Latih lari',f:()=>{if(d.tr>=G.day)return say('Sudah dilatih hari ini');d.tr=G.day;if(Math.random()<.5)d.spd+=.4+Math.random()*.3;else d.sta+=.4+Math.random()*.3;say(d.name+' makin kuat!')}},{t:'Tutup'}])}
+const houseLv=()=>(G.done&&G.done.h2)?2:(G.done&&G.done.h1)?1:0,HOUSEC=[1500,4000];
 const HD={bed:()=>dlg('Tempat tidur','Tidur sekarang? Hari akan berganti ke besok pagi.',[{t:'Tidur',f:sleep},{t:'Nanti'}]),
- chest:()=>dlg('Peti tua','Ada surat dari Kakek: "Rawatlah kebun ini baik-baik, ya. Mulai dari yang kecil."',[{t:'Tutup'}]),
+ chest:()=>{const dep=n=>{n=Math.min(n,G.wal);if(n<=0)return say('Dompet kosong');G.wal-=n;G.coins+=n;MP.want=true},r=()=>{const lv=houseLv();dlg('Peti Kas Keluarga','Kas keluarga: '+G.coins+' koin (dipakai bersama untuk hewan, kandang, rumah)\nDompetmu: '+G.wal+' koin\nRumah level '+(lv+1)+' · '+(lv+1)+' kasur\n\nSurat Kakek: "Rawatlah kebun ini baik-baik, ya. Mulai dari yang kecil."',[
+  {t:'Setor 10 koin',stay:1,f:()=>{dep(10);r()}},{t:'Setor 50 koin',stay:1,f:()=>{dep(50);r()}},{t:'Setor 200 koin',stay:1,f:()=>{dep(200);r()}},{t:'Setor semua dompet',stay:1,f:()=>{dep(G.wal);r()}},
+  lv<2?{t:'Upgrade rumah ke level '+(lv+2)+' (+1 kasur) — '+HOUSEC[lv]+' koin kas',stay:1,f:()=>{if(G.coins<HOUSEC[lv])say('Kas keluarga kurang ('+HOUSEC[lv]+')');else{G.coins-=HOUSEC[lv];G.done['h'+(lv+1)]=1;say('Rumah diperluas! Keluar dan masuk lagi untuk melihat kasur baru.',3500);MP.want=true}r()}}:{t:'Rumah sudah level maksimal',stay:1},{t:'Tutup',f:save}])};r()},
  cal:()=>dlg('Kalender',dateStr(G.day)+'\n\nJadwal event:\n'+evListText(),[{t:'Tutup'}]),
  photo:()=>dlg('Foto Kakek','Kakek berdiri bangga di depan kebun yang dulu subur, ditemani anjing kesayangannya.',[{t:'Tutup'}]),
  board:()=>dlg('Papan pengumuman',evListText()+'\n\nHari ini: '+(evToday().map(e=>e.name).join(', ')||'tidak ada event'),[{t:'Tutup'}]),
  shop:shopMenu,talk,ranch:ranchMenu,
- barn:()=>dlg('Papan','Kandang masih kosong. Hewan ternak segera hadir di pembaruan berikutnya.',[{t:'Tutup'}]),
+ barn:()=>{const n=G.an.ayam.length+G.an.sapi.length+G.an.domba.length;const r=()=>dlg('Papan Kandang','Ayam '+G.an.ayam.length+' · Sapi '+G.an.sapi.length+' · Domba '+G.an.domba.length+'\nHewan ternak tinggal di kandang. Keluarkan ke halaman agar bisa jalan-jalan; mereka kembali sendiri saat petang (18:00) atau saat hari berganti.\nSaat ini: '+(outAn?'di halaman luar':'di dalam kandang'),[n?{t:outAn?'Masukkan semua hewan':'Keluarkan semua hewan',stay:1,f:()=>{outAn=!outAn;say(outAn?'Hewan dikeluarkan ke halaman':'Hewan masuk kandang');r()}}:null,{t:'Tutup'}].filter(Boolean));r()},
  tools:()=>dlg('Gudang','Cangkul, ember siram, dan karung benih tersimpan rapi. Semua alat sudah otomatis kamu bawa.',[{t:'Tutup'}])};
 // ===== actions =====
 const P={x:10.5,z:36.3,dir:2,mv:0,an:0,fa:0,fd:2};const keys={};let jx=0,jy=0,curAct=null;
@@ -497,7 +516,7 @@ const dogE={x:10.5,z:37.2,mesh:dogMesh('#c98a4b'),fl:1,mv:0};dogE.mesh.visible=f
 function actionNow(){if(busy||paused)return null;if(mode==='race')return{l:'Semangat!',f:()=>{race.boost=Math.min(.35,race.boost+.1)}};
  if(fish)return{l:fish.st==='bite'?'TARIK!':'Tunggu...',f:fishPull};
  const d=DIRS[P.dir],fx=P.x+d[0]*.85,fz=P.z+d[1]*.85,tx=Math.floor(fx),tz=Math.floor(fz);
- if(mode==='in'){const it=itemAt(cur,tx,tz);return it?{l:it.lab||'Periksa',f:()=>HD[it.id](it)}:null}
+ if(mode==='in'){if(cur.name==='Kandang'){const ca=critAct(fx,fz);if(ca)return ca}const it=itemAt(cur,tx,tz);return it?{l:it.lab||'Periksa',f:()=>HD[it.id](it)}:null}
  if(mounted)return{l:'Turun',f:dismount};
  if(G.dog&&dogE.mesh.visible&&Math.hypot(dogE.x-fx,dogE.z-fz)<1.1)return{l:G.dog.name,f:dogMenu};
  const ca=critAct(fx,fz);if(ca)return ca;const na=npcAct(fx,fz);if(na)return na;
@@ -507,7 +526,7 @@ function actionNow(){if(busy||paused)return null;if(mode==='race')return{l:'Sema
  return null}
 const doAct=()=>{const a=actionNow();if(a)a.f()};
 function startEvent(e){if(e.id==='balap')dlg(e.name,G.dog?G.dog.name+' siap berlomba! Tekan tombol aksi berulang kali saat lari untuk menyemangati. Ikut sekarang?':'Kamu belum punya anjing (beli di Peternakan). Mau menonton lomba?',[{t:G.dog?'Ikut lomba':'Menonton',f:startRace},{t:'Nanti'}]);
- else{if(G.crops<1)return dlg(e.name,'Bawa labu hasil panenmu ke plaza untuk dinilai juri.',[{t:'Tutup'}]);dlg(e.name,'Serahkan 1 labu untuk dinilai juri?',[{t:'Serahkan 1 labu',f:()=>{G.crops--;G.done[evKey(e)]=1;const r=Math.random(),pr=r<.4?150:r<.75?80:40,pos=pr===150?'Juara 1':pr===80?'Juara 2':'Juara 3';G.coins+=pr;dlg(e.name,pos+'! Hadiah '+pr+' koin.',[{t:'Terima kasih',f:save}])}},{t:'Nanti'}])}}
+ else{if(G.crops<1)return dlg(e.name,'Bawa labu hasil panenmu ke plaza untuk dinilai juri.',[{t:'Tutup'}]);dlg(e.name,'Serahkan 1 labu untuk dinilai juri?',[{t:'Serahkan 1 labu',f:()=>{G.crops--;G.done[evKey(e)]=1;const r=Math.random(),pr=r<.4?150:r<.75?80:40,pos=pr===150?'Juara 1':pr===80?'Juara 2':'Juara 3';G.wal+=pr;dlg(e.name,pos+'! Hadiah '+pr+' koin.',[{t:'Terima kasih',f:save}])}},{t:'Nanti'}])}}
 // ===== race =====
 let race=null;
 function startRace(){const e=EV[0];G.done[evKey(e)]=1;closeDlg();const has=!!G.dog,lanes=[44.5,45.5,46.5,47.5,48.5],cols=['#e8e8e8','#3a3a3a','#d4a24c','#8a8a8a','#6b4a2a'],nm=['Si Putih','Hitam','Kilat','Abu','Rocky'],se=cal(G.day).s;
@@ -515,7 +534,7 @@ function startRace(){const e=EV[0];G.done[evKey(e)]=1;closeDlg();const has=!!G.d
  for(let i=0;i<5;i++){const mine=has&&i===2,m=dogMesh(mine?'#c98a4b':cols[i]);m.position.set(39.8,.02,lanes[i]);scene.add(m);const sh=new THREE.Mesh(sgeo,smat);sh.scale.set(1.2,1,.8);sh.position.set(39.8,.05,lanes[i]);scene.add(sh);
   race.dogs.push({i,mine,x:39.8,z:lanes[i],spd:mine?G.dog.spd:1+Math.random()*2.2+se*.4,sta:mine?G.dog.sta:1+Math.random()*2.2+se*.4,e:1,nz:0,nt:0,m,sh,name:mine?G.dog.name:nm[i],fin:0})}
  mode='race';dogE.mesh.visible=false;P.x=46.5;P.z=49.9;P.dir=0;snapCam=true}
-function endRace(){const order=[...race.dogs].sort((a,b)=>(a.fin||99)-(b.fin||99)),me=order.findIndex(d=>d.mine),prize=me<0?0:[120,70,40,20,10][me];G.coins+=prize;if(me>=0)G.dog.loy++;
+function endRace(){const order=[...race.dogs].sort((a,b)=>(a.fin||99)-(b.fin||99)),me=order.findIndex(d=>d.mine),prize=me<0?0:[120,70,40,20,10][me];G.wal+=prize;if(me>=0)G.dog.loy++;
  const txt=order.map((d,i)=>(i+1)+'. '+d.name+(d.mine?' (kamu)':'')).join('\n');race.dogs.forEach(d=>{scene.remove(d.m);scene.remove(d.sh)});race=null;mode='out';snapCam=true;
  dlg('Hasil Lomba',txt+(me>=0?'\n\nPeringkat '+(me+1)+'! Hadiah '+prize+' koin.':'\n\nTerima kasih sudah menonton!'),[{t:'Selesai',f:save}])}
 function raceStep(dt){race.t+=dt;if(race.t<0){const n=Math.ceil(-race.t);if(race.last!==n){race.last=n;bn(String(n),900)}return}
@@ -549,7 +568,16 @@ function toggleMap(){const on=bigEl.style.display!=='flex';bigEl.style.display=o
  for(const[n,x,y]of[['Gunung',24,5],['Sumber Air Panas',62,5],['Danau',16,18],['Desa Lentera',55,28],['Kebun Kakek',16,43],['Peternakan',86,43],['Sungai',74,22],['Pantai',30,55],['Hutan',6,24],['Hutan',90,22],['Lapangan Balap',45,53]]){g.strokeStyle='rgba(0,0,0,.75)';g.strokeText(n,x*k,y*k);g.fillStyle='#fff';g.fillText(n,x*k,y*k)}
  g.fillStyle='#ff0';g.strokeStyle='#000';g.beginPath();g.arc(pp.x*k,pp.z*k,6,0,7);g.fill();g.stroke()}}
 $('mmc').parentElement.onclick=toggleMap;bigEl.onclick=toggleMap;
-$('bMenu').onclick=()=>{if(busy||paused||mode==='race')return;dlg('Menu',dateStr(G.day)+' · '+hhmm(G.min),[{t:'Peta',f:toggleMap},{t:'Dunia bersama & pemain online',f:worldMenu},{t:'Tas: '+oreText(),stay:1,f:()=>say(oreText(),5000)},{t:'Jadwal event',f:()=>dlg('Jadwal event',evListText(),[{t:'Tutup'}])},{t:'Stamina: '+(G.nostam?'MATI (santai)':'HIDUP')+' (ketuk untuk ganti)',f:()=>{G.nostam=!G.nostam;say('Stamina '+(G.nostam?'dimatikan':'dihidupkan'));MP.want=true}},{t:'Tutup'}])};
+const menuMain=()=>dlg('Menu',dateStr(G.day)+' · '+hhmm(G.min)+'\nDompet 🪙 '+(G.wal|0)+' · Kas keluarga 🏠 '+G.coins,[{t:'👤 Status',stay:1,f:statusMenu},{t:'🎒 Tas',stay:1,f:bagMenu},{t:'📖 Koleksi',stay:1,f:colMenu},{t:'🗺️ Peta',f:toggleMap},{t:'🌍 Dunia bersama & pemain online',f:worldMenu},{t:'📅 Jadwal event',f:()=>dlg('Jadwal event',evListText(),[{t:'Tutup'}])},{t:'⚡ Stamina: '+(G.nostam?'MATI (santai)':'HIDUP')+' (ketuk untuk ganti)',stay:1,f:()=>{G.nostam=!G.nostam;say('Stamina '+(G.nostam?'dimatikan':'dihidupkan'));MP.want=true;menuMain()}},{t:'Tutup'}]);
+const back=()=>({t:'← Menu',stay:1,f:menuMain});
+function statusMenu(){const ol=MP.players.filter(p=>p.pres).map(p=>p.name+(p.sleep?' 💤':''));const lv=houseLv(),T=k=>TOOLNAME[k]+' '+TOOLN[G.tools[k]];
+ dlg('Status · '+MP.name,['📅 '+dateStr(G.day)+' · '+hhmm(G.min),'🪙 Dompet: '+(G.wal|0)+' koin','🏠 Kas keluarga: '+G.coins+' koin','⚡ Stamina: '+(G.nostam?'tak terbatas':G.sta+'/'+G.sm),'','🔧 Alat: '+T('hoe')+' · '+T('can')+' · '+T('rod'),'🏡 Rumah level '+(lv+1)+' ('+(lv+1)+' kasur) · Kandang level '+(G.capL+1),'🐾 Ayam '+G.an.ayam.length+' · Sapi '+G.an.sapi.length+' · Domba '+G.an.domba.length+' · Kuda '+(G.horse?1:0)+' · Kucing '+(G.cat?1:0)+' · Anjing '+(G.dog?1:0),'🎣 Ikan koleksi: '+Object.keys(G.col||{}).length+' jenis','','👥 Online: '+[MP.name+' (kamu)'].concat(ol).join(', ')].join('\n'),[back(),{t:'Tutup'}])}
+function bagMenu(){const v=k=>G[k]|0,ore=Object.keys(ORE).map(k=>ORE[k].n+' '+v('o_'+k)).join(' · ');
+ const val=v('crops')*12+v('egg')*8+v('milk')*25+v('wool')*20+v('fishv')+Object.keys(ORE).reduce((a,k)=>a+v('o_'+k)*ORE[k].v,0);
+ dlg('Tas',['🌱 BISA DIPAKAI','Benih '+v('seeds')+' · Pakan '+v('feed'),'','💰 HASIL (dijual di Toko Bu Sari, nilai ±'+val+' koin)','Labu '+v('crops')+' · Telur '+v('egg')+' · Susu '+v('milk')+' · Wol '+v('wool')+' · Ikan '+v('fishn'),'','⛏️ BAHAN','Bijih: '+ore,'','🔧 ALAT','Cangkul '+TOOLN[G.tools.hoe]+' · Penyiram '+TOOLN[G.tools.can]+' · Pancing '+TOOLN[G.tools.rod],'','Tas ini pribadi: hasil panen, ikan, dan tambangmu masuk ke sini.'].join('\n'),[back(),{t:'Tutup'}])}
+function colMenu(){const col=G.col||{};const lines=[];let got=0,tot=0;Object.keys(FISH).forEach(z=>{lines.push('— '+z);FISH[z].forEach(f=>{tot++;if(col[f[0]]){got++;lines.push('🐟 '+f[0]+' ×'+col[f[0]]+(f[2]?' ★':''))}else lines.push('▫️ ??? (belum ditemukan)')})});
+ dlg('Koleksi ikan '+got+'/'+tot,lines.join('\n')+'\n\nKoleksi lain (permata, fosil, kerang) menyusul di pulau baru.',[back(),{t:'Tutup'}])}
+$('bMenu').onclick=()=>{if(busy||paused||mode==='race')return;menuMain()};
 // ===== fitur lanjutan =====
 const TOOLN=['Dasar','Tembaga','Perak','Emas'],TOOLC={hoe:[300,800,2000],can:[300,800,2000],rod:[250,700,1800]},TOOLNAME={hoe:'Cangkul',can:'Penyiram',rod:'Pancing'},LINE=[1,2,3,5];
 function useSta(kind){if(G.nostam)return true;const lv=(kind==='hoe'||kind==='plant'||kind==='harvest'||kind==='mine')?G.tools.hoe:kind==='can'?G.tools.can:kind==='rod'?G.tools.rod:0;const base={hoe:4,can:2,plant:1,harvest:1,clear:8,rod:3,mine:5}[kind]||1,c=Math.max(1,Math.ceil(base*(1-.15*lv)));if(G.sta<c){say('Stamina habis! Makan roti atau tidur.');return false}G.sta-=c;return true}
@@ -560,50 +588,52 @@ function plotAct(tx,tz){const k=I(tx,tz),p=plots.get(k);if(!p)return null;const 
  if(!kd)return(p.wet&&(p.st===2||p.st===3))?{l:'Sudah disiram',f:()=>say('Besok tumbuh lebih besar')}:null;
  if(kd==='plant'&&G.seeds<1)return{l:'Benih habis',f:()=>say('Beli benih di Toko')};
  const lab={clear:'Bersihkan '+((obst.get(k)||{}).n||''),hoe:'Cangkul',plant:'Tanam benih ('+G.seeds+')',water:'Siram',harvest:'Panen'}[kd];
- return{l:lab,f:()=>{if(!useSta(kd))return;const d=DIRS[P.dir],n=kd==='clear'?1:LINE[lvOf(kd)];let c=0;for(let i=0;i<n;i++){const x=tx+d[0]*i,z=tz+d[1]*i;if(!inFieldT(x,z))break;const kk=I(x,z);if(kindAt(kk)===kd&&applyKind(kd,kk))c++}if(kd==='harvest')say('+'+c+' Labu',1200);refreshPlots()}}}
+ return{l:lab,f:()=>{if(!useSta(kd))return;const d=DIRS[P.dir],n=kd==='clear'?1:LINE[lvOf(kd)];let c=0;for(let i=0;i<n;i++){const x=tx+d[0]*i,z=tz+d[1]*i;if(!inFieldT(x,z))break;const kk=I(x,z);if(kindAt(kk)===kd&&applyKind(kd,kk))c++}refreshPlots()}}}
 // fishing
 let fish=null;const bob=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),new THREE.MeshBasicMaterial({color:'#e83a3a'}));bob.visible=false;scene.add(bob);
 const FISH={Danau:[['Mas',10],['Nila',14],['Lele',18],['Gurame',45,1]],Sungai:[['Bawal',15],['Patin',20],['Belida',55,1]],Pantai:[['Kembung',12],['Tongkol',22],['Kakap',48,1],['Tuna',85,2]],'Sumber Air Panas':[['Mas Koki',30],['Koi',120,1]]};
 function startFish(tx,tz){if(!useSta('rod'))return;const z=zoneAt(tx,tz);fish={st:'wait',t:0,w:1.5+Math.random()*2.8,key:FISH[z]?z:'Danau',tx,tz};bob.visible=true;bn('Menunggu ikan... (jalan untuk batal)',1600)}
 function fishEnd(msg){fish=null;bob.visible=false;if(msg)say(msg,1800)}
-function fishPull(){if(!fish)return;if(fish.st==='wait')return fishEnd('Terlalu cepat! Umpan terangkat.');const lv=G.tools.rod,rare=[.06,.1,.15,.22][lv]+((G.min>=18*60||G.min<6*60)?.05:0),tab=FISH[fish.key],pool=tab.filter(f=>!f[2]),rr=tab.filter(f=>f[2]);let f;if(rr.length&&Math.random()<rare){f=rr[Math.floor(Math.random()*rr.length)];if(f[2]===2&&Math.random()<.6)f=rr.find(x=>x[2]===1)||f}else f=pool[Math.floor(Math.random()*pool.length)];G.fishn++;G.fishv+=f[1];fishEnd('Dapat '+f[0]+'! ('+f[1]+' koin)')}
+function fishPull(){if(!fish)return;if(fish.st==='wait')return fishEnd('Terlalu cepat! Umpan terangkat.');const lv=G.tools.rod,rare=[.06,.1,.15,.22][lv]+((G.min>=18*60||G.min<6*60)?.05:0),tab=FISH[fish.key],pool=tab.filter(f=>!f[2]),rr=tab.filter(f=>f[2]);let f;if(rr.length&&Math.random()<rare){f=rr[Math.floor(Math.random()*rr.length)];if(f[2]===2&&Math.random()<.6)f=rr.find(x=>x[2]===1)||f}else f=pool[Math.floor(Math.random()*pool.length)];G.fishn++;G.fishv+=f[1];G.col=G.col||{};G.col[f[0]]=(G.col[f[0]]||0)+1;fishEnd('Dapat '+f[0]+'! ('+f[1]+' koin)')}
 function fishStep(dt){fish.t+=dt;const bx=fish.tx+.5,bz=fish.tz+.5;bob.position.set(bx,hAt(bx,bz)+.03+(fish.st==='bite'?-.1+Math.sin(fish.t*30)*.04:Math.sin(fish.t*3)*.03),bz);
  if(fish.st==='wait'&&fish.t>=fish.w){fish.st='bite';fish.t=0;bn('IKAN MAKAN UMPAN! TARIK!',1200)}else if(fish.st==='bite'&&fish.t>[1,1.3,1.6,2][G.tools.rod])fishEnd('Ikannya kabur...')}
 // outfits
 const OUT={shirt:{n:'Baju',it:[['Merah','#d65a3a',0],['Hijau','#4a9a6a',40],['Biru','#4a6fa5',40],['Ungu','#8a5ab0',60],['Kuning','#e6c35a',60],['Putih','#e8e8ee',40],['Hitam','#2a2a33',80],['Batik cokelat','#8a4a2a',120]]},pants:{n:'Celana',it:[['Biru tua','#3b4a8a',0],['Cokelat','#5a4a3a',30],['Hitam','#2a2a33',40],['Hijau army','#4a5a3a',50],['Krem','#d8d0b8',60]]},hat:{n:'Topi',it:[['Topi jerami','#e6c35a',0],['Tanpa topi',null,0],['Topi merah','#c0392b',50],['Topi biru','#3a5a9a',50],['Topi hitam','#2a2a2a',80]]},hair:{n:'Rambut',it:[['Cokelat','#6b4a2a',0],['Hitam','#1a1a1a',0],['Pirang','#d9b45a',40],['Merah tua','#a0402a',40],['Putih','#d0d0d0',80]]}};
 const owned=(c,i)=>OUT[c].it[i][2]===0||!!G.own[c+i];
 function applyOutfit(){const f=G.fit;setOutfit(PL,{shirt:OUT.shirt.it[f.shirt][1],pants:OUT.pants.it[f.pants][1],hat:OUT.hat.it[f.hat][1],hair:OUT.hair.it[f.hair][1],skin:'#f1c9a0'})}
-function outfitMenu(shop){dlg(shop?'Butik Bu Dewi':'Lemari','Pilih kategori. Koin: '+G.coins,Object.keys(OUT).map(c=>({t:OUT[c].n,stay:1,f:()=>catMenu(c,shop)})).concat([{t:'Tutup'}]))}
-function catMenu(c,shop){const items=OUT[c].it;dlg((shop?'Butik · ':'Lemari · ')+OUT[c].n,'Koin: '+G.coins,items.map((it,i)=>{const ow=owned(c,i),eq=G.fit[c]===i;if(!shop&&!ow)return null;return{t:(eq?'✓ ':'')+it[0]+(ow?'':' ('+it[2]+' koin)'),stay:1,f:()=>{if(!ow){if(G.coins<it[2]){say('Koin kurang');return catMenu(c,shop)}G.coins-=it[2];G.own[c+i]=1}G.fit[c]=i;applyOutfit();catMenu(c,shop)}}}).filter(Boolean).concat([{t:'Kembali',stay:1,f:()=>outfitMenu(shop)},{t:'Tutup'}]))}
+function outfitMenu(shop){dlg(shop?'Butik Bu Dewi':'Lemari','Pilih kategori. Koin: '+G.wal,Object.keys(OUT).map(c=>({t:OUT[c].n,stay:1,f:()=>catMenu(c,shop)})).concat([{t:'Tutup'}]))}
+function catMenu(c,shop){const items=OUT[c].it;dlg((shop?'Butik · ':'Lemari · ')+OUT[c].n,'Koin: '+G.wal,items.map((it,i)=>{const ow=owned(c,i),eq=G.fit[c]===i;if(!shop&&!ow)return null;return{t:(eq?'✓ ':'')+it[0]+(ow?'':' ('+it[2]+' koin)'),stay:1,f:()=>{if(!ow){if(G.wal<it[2]){say('Koin kurang');return catMenu(c,shop)}G.wal-=it[2];G.own[c+i]=1}G.fit[c]=i;applyOutfit();catMenu(c,shop)}}}).filter(Boolean).concat([{t:'Kembali',stay:1,f:()=>outfitMenu(shop)},{t:'Tutup'}]))}
 // smith / bakery / shop
 const UPORE=['tembaga','perak','emas'],UQ=6;
-function smithMenu(){const render=()=>dlg('Pandai Besi Pak Bima','Koin: '+G.coins+'\nBijih: '+oreText()+'\nUpgrade butuh koin dan bijih dari Tambang. Cangkul dan penyiram: area kerja lebih luas dan stamina lebih hemat. Pancing: ikan lebih sulit lepas dan peluang ikan langka naik.',Object.keys(TOOLC).map(k=>{const lv=G.tools[k];if(lv>=3)return{t:TOOLNAME[k]+' '+TOOLN[lv]+' (maksimal)',stay:1};const o=UPORE[lv],c=TOOLC[k][lv];return{t:'Upgrade '+TOOLNAME[k]+' ke '+TOOLN[lv+1]+' ('+c+' koin + '+UQ+' '+ORE[o].n+')',stay:1,f:()=>{if(G.coins<c)say('Koin kurang');else if((G['o_'+o]||0)<UQ)say('Bijih kurang: butuh '+UQ+' '+ORE[o].n);else{G.coins-=c;G['o_'+o]-=UQ;G.tools[k]++;say(TOOLNAME[k]+' kini '+TOOLN[G.tools[k]]+'!',2500)}render()}}}).concat([{t:'Tutup',f:save}]));render()}
-function bakeryMenu(){const render=()=>dlg('Toko Roti Bu Rini','Roti hangat memulihkan stamina.\nKoin: '+G.coins+' · Stamina: '+G.sta+'/'+G.sm,[{t:'Beli roti, +50 stamina (20 koin)',stay:1,f:()=>{if(G.coins<20)say('Koin kurang');else{G.coins-=20;G.sta=Math.min(G.sm,G.sta+50);say('Nyam! Stamina pulih')}render()}},{t:'Ngobrol',f:()=>talk({npcName:'Bu Rini'})},{t:'Tutup'}]);render()}
-function shopMenu(){const buy=(n,c,f)=>()=>{if(G.coins<c)say('Koin kurang');else{G.coins-=c;G[f]+=n}render()},render=()=>{const val=G.crops*12+G.egg*8+G.milk*25+(G.wool||0)*20+G.fishv+Object.keys(ORE).reduce((a,k)=>a+(G['o_'+k]||0)*ORE[k].v,0);dlg('Toko Bu Sari','Koin: '+G.coins+' · Benih: '+G.seeds+' · Pakan: '+G.feed+'\nBijih: '+oreText()+'\nHasil: Labu '+G.crops+' · Telur '+G.egg+' · Susu '+G.milk+' · Wol '+(G.wool||0)+' · Ikan '+G.fishn,[{t:'Beli benih ×1 (3)',stay:1,f:buy(1,3,'seeds')},{t:'Beli benih ×5 (15)',stay:1,f:buy(5,15,'seeds')},{t:'Beli pakan ×1 (2)',stay:1,f:buy(1,2,'feed')},{t:'Beli pakan ×5 (10)',stay:1,f:buy(5,10,'feed')},{t:'Jual semua hasil ('+val+' koin)',stay:1,f:()=>{G.coins+=val;G.crops=G.egg=G.milk=G.wool=G.fishn=G.fishv=0;Object.keys(ORE).forEach(k=>G['o_'+k]=0);render()}},{t:'Tutup',f:save}])};render()}
+function smithMenu(){const render=()=>dlg('Pandai Besi Pak Bima','Koin: '+G.wal+'\nBijih: '+oreText()+'\nUpgrade butuh koin dan bijih dari Tambang. Cangkul dan penyiram: area kerja lebih luas dan stamina lebih hemat. Pancing: ikan lebih sulit lepas dan peluang ikan langka naik.',Object.keys(TOOLC).map(k=>{const lv=G.tools[k];if(lv>=3)return{t:TOOLNAME[k]+' '+TOOLN[lv]+' (maksimal)',stay:1};const o=UPORE[lv],c=TOOLC[k][lv];return{t:'Upgrade '+TOOLNAME[k]+' ke '+TOOLN[lv+1]+' ('+c+' koin + '+UQ+' '+ORE[o].n+')',stay:1,f:()=>{if(G.wal<c)say('Koin kurang');else if((G['o_'+o]||0)<UQ)say('Bijih kurang: butuh '+UQ+' '+ORE[o].n);else{G.wal-=c;G['o_'+o]-=UQ;G.tools[k]++;say(TOOLNAME[k]+' kini '+TOOLN[G.tools[k]]+'!',2500)}render()}}}).concat([{t:'Tutup',f:save}]));render()}
+function bakeryMenu(){const render=()=>dlg('Toko Roti Bu Rini','Roti hangat memulihkan stamina.\nKoin: '+G.wal+' · Stamina: '+G.sta+'/'+G.sm,[{t:'Beli roti, +50 stamina (20 koin)',stay:1,f:()=>{if(G.wal<20)say('Koin kurang');else{G.wal-=20;G.sta=Math.min(G.sm,G.sta+50);say('Nyam! Stamina pulih')}render()}},{t:'Ngobrol',f:()=>talk({npcName:'Bu Rini'})},{t:'Tutup'}]);render()}
+function shopMenu(){const buy=(n,c,f)=>()=>{if(G.wal<c)say('Koin kurang');else{G.wal-=c;G[f]+=n}render()},render=()=>{const val=G.crops*12+G.egg*8+G.milk*25+(G.wool||0)*20+G.fishv+Object.keys(ORE).reduce((a,k)=>a+(G['o_'+k]||0)*ORE[k].v,0);dlg('Toko Bu Sari','Koin: '+G.wal+' · Benih: '+G.seeds+' · Pakan: '+G.feed+'\nBijih: '+oreText()+'\nHasil: Labu '+G.crops+' · Telur '+G.egg+' · Susu '+G.milk+' · Wol '+(G.wool||0)+' · Ikan '+G.fishn,[{t:'Beli benih ×1 (3)',stay:1,f:buy(1,3,'seeds')},{t:'Beli benih ×5 (15)',stay:1,f:buy(5,15,'seeds')},{t:'Beli pakan ×1 (2)',stay:1,f:buy(1,2,'feed')},{t:'Beli pakan ×5 (10)',stay:1,f:buy(5,10,'feed')},{t:'Jual semua hasil ('+val+' koin)',stay:1,f:()=>{G.wal+=val;G.crops=G.egg=G.milk=G.wool=G.fishn=G.fishv=0;Object.keys(ORE).forEach(k=>G['o_'+k]=0);render()}},{t:'Tutup',f:save}])};render()}
 // livestock & horse
 const AP={ayam:150,sapi:600,domba:400,kuda:1500,kucing:120},CAPC=[1500,3500],PEN={x0:26.4,x1:31.6,z0:40.4,z1:45.6};
 const cap=k=>k==='ayam'?4+2*G.capL:k==='sapi'?2+G.capL:k==='domba'?2+G.capL:1;
 const SC={ayam:.4,sapi:.62,domba:.6,kuda:.7,kucing:.7},MK={ayam:mkChicken,sapi:mkCow,domba:mkSheep,kuda:mkHorse,kucing:mkCat},SHW={ayam:[.5,.4],sapi:[1.7,1.0],domba:[1.4,.9],kuda:[2.1,1.0],kucing:[.6,.35]};
-const crit=[];let mounted=false;
+const crit=[];let mounted=false,outAn=false;const BR={x0:3.2,x1:7.2,z0:1.8,z1:4.4};
 const hStage=h=>h.age<5?0:h.age<12?1:2,HSC=[.55,.8,1],HSN=['anak kuda','kuda remaja','kuda dewasa'];
 const HOME={x:10.5,z:38.4};
 function syncCrit(){const want=[];G.an.ayam.forEach(a=>want.push({k:'ayam',ref:a}));G.an.sapi.forEach(a=>want.push({k:'sapi',ref:a}));(G.an.domba||[]).forEach(a=>want.push({k:'domba',ref:a}));if(G.horse)want.push({k:'kuda',ref:G.horse});if(G.cat)want.push({k:'kucing',ref:G.cat});
  for(let i=crit.length-1;i>=0;i--)if(!want.some(w=>w.ref===crit[i].ref)){scene.remove(crit[i].m);scene.remove(crit[i].sh);crit.splice(i,1)}
  want.forEach(w=>{if(crit.some(c=>c.ref===w.ref))return;const m=bake(w.k==='sapi'?mkCow(w.ref.c|0):MK[w.k]());scene.add(m);const sh=new THREE.Mesh(sgeo,smat);sh.scale.set(SHW[w.k][0]*SC[w.k]*1.2,1,SHW[w.k][1]*SC[w.k]*1.2);scene.add(sh);
   const cat=w.k==='kucing',x=cat?HOME.x:PEN.x0+Math.random()*(PEN.x1-PEN.x0),z=cat?HOME.z:PEN.z0+Math.random()*(PEN.z1-PEN.z0);crit.push({k:w.k,ref:w.ref,x,z,tx:x,tz:z,wt:1+Math.random()*3,m,sh,mv:0,ry:Math.random()*6})})}
-function critStep(dt){const tm=performance.now()/1000;for(const c of crit){const m=c.m;if(mode!=='out'){m.visible=false;c.sh.visible=false;continue}m.visible=true;c.sh.visible=true;let moving=0,ty=null;
+function critStep(dt){const tm=performance.now()/1000;for(const c of crit){const m=c.m,FA=c.k==='ayam'||c.k==='sapi'||c.k==='domba',inB=FA&&!outAn,here=inB?(mode==='in'&&cur&&cur.name==='Kandang'):mode==='out';
+ if(FA&&c.place!==(inB?1:0)){c.place=inB?1:0;const Rg=inB?BR:PEN;c.x=c.tx=Rg.x0+Math.random()*(Rg.x1-Rg.x0);c.z=c.tz=Rg.z0+Math.random()*(Rg.z1-Rg.z0)}
+ if(!here){m.visible=false;c.sh.visible=false;continue}m.visible=true;c.sh.visible=true;let moving=0,ty=null;
  if(c.k==='kuda'&&mounted){c.x=P.x;c.z=P.z;ty=Math.atan2(-Math.cos(P.fa),Math.sin(P.fa));moving=P.mv?1:0;if(moving)c.mv+=dt*5}
  else if(c.k==='kuda'&&remoteRider()){const rr=remoteRider(),d=DIRS[rr.d];c.x=rr.x;c.z=rr.z;ty=rr.a!=null?Math.atan2(-Math.cos(rr.a),Math.sin(rr.a)):Math.atan2(-d[1],d[0]);moving=1;c.mv+=dt*5}
- else{c.wt-=dt;if(c.wt<=0){c.wt=2+Math.random()*4;if(c.k==='kucing'){c.tx=HOME.x+(Math.random()-.5)*7;c.tz=HOME.z+(Math.random()-.5)*3;if(blocked(c.tx,c.tz)){c.tx=c.x;c.tz=c.z}}else{c.tx=PEN.x0+Math.random()*(PEN.x1-PEN.x0);c.tz=PEN.z0+Math.random()*(PEN.z1-PEN.z0)}}
+ else{c.wt-=dt;if(c.wt<=0){c.wt=2+Math.random()*4;if(c.k==='kucing'){c.tx=HOME.x+(Math.random()-.5)*7;c.tz=HOME.z+(Math.random()-.5)*3;if(blocked(c.tx,c.tz)){c.tx=c.x;c.tz=c.z}}else{const Rg=FA&&!outAn?BR:PEN;c.tx=Rg.x0+Math.random()*(Rg.x1-Rg.x0);c.tz=Rg.z0+Math.random()*(Rg.z1-Rg.z0)}}
   const dx=c.tx-c.x,dz=c.tz-c.z,dl=Math.hypot(dx,dz);if(dl>.08){const s=Math.min(dl,(c.k==='kuda'?.9:c.k==='sapi'?.4:c.k==='kucing'?.8:.55)*dt);c.x+=dx/dl*s;c.z+=dz/dl*s;c.mv+=s*(c.k==='ayam'?1.6:1);moving=1;ty=Math.atan2(-dz,dx)}}
  if(ty!==null){const df=((ty-c.ry+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;c.ry+=df*Math.min(1,dt*7)}
- m.rotation.y=c.ry;const sc=SC[c.k]*(c.k==='kuda'?HSC[hStage(c.ref)]:1);m.scale.setScalar(sc);const gy=hAt(c.x,c.z);m.position.set(c.x,gy,c.z);c.sh.position.set(c.x,gy+.04,c.z);c.sh.rotation.y=c.ry;
+ m.rotation.y=c.ry;const sc=SC[c.k]*(c.k==='kuda'?HSC[hStage(c.ref)]:1);m.scale.setScalar(sc);const gy=mode==='in'?0:hAt(c.x,c.z);m.position.set(c.x,gy,c.z);c.sh.position.set(c.x,gy+.04,c.z);c.sh.rotation.y=c.ry;
  legsAnim(m,c.mv*(c.k==='ayam'?5:3.5),moving?(c.k==='ayam'?.7:.4):0);const u=m.userData;if(u.t)u.t.rotation.x=Math.sin(tm*3+c.ry)*.25;
  if(u.h&&c.k!=='kuda')u.h.rotation.z=Math.sin(tm*1.2+c.mv)*.08+(moving?0:-.15*Math.max(0,Math.sin(tm*.5+c.ry)))}}
 function critAct(fx,fz){let best=null,bd=9;for(const c of crit){if(!c.m.visible||(c.k==='kuda'&&mounted))continue;const d=Math.hypot(c.x-fx,c.z-fz),r=c.k==='ayam'||c.k==='kucing'?.9:1.4;if(d<r&&d<bd){bd=d;best=c}}
  if(!best)return null;const a=best.ref;if(best.k==='kuda')return{l:G.horse.n,f:horseMenu};if(best.k==='kucing')return{l:'Elus '+G.cat.n,f:()=>say(G.cat.n+': Meong~',1500)};
  const pr={ayam:'telur',sapi:'susu',domba:'wol'}[best.k],fld={ayam:'egg',sapi:'milk',domba:'wool'}[best.k];
- if(a.ready)return{l:'Ambil '+pr,f:()=>{a.ready=0;G[fld]=(G[fld]||0)+1;say('+1 '+pr,1200)}};
+ if(a.ready)return{l:'Ambil '+pr,f:()=>{a.ready=0;G[fld]=(G[fld]||0)+1}};
  if(!a.fed)return G.feed>0?{l:'Beri pakan ('+G.feed+')',f:()=>{G.feed--;a.fed=1;say('Nyam nyam!',1200)}}:{l:'Pakan habis',f:()=>say('Beli pakan di Toko')};
  return{l:'Sudah kenyang',f:()=>say('Besok ada '+pr)}}
 function mount(){mounted=true;say('Naik kuda! Jalan lebih cepat.')}
@@ -612,16 +642,16 @@ function horseMenu(){const h=G.horse,st=hStage(h);dlg(h.n+' ('+HSN[st]+')','Umur
  {t:h.fed>=G.day?'Sudah kenyang':'Beri pakan (1 pakan)',f:()=>{if(h.fed>=G.day)return say('Sudah kenyang');if(G.feed<1)return say('Pakan habis');G.feed--;h.fed=G.day;say(h.n+' makan lahap')}},
  {t:h.br>=G.day?'Sudah disikat':'Sikat bulunya',f:()=>{if(h.br>=G.day)return say('Sudah disikat');h.br=G.day;say(h.n+' senang disikat')}},
  {t:st===2?'Naiki':'Belum cukup besar (dewasa hari ke-12)',f:()=>{if(st===2)mount()}},{t:'Tutup'}])}
-function ranchMenu(){const buy=k=>()=>{const n=k==='kuda'?(G.horse?1:0):k==='kucing'?(G.cat?1:0):G.an[k].length;if(n>=cap(k))say('Kandang penuh ('+cap(k)+' maksimal)');else if(G.coins<AP[k])say('Koin kurang ('+AP[k]+')');else{G.coins-=AP[k];if(k==='kuda')G.horse={n:['Hitam','Bayu','Petir','Sari'][Math.floor(Math.random()*4)],age:0,fed:0,br:0};else if(k==='kucing')G.cat={n:['Mimi','Oyen','Pus','Tiger'][Math.floor(Math.random()*4)]};else G.an[k].push({id:rid(6),fed:0,ready:0,c:Math.random()<.5?0:1});syncCrit();say('Hewan baru dibeli!',2000)}render()},
- render=()=>dlg('Pak Joko','Koin: '+G.coins+'\nAyam '+G.an.ayam.length+'/'+cap('ayam')+' · Sapi '+G.an.sapi.length+'/'+cap('sapi')+' · Domba '+G.an.domba.length+'/'+cap('domba')+' · Kuda '+(G.horse?1:0)+'/1 · Kucing '+(G.cat?1:0)+'/1 · Kandang level '+(G.capL+1)+'\nHewan butuh pakan tiap hari. Ayam bertelur, sapi susu, domba wol.',[
+function ranchMenu(){const buy=k=>()=>{const n=k==='kuda'?(G.horse?1:0):k==='kucing'?(G.cat?1:0):G.an[k].length;if(n>=cap(k))say('Kandang penuh ('+cap(k)+' maksimal)');else if(G.coins<AP[k])say('Kas keluarga kurang ('+AP[k]+')');else{G.coins-=AP[k];if(k==='kuda')G.horse={n:['Hitam','Bayu','Petir','Sari'][Math.floor(Math.random()*4)],age:0,fed:0,br:0};else if(k==='kucing')G.cat={n:['Mimi','Oyen','Pus','Tiger'][Math.floor(Math.random()*4)]};else G.an[k].push({id:rid(6),fed:0,ready:0,c:Math.random()<.5?0:1});syncCrit();say('Hewan baru dibeli!',2000)}render()},
+ render=()=>dlg('Pak Joko','Kas keluarga: '+G.coins+'\nAyam '+G.an.ayam.length+'/'+cap('ayam')+' · Sapi '+G.an.sapi.length+'/'+cap('sapi')+' · Domba '+G.an.domba.length+'/'+cap('domba')+' · Kuda '+(G.horse?1:0)+'/1 · Kucing '+(G.cat?1:0)+'/1 · Kandang level '+(G.capL+1)+'\nHewan butuh pakan tiap hari. Ayam bertelur, sapi susu, domba wol.',[
  {t:'Beli ayam ('+AP.ayam+' koin)',stay:1,f:buy('ayam')},{t:'Beli sapi ('+AP.sapi+' koin)',stay:1,f:buy('sapi')},{t:'Beli domba ('+AP.domba+' koin)',stay:1,f:buy('domba')},{t:G.cat?'Kucing: '+G.cat.n:'Beli anak kucing ('+AP.kucing+' koin)',stay:1,f:buy('kucing')},{t:G.horse?'Kuda: sudah punya':'Beli anak kuda ('+AP.kuda+' koin)',stay:1,f:buy('kuda')},
- {t:G.capL<2?'Perluas kandang ('+CAPC[G.capL]+' koin)':'Kandang sudah maksimal',stay:1,f:()=>{if(G.capL<2){if(G.coins<CAPC[G.capL])say('Koin kurang');else{G.coins-=CAPC[G.capL];G.capL++;say('Kandang diperluas!')}}render()}},
- {t:G.dog?'Anjingmu: '+G.dog.name:'Beli anak anjing (80 koin)',stay:1,f:()=>{if(!G.dog){if(G.coins<80)say('Koin kurang (80)');else{G.coins-=80;G.dog={name:DOGN[(Math.random()*DOGN.length)|0],spd:1,sta:1,loy:0,fed:0,tr:0};if(dogE){dogE.x=P.x;dogE.z=P.z}say('Kamu punya anjing: '+G.dog.name+'!',3000)}}render()}},{t:'Tutup',f:save}]);render()}
+ {t:G.capL<2?'Perluas kandang ('+CAPC[G.capL]+' koin)':'Kandang sudah maksimal',stay:1,f:()=>{if(G.capL<2){if(G.coins<CAPC[G.capL])say('Kas keluarga kurang');else{G.coins-=CAPC[G.capL];G.capL++;say('Kandang diperluas!')}}render()}},
+ {t:G.dog?'Anjingmu: '+G.dog.name:'Beli anak anjing (80 koin)',stay:1,f:()=>{if(!G.dog){if(G.coins<80)say('Kas keluarga kurang (80)');else{G.coins-=80;G.dog={name:DOGN[(Math.random()*DOGN.length)|0],spd:1,sta:1,loy:0,fed:0,tr:0};if(dogE){dogE.x=P.x;dogE.z=P.z}say('Kamu punya anjing: '+G.dog.name+'!',3000)}}render()}},{t:'Tutup',f:save}]);render()}
 Object.assign(HD,{smith:smithMenu,boutique:()=>outfitMenu(true),ward:()=>outfitMenu(false),bakery:bakeryMenu});
 // ===== simpan ke server =====
 // ===== ONLINE: dunia bersama + simpanan di server =====
 const SB='https://whxglpmudiknueuzdovi.supabase.co',SK='sb_publishable_-CE2t1csb5IsiAxTF8XT-g_BPixEX_s';
-const NUMK=['coins','seeds','crops','feed','egg','milk','wool','fishn','fishv','o_batu','o_tembaga','o_perak','o_emas','o_kristal'],SPEC=['ayam','sapi','domba'];
+const NUMK=['coins'],INVK=['seeds','crops','feed','egg','milk','wool','fishn','fishv','o_batu','o_tembaga','o_perak','o_emas','o_kristal'],SPEC=['ayam','sapi','domba'];
 const MP={code:null,pid:null,name:'',rev:0,base:null,pend:null,off:0,clock:{day:1,min:480,at:0},players:[],net:true,fails:0,busy:false,want:false,asleep:false,lastProf:'',lastProfT:0,ready:false};
 const RAL='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rid=(n=8)=>{const a=new Uint32Array(n);crypto.getRandomValues(a);return[...a].map(v=>RAL[v%RAL.length]).join('')};
 const jclone=o=>JSON.parse(JSON.stringify(o)),jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -649,8 +679,8 @@ function fromWire(w){NUMK.forEach(k=>G[k]=w[k]||0);G.capL=w.capL||0;G.done=w.don
  SPEC.forEach(sp=>{const src=(w.an&&w.an[sp])||{},old=G.an[sp]||[];G.an[sp]=Object.keys(src).map(id=>{let o=old.find(x=>x.id===id);if(!o)o={id};Object.assign(o,src[id]);return o})});
  for(const k of['horse','cat','dog']){if(w[k]){if(!G[k])G[k]={};Object.assign(G[k],w[k])}else G[k]=null}
  syncCrit();mineDirty=true}
-const profNow=()=>({sta:G.sta,sm:G.sm,nostam:G.nostam,tools:G.tools,own:G.own,fit:G.fit});
-function applyProf(p){if(!p)return;if(p.sta!=null)G.sta=p.sta;if(p.sm)G.sm=p.sm;G.nostam=!!p.nostam;if(p.tools)G.tools=Object.assign({hoe:0,can:0,rod:0},p.tools);if(p.own)G.own=p.own;if(p.fit)G.fit=Object.assign({shirt:0,pants:0,hat:0,hair:0},p.fit);applyOutfit()}
+const profNow=()=>{const p={sta:G.sta,sm:G.sm,nostam:G.nostam,tools:G.tools,own:G.own,fit:G.fit,wal:G.wal|0,col:G.col||{},inv:{}};INVK.forEach(k=>p.inv[k]=G[k]||0);return p};
+function applyProf(p){if(!p)return;if(p.sta!=null)G.sta=p.sta;if(p.sm)G.sm=p.sm;G.nostam=!!p.nostam;if(p.tools)G.tools=Object.assign({hoe:0,can:0,rod:0},p.tools);if(p.own)G.own=p.own;if(p.fit)G.fit=Object.assign({shirt:0,pants:0,hat:0,hair:0},p.fit);G.wal=p.wal!=null?p.wal:60;G.col=p.col||{};if(p.inv)INVK.forEach(k=>G[k]=p.inv[k]||0);applyOutfit();lastV=null}
 const presNow=()=>({x:+P.x.toFixed(2),z:+P.z.toFixed(2),d:P.dir,l:mode==='in'?cur.key:'out',mv:P.mv?1:0,mt:mounted?1:0,a:+P.fa.toFixed(2),f:G.fit});
 function save(){MP.want=true}
 async function syncTick(force,keep){if(!MP.code||(MP.busy&&!keep))return;MP.busy=true;MP.want=false;
@@ -666,9 +696,9 @@ async function syncTick(force,keep){if(!MP.code||(MP.busy&&!keep))return;MP.busy
 setInterval(()=>{if(MP.code)syncTick(false)},420);
 setInterval(()=>{if(MP.code&&MP.want)syncTick(true)},120);
 addEventListener('pagehide',()=>{if(MP.code&&MP.ready)syncTick(true,true)});
-const tickClock=()=>{const c=MP.clock;G.min=Math.min(1439.9,c.min+(Date.now()+MP.off-c.at)*2.5/1000)};
+const tickClock=()=>{const c=MP.clock;G.min=Math.min(1439.9,c.min+(Date.now()+MP.off-c.at)*1.2/1000)};
 // ---- hari baru ----
-function onNewDay(){prompted={};evBanner();mineDirty=true;
+function onNewDay(){outAn=false;prompted={};evBanner();mineDirty=true;
  if(MP.asleep){MP.asleep=false;G.sta=G.sm;closeDlg();trans(()=>{say('Selamat pagi! '+dateStr(G.day),3000)})}
  else{G.sta=Math.round(G.sm*.5);if(mounted)dismount();closeDlg();trans(()=>{if(mode==='in'){mode='out';outdoor.visible=true;inter.visible=false;if(cur)cur.group.visible=false}if(fish)fishEnd();P.x=10.5;P.z=36.3;P.dir=2;if(dogE)dogE.x=10.5,dogE.z=37;snapCam=true;bn('Hari baru dimulai. Kamu kelelahan, stamina hanya setengah.',4500)})}}
 function sleep(){MP.asleep=true;MP.want=true;dlg('Tidur','Zzz... Hari berganti kalau semua pemain yang online sudah tidur, atau saat pukul 24:00.',[{t:'Bangun lagi',f:()=>{MP.asleep=false;MP.want=true}}])}
@@ -692,10 +722,10 @@ function startMenu(msg){const legacy=LS('lfhd-save');const btns=[{t:'Buat dunia 
  if(legacy)btns.splice(1,0,{t:'Buat dunia dari simpanan lama (di perangkat ini)',f:()=>askName(n=>createWorld(n,legacy))});
  dlg('Lantern Farm: Main Bareng',(msg?msg+'\n\n':'')+'Dunia dan simpananmu disimpan di server. Teman dan keluarga bisa bergabung kapan saja dengan kode dunia, kapan pun permainan sedang berjalan.',btns)}
 function askName(cb){const d=LS('lfhd-name')||'';askText('Namamu','Nama ini tampil di atas karaktermu. Pakai nama yang sama di perangkat lain untuk melanjutkan karaktermu.','Nama',n=>{n=n.replace(/[^\p{L}\p{N} ]/gu,'').trim().slice(0,14)||'Pemain';LS('lfhd-name',n);cb(n)},d)}
-function legacyWire(s){const w={coins:s.coins||0,seeds:s.seeds||0,crops:s.crops||0,feed:s.feed||0,egg:s.egg||0,milk:s.milk||0,wool:s.wool||0,fishn:s.fishn||0,fishv:s.fishv||0,capL:s.capL||0,plots:{},cleared:{},an:{ayam:{},sapi:{},domba:{}},done:s.done||{},mine:{},clock:{day:s.day||1,min:s.min||480}};
+function legacyWire(s){const w={coins:s.coins||0,capL:s.capL||0,plots:{},cleared:{},an:{ayam:{},sapi:{},domba:{}},done:s.done||{},mine:{},clock:{day:s.day||1,min:s.min||480}};
  (s.plots||[]).forEach(([k,st,wet,g])=>{if(st||wet||g)w.plots[k]=[st,wet,g]});(s.cleared||[]).forEach(k=>w.cleared[k]=1);SPEC.forEach(sp=>((s.an||{})[sp]||[]).forEach(a=>{w.an[sp][a.id||rid(6)]={fed:a.fed|0,ready:a.ready|0,c:a.c|0}}));if(s.horse)w.horse=s.horse;if(s.cat)w.cat=s.cat;if(s.dog)w.dog=s.dog;return w}
 async function createWorld(name,legacy){let w;if(legacy){try{w=legacyWire(JSON.parse(legacy))}catch(e){w=null}}
- if(!w){const f=fresh();w={coins:f.coins,seeds:f.seeds,crops:0,feed:f.feed,egg:0,milk:0,wool:0,fishn:0,fishv:0,capL:0,plots:{},cleared:{},an:{ayam:{},sapi:{},domba:{}},done:{},mine:{},clock:{day:1,min:8*60}}}
+ if(!w){const f=fresh();w={coins:0,capL:0,plots:{},cleared:{},an:{ayam:{},sapi:{},domba:{}},done:{},mine:{},clock:{day:1,min:8*60}}}
  const code=rid(10);try{const ok=await rpc('lf_world_create',{p_code:code,p_state:w});if(!ok)throw 0}catch(e){return startMenu('Gagal membuat dunia (periksa koneksi internet).')}
  if(legacy)LS('lfhd-save',null);enterWorld(code,name)}
 function joinWorld(code,name){if(code.length<8)return startMenu('Kode tidak valid.');enterWorld(code,name,true)}
@@ -821,12 +851,12 @@ function frame(nw){const raw=Math.min(.05,(nw-last)/1000);last=nw;const dt=pause
   if(s==='live'&&!G.done[k]&&mode==='out'&&!prompted[k]&&!busy&&!paused&&Math.hypot(P.x-e.place[0],P.z-e.place[1])<e.r*.55){prompted[k]=1;startEvent(e)}});
  R.render(scene,cam);
  for(const b of labels){if(mode!=='out'){b.el.style.display='none';continue}const d=Math.hypot(b.pos.x-P.x,b.pos.z-P.z);if(d<9){v3.copy(b.pos).project(cam);b.el.style.display='block';b.el.style.left=((v3.x+1)/2*innerWidth)+'px';b.el.style.top=((1-v3.y)/2*innerHeight)+'px'}else b.el.style.display='none'}
- hudT+=raw;if(hudT>.2){hudT=0;const z=mode==='in'?cur.name:zoneAt(Math.floor(P.x),Math.floor(P.z));if(z!==lastZ2){lastZ2=z;zn.textContent=z;if(mode==='out')say(z,1800)}tm.textContent=dateStr(G.day)+' · '+hhmm(G.min);inv.textContent='🪙 '+G.coins+'  🌱 '+G.seeds+'  🌾 '+G.feed+'  ⚡ '+(G.nostam?'∞':G.sta+'/'+G.sm)+'\n🎃 '+G.crops+'  🥚 '+G.egg+'  🥛 '+G.milk+'  🐟 '+G.fishn+'  '+(MP.net?'🟢':'🔴')+'👥'+(1+MP.players.filter(p=>p.pres).length);
+ hudT+=raw;if(hudT>.2){hudT=0;const z=mode==='in'?cur.name:zoneAt(Math.floor(P.x),Math.floor(P.z));if(z!==lastZ2){lastZ2=z;zn.textContent=z;if(mode==='out')toastZ(z)}tm.textContent=dateStr(G.day)+' · '+hhmm(G.min);inv.textContent='🪙 '+(G.wal|0)+'   ⚡ '+(G.nostam?'∞':G.sta+'/'+G.sm)+'   '+(MP.net?'🟢':'🔴')+'👥'+(1+MP.players.filter(p=>p.pres).length);watchInv();if(outAn&&G.min>=1080&&mode!=='race'){outAn=false;say('Hewan kembali ke kandang')}
   mg.drawImage(base,0,0);const pp=mode==='in'?outPos:P;mg.fillStyle='#ff0';mg.fillRect(Math.floor(pp.x)-1,Math.floor(pp.z)-1,3,3);if(Math.floor(nw/500)%2)evToday().forEach(e=>{if(evState(e)!=='over'&&!G.done[evKey(e)]){mg.fillStyle='#f33';mg.fillRect(Math.floor(e.place[0])-2,Math.floor(e.place[1])-2,5,5)}})}
  saveT+=raw;if(saveT>15){saveT=0;save()}
  fc++;ft+=raw;if(ft>1){fpsEl.textContent=Math.round(fc/ft)+' fps · '+R.info.render.calls+' call';fc=0;ft=0}
  requestAnimationFrame(frame)}
 
 applyOutfit();syncCrit();requestAnimationFrame(frame);boot();
-window.__m={NP,VA,keys,t,cur:()=>cur,MP,RP,syncTick,enterMine,refreshMine,oreAt,tools:()=>G.tools,fish:()=>fish,fishPull,startFish,crit,syncCrit,mountF:mount,dismount,get mounted(){return mounted},applyOutfit,P,get G(){return G},plots,tp:(x,z)=>{P.x=x;P.z=z;snapCam=true},setMin:v=>{MP.clock.min=v;MP.clock.at=Date.now()+MP.off},enter:n=>enterRoom(blds.find(b=>b.name===n)),act:doAct,actionNow,startRace,face:d=>P.dir=d,EV,solid,blds,get mode(){return mode},get race(){return race},dogE,hAt,evLive};
+window.__m={HD,houseLv,setOut:v=>{outAn=v},NP,VA,keys,t,cur:()=>cur,MP,RP,syncTick,enterMine,refreshMine,oreAt,tools:()=>G.tools,fish:()=>fish,fishPull,startFish,crit,syncCrit,mountF:mount,dismount,get mounted(){return mounted},applyOutfit,P,get G(){return G},plots,tp:(x,z)=>{P.x=x;P.z=z;snapCam=true},setMin:v=>{MP.clock.min=v;MP.clock.at=Date.now()+MP.off},enter:n=>enterRoom(blds.find(b=>b.name===n)),act:doAct,actionNow,startRace,face:d=>P.dir=d,EV,solid,blds,get mode(){return mode},get race(){return race},dogE,hAt,evLive};
 </script></body></html>
