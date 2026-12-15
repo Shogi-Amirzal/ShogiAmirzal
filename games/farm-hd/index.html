@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Lantern Farm HD · 2.5D</title>
+<title>Harvest Moon Lite</title>
 <style>
 html,body{margin:0;height:100%;background:#8fc7ee;overflow:hidden;font-family:system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -805,7 +805,7 @@ const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null
 function askText(title,text,ph,cb,def){paused=true;$('dt').textContent=title;$('dx').textContent=text;const b=$('db');b.innerHTML='';const inp=document.createElement('input');inp.className='btn';inp.style.cssText='background:#fff;color:#222;text-align:center;cursor:text';inp.placeholder=ph;inp.value=def||'';inp.maxLength=24;b.appendChild(inp);const ok=document.createElement('button');ok.className='btn';ok.textContent='OK';const go=()=>{const v=inp.value.trim();if(!v)return;closeDlg();cb(v)};ok.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};b.appendChild(ok);dlgE.style.display='flex';setTimeout(()=>inp.focus(),60)}
 function startMenu(msg){const legacy=LS('lfhd-save');const btns=[{t:'Buat dunia baru',f:()=>askName(n=>createWorld(n,null))},{t:'Gabung dengan kode dunia',f:()=>askText('Gabung dunia','Masukkan kode dunia dari temanmu (8 sampai 24 huruf/angka).','KODE',c=>askName(n=>joinWorld(c.toUpperCase().replace(/[^A-Z0-9]/g,''),n)))}];
  if(legacy)btns.splice(1,0,{t:'Buat dunia dari simpanan lama (di perangkat ini)',f:()=>askName(n=>createWorld(n,legacy))});
- dlg('Lantern Farm: Main Bareng',(msg?msg+'\n\n':'')+'Dunia dan simpananmu disimpan di server. Teman dan keluarga bisa bergabung kapan saja dengan kode dunia, kapan pun permainan sedang berjalan.',btns)}
+ dlg('Harvest Moon Lite: Main Bareng',(msg?msg+'\n\n':'')+'Dunia dan simpananmu disimpan di server. Teman dan keluarga bisa bergabung kapan saja dengan kode dunia, kapan pun permainan sedang berjalan.',btns)}
 function askName(cb){const d=LS('lfhd-name')||'';askText('Namamu','Nama ini tampil di atas karaktermu. Pakai nama yang sama di perangkat lain untuk melanjutkan karaktermu.','Nama',n=>{n=n.replace(/[^\p{L}\p{N} ]/gu,'').trim().slice(0,14)||'Pemain';LS('lfhd-name',n);cb(n)},d)}
 function legacyWire(s){const w={coins:s.coins||0,capL:s.capL||0,plots:{},cleared:{},an:{ayam:{},sapi:{},domba:{}},done:s.done||{},mine:{},clock:{day:s.day||1,min:s.min||480}};
  (s.plots||[]).forEach(([k,st,wet,g])=>{if(st||wet||g)w.plots[k]=[st,wet,g]});(s.cleared||[]).forEach(k=>w.cleared[k]=1);SPEC.forEach(sp=>((s.an||{})[sp]||[]).forEach(a=>{w.an[sp][a.id||rid(6)]={fed:a.fed|0,ready:a.ready|0,c:a.c|0}}));if(s.horse)w.horse=s.horse;if(s.cat)w.cat=s.cat;if(s.dog)w.dog=s.dog;return w}
