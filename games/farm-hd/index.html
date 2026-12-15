@@ -780,7 +780,7 @@ async function syncTick(force,keep){if(!MP.code||(MP.busy&&!keep))return;MP.busy
 setInterval(()=>{if(MP.code)syncTick(false)},420);
 setInterval(()=>{if(MP.code&&MP.want)syncTick(true)},120);
 addEventListener('pagehide',()=>{if(MP.code&&MP.ready)syncTick(true,true)});
-const tickClock=()=>{const c=MP.clock;G.min=Math.min(1439.9,c.min+(Date.now()+MP.off-c.at)*1.2/1000)};
+const tickClock=()=>{const c=MP.clock;G.min=Math.min(1439.9,c.min+(Date.now()+MP.off-c.at)*1.8/1000)};
 // ---- hari baru ----
 function onNewDay(){outAn=false;prompted={};evBanner();mineDirty=true;
  if(MP.asleep){MP.asleep=false;G.sta=G.sm;closeDlg();trans(()=>{say('Selamat pagi! '+dateStr(G.day),3000)})}
