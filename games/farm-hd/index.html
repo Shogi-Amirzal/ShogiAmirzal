@@ -39,10 +39,15 @@ html,body{margin:0;height:100%;background:#8fc7ee;overflow:hidden;font-family:sy
 #bMenu{right:10px;top:116px;border:0;font-size:18px;cursor:pointer}
 #dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9}
 #dlg .box{background:#2a2118;color:#fff;border-radius:16px;padding:18px;width:min(92vw,420px);box-shadow:0 8px 30px #0008}
-#dlg b{font-size:18px}#dlg p{white-space:pre-line;line-height:1.45;margin:10px 0 14px}
+#dlg b{font-size:17px}#dlg p{white-space:pre-line;line-height:1.45;margin:10px 0 14px}
 .btn{display:block;width:100%;margin:6px 0;padding:12px;border-radius:12px;border:0;background:#4a7a3a;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
 #inv{font-size:13px;white-space:pre-line}#dlg .box{max-height:88vh;overflow:auto}
 @media (max-width:600px){#hud{font-size:12px;max-width:calc(100vw - 190px);padding:5px 9px}#hud b{font-size:14px}#mm canvas{width:120px;height:80px}#bMenu{top:104px}#nt{top:148px}#banner{top:100px}}
+#dlg .box{height:min(88vh,500px);max-height:none;overflow:hidden;display:flex;flex-direction:column;padding:0;width:min(94vw,460px)}
+#dlg .box b{display:block;padding:13px 16px;background:#4a3a28;font-size:17px;flex:none}
+#dlg .box p{flex:none;max-height:42%;overflow-y:auto;margin:0;padding:12px 16px 4px}
+#dlg .box #db{flex:1;overflow-y:auto;padding:6px 16px 14px}
+#pn .pb{height:min(90vh,560px)}#pn .pc{flex:1}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
@@ -633,8 +638,11 @@ function renderPanel(){const E=(t,c,x)=>{const e=document.createElement(t);if(c)
   hd('KUDA');if(G.horse){const h=G.horse,st=hStage(h),r=E('div');r.style.cssText='display:flex;gap:6px;flex-wrap:wrap';r.appendChild(tag(h.fed>=G.day?'Kenyang':'Lapar',h.fed>=G.day?'':'w'));r.appendChild(tag(h.br>=G.day?'Sudah disikat':'Belum disikat',h.br>=G.day?'':'g'));row('🐴',h.n,HSN[st]+' · umur '+h.age+' hari'+(st<2?' · dewasa hari ke-12':''),r)}else row('▫️','Belum punya',null);
   hd('KUCING & ANJING');if(G.cat)row('🐈',G.cat.n,'Menjaga rumah');else row('▫️','Belum punya kucing',null);
   if(G.dog){const d=G.dog,r=E('div');r.style.cssText='display:flex;gap:6px;flex-wrap:wrap';r.appendChild(tag(d.fed>=G.day?'Kenyang':'Lapar',d.fed>=G.day?'':'w'));row('🐕',d.name,'Kecepatan '+d.spd.toFixed(1)+' · Stamina '+d.sta.toFixed(1)+' · Kesetiaan '+d.loy,r);const hh=E('div','hr',hearts(Math.min(10,d.loy)));hh.style.paddingLeft='48px';C.appendChild(hh)}else row('▫️','Belum punya anjing',null)}
- else if(pnTab==='pml'){hd('PEMAIN DI DUNIA INI');row('🧑‍🌾',MP.name+' (kamu)',mode==='in'?'di '+cur.name:'di luar ruangan',MP.asleep?'💤 tidur':'aktif');
-  MP.players.filter(p=>p.pres).forEach(p=>{const l=p.pres.l;row('🧑',p.name,l==='out'?'di luar ruangan':'di '+l,p.sleep?'💤 tidur':'online')});
+ else if(pnTab==='pml'){const bar=(p,m)=>{const w=E('div');w.style.cssText='flex:0 0 90px';const br=E('div','bar'),bi=E('div');bi.style.width=Math.max(0,Math.min(100,Math.round(p/Math.max(1,m)*100)))+'%';br.appendChild(bi);w.appendChild(br);return w};
+  const card=(nm,loc,sl,wal,sta,sm,tl,me)=>{const r=E('div','row');r.appendChild(E('div','ic',me?'🧑‍🌾':'🧑'));const n=E('div','nm');n.appendChild(E('div','',nm+(me?' (kamu)':'')));n.appendChild(E('small','',(loc==='out'?'di luar ruangan':'di '+loc)+(sl?' · 💤 tidur':' · aktif')));
+   n.appendChild(E('small','','🪙 '+wal+' koin'+(tl?' · Alat: '+TOOLN[tl.hoe|0]+'/'+TOOLN[tl.can|0]+'/'+TOOLN[tl.rod|0]:'')));r.appendChild(n);const sw=E('div');sw.style.cssText='text-align:right;font-size:12px';sw.appendChild(E('div','','⚡ '+sta+'/'+sm));sw.appendChild(bar(sta,sm));r.appendChild(sw);C.appendChild(r)};
+  hd('PEMAIN DI DUNIA INI');card(MP.name,mode==='in'?cur.name:'out',MP.asleep,G.wal|0,G.nostam?G.sm:G.sta,G.sm,G.tools,1);
+  MP.players.filter(p=>p.pres).forEach(p=>{const q=p.pres;card(p.name,q.l||'out',p.sleep,q.w|0,q.s|0,q.sm||100,q.t,0)});
   if(MP.players.filter(p=>p.pres).length===0)row('▫️','Belum ada pemain lain online','Bagikan kode dunia lewat Menu → Dunia bersama');
   hd('KODE DUNIA');row('🔗',MP.code,'Teman bisa bergabung kapan saja dengan kode atau tautan');
   hd('KAS KELUARGA');row('🏠','Kas bersama',null,G.coins+' koin');row('🛏️','Kasur di rumah',null,String(lv+1))}
@@ -750,7 +758,7 @@ function fromWire(w){NUMK.forEach(k=>G[k]=w[k]||0);G.capL=w.capL||0;G.done=w.don
  syncCrit();mineDirty=true}
 const profNow=()=>{const p={sta:G.sta,sm:G.sm,nostam:G.nostam,tools:G.tools,own:G.own,fit:G.fit,wal:G.wal|0,col:G.col||{},inv:{}};INVK.forEach(k=>p.inv[k]=G[k]||0);return p};
 function applyProf(p){if(!p)return;if(p.sta!=null)G.sta=p.sta;if(p.sm)G.sm=p.sm;G.nostam=!!p.nostam;if(p.tools)G.tools=Object.assign({hoe:0,can:0,rod:0},p.tools);if(p.own)G.own=p.own;if(p.fit)G.fit=Object.assign({shirt:0,pants:0,hat:0,hair:0},p.fit);G.wal=p.wal!=null?p.wal:60;G.col=p.col||{};if(p.inv)INVK.forEach(k=>G[k]=p.inv[k]||0);applyOutfit();lastV=null}
-const presNow=()=>({x:+P.x.toFixed(2),z:+P.z.toFixed(2),d:P.dir,l:mode==='in'?cur.key:'out',mv:P.mv?1:0,mt:mounted?1:0,a:+P.fa.toFixed(2),f:G.fit});
+const presNow=()=>({x:+P.x.toFixed(2),z:+P.z.toFixed(2),d:P.dir,l:mode==='in'?cur.key:'out',mv:P.mv?1:0,mt:mounted?1:0,a:+P.fa.toFixed(2),f:G.fit,w:G.wal|0,s:G.sta|0,sm:G.sm|0,t:G.tools});
 function save(){MP.want=true}
 async function syncTick(force,keep){if(!MP.code||(MP.busy&&!keep))return;MP.busy=true;MP.want=false;
  try{let pnd=MP.pend;if(!pnd){const cur=wireNow(),d=MP.base?diffW(cur,MP.base):null;pnd=MP.pend={cur,d:d?Object.assign(d,{q:rid(10)}):null}}
