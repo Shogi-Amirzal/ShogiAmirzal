@@ -86,6 +86,7 @@ body.touch #joy{display:block}
   <button class="btn primary block" id="bCont" style="display:none"></button>
   <button class="btn block" id="bSolo">Main sendiri (baru)</button>
   <button class="btn block" id="bHow">Cara main</button>
+  <div class="field" style="margin-top:12px"><button class="btn" id="bCode" style="flex:1">☁️ Kode simpanan saya</button><button class="btn" id="bRestore" style="flex:1">Pulihkan dari kode</button></div>
   <p class="small dim" id="mErr" style="color:var(--bad);min-height:18px;text-align:center"></p>
 </div></div>
 <div class="screen" id="lobby"><div class="card">
@@ -160,7 +161,7 @@ async function joinOnline(code, name) {
   return { send: send, close: () => { try { ch.unsubscribe(); } catch (e) { } } };
 }
 const send = (m) => { if (A.net) A.net.send(m); };
-function leave() { if (A.host && A.host.g) putSave(A.host.g.exportState()); if (A.net && A.net.close) A.net.close(); if (A.host) A.host.stop(); A.net = null; A.host = null; A.playing = false; A.M = F.blank(); A.pid = ''; $('hud').classList.remove('on'); $('ctl').classList.remove('on'); if (world) world.clearPeople(); show('menu'); refreshSaveUi(); }
+function leave() { if (A.host && A.host.g) putSave(A.host.g.exportState(), true); if (A.net && A.net.close) A.net.close(); if (A.host) A.host.stop(); A.net = null; A.host = null; A.playing = false; A.M = F.blank(); A.pid = ''; $('hud').classList.remove('on'); $('ctl').classList.remove('on'); if (world) world.clearPeople(); show('menu'); refreshSaveUi(); }
 
 // ---------- pesan dari host ----------
 function onMsg(m) {
@@ -209,10 +210,18 @@ $('bMap').onclick = openMap; $('mini').onclick = openMap;
 
 // ---------- simpanan ----------
 const loadSave = () => { try { const o = JSON.parse(localStorage.getItem('lf-save') || 'null'); return o && o.v === 1 ? o : null; } catch (e) { return null; } };
-const putSave = (st) => { try { localStorage.setItem('lf-save', JSON.stringify(st)); } catch (e) { } };
+const getCode = () => { try { let c = localStorage.getItem('lf-code'); if (!c) { c = ''; const al = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; const a = new Uint32Array(10); (crypto || window.crypto).getRandomValues(a); a.forEach((n) => { c += al[n % al.length]; }); localStorage.setItem('lf-code', c); } return c; } catch (e) { return ''; } };
+let cloudT = 0, cloudBusy = false;
+async function cloudPut(st) { const code = getCode(); if (!code) return false; try { await sbLoad(); const r = await sbClient.rpc('lf_save_put', { p_code: code, p_data: st }); return !r.error; } catch (e) { return false; } }
+async function cloudGet(code) { try { await sbLoad(); const r = await sbClient.rpc('lf_save_get', { p_code: code }); return r.error || !r.data ? null : r.data; } catch (e) { return null; } }
+const putSave = (st, force) => { st.ts = Date.now(); try { localStorage.setItem('lf-save', JSON.stringify(st)); } catch (e) { } const n = Date.now(); if (!cloudBusy && (force || n - cloudT > 25000)) { cloudBusy = true; cloudT = n; cloudPut(st).then((ok) => { cloudBusy = false; setCloud(ok); }); } };
+function setCloud(ok) { const e = $('cloudSt'); if (e) e.textContent = ok ? '☁️ tersimpan di server' : '☁️ gagal simpan ke server, tersimpan di perangkat ini'; }
 const saveLabel = (o) => { const c = F.cal(o.day); return c.str + ' · 🪙' + o.coins; };
 function hookSave(host) { host.onSave = putSave; }
-addEventListener('pagehide', () => { if (A.host && A.host.g) putSave(A.host.g.exportState()); });
+addEventListener('pagehide', () => { if (A.host && A.host.g) putSave(A.host.g.exportState(), true); });
+async function syncFromCloud() { const code = getCode(); if (!code) return; const r = await cloudGet(code); if (r && r.data) { const loc = loadSave(); if (!loc || (r.ts || 0) > (loc.ts || 0)) { try { localStorage.setItem('lf-save', JSON.stringify(Object.assign(r.data, { ts: r.ts }))); } catch (e) { } refreshSaveUi(); } } }
+$('bCode').onclick = () => { const c = getCode(); modal('<h3>Kode simpanan</h3><p class="story">Permainan tersimpan otomatis di server dengan kode ini. Catat kodenya. Di perangkat lain, pilih <b>Pulihkan dari kode</b> dan masukkan kode ini untuk melanjutkan.</p><div class="code" style="font-size:30px;letter-spacing:.15em">' + c + '</div><p class="small dim" id="cloudSt">☁️ simpanan otomatis aktif</p><p class="small dim">Siapa pun yang tahu kode ini bisa membuka simpananmu, jadi jangan dibagikan ke sembarang orang.</p>', [{ t: 'Salin', f: () => { try { navigator.clipboard.writeText(c); toast('Kode disalin'); } catch (e) { } } }, { t: 'Tutup', p: 1 }]); };
+$('bRestore').onclick = () => { modal('<h3>Pulihkan dari kode</h3><p class="story">Masukkan kode simpanan dari perangkat lain. Simpanan di perangkat ini akan diganti.</p><div class="field"><input id="rcode" maxlength="24" placeholder="Kode simpanan" style="text-transform:uppercase"></div>', [{ t: 'Batal' }, { t: 'Pulihkan', p: 1, f: async () => { const c = ($('rcode').value || '').trim().toUpperCase(); if (c.length < 8) { toast('Kode terlalu pendek.'); return; } const r = await cloudGet(c); if (!r || !r.data) { toast('Kode tidak ditemukan.'); return; } try { localStorage.setItem('lf-code', c); localStorage.setItem('lf-save', JSON.stringify(Object.assign(r.data, { ts: r.ts }))); } catch (e) { } refreshSaveUi(); toast('Simpanan dipulihkan.'); } }]); setTimeout(() => { const i = $('rcode'); if (i) i.focus(); }, 50); };
 function refreshSaveUi() { const sv = loadSave(); $('bCont').style.display = sv ? 'block' : 'none'; if (sv) $('bCont').textContent = 'Lanjutkan: ' + saveLabel(sv); $('bContL').style.display = sv ? 'inline-block' : 'none'; if (sv) $('bContL').textContent = 'Lanjutkan simpanan'; }
 // ---------- menu ----------
 function openMenu() {
@@ -223,7 +232,7 @@ function openMenu() {
 $('bMenu').onclick = openMenu;
 let sndOn = true; try { sndOn = localStorage.getItem('lf-sfx') !== '0'; } catch (e) { }
 $('bSnd').onclick = () => { SFX.unlock(); sndOn = !sndOn; SFX.set(sndOn); try { localStorage.setItem('lf-sfx', sndOn ? '1' : '0'); } catch (e) { } $('bSnd').textContent = sndOn ? '🔊' : '🔇'; }; $('bSnd').textContent = sndOn ? '🔊' : '🔇';
-refreshSaveUi();
+refreshSaveUi(); setTimeout(syncFromCloud, 600);
 addEventListener('pointerdown', () => SFX.unlock(), { once: true }); addEventListener('keydown', () => SFX.unlock(), { once: true });
 const myName = () => ($('nm').value.trim() || 'Pemain').slice(0, 14);
 try { $('nm').value = localStorage.getItem('lf-name') || ''; } catch (e) { }
