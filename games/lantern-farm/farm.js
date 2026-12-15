@@ -22,6 +22,8 @@ const SPEED = 4.4, DAYLEN = 140, GROW = 22, FEEDT = 18, BITE_WIN = 1.4;
 const fs = (p) => (!p.fish ? null : (typeof p.fish === 'string' ? p.fish : p.fish.st));
 const d2 = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
 
+const WD = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'], SEASONS = ['Semi', 'Panas', 'Gugur', 'Dingin'];
+function cal(day) { const i = Math.max(0, day - 1); const date = i % 30 + 1, si = Math.floor(i / 30) % 4, year = Math.floor(i / 120) + 1, wd = i % 7; return { date: date, season: si, seasonName: 'Musim ' + SEASONS[si], year: year, wd: wd, wdName: WD[wd], str: WD[wd] + ', ' + date + ' Musim ' + SEASONS[si] + ', Tahun ' + year }; }
 function blank() {
   return { tod: 0.08, day: 1, coins: 60, seeds: 4, feed: 3, stock: { veg: 0, egg: 0, milk: 0, fish: 0, gold: 0 }, earned: 0, goal: 150, lv: 1,
     plots: PLOTS.map((p, i) => ({ s: i >= 8 ? 0 : -1, g: 0 })), animals: [], players: {} };
@@ -98,9 +100,11 @@ class Game {
     });
     this.plots.forEach((pl) => { if (pl.s === 2) { pl.g += dt / GROW; if (pl.g >= 1) { pl.s = 3; pl.g = 1; } } });
     this.animals.forEach((a) => { if (!a.h && !a.r) { a.t += dt; if (a.t >= FEEDT) { a.r = 1; } } });
-    this.tod += dt / DAYLEN; if (this.tod >= 1) { this.tod = 0; this.day++; this.animals.forEach((a) => { a.h = 1; a.t = 0; }); this.ev.push({ pid: '', txt: 'Hari ' + this.day, icon: '🌅', sfx: 'bell', x: 0, z: 0, big: 1 }); }
+    this.tod += dt / DAYLEN; if (this.tod >= 1) { this.tod = 0; this.day++; this.animals.forEach((a) => { a.h = 1; a.t = 0; }); this.ev.push({ pid: '', txt: cal(this.day).str, icon: '🌅', sfx: 'bell', x: 0, z: 0, big: 1 }); }
     if (this.earned >= this.goal) { this.ev.push({ pid: '', txt: 'Target tercapai! Pesta panen!', icon: '🎉', sfx: 'fest', x: 0, z: 0, big: 1 }); this.lv++; this.goal = Math.round(this.goal * 1.7 + 50); }
   }
+  exportState() { return { v: 1, day: this.day, tod: this.tod, coins: this.coins, seeds: this.seeds, feed: this.feed, stock: this.stock, earned: this.earned, goal: this.goal, lv: this.lv, plots: this.plots, animals: this.animals }; }
+  importState(o) { ['day', 'tod', 'coins', 'seeds', 'feed', 'earned', 'goal', 'lv'].forEach((k) => { if (typeof o[k] === 'number') this[k] = o[k]; }); if (o.stock) this.stock = Object.assign(this.stock, o.stock); if (Array.isArray(o.plots) && o.plots.length === this.plots.length) this.plots = o.plots.map((p) => ({ s: p.s, g: p.g })); if (Array.isArray(o.animals)) this.animals = o.animals.map((a) => ({ k: a.k, h: a.h, r: a.r, t: a.t || 0 })); }
   snap() {
     const pl = {}; Object.keys(this.players).forEach((id) => { const p = this.players[id]; pl[id] = [+p.x.toFixed(2), +p.z.toFixed(2), +p.face.toFixed(2), p.mv ? 1 : 0, fs(p) || '']; });
     const ev = this.ev; this.ev = [];
@@ -118,7 +122,7 @@ function apply(M, s) {
 // ---------------- host ----------------
 const MAX = 8;
 class Host {
-  constructor() { this.members = []; this.stage = 'lobby'; this.code = ''; this.seq = 0; this.g = null; this.timer = null; this.paused = false; this.bcastFn = null; this.tick = 0; }
+  constructor() { this.members = []; this.stage = 'lobby'; this.code = ''; this.seq = 0; this.g = null; this.timer = null; this.paused = false; this.bcastFn = null; this.tick = 0; this.saved = null; this.onSave = null; }
   uid() { return 'p' + (++this.seq) + Math.floor(Math.random() * 1e4).toString(36); }
   token() { return Math.floor(Math.random() * 1e9).toString(36) + Math.floor(Math.random() * 1e9).toString(36); }
   find(pid) { return this.members.filter((m) => m.pid === pid)[0]; }
@@ -138,14 +142,14 @@ class Host {
     const m = this.find(pid); if (!m || !msg) return;
     if (msg.t === 'pickChar' && this.stage === 'lobby') { if (this.freeChars().some((c) => c.id === msg.charId)) { m.charId = msg.charId; this.sendLobby(); } }
     else if (msg.t === 'name' && this.stage === 'lobby') { m.name = String(msg.name || m.name).slice(0, 14); this.sendLobby(); }
-    else if (msg.t === 'start' && this.stage === 'lobby' && m.host) this.start();
+    else if (msg.t === 'start' && this.stage === 'lobby' && m.host) { if (!msg.save) this.saved = null; this.start(); }
     else if (msg.t === 'in' && this.g) { const p = this.g.players[pid]; if (p) p.in = [Math.max(-1, Math.min(1, +msg.x || 0)), Math.max(-1, Math.min(1, +msg.z || 0))]; }
     else if (msg.t === 'act' && this.g && !this.paused) this.g.act(pid, msg.k, msg.a);
     else if (msg.t === 'pause' && this.g && m.host) { this.paused = !this.paused; this.bcast({ t: 'pause', on: this.paused }); }
     else if (msg.t === 'name2' && this.g) { m.name = String(msg.name || m.name).slice(0, 14); this.sendRoster(); }
   }
-  start() { this.stage = 'play'; this.g = new Game(); this.members.forEach((m) => this.g.addPlayer(m.pid, m.charId)); this.members.forEach((m) => this.sendFull(m)); let last = Date.now(); this.timer = setInterval(() => { const n = Date.now(), dt = Math.min(0.1, (n - last) / 1000); last = n; if (this.paused) return; this.g.step(dt); if ((this.tick++ % 2) === 0) this.bcast(this.g.snap()); }, 50); }
+  start() { this.stage = 'play'; this.g = new Game(); if (this.saved) { try { this.g.importState(this.saved); } catch (e) { } } this.members.forEach((m) => this.g.addPlayer(m.pid, m.charId)); this.members.forEach((m) => this.sendFull(m)); let last = Date.now(); this.timer = setInterval(() => { const n = Date.now(), dt = Math.min(0.1, (n - last) / 1000); last = n; if (this.paused) return; this.g.step(dt); if ((this.tick++ % 2) === 0) this.bcast(this.g.snap()); if (this.onSave && (this.tick % 200) === 0) this.onSave(this.g.exportState()); }, 50); }
   stop() { clearInterval(this.timer); }
 }
-return { PLACES, RANCH, ANIMAL_COST, ANIMAL_MAX, PLOTS, PEN, SHOP, FISH, OBST, BOUNDS, CHARS, PRICE, COST, SPEED, DAYLEN, Game, Host, blank, apply, move, hint, fs, blocked };
+return { cal, PLACES, RANCH, ANIMAL_COST, ANIMAL_MAX, PLOTS, PEN, SHOP, FISH, OBST, BOUNDS, CHARS, PRICE, COST, SPEED, DAYLEN, Game, Host, blank, apply, move, hint, fs, blocked };
 });

@@ -72,7 +72,7 @@ body.touch #joy{display:block}
 <body>
 <div id="stage"><canvas id="c"></canvas></div>
 <div id="pop"></div><div id="ban"></div>
-<div id="hud"><div id="hl"><div id="hDay"></div><div class="tb"><b id="hTb"></b></div><div id="hRes"></div><div id="hGoal"></div></div>
+<div id="hud"><div id="hl"><div id="hDay"></div><div id="hYear" style="font-size:11.5px;color:var(--dim)"></div><div class="tb"><b id="hTb"></b></div><div id="hRes"></div><div id="hGoal"></div></div>
 <div id="hr"><div class="row" style="justify-content:flex-end"><span class="pill" id="bSnd">🔊</span><span class="pill" id="bMap">🗺 Peta</span><span class="pill" id="bMenu">☰ Menu</span></div><canvas id="mini" width="300" height="220"></canvas><div id="who"></div></div></div>
 <div id="ctl"><div id="joy"><i></i></div><div id="shp"></div><div id="actw"><div id="hint"></div><button id="bAct">✋</button></div><div id="kbh">WASD / panah: jalan · Spasi atau E: aksi · M: peta</div></div>
 <div id="toast"></div>
@@ -83,7 +83,8 @@ body.touch #joy{display:block}
   <div class="field"><input id="nm" maxlength="14" placeholder="Nama kamu"></div>
   <button class="btn primary block" id="bMake">Buat ruangan</button>
   <div class="field"><input id="cd" maxlength="4" placeholder="Kode ruangan" style="text-transform:uppercase"><button class="btn" id="bJoin">Gabung</button></div>
-  <button class="btn block" id="bSolo">Main sendiri</button>
+  <button class="btn primary block" id="bCont" style="display:none"></button>
+  <button class="btn block" id="bSolo">Main sendiri (baru)</button>
   <button class="btn block" id="bHow">Cara main</button>
   <p class="small dim" id="mErr" style="color:var(--bad);min-height:18px;text-align:center"></p>
 </div></div>
@@ -91,7 +92,7 @@ body.touch #joy{display:block}
   <div class="dim small" style="text-align:center">Kode ruangan, bagikan ke keluarga dan teman</div><div class="code" id="lCode"></div>
   <div id="lMem"></div>
   <h3 style="font-size:15px;margin-top:12px">Pilih karakter</h3><div class="chars" id="lChars"></div>
-  <div class="row" id="lHost" style="margin-top:8px"><button class="btn primary" style="flex:1" id="bStart">Mulai bertani</button></div>
+  <div class="row" id="lHost" style="margin-top:8px"><button class="btn primary" style="flex:1" id="bStart">Mulai baru</button><button class="btn primary" style="flex:1;display:none" id="bContL"></button></div>
   <button class="btn block" id="bLeave" style="margin-top:8px">Keluar ke menu</button>
   <p class="small dim" id="lWait" style="text-align:center;display:none">Menunggu pembuat ruangan memulai…</p>
 </div></div>
@@ -159,7 +160,7 @@ async function joinOnline(code, name) {
   return { send: send, close: () => { try { ch.unsubscribe(); } catch (e) { } } };
 }
 const send = (m) => { if (A.net) A.net.send(m); };
-function leave() { if (A.net && A.net.close) A.net.close(); if (A.host) A.host.stop(); A.net = null; A.host = null; A.playing = false; A.M = F.blank(); A.pid = ''; $('hud').classList.remove('on'); $('ctl').classList.remove('on'); if (world) world.clearPeople(); show('menu'); }
+function leave() { if (A.host && A.host.g) putSave(A.host.g.exportState()); if (A.net && A.net.close) A.net.close(); if (A.host) A.host.stop(); A.net = null; A.host = null; A.playing = false; A.M = F.blank(); A.pid = ''; $('hud').classList.remove('on'); $('ctl').classList.remove('on'); if (world) world.clearPeople(); show('menu'); refreshSaveUi(); }
 
 // ---------- pesan dari host ----------
 function onMsg(m) {
@@ -179,9 +180,10 @@ function renderLobby() {
   const used = {}; A.roster.forEach((m) => { used[m.charId] = m.pid; });
   $('lChars').innerHTML = F.CHARS.map((c) => '<div class="ch' + (me && me.charId === c.id ? ' sel' : '') + (used[c.id] && used[c.id] !== A.pid ? ' taken' : '') + '" data-c="' + c.id + '">' + av(c.id) + c.name + '</div>').join('');
   $('lChars').querySelectorAll('.ch').forEach((e) => { e.onclick = () => { if (!e.classList.contains('taken')) send({ t: 'pickChar', charId: +e.dataset.c }); }; });
-  $('lHost').style.display = isHost ? 'flex' : 'none'; $('lWait').style.display = isHost ? 'none' : 'block';
+  $('lHost').style.display = isHost ? 'flex' : 'none'; if (isHost) refreshSaveUi(); $('lWait').style.display = isHost ? 'none' : 'block';
 }
-$('bStart').onclick = () => send({ t: 'start' });
+$('bStart').onclick = () => { if (loadSave() && !confirm('Mulai baru akan menimpa simpanan lama. Lanjut?')) return; send({ t: 'start' }); };
+$('bContL').onclick = () => { const sv = loadSave(); if (!sv || !A.host) return; A.host.saved = sv; send({ t: 'start', save: true }); };
 function startPlay() {
   A.playing = true; show(null); $('hud').classList.add('on'); $('ctl').classList.add('on'); A.dirty = true; renderWho();
   let seen = false; try { seen = localStorage.getItem('lf-help') === '1'; } catch (e) { } if (!seen) { help(); try { localStorage.setItem('lf-help', '1'); } catch (e) { } }
@@ -205,6 +207,13 @@ function mapDraw(cv, big) {
 function openMap() { modal('<h3>Peta desa</h3><canvas id="bigmap" width="740" height="540" style="width:100%;border-radius:12px;border:2px solid var(--line)"></canvas><p class="small dim">Lingkaran putih = kamu. Titik warna = pemain lain.</p>'); mapDraw($('bigmap'), true); }
 $('bMap').onclick = openMap; $('mini').onclick = openMap;
 
+// ---------- simpanan ----------
+const loadSave = () => { try { const o = JSON.parse(localStorage.getItem('lf-save') || 'null'); return o && o.v === 1 ? o : null; } catch (e) { return null; } };
+const putSave = (st) => { try { localStorage.setItem('lf-save', JSON.stringify(st)); } catch (e) { } };
+const saveLabel = (o) => { const c = F.cal(o.day); return c.str + ' · 🪙' + o.coins; };
+function hookSave(host) { host.onSave = putSave; }
+addEventListener('pagehide', () => { if (A.host && A.host.g) putSave(A.host.g.exportState()); });
+function refreshSaveUi() { const sv = loadSave(); $('bCont').style.display = sv ? 'block' : 'none'; if (sv) $('bCont').textContent = 'Lanjutkan: ' + saveLabel(sv); $('bContL').style.display = sv ? 'inline-block' : 'none'; if (sv) $('bContL').textContent = 'Lanjutkan simpanan'; }
 // ---------- menu ----------
 function openMenu() {
   const me = A.roster.filter((m) => m.pid === A.pid)[0]; const b = [{ t: 'Lanjut', p: 1 }, { t: 'Cara main', f: help }];
@@ -214,12 +223,15 @@ function openMenu() {
 $('bMenu').onclick = openMenu;
 let sndOn = true; try { sndOn = localStorage.getItem('lf-sfx') !== '0'; } catch (e) { }
 $('bSnd').onclick = () => { SFX.unlock(); sndOn = !sndOn; SFX.set(sndOn); try { localStorage.setItem('lf-sfx', sndOn ? '1' : '0'); } catch (e) { } $('bSnd').textContent = sndOn ? '🔊' : '🔇'; }; $('bSnd').textContent = sndOn ? '🔊' : '🔇';
+refreshSaveUi();
 addEventListener('pointerdown', () => SFX.unlock(), { once: true }); addEventListener('keydown', () => SFX.unlock(), { once: true });
 const myName = () => ($('nm').value.trim() || 'Pemain').slice(0, 14);
 try { $('nm').value = localStorage.getItem('lf-name') || ''; } catch (e) { }
 const saveName = () => { try { localStorage.setItem('lf-name', $('nm').value.trim()); } catch (e) { } };
-$('bSolo').onclick = () => { saveName(); const host = new F.Host(); A.host = host; const me = host.addMember(myName(), (m) => setTimeout(() => onMsg(m), 0)); me.local = true; host.code = 'SOLO'; A.net = { send: (msg) => host.handle(me.pid, msg) }; setTimeout(() => { onMsg({ t: 'welcome', pid: me.pid, token: me.token }); host.start(); }, 0); };
-$('bMake').onclick = async () => { saveName(); err(''); $('bMake').disabled = true; try { const host = new F.Host(); A.host = host; A.net = await hostOnline(host, myName()); } catch (e) { A.host = null; err(e.message); } $('bMake').disabled = false; };
+function soloStart(useSave) { saveName(); const host = new F.Host(); A.host = host; hookSave(host); if (useSave) host.saved = loadSave(); const me = host.addMember(myName(), (m) => setTimeout(() => onMsg(m), 0)); me.local = true; host.code = 'SOLO'; A.net = { send: (msg) => host.handle(me.pid, msg) }; setTimeout(() => { onMsg({ t: 'welcome', pid: me.pid, token: me.token }); host.start(); }, 0); }
+$('bSolo').onclick = () => { if (loadSave() && !confirm('Main baru akan menimpa simpanan lama begitu permainan berjalan. Lanjut?')) return; soloStart(false); };
+$('bCont').onclick = () => soloStart(true);
+$('bMake').onclick = async () => { saveName(); err(''); $('bMake').disabled = true; try { const host = new F.Host(); A.host = host; hookSave(host); A.net = await hostOnline(host, myName()); } catch (e) { A.host = null; err(e.message); } $('bMake').disabled = false; };
 $('bJoin').onclick = async () => { saveName(); err(''); const c = $('cd').value.trim().toUpperCase(); if (c.length !== 4) { err('Masukkan kode 4 huruf.'); return; } $('bJoin').disabled = true; try { A.net = await joinOnline(c, myName()); } catch (e) { err(e.message); } $('bJoin').disabled = false; };
 $('bLeave').onclick = leave;
 if (Q.get('room')) $('cd').value = Q.get('room').slice(0, 4).toUpperCase();
@@ -248,7 +260,7 @@ function renderWho() { $('who').innerHTML = A.roster.filter((m) => m.on !== fals
 let lastHud = '', lastShp = '';
 function renderHud() {
   const M = A.M, tod = M.tod; const icon = tod < 0.62 ? '☀️' : tod < 0.78 ? '🌇' : '🌙'; const sec = Math.floor(tod * 24 * 60 / 60 + 6) % 24;
-  $('hDay').innerHTML = '<span>Hari ' + M.day + ' · Musim Semi</span><span>' + icon + ' ' + String(sec).padStart(2, '0') + ':00</span>'; $('hTb').style.width = (tod * 100) + '%';
+  const cl = F.cal(M.day), mins = Math.floor((360 + tod * 1440) % 1440 / 10) * 10; $('hDay').innerHTML = '<span>' + cl.wdName + ', ' + cl.date + ' ' + cl.seasonName + '</span><span>' + icon + ' ' + String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0') + '</span>'; $('hYear').textContent = 'Tahun ' + cl.year + ' · Hari ke-' + M.day; $('hTb').style.width = (tod * 100) + '%';
   const st = M.stock; $('hRes').innerHTML = '<span>🪙 ' + M.coins + '</span><span>🌱 ' + M.seeds + '</span><span>🌾 ' + M.feed + '</span>' + ((st.veg + st.egg + st.milk + st.fish + st.gold) ? '<span>🎒 ' + (st.veg ? '🎃' + st.veg + ' ' : '') + (st.egg ? '🥚' + st.egg + ' ' : '') + (st.milk ? '🥛' + st.milk + ' ' : '') + (st.fish ? '🐟' + st.fish + ' ' : '') + (st.gold ? '🐠' + st.gold : '') + '</span>' : '');
   const pr = Math.min(100, M.earned / M.goal * 100); $('hGoal').innerHTML = 'Target kas bersama: ' + M.earned + ' / ' + M.goal + ' 🪙<div class="tb" style="margin-top:3px"><b style="width:' + pr + '%"></b></div>';
 }
