@@ -95,6 +95,11 @@ bld('Rumah Kakek',8,31,5,4,'#c9a06b','#a2432f');
 bld('Kandang',26,31,6,4,'#8a7a62','#5d5348');
 bld('Gudang',16,31,3,3,'#9c8460','#6b5a3f');
 resv(8,30,33,37);
+// pagar batas lahan keluarga (gerbang timur ke jalan desa, gerbang selatan ke pantai)
+{const X0=6,X1=34,Y0=29,Y1=50,gE=[36,37],gS=[23,26];resv(X0-1,Y0-1,X1+1,Y1+1);
+ for(let x=X0;x<=X1;x++)for(const y of[Y0,Y1]){if(y===Y1&&x>=gS[0]&&x<=gS[1])continue;objs.push({k:'fence',x,y});sol(x,y)}
+ for(let y=Y0+1;y<Y1;y++)for(const x of[X0,X1]){if(x===X1&&y>=gE[0]&&y<=gE[1])continue;objs.push({k:'fence',x,y});sol(x,y)}
+ objs.push({k:'gpost',x:X1,y:gE[0]-1},{k:'gpost',x:X1,y:gE[1]+1},{k:'gpost',x:gS[0]-1,y:Y1},{k:'gpost',x:gS[1]+1,y:Y1},{k:'gbz',x:X1,y:gE[0]-1,l:gE[1]-gE[0]+3},{k:'gbx',x:gS[0]-1,y:Y1,l:gS[1]-gS[0]+3});sol(X1,gE[0]-1);sol(X1,gE[1]+1);sol(gS[0]-1,Y1);sol(gS[1]+1,Y1)}
 objs.push({k:'mail',x:12,y:35});sol(12,35);
 // village
 bld('Toko',43,32,5,4,'#e8d9b8','#c0392b');bld('Klinik',63,32,5,4,'#f2f2ee','#2e9e92');
@@ -210,6 +215,11 @@ const weedIdx={};fW.forEach((a,i)=>{const k=I(a.o.x,a.o.y);(weedIdx[k]=weedIdx[k
 inst(new THREE.IcosahedronGeometry(.11,0).translate(0,.28,0),L('#ffffff'),by('flower'),o=>({x:o.x+.2+hv(o.x,o.y,95)*.6,y:hAt(o.x+.5,o.y+.5),z:o.y+.2+hv(o.x,o.y,96)*.6,c:['#ff6b8a','#ffd93d','#ffffff','#b388ff'][(o.v*4)|0]}));
 inst(new THREE.CylinderGeometry(.015,.015,.28,4).translate(0,.14,0),L('#2f7d32'),by('flower'),o=>({x:o.x+.2+hv(o.x,o.y,95)*.6,y:hAt(o.x+.5,o.y+.5),z:o.y+.2+hv(o.x,o.y,96)*.6}));
 // fences
+{const gp=by('gpost');inst(new THREE.BoxGeometry(.2,1.7,.2).translate(0,.85,0),L('#5a3a1a'),gp,o=>({x:o.x+.5,y:hAt(o.x+.5,o.y+.5),z:o.y+.5}));
+ const bz=by('gbz'),bx=by('gbx');inst(new THREE.BoxGeometry(.14,.18,1).translate(0,1.55,0),L('#7a4f26'),bz,o=>({x:o.x+.5,y:hAt(o.x+.5,o.y+.5),z:o.y+.5+(o.l-1)/2,sz:o.l-1}));
+ inst(new THREE.BoxGeometry(1,.18,.14).translate(0,1.55,0),L('#7a4f26'),bx,o=>({x:o.x+.5+(o.l-1)/2,y:hAt(o.x+.5,o.y+.5),z:o.y+.5,sx:o.l-1}));
+ inst(new THREE.BoxGeometry(.06,.5,1.1).translate(0,1.1,0),L('#d9b36a'),bz,o=>({x:o.x+.5,y:hAt(o.x+.5,o.y+.5),z:o.y+.5+(o.l-1)/2}));
+ inst(new THREE.BoxGeometry(1.1,.5,.06).translate(0,1.1,0),L('#d9b36a'),bx,o=>({x:o.x+.5+(o.l-1)/2,y:hAt(o.x+.5,o.y+.5),z:o.y+.5}))}
 const fs=by('fence');
 inst(new THREE.BoxGeometry(.12,.85,.12).translate(0,.42,0),L('#6f4a22'),fs,o=>({x:o.x+.5,y:hAt(o.x+.5,o.y+.5),z:o.y+.5}));
 const hor=fs.filter(o=>fs.some(q=>q.y===o.y&&q.x===o.x+1)),ver=fs.filter(o=>fs.some(q=>q.x===o.x&&q.y===o.y+1));
