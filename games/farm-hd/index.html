@@ -449,7 +449,7 @@ function dogTex(col){const c=document.createElement('canvas');c.width=48;c.heigh
 const dgeo=new THREE.PlaneGeometry(24/16,14/16).translate(0,14/32,0);
 // ===== state =====
 const SEAS=['Semi','Panas','Gugur','Dingin'],WD=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
-const SD=12,cal=d=>({s:Math.floor((d-1)/SD)%4,dom:(d-1)%SD+1,y:Math.floor((d-1)/(SD*4))+1,wd:(d+1)%7});
+const SD=15,cal=d=>({s:Math.floor((d-1)/SD)%4,dom:(d-1)%SD+1,y:Math.floor((d-1)/(SD*4))+1,wd:(d+1)%7});
 const fresh=()=>({v:1,day:1,min:8*60,coins:0,wal:60,col:{},seeds:5,crops:0,dog:null,done:{},sta:100,sm:100,nostam:false,tools:{hoe:0,can:0,rod:0},own:{},fit:{shirt:0,pants:0,hat:0,hair:0},an:{ayam:[],sapi:[],domba:[]},cat:null,wool:0,mine:{},o_batu:0,o_tembaga:0,o_perak:0,o_emas:0,o_kristal:0,capL:0,horse:null,feed:3,egg:0,milk:0,fishn:0,fishv:0});
 let G=fresh();
 const clearedKeys=[];
@@ -476,14 +476,15 @@ function trans(fn){busy=true;fade.style.opacity=1;setTimeout(()=>{try{fn()}catch
 const hhmm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.floor(m%60/10)*10).padStart(2,'0');
 const dateStr=d=>{const c=cal(d);return WD[c.wd]+', '+c.dom+' Musim '+SEAS[c.s]+' · Tahun '+c.y};
 // ===== events =====
-const EV=[{id:'balap',name:'Lomba Balap Anjing',dom:6,from:14*60,to:17*60,place:[45.5,49.8],r:9,pn:'Lapangan Balap'},{id:'kontes',name:'Kontes Hasil Panen',dom:11,from:10*60,to:16*60,place:[55.5,35.3],r:6,pn:'Plaza Desa'}];
-const evToday=()=>EV.filter(e=>e.dom===cal(G.day).dom);
+const EV=[{id:'balap',name:'Lomba Balap Anjing',s:2,dom:3,from:14*60,to:17*60,place:[45.5,49.8],r:9,pn:'Lapangan Balap'},{id:'kontes',name:'Kontes Hasil Panen',s:2,dom:11,from:10*60,to:16*60,place:[55.5,35.3],r:6,pn:'Plaza Desa'}];
+const SOON=[[0,3,'Festival Bunga','🌸'],[0,7,'Kontes Sapi','🐄'],[0,11,'Adu Ayam','🐓'],[0,14,'Hari Pasar','🧺'],[1,3,'Balap Renang','🏊'],[1,7,'Festival Memancing','🎣'],[1,11,'Festival Tomat','🍅'],[1,14,'Kontes Domba','🐑'],[2,7,'Balap Kuda','🏇'],[2,14,'Festival Masak','🍲'],[3,5,'Lempar Bola Salju','⛄'],[3,8,'Festival Lentera','🏮'],[3,11,'Pesta Bintang','⭐'],[3,15,'Malam Tahun Baru','🎆']];
+const evToday=()=>EV.filter(e=>e.s===cal(G.day).s&&e.dom===cal(G.day).dom);
 const evKey=e=>G.day+':'+e.id;
 const evState=e=>G.min<e.from?'soon':G.min<=e.to?'live':'over';
 const evLive=()=>evToday().find(e=>evState(e)==='live'&&!G.done[evKey(e)]);
 let prompted={};
 function evBanner(){const l=evToday();if(l.length)bn('Hari ini: '+l.map(e=>e.name+' jam '+hhmm(e.from)+' di '+e.pn).join(' · '),6000)}
-function evListText(){return EV.map(e=>'Tanggal '+e.dom+' tiap musim, '+hhmm(e.from)+'–'+hhmm(e.to)+': '+e.name+' ('+e.pn+')').join('\n')}
+function evListText(){return EV.map(e=>'Musim '+SEAS[e.s]+' tgl '+e.dom+', '+hhmm(e.from)+'–'+hhmm(e.to)+': '+e.name+' ('+e.pn+')').join('\n')+'\n\nSegera hadir: '+SOON.map(o=>o[2]).join(', ')}
 // ===== days =====
 // ===== interiors =====
 const inter=new THREE.Group();inter.visible=false;scene.add(inter);
@@ -652,7 +653,7 @@ function renderPanel(){const E=(t,c,x)=>{const e=document.createElement(t);if(c)
   if(MP.players.filter(p=>p.pres).length===0)row('▫️','Belum ada pemain lain online','Bagikan kode dunia lewat Menu → Dunia bersama');
   hd('KODE DUNIA');row('🔗',MP.code,'Teman bisa bergabung kapan saja dengan kode atau tautan');
   hd('KAS KELUARGA');row('🏠','Kas bersama',null,G.coins+' koin');row('🛏️','Kasur di rumah',null,String(lv+1))}
- else if(pnTab==='kal'){const cc=cal(G.day),SI=['🌸','☀️','🍂','❄️'],first=G.day-cc.dom+1,off=(cal(first).wd+0)%7,g=E('div','cal');['Sen','Sel','Rab','Kam','Jum','Sab','Min'].forEach(w=>g.appendChild(E('b','cw',w)));for(let i=0;i<off;i++)g.appendChild(E('div','cd e'));for(let d=1;d<=SD;d++){const ev=EV.filter(e=>e.dom===d),c=E('div','cd'+(d===cc.dom?' now':'')+(d<cc.dom?' past':''));c.appendChild(E('span','',String(d)));ev.forEach(e=>c.appendChild(E('i','',e.id==='balap'?'🐕':'🎃')));g.appendChild(c)}hd(SI[cc.s]+' MUSIM '+SEAS[cc.s].toUpperCase()+' · TAHUN '+cc.y);C.appendChild(g);hd('EVENT TIAP MUSIM');EV.forEach(e=>row(e.id==='balap'?'🐕':'🎃',e.name,'Tanggal '+e.dom+' · '+hhmm(e.from)+'–'+hhmm(e.to)+' · '+e.pn));hd('SATU TAHUN');const yr=E('div','gd');SEAS.forEach((n,i)=>{const t=E('div','tl'+(i===cc.s?' on':''));t.appendChild(E('i','',SI[i]));t.appendChild(E('div','',n));t.appendChild(E('b','',SD+' hari'));yr.appendChild(t)});C.appendChild(yr)}
+ else if(pnTab==='kal'){const cc=cal(G.day),SI=['🌸','☀️','🍂','❄️'],first=G.day-cc.dom+1,off=(cal(first).wd+0)%7,g=E('div','cal');['Sen','Sel','Rab','Kam','Jum','Sab','Min'].forEach(w=>g.appendChild(E('b','cw',w)));for(let i=0;i<off;i++)g.appendChild(E('div','cd e'));for(let d=1;d<=SD;d++){const ev=EV.filter(e=>e.s===cc.s&&e.dom===d),sn=SOON.filter(o=>o[0]===cc.s&&o[1]===d),c=E('div','cd'+(d===cc.dom?' now':'')+(d<cc.dom?' past':''));c.appendChild(E('span','',String(d)));ev.forEach(e=>c.appendChild(E('i','',e.id==='balap'?'🐕':'🎃')));sn.forEach(o=>c.appendChild(E('i','',o[3])));g.appendChild(c)}hd(SI[cc.s]+' MUSIM '+SEAS[cc.s].toUpperCase()+' · TAHUN '+cc.y);C.appendChild(g);hd('EVENT MUSIM '+SEAS[cc.s].toUpperCase());{const L=[...EV.filter(e=>e.s===cc.s).map(e=>[e.dom,e.id==='balap'?'🐕':'🎃',e.name,'Tanggal '+e.dom+' · '+hhmm(e.from)+'–'+hhmm(e.to)+' · '+e.pn]),...SOON.filter(o=>o[0]===cc.s).map(o=>[o[1],o[3],o[2],'Tanggal '+o[1]+' · segera hadir'])].sort((x,y)=>x[0]-y[0]);L.forEach(o=>row(o[1],o[2],o[3]))}hd('SATU TAHUN');const yr=E('div','gd');SEAS.forEach((n,i)=>{const t=E('div','tl'+(i===cc.s?' on':''));t.appendChild(E('i','',SI[i]));t.appendChild(E('div','',n));t.appendChild(E('b','',SD+' hari'));yr.appendChild(t)});C.appendChild(yr)}
  else if(pnTab==='tas'){const T=(ic,nm,n)=>{const t=E('div','tl'+(n?'':' no'));t.appendChild(E('i','',ic));t.appendChild(E('div','',nm));t.appendChild(E('b','','×'+n));return t},grid=(l)=>{const g=E('div','gd');l.forEach(x=>g.appendChild(x));C.appendChild(g)};
   hd('BISA DIPAKAI');grid([T('🌱','Benih',v('seeds')),T('🌾','Pakan',v('feed'))]);
   hd('HASIL (JUAL DI TOKO)');grid([T('🎃','Labu',v('crops')),T('🥚','Telur',v('egg')),T('🥛','Susu',v('milk')),T('🧶','Wol',v('wool')),T('🐟','Ikan',v('fishn'))]);
