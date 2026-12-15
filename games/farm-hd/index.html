@@ -408,7 +408,7 @@ function say(s,ms=2000){toast.textContent=s;toast.style.opacity=1;tt=ms/1000}
 function bn(s,ms=4000){bannerE.textContent=s;bannerE.style.opacity=1;bt=ms/1000}
 function closeDlg(){dlgE.style.display='none';paused=false}
 function dlg(title,text,btns){paused=true;$('dt').textContent=title;$('dx').textContent=text;const b=$('db');b.innerHTML='';btns.forEach(o=>{const e=document.createElement('button');e.className='btn';e.textContent=o.t;e.onclick=()=>{if(!o.stay)closeDlg();if(o.f)o.f()};b.appendChild(e)});dlgE.style.display='flex'}
-function trans(fn){busy=true;fade.style.opacity=1;setTimeout(()=>{fn();fade.style.opacity=0;setTimeout(()=>{busy=false},220)},260)}
+function trans(fn){busy=true;fade.style.opacity=1;setTimeout(()=>{try{fn()}catch(e){console.error(e)}fade.style.opacity=0;setTimeout(()=>{busy=false},220)},260)}
 const hhmm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.floor(m%60/10)*10).padStart(2,'0');
 const dateStr=d=>{const c=cal(d);return WD[c.wd]+', '+c.dom+' Musim '+SEAS[c.s]+' · Tahun '+c.y};
 // ===== events =====
@@ -716,17 +716,17 @@ async function boot(){const q=new URLSearchParams(location.search).get('w'),code
 // ===== Tambang (goa) =====
 const ORE={batu:{n:'Batu',c:'#8a8782',v:3},tembaga:{n:'Bijih Tembaga',c:'#c9743a',v:15},perak:{n:'Bijih Perak',c:'#cfd6dc',v:40},emas:{n:'Bijih Emas',c:'#f0c43a',v:90},kristal:{n:'Kristal',c:'#b46ae8',v:150}};
 const FLOORW=[[['batu',55],['tembaga',40],['kristal',5]],[['batu',25],['tembaga',25],['perak',40],['kristal',10]],[['batu',15],['perak',35],['emas',40],['kristal',10]]];
-const SLOTS=[[2,2],[4,1],[6,3],[3,4],[8,2],[10,4],[1,6],[5,6],[7,5],[9,7],[11,2],[2,8],[6,8],[10,8]];
-function oreAt(f,slot,day){if(hs(day*7+f,slot,31)>.72)return null;const tb=FLOORW[f-1],tot=tb.reduce((a,b)=>a+b[1],0);let r=hs(day*13+f,slot,37)*tot;for(const[n,w]of tb){if(r<w)return n;r-=w}return tb[0][0]}
+const SLOTS=[[2,2],[4,1],[6,3],[3,4],[8,2],[10,4],[1,6],[5,6],[7,5],[9,7],[9,3],[2,8],[6,8],[10,8]];
+function oreAt(f,slot,day){if(hs(day*7+f,slot,31)>.72)return'batu';const tb=FLOORW[f-1],tot=tb.reduce((a,b)=>a+b[1],0);let r=hs(day*13+f,slot,37)*tot;for(const[n,w]of tb){if(r<w)return n;r-=w}return tb[0][0]}
 for(let f=1;f<=3;f++)ROOMS['Tambang '+f]={w:13,h:11,cave:1,f,fl:'#4a4a52',wl:'#33333b',it:SLOTS.map((s,i)=>({k:'ore',x:s[0],y:s[1],id:'ore',lab:'Tambang',slot:i})).concat(f<3?[{k:'stairs',x:11,y:0,id:'stairs',lab:'Turun ke lantai '+(f+1)}]:[])};
 ROOMS['Tambang 1'].it.push({k:'sign',x:5,y:0,id:'minesign',lab:'Baca papan'});
-function refreshMine(r){if(!r||!r.cave)return;for(const it of r.items){if(it.id!=='ore')continue;const t=oreAt(r.f,it.slot,G.day),on=!!t&&!(G.mine&&G.mine[G.day+':'+r.f+':'+it.slot]);it.t=t;it.on=on;if(it.grp){it.grp.visible=on;if(on){it.rock.material=mt3(t==='batu'?'#7d7a76':'#66635f');it.fl.forEach(m=>m.material=mt3(ORE[t].c));it.fl.forEach(m=>m.visible=t!=='batu')}}r.sol[it.y*r.w+it.x]=on?1:0}}
+function refreshMine(r){if(!r||!r.cave)return;for(const it of r.items){if(it.id!=='ore')continue;const t=oreAt(r.f,it.slot,G.day),on=!!t&&!(G.mine&&G.mine[G.day+':'+r.f+':'+it.slot]);it.t=t;it.on=on;if(it.grp){it.grp.visible=on;if(on){it.rock.material=mt3('#6f6c68');it.fl.forEach(m=>m.visible=false)}}r.sol[it.y*r.w+it.x]=on?1:0}}
 function enterMine(f,from){trans(()=>{if(cur)cur.group.visible=false;if(!from)outPos={x:blds.find(b=>b.name==='Tambang').dx+.5,z:blds.find(b=>b.name==='Tambang').y+blds.find(b=>b.name==='Tambang').h+.45};cur=buildRoom({name:'Tambang '+f,x:0,y:0,w:13,h:11});refreshMine(cur);mode='in';outdoor.visible=false;inter.visible=true;cur.group.visible=true;
- if(from==='up'){P.x=11.5;P.z=2.2}else{P.x=cur.dx+.5;P.z=cur.h-1.9}P.dir=from==='up'?2:0;dogE.mesh.visible=false;snapCam=true;labels.forEach(l=>l.el.style.display='none');if(f>1||from==='up')say('Tambang lantai '+f,1800)})}
+ if(from==='up'){P.x=11.5;P.z=2.2}else{P.x=cur.dx+.5;P.z=cur.h-1.9}if(hit(P.x,P.z)){let bd=1e9,bp=null;for(let yy=0;yy<cur.h-1;yy++)for(let xx=0;xx<cur.w;xx++){if(cur.sol[yy*cur.w+xx])continue;const q=Math.hypot(xx+.5-P.x,yy+.5-P.z);if(q<bd&&!hit(xx+.5,yy+.5)){bd=q;bp=[xx+.5,yy+.5]}}if(bp){P.x=bp[0];P.z=bp[1]}}P.dir=from==='up'?2:0;dogE.mesh.visible=false;snapCam=true;labels.forEach(l=>l.el.style.display='none');if(f>1||from==='up')say('Tambang lantai '+f,1800)})}
 function exitRoom(){if(cur&&cur.cave&&cur.f>1)enterMine(cur.f-1,'up');else leaveRoom()}
-Object.assign(HD,{ore:it=>{if(!it.on)return;if(!useSta('mine'))return;G.mine[G.day+':'+cur.f+':'+it.slot]=1;const t=it.t;G['o_'+t]=(G['o_'+t]||0)+1;say('+1 '+ORE[t].n,1400);refreshMine(cur);save()},
+Object.assign(HD,{ore:it=>{if(!it.on)return;if(!useSta('mine'))return;G.mine[G.day+':'+cur.f+':'+it.slot]=1;const t=it.t;G['o_'+t]=(G['o_'+t]||0)+1;say(t==='batu'?'+1 '+ORE[t].n:'✨ Dapat '+ORE[t].n+'!',1600);refreshMine(cur);save()},
  stairs:()=>enterMine(cur.f+1),
- minesign:()=>dlg('Papan Tambang','Tambang Lentera. Ayun beliung ke batuan bercahaya untuk mengambil bijih. Lantai makin dalam, bijih makin berharga. Batuan tumbuh lagi setiap hari. Bijih dijual di Toko dan dipakai untuk upgrade alat di Pandai Besi.',[{t:'Tutup'}])});
+ minesign:()=>dlg('Papan Tambang','Tambang Lentera. Ayun beliung ke batuan untuk memecahkannya. Isinya tidak kelihatan sampai pecah: bisa batu biasa, bisa bijih berharga. Lantai makin dalam, bijih makin berharga. Batuan tumbuh lagi setiap hari. Bijih dijual di Toko dan dipakai untuk upgrade alat di Pandai Besi.',[{t:'Tutup'}])});
 const oreText=()=>Object.keys(ORE).map(k=>ORE[k].n+' '+(G['o_'+k]||0)).join(' · ');
 
 // ===== warga desa: keluar rumah, baju profesi, hewan milik mereka =====
