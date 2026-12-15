@@ -59,8 +59,11 @@ body.touch #joy{display:block}
 body.touch #bRun{display:block}#bRun.on{background:rgba(240,190,70,.8)}
 #bShoot{width:70px;height:70px;border:3px solid #ffd2c8;background:radial-gradient(circle at 35% 30%,#ff9a86,#c0392b);font-size:26px}
 #bShoot.off{display:none}
+#bAtk{width:70px;height:70px;border:3px solid #ffe0b0;background:radial-gradient(circle at 35% 30%,#ffc278,#c77a1e);font-size:28px;position:relative}
+#bShoot{position:relative}.rbtn small{position:absolute;right:-2px;bottom:-2px;background:#111;border:1px solid #fff;border-radius:999px;font-size:11px;padding:1px 5px;line-height:1.2}
+#bAct.idle{opacity:.35;filter:grayscale(.7)}
 #bAct{width:84px;height:84px;border:3px solid #e4ffcc;background:radial-gradient(circle at 35% 30%,#c6f29a,#5f9e3a);font-size:32px}
-#bAct:active,#bShoot:active{transform:scale(.94)}
+#bAct:active,#bShoot:active,#bAtk:active{transform:scale(.94)}
 #kbh{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;font-size:12px;color:#fff;opacity:.7;text-shadow:0 1px 4px #000;display:none;white-space:nowrap}body:not(.touch) #kbh{display:block}
 #toast{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(0,0,0,.85);border:1px solid var(--line);border-radius:12px;padding:8px 14px;z-index:40;display:none;max-width:70vw;font-size:14px;text-align:center}
 #ban{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:35;font-family:Georgia,serif;font-size:clamp(22px,5vw,40px);color:var(--acc2);text-shadow:0 3px 16px #000;opacity:0;pointer-events:none;text-align:center;transition:opacity .5s;width:90vw}
@@ -81,7 +84,7 @@ body.touch #bRun{display:block}#bRun.on{background:rgba(240,190,70,.8)}
 #rot i{font-size:64px;font-style:normal;display:inline-block;animation:rr 2s infinite}
 @keyframes rr{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
-@media(max-height:430px){#hl{min-width:160px;padding:5px 9px;gap:3px}#bAct{width:74px;height:74px;font-size:28px}#bShoot{width:62px;height:62px;font-size:22px}#joy{width:112px;height:112px}#joy i{left:28px;top:28px}.chars{grid-template-columns:repeat(4,1fr)}.card{padding:12px}}
+@media(max-height:430px){#hl{min-width:160px;padding:5px 9px;gap:3px}#bAct{width:74px;height:74px;font-size:28px}#bShoot{width:62px;height:62px;font-size:22px}#bAtk{width:62px;height:62px;font-size:24px}#joy{width:112px;height:112px}#joy i{left:28px;top:28px}.chars{grid-template-columns:repeat(4,1fr)}.card{padding:12px}}
 </style>
 </head>
 <body>
@@ -97,8 +100,8 @@ body.touch #bRun{display:block}#bRun.on{background:rgba(240,190,70,.8)}
 <div id="hr"><div class="row"><button class="pill" id="bMap">🗺</button><button class="pill" id="bMenu">☰</button></div>
  <div id="base"><div class="lbl"><span>🚧 Gerbang</span><span id="gV"></span></div><div class="bar" id="gB"><b></b></div><div class="lbl"><span>🚪 Pintu markas</span><span id="dV"></span></div><div class="bar" id="dB2"><b></b></div><div class="lbl"><span id="zN"></span><span id="fN"></span></div></div>
  <div id="net"></div></div></div>
-<div id="ctl"><div id="joy"><i></i></div><div id="actw"><div id="hint"></div><div class="brow"><button class="rbtn" id="bRun">LARI</button><button class="rbtn" id="bShoot">🎯</button><button class="rbtn" id="bAct">✋</button></div></div>
-<div id="kbh">WASD: jalan · Shift: lari · Spasi/E: aksi & pukul · F: tembak · M: peta</div></div>
+<div id="ctl"><div id="joy"><i></i></div><div id="actw"><div id="hint"></div><div class="brow"><button class="rbtn" id="bRun">LARI</button><button class="rbtn" id="bAtk">👊</button><button class="rbtn" id="bShoot">🎯</button><button class="rbtn" id="bAct">✋</button></div></div>
+<div id="kbh">WASD: jalan · Shift: lari · Q: pukul · F: tembak · Spasi/E: aksi · M: peta</div></div>
 <div id="downv"><b>Pingsan!</b><span id="downT"></span></div>
 <div id="toast"></div><div id="ban"></div><div id="fade"></div>
 <div id="mapw"><canvas id="mapc"></canvas><span class="small dim">Ketuk untuk menutup</span></div>
@@ -310,7 +313,7 @@ function animChar(ch,ang,mv,an,dt,o){o=o||{};const df=((ang-ch.ry+Math.PI)%(2*Ma
  ch.R.rotation.x=o.down?1.45:o.crawl?.9:o.zom?.12:0;ch.R.rotation.z=0;ch.R.position.y=o.down?.18:o.crawl?-.2:(mv?Math.abs(Math.sin(an))*.05:0)}
 function labelSprite(txt,col){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='bold 28px system-ui,sans-serif';g.textAlign='center';g.fillStyle='rgba(0,0,0,.6)';const w=Math.min(250,g.measureText(txt).width+24);g.fillRect(128-w/2,12,w,40);g.fillStyle=col||'#fff';g.fillText(txt,128,42);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true}));s.scale.set(2,.5,1);s.renderOrder=9;return s}
 let PCH=null;const P={x:10.5,z:26.8,ang:Math.PI,mv:0,an:0,st:1,run:false,crawl:0,swing:0,aim:0,cdM:0,cdS:0,down:0,hurtT:0,regen:0};
-function setWho(k){if(PCH)scene.remove(PCH.g);const c=CHARS[k];PCH=buildChar(c.pal);PCH.g.scale.setScalar(c.sc);scene.add(PCH.g);$('bShoot').classList.toggle('off',!(ME&&ME.gw))}
+function setWho(k){if(PCH)scene.remove(PCH.g);const c=CHARS[k];PCH=buildChar(c.pal);PCH.g.scale.setScalar(c.sc);scene.add(PCH.g);weapBtns()}
 
 /* ================= BANGUNAN PERTAHANAN ================= */
 const towerG=grp(outdoor,15.5,0,26.5);[[-.45,-.45],[.45,-.45],[-.45,.45],[.45,.45]].forEach(([x,z])=>bx(towerG,'#6a4a2a',x,1.1,z,.14,2.2,.14));bx(towerG,'#8a6a46',0,2.25,0,1.3,.12,1.3);
@@ -417,7 +420,7 @@ const bagN=()=>Object.values(ME.bag).reduce((a,b)=>a+b,0);
 const cap=()=>BAGCAP[CHARS[ME.who].kind];
 const isNight=()=>W.min>=18*60+30||W.min<5*60+30;
 function popAt(x,y,z,txt,col){const v=new THREE.Vector3(x,y,z).project(cam);if(v.z>1)return;const e=document.createElement('div');e.className='fl';e.textContent=txt;if(col)e.style.color=col;e.style.left=((v.x+1)/2*innerWidth)+'px';e.style.top=((1-v.y)/2*innerHeight)+'px';$('pop').appendChild(e);setTimeout(()=>e.remove(),1000)}
-function hud(){const c=CHARS[ME.who],h=Math.floor(W.min/60),m=Math.floor(W.min%60);
+function hud(){weapBtnsLazy();const c=CHARS[ME.who],h=Math.floor(W.min/60),m=Math.floor(W.min%60);
  $('hD').textContent='Hari '+W.day+(isNight()?' · Malam '+W.day:'');$('hT').textContent=(isNight()?'🌙 ':'☀️ ')+String(h).padStart(2,'0')+':'+String(m-m%5).padStart(2,'0');
  $('hWho').innerHTML='<b style="color:'+c.col+'">'+c.name+'</b>'+(W.hungry?' · 😣 lapar':'');$('hZone').textContent=cur?cur.name:zoneAt(Math.floor(P.x),Math.floor(P.z));
  $('hpB').firstChild.style.width=(100*Math.max(0,ME.hp)/c.hp)+'%';$('stB').firstChild.style.width=(100*P.st)+'%';
@@ -442,7 +445,7 @@ $('pmClose').onclick=()=>$('pmenu').classList.remove('on');
 $('pmSnd').onclick=()=>{SND=!SND;LS('zt-snd',SND?'1':'0');$('pmSnd').textContent='Suara: '+(SND?'nyala':'mati')};
 $('pmHelp').onclick=()=>{$('pmenu').classList.remove('on');help()};
 $('pmExit').onclick=()=>{$('pmenu').classList.remove('on');exitGame()};
-function help(){dlg('Cara main','<b>Siang</b>: jelajahi kota, cari barang di peti ✨, bawa pulang ke <b>peti markas</b>. Tas terbatas.<br><b>Malam</b>: zombie menyerang <b>gerbang markas</b>. Perbaiki gerbang dengan kayu (tombol aksi di depan gerbang) dan lawan zombie.<br><b>Pukul</b>: tombol ✋ saat zombie dekat. <b>Tembak</b>: tombol 🎯. Pistol butuh 🔸 di tas (ambil di peti markas) dan suaranya menarik zombie. Ketapel Benzi senyap.<br><b>Pingsan</b>: teman bisa membangunkan. Kalau tidak, kamu kembali ke markas dan tas tercecer.<br><b>Makanan</b>: tiap pagi keluarga makan dari gudang. Kalau kurang, semua lapar (stamina berkurang).<br><b>Markas</b>: bangun bilik di dalam (kamar, dapur, bengkel, ruang obat, radio, lubang tembak) dan pertahanan di luar (menara, jebakan, tembok, lampu sorot) dengan kayu & 🔩 onderdil dari gudang. Lihat daftarnya di peti gudang.<br><b>Senjata</b>: temukan tongkat, parang, shotgun, senapan di kota, atau barter dengan pedagang keliling. Ganti senjata di 🗡️ gudang senjata.<br><b>Peran keluarga</b>:<br>🧒 <b>Bara</b> lewat pintu kucing rumah terkunci dan gorong-gorong di bawah sungai, jarang ketahuan zombie.<br>👦 <b>Benzi</b> bisa <b>memanjat</b> pagar dan mobil (zombie tidak bisa), jago ketapel.<br>👨👩 <b>Ayah & Mama</b> bisa <b>mendobrak</b> pintu terkunci (3 tendangan, berisik), dan pakai pistol.<br>🐕 <b>Bobi</b>: ajak dia, dia mengendus barang terkubur (🐾 Gali), menggonggong kalau zombie dekat, dan menggigit zombie.',[{t:'Mengerti',p:1}])}
+function help(){dlg('Cara main','<b>Siang</b>: jelajahi kota, cari barang di peti ✨, bawa pulang ke <b>peti markas</b>. Tas terbatas.<br><b>Malam</b>: zombie menyerang <b>gerbang markas</b>. Perbaiki gerbang dengan kayu (tombol aksi di depan gerbang) dan lawan zombie.<br><b>Pukul</b>: tombol oranye (👊/🏏/🔪) saat zombie dekat. <b>Tembak</b>: tombol merah. Semua punya 🪨 ketapel; kalau punya pistol/shotgun dan ada 🔸 di tas, yang dipakai senjata itu. <b>✋</b> khusus aksi (pintu, peti, bangun). Pistol butuh 🔸 di tas (ambil di peti markas) dan suaranya menarik zombie. Ketapel Benzi senyap.<br><b>Pingsan</b>: teman bisa membangunkan. Kalau tidak, kamu kembali ke markas dan tas tercecer.<br><b>Makanan</b>: tiap pagi keluarga makan dari gudang. Kalau kurang, semua lapar (stamina berkurang).<br><b>Markas</b>: bangun bilik di dalam (kamar, dapur, bengkel, ruang obat, radio, lubang tembak) dan pertahanan di luar (menara, jebakan, tembok, lampu sorot) dengan kayu & 🔩 onderdil dari gudang. Lihat daftarnya di peti gudang.<br><b>Senjata</b>: temukan tongkat, parang, shotgun, senapan di kota, atau barter dengan pedagang keliling. Ganti senjata di 🗡️ gudang senjata.<br><b>Peran keluarga</b>:<br>🧒 <b>Bara</b> lewat pintu kucing rumah terkunci dan gorong-gorong di bawah sungai, jarang ketahuan zombie.<br>👦 <b>Benzi</b> bisa <b>memanjat</b> pagar dan mobil (zombie tidak bisa), jago ketapel.<br>👨👩 <b>Ayah & Mama</b> bisa <b>mendobrak</b> pintu terkunci (3 tendangan, berisik), dan pakai pistol.<br>🐕 <b>Bobi</b>: ajak dia, dia mengendus barang terkubur (🐾 Gali), menggonggong kalau zombie dekat, dan menggigit zombie.',[{t:'Mengerti',p:1}])}
 
 /* ================= MAP ================= */
 const mapc=$('mapc');mapc.width=MW*6;mapc.height=MH*6;
@@ -458,7 +461,7 @@ $('bMap').onclick=toggleMap;$('mapw').onclick=toggleMap;
 
 /* ================= INPUT ================= */
 const keys={};let jx=0,jy=0,runBtn=false;
-addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();keys[k]=1;if(!inGame)return;if(k==='m')toggleMap();if(k==='f'&&!e.repeat)doShoot();
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();keys[k]=1;if(!inGame)return;if(k==='m')toggleMap();if(k==='f'&&!e.repeat)doShoot();if(k==='q'&&!e.repeat)doAttack();
  if((k===' '||k==='e'||k==='enter')&&!e.repeat){e.preventDefault();if($('dlg').classList.contains('on')){const b=$('dBt').querySelector('.btn.primary')||$('dBt').querySelector('.btn');b&&b.click();return}doAct()}});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 const joy=$('joy'),kb=joy.firstChild;let jid=null;
@@ -467,6 +470,7 @@ joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(e.p
 const jend=e=>{if(e.pointerId===jid){jid=null;jx=jy=0;kb.style.transform=''}};joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
 $('bAct').addEventListener('pointerdown',e=>{e.preventDefault();au();doAct()});
 $('bShoot').addEventListener('pointerdown',e=>{e.preventDefault();au();doShoot()});
+$('bAtk').addEventListener('pointerdown',e=>{e.preventDefault();au();doAttack()});
 const rbE=$('bRun');rbE.addEventListener('pointerdown',e=>{e.preventDefault();runBtn=!runBtn;rbE.classList.toggle('on',runBtn)});
 
 /* ================= ZOMBIE ================= */
@@ -587,7 +591,6 @@ function actionNow(){if(busy||paused||!inGame||P.down)return null;
     return stationAct(k)}}
   for(const c of crates)if(!W.looted[c.key]&&near(c.x,c.z,1.25))return{l:'✋ Cari di peti',f:()=>loot(c)};
   return null}
- const zn=nearestZ(1.6);if(zn)return{l:'👊 Pukul',f:()=>melee(zn),atk:1};
  if(traderOn()&&near(TRADER[0],TRADER[1],1.6))return{l:'🧑‍🌾 Pedagang keliling',f:traderMenu};
  if(near(15.5,25.1,1.1)){if(W.b.menara)return{l:'🗼 Naik menara jaga',f:()=>enterPost('tower')};return{l:'🏗️ Bangun menara jaga ('+costTxt(BUILD.menara.c)+')',f:()=>askBuild('menara')}}
  if(near(10.5,30.6,1.4)&&W.traps.some(t=>!(t>0)))return{l:'🏗️ Pasang jebakan ('+costTxt(BUILD.jebakan.c)+')',f:()=>askBuild('jebakan')};
@@ -605,10 +608,15 @@ function actionNow(){if(busy||paused||!inGame||P.down)return null;
  for(const x of[29.2,34.8])if(near(x,42.5,1.2)){if(isSmall())return{l:'🕳 Merangkak lewat gorong-gorong',f:()=>crossCulvert(x<32)};return{l:'🕳 Gorong-gorong',f:()=>{SFX.no();toast('Lubangnya terlalu sempit. Hanya Bara yang muat.',2600)}}}
  if(!wreckOpen()&&(near(29.5,35,1.6)||near(34.5,35,1.6)))return{l:'🚗 Rongsokan',f:()=>toast('Jembatan selatan tertutup rongsokan. Terbuka mulai hari 2.',3000)};
  return null}
-function doAct(){if(P.down)return;if(P.post){leavePost();return}const a=actionNow();if(a){a.f();return}if(!cur&&inGame&&!paused&&P.cdM<=0){P.swing=.3;P.cdM=.45;SFX.swing()}}
+function doAct(){if(P.down)return;if(P.post){leavePost();return}const a=actionNow();if(a)a.f()}
+function doAttack(){if(!inGame||paused||P.down||cur||P.post)return;const zn=nearestZ(1.7);if(zn){melee(zn);return}if(P.cdM<=0){P.swing=.3;P.cdM=.45;SFX.swing()}}
+let wbk='';function weapBtnsLazy(){const k=ME.who+ME.mw+ME.gw+(ME.bag.ammo|0);if(k!==wbk){wbk=k;weapBtns()}}
+function weapBtns(){if(!ME)return;const mi=ME.who==='bara'?'🤲':MELEE[ME.mw||'tangan'].i,gk=shotGun(),g=GUNS[gk];$('bAtk').innerHTML=mi;$('bShoot').innerHTML=g.i+(g.ammo?'<small>'+(ME.bag.ammo|0)+'</small>':'');$('bShoot').classList.remove('off')}
+function shotGun(){const g=ME.gw&&GUNS[ME.gw];if(g&&(!g.ammo||(ME.bag.ammo|0)>0))return ME.gw;return 'sling'}
 function melee(z){if(P.cdM>0)return;P.cdM=.45;P.swing=.3;P.ang=Math.atan2(z.x-P.x,z.z-P.z);const d=CHARS[ME.who].mel*(ME.who==='bara'?1:MELEE[ME.mw||'tangan'].m);SFX.hit();popAt(z.x,1.6,z.z,ME.who==='bara'?'DORONG':MELEE[ME.mw||'tangan'].i+' POW','#ffd25a');ev({t:'hit',id:z.id,d,fx:P.x,fz:P.z,nz:3})}
-function doShoot(){if(!inGame||paused||P.down||cur)return;const c=CHARS[ME.who];if(!ME.gw){toast(ME.who==='bara'?'Bara tidak punya senjata jarak jauh. Pakai ✋ untuk mendorong, atau menyelinap!':'Tidak ada senjata jarak jauh. Ambil di gudang senjata markas.',2400);return}
- const gk=ME.gw,g0=GUNS[gk],po=P.post?POSTS[P.post]:null,g=Object.assign({},g0,{rng:g0.rng+(po?po.rng:0)});if(P.cdS>0)return;if(g.ammo&&!(ME.bag.ammo>0)){SFX.no();toast('Tidak ada 🔸 peluru di tas. Ambil di peti gudang markas.',2400);return}
+function doShoot(){if(!inGame||paused||P.down||cur)return;const c=CHARS[ME.who];
+ const gk=shotGun();if(gk!==ME.gw&&ME.gw&&!P.slingNote){P.slingNote=1;toast('🔸 Peluru di tas habis, pakai 🪨 ketapel. Ambil peluru di peti gudang markas.',2600)}if(gk===ME.gw)P.slingNote=0;
+ const g0=Object.assign({},GUNS[gk]);if(ME.who==='bara'&&gk==='sling')g0.dmg=.7;const po=P.post?POSTS[P.post]:null,g=Object.assign({},g0,{rng:g0.rng+(po?po.rng:0)});if(P.cdS>0)return;
  const z=nearestZ(g.rng);P.cdS=g.cd;P.aim=.35;
  let x1=P.x+Math.sin(P.ang)*g.rng,z1=P.z+Math.cos(P.ang)*g.rng;
  if(g.ammo){ME.bag.ammo--;if(!ME.bag.ammo)delete ME.bag.ammo;saveMe()}
@@ -635,7 +643,7 @@ function traderMenu(){const L=W.offers.map(i=>OFFERS[i]);dlg('🧑‍🌾 Pedaga
 function enterPost(id){const po=POSTS[id];const go=()=>{P.post=id;P.x=po.x;P.z=po.z;P.ang=Math.PI*0;SFX.repair();toast(id==='tower'?'🗼 Di menara: zombie tidak bisa mencakarmu. Tembak dengan 🎯 (jangkauan +3).':'🪟 Di lubang tembak: aman selama pintu markas belum jebol. Tembak dengan 🎯.',2800);myPos(true)};
  if(cur){trans(()=>{inter.visible=false;inter.clear();cur=null;ME.in=null;outdoor.visible=true;go()})}else go()}
 function leavePost(){const id=P.post;if(!id)return;P.post=null;if(id==='tower'){P.x=15.5;P.z=25.1}else{const b=BLD[0];enterBld(b,true);setTimeout(()=>{P.x=id==='holeL'?3.5:10.5;P.z=7.7},300)}myPos(true)}
-function equip(k,fromArm){if(MELEE[k]){const o=ME.mw;ME.mw=k;if(o&&o!=='tangan')ev({t:'arm',k:o,n:1})}else{const o=ME.gw;ME.gw=k;if(o)ev({t:'arm',k:o,n:1})}if(fromArm)ev({t:'arm',k,n:-1});$('bShoot').classList.toggle('off',!ME.gw);SFX.pick();toast('Sekarang memakai '+ARMN(k),2000);saveMe()}
+function equip(k,fromArm){if(MELEE[k]){const o=ME.mw;ME.mw=k;if(o&&o!=='tangan')ev({t:'arm',k:o,n:1})}else{const o=ME.gw;ME.gw=k;if(o)ev({t:'arm',k:o,n:1})}if(fromArm)ev({t:'arm',k,n:-1});weapBtns();SFX.pick();toast('Sekarang memakai '+ARMN(k),2000);saveMe()}
 function weaponFound(k){if(ME.who==='bara'){ev({t:'arm',k,n:1});toast('Bara menemukan '+ARMN(k)+'! Dikirim ke gudang senjata markas.',2800);return}
  const curK=MELEE[k]?ME.mw:ME.gw;dlg('Menemukan '+ARMN(k)+'!','Sekarang kamu memakai '+(curK?ARMN(curK):'tidak ada')+'.',[{t:'Pakai sekarang',p:1,f:()=>equip(k)},{t:'Kirim ke gudang senjata',f:()=>{ev({t:'arm',k,n:1});toast('Disimpan di gudang senjata markas.',1800)}}])}
 function armoryMenu(){const ks=Object.keys(W.arms).filter(k=>W.arms[k]>0);if(ME.who==='bara'){toast('Bara belum bisa memakai senjata.',1800);return}
@@ -696,7 +704,7 @@ function step(dt){
  const c=CHARS[ME.who];
  P.cdM-=dt;P.cdS-=dt;if(P.swing>0)P.swing-=dt;if(P.aim>0)P.aim-=dt;if(P.hurtT>0){P.hurtT-=dt;if(P.hurtT<=0)$('hurt').style.opacity=0}
  if(P.down>0){P.down-=dt;$('downv').style.display='flex';$('downT').textContent=(MODE==='online'&&RP.size?'Minta teman membangunkanmu · ':'')+'siuman di markas dalam '+Math.ceil(P.down)+' detik';if(P.down<=0)respawn()}else $('downv').style.display='none';
- if(P.post){const po=POSTS[P.post];P.x=po.x;P.z=po.z;P.mv=0;P.jy=po.y;const zn=nearestZ(GUNS[ME.gw||'sling'].rng+po.rng);if(zn&&P.aim<=0)P.ang=Math.atan2(zn.x-P.x,zn.z-P.z)}
+ if(P.post){const po=POSTS[P.post];P.x=po.x;P.z=po.z;P.mv=0;P.jy=po.y;const zn=nearestZ(GUNS[shotGun()].rng+po.rng);if(zn&&P.aim<=0)P.ang=Math.atan2(zn.x-P.x,zn.z-P.z)}
  else if(P.jump){const j=P.jump;j.t+=dt/.5;const k=Math.min(1,j.t);P.x=j.sx+(j.ex-j.sx)*k;P.z=j.sz+(j.ez-j.sz)*k;P.jy=Math.sin(k*Math.PI)*.9;P.mv=1;P.an+=dt*10;if(k>=1){P.jump=null;P.jy=0}}
  else if(!P.post&&P.jy)P.jy=0;
  else if(!paused&&!busy&&!P.down){let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+jx,iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+jy;
@@ -723,7 +731,7 @@ function step(dt){
  dropSync();applyBuilt();
  trader.g.visible=traderOn();trader.cart.visible=trader.g.visible;if(trader.g.visible){trader.an=(trader.an||0)+dt*2;animChar(trader,Math.PI*.15,0,trader.an,dt)}
  if(cur&&cur.kind==='base'&&baseKey!==JSON.stringify(W.b)){const px=P.x,pz=P.z;buildInterior(cur);P.x=px;P.z=pz}
- const a=actionNow();const h=$('hint');if(a){h.textContent=a.l;h.classList.add('on')}else h.classList.remove('on');
+ const a=actionNow();const h=$('hint');if(a){h.textContent=a.l;h.classList.add('on')}else h.classList.remove('on');$('bAct').classList.toggle('idle',!a);
  const big=cur&&cur.kind==='base',tx=P.x,tz=P.z,d=cur?(big?9.5:7.5):10,hgt=cur?(big?12:9.5):15;cam.position.lerp(new THREE.Vector3(tx,hgt,tz+d),cur?1:Math.min(1,dt*6));cam.lookAt(tx,0,tz-1.2);
  lighting();
  if(tt>0){tt-=dt;if(tt<=0)toastE.style.display='none'}if(bt>0){bt-=dt;if(bt<=0)$('ban').style.opacity=0}
