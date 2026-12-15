@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Lantern Farm: Cozy Co-op Farming Game</title>
+<meta name="description" content="Lantern Farm: game bertani santai ala Harvest Moon. Warisan kebun kakek, tanam, pancing, beli dan rawat ternak, bareng keluarga lewat HP masing-masing.">
+<link rel="canonical" href="https://www.shogiamirzal.com/games/lantern-farm/">
+<meta property="og:title" content="Lantern Farm: Cozy Co-op Farming Game">
+<meta property="og:description" content="Pulihkan kebun warisan kakek bareng keluarga: bertani, memancing, beternak.">
+<link rel="icon" href="/favicon.png">
+<style>
+:root{--bg:#0b0d12;--panel:rgba(24,20,14,.92);--line:rgba(236,190,110,.35);--gold:#e8b765;--gold2:#ffe2ad;--txt:#f6f0e0;--dim:#b3a88f;--bad:#ff7a5c;--good:#8fe6a0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
+#stage{position:fixed;inset:0}#c{display:block;width:100%;height:100%;touch-action:none;outline:none}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;letter-spacing:.03em;margin:.2em 0}
+.screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:14px;z-index:60;background:radial-gradient(ellipse at center,rgba(8,7,6,.35),rgba(6,5,4,.86));overflow:auto}
+.screen.on{display:flex}
+.card{width:min(560px,96vw);max-height:94vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;backdrop-filter:blur(10px);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.title{font-size:clamp(30px,8vw,52px);text-align:center;color:var(--gold2);text-shadow:0 0 28px rgba(232,183,101,.45);margin:0}
+.tag{text-align:center;color:var(--dim);margin:4px 0 16px;font-size:14px;line-height:1.5}
+.field{display:flex;gap:8px;margin:8px 0}
+input{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:var(--txt);border-radius:10px;padding:11px 12px;font-size:16px;outline:none;min-width:0;-webkit-user-select:text;user-select:text}
+input:focus{border-color:var(--gold)}
+.btn{background:rgba(255,255,255,.08);color:var(--txt);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:11px 16px;font-size:15px;cursor:pointer;font-family:inherit}
+.btn:hover{background:rgba(255,255,255,.14)}.btn.primary{background:linear-gradient(#f0c070,#cf9a3c);color:#2a1c06;border-color:#ffe2ad;font-weight:700}
+.btn.block{width:100%;margin:5px 0}.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}.dim{color:var(--dim)}.small{font-size:13px}
+.code{font-family:Georgia,serif;font-size:40px;letter-spacing:.3em;text-align:center;color:var(--gold2);margin:4px 0}
+.mem{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05);margin:4px 0}
+.av{width:44px;height:52px;border-radius:9px;background:#2a2620 center/cover no-repeat;border:2px solid var(--c,#555);flex:none}
+.chars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.ch{border:2px solid transparent;border-radius:12px;padding:6px 4px;text-align:center;background:rgba(255,255,255,.05);cursor:pointer;font-size:12px}
+.ch.sel{border-color:var(--gold);background:rgba(232,183,101,.15)}.ch.taken{opacity:.35;cursor:default}
+.ch .av{margin:0 auto 4px;width:100%;height:64px}
+.story{line-height:1.6;font-size:15px;margin:6px 0}
+/* HUD */
+#hud{position:fixed;left:0;right:0;top:0;z-index:10;padding:8px 10px;display:none;pointer-events:none}
+#hud.on{display:block}
+#hl{display:inline-flex;flex-direction:column;gap:6px;background:rgba(20,16,10,.62);border:1px solid var(--line);border-radius:14px;padding:8px 12px;max-width:min(300px,64vw)}
+#hDay{font-family:Georgia,serif;color:var(--gold2);font-size:15px;display:flex;justify-content:space-between;gap:10px}
+.tb{height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}.tb b{display:block;height:100%;background:linear-gradient(90deg,#ffd37a,#ff9a4a)}
+#hRes{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}#hRes span{white-space:nowrap}
+#hGoal{font-size:11.5px;color:var(--dim)}#hGoal .tb b{background:linear-gradient(90deg,#8fe6a0,#4fc27a)}
+#hr{position:absolute;right:10px;top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+.pill{background:rgba(20,16,10,.62);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--txt);cursor:pointer;pointer-events:auto}
+#mini{width:150px;height:110px;border-radius:12px;border:2px solid var(--line);background:#3a5a2a;pointer-events:auto;cursor:pointer;display:block}
+#who{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:170px}#who .av{width:26px;height:30px;border-width:2px}
+/* kontrol */
+#ctl{position:fixed;inset:0;z-index:12;display:none;pointer-events:none}#ctl.on{display:block}
+#joy{position:absolute;left:22px;bottom:26px;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.3);pointer-events:auto;touch-action:none;display:none}
+#joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,230,170,.55);border:2px solid rgba(255,240,200,.8)}
+body.touch #joy{display:block}
+#actw{position:absolute;right:20px;bottom:26px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#hint{background:rgba(20,16,10,.75);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:14px;max-width:min(300px,50vw);text-align:center;min-height:30px;display:flex;align-items:center;gap:6px;justify-content:center}
+#bAct{width:92px;height:92px;border-radius:50%;border:3px solid #ffe2ad;background:radial-gradient(circle at 35% 30%,#ffd88a,#d6992f);font-size:40px;cursor:pointer;pointer-events:auto;box-shadow:0 6px 18px rgba(0,0,0,.5);touch-action:manipulation}
+#bAct:active{transform:scale(.94)}#bAct:disabled{filter:grayscale(.85) brightness(.7);opacity:.7}
+#kbh{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;font-size:12px;color:#fff;opacity:.75;text-shadow:0 1px 4px #000;display:none}body:not(.touch) #kbh{display:block}
+#shp{position:absolute;left:50%;transform:translateX(-50%);bottom:132px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;display:none;gap:8px;pointer-events:auto;flex-wrap:wrap;justify-content:center;max-width:94vw}
+#shp.on{display:flex}#shp .btn{padding:9px 12px;font-size:14px}
+#pop{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.fl{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:18px;color:#fff;text-shadow:0 2px 6px #000,0 0 10px rgba(0,0,0,.8);white-space:nowrap;animation:fl 1.5s ease-out forwards}
+@keyframes fl{0%{opacity:0;transform:translate(-50%,-20%)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-260%)}}
+#ban{position:fixed;left:50%;top:26%;transform:translate(-50%,-50%);z-index:35;font-family:Georgia,serif;font-size:clamp(26px,6vw,44px);color:var(--gold2);text-shadow:0 3px 16px #000;opacity:0;pointer-events:none;text-align:center}
+#ban.on{animation:ban 2.6s ease forwards}@keyframes ban{0%{opacity:0;transform:translate(-50%,-30%)}15%,75%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0}}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:rgba(0,0,0,.85);border:1px solid var(--line);border-radius:12px;padding:10px 16px;z-index:90;display:none;max-width:90vw;font-size:14px}#toast.on{display:block}
+@media(max-width:600px){#mini{width:104px;height:76px}#hl{max-width:56vw;padding:6px 9px}#hRes{font-size:13px;gap:7px}#hr .pill{padding:5px 9px;font-size:12px}#who{max-width:110px}#bAct{width:80px;height:80px;font-size:34px}}
+#night{position:fixed;inset:0;pointer-events:none;z-index:5}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas></div>
+<div id="pop"></div><div id="ban"></div>
+<div id="hud"><div id="hl"><div id="hDay"></div><div class="tb"><b id="hTb"></b></div><div id="hRes"></div><div id="hGoal"></div></div>
+<div id="hr"><div class="row" style="justify-content:flex-end"><span class="pill" id="bSnd">🔊</span><span class="pill" id="bMap">🗺 Peta</span><span class="pill" id="bMenu">☰ Menu</span></div><canvas id="mini" width="300" height="220"></canvas><div id="who"></div></div></div>
+<div id="ctl"><div id="joy"><i></i></div><div id="shp"></div><div id="actw"><div id="hint"></div><button id="bAct">✋</button></div><div id="kbh">WASD / panah: jalan · Spasi atau E: aksi · M: peta</div></div>
+<div id="toast"></div>
+
+<div class="screen on" id="menu"><div class="card">
+  <h1 class="title">Lantern Farm</h1>
+  <p class="tag">Kakek meninggalkan sebuah kebun di lereng desa. Rumputnya tinggi, kandangnya kosong, tapi tanahnya masih subur. Pulihkan bersama keluarga, tiap orang dengan HP-nya sendiri.</p>
+  <div class="field"><input id="nm" maxlength="14" placeholder="Nama kamu"></div>
+  <button class="btn primary block" id="bMake">Buat ruangan</button>
+  <div class="field"><input id="cd" maxlength="4" placeholder="Kode ruangan" style="text-transform:uppercase"><button class="btn" id="bJoin">Gabung</button></div>
+  <button class="btn block" id="bSolo">Main sendiri</button>
+  <button class="btn block" id="bHow">Cara main</button>
+  <p class="small dim" id="mErr" style="color:var(--bad);min-height:18px;text-align:center"></p>
+</div></div>
+<div class="screen" id="lobby"><div class="card">
+  <div class="dim small" style="text-align:center">Kode ruangan, bagikan ke keluarga dan teman</div><div class="code" id="lCode"></div>
+  <div id="lMem"></div>
+  <h3 style="font-size:15px;margin-top:12px">Pilih karakter</h3><div class="chars" id="lChars"></div>
+  <div class="row" id="lHost" style="margin-top:8px"><button class="btn primary" style="flex:1" id="bStart">Mulai bertani</button></div>
+  <button class="btn block" id="bLeave" style="margin-top:8px">Keluar ke menu</button>
+  <p class="small dim" id="lWait" style="text-align:center;display:none">Menunggu pembuat ruangan memulai…</p>
+</div></div>
+<div class="screen" id="modal"><div class="card" id="mCard"></div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script src="./vendor/supabase.js"></script>
+<script src="./sfx.js"></script>
+<script src="./farm.js"></script>
+<script type="module">
+import { createWorld } from './world.js';
+import { portraits } from './figs.js';
+const F = window.FARM, $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.search);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const TOUCH = 'ontouchstart' in window || navigator.maxTouchPoints > 0; if (TOUCH) document.body.classList.add('touch');
+let world = null; const LOW = Q.get('q') === 'low' || /Android|iPhone|iPad/i.test(navigator.userAgent);
+try { world = createWorld($('c'), { low: LOW, chars: F.CHARS, farm: { plots: F.PLOTS, pen: F.PEN, shop: F.SHOP, ranch: F.RANCH, fish: F.FISH } }); if (LOW) world.hq(false); } catch (e) { console.error(e); $('mErr').textContent = 'Grafik 3D gagal dimuat di perangkat ini.'; }
+const A = { net: null, host: null, pid: '', roster: [], M: F.blank(), code: '', playing: false, paused: false, dirty: true, help: false };
+const CHI = (id) => F.CHARS[id] || F.CHARS[0];
+const PORT = {}; function paint() { document.querySelectorAll('[data-fig]').forEach((el) => { const u = PORT[el.dataset.fig]; if (u && !el.dataset.pp) { el.style.backgroundImage = 'url(' + u + ')'; el.dataset.pp = 1; } }); }
+setTimeout(() => { try { Object.assign(PORT, portraits(F.CHARS.map((c) => c.fig))); paint(); new MutationObserver(paint).observe(document.body, { childList: true, subtree: true }); } catch (e) { console.warn('potret', e); } }, 60);
+const av = (id, cls) => '<div class="av ' + (cls || '') + '" data-fig="' + CHI(id).fig + '" style="--c:' + CHI(id).color + '"></div>';
+let toastT; const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3000); };
+const err = (m) => { $('mErr').textContent = m || ''; };
+const show = (id) => { ['menu', 'lobby', 'modal'].forEach((s) => $(s).classList.toggle('on', s === id)); };
+function modal(html, btns) { $('mCard').innerHTML = html + '<div class="row" style="margin-top:12px"></div>'; const r = $('mCard').lastChild; (btns || [{ t: 'Tutup' }]).forEach((b) => { const e = document.createElement('button'); e.className = 'btn' + (b.p ? ' primary' : ''); e.style.flex = '1'; e.textContent = b.t; e.onclick = () => { $('modal').classList.remove('on'); if (b.f) b.f(); }; r.appendChild(e); }); $('modal').classList.add('on'); }
+
+// ---------- jaringan ----------
+const SB = { url: 'https://whxglpmudiknueuzdovi.supabase.co', key: 'sb_publishable_-CE2t1csb5IsiAxTF8XT-g_BPixEX_s' };
+const MY_ID = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+let sbClient = null; const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+const randCode = () => { let c = ''; for (let i = 0; i < 4; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]; return c; };
+function sbLoad() { if (sbClient) return Promise.resolve(sbClient); return new Promise((ok, bad) => { try { sbClient = window.supabase.createClient(SB.url, SB.key, { auth: { persistSession: false, autoRefreshToken: false }, realtime: { params: { eventsPerSecond: 40 } } }); ok(sbClient); } catch (e) { bad(new Error('Layanan online gagal dimuat.')); } }); }
+function sbSubscribe(ch) { return new Promise((ok, bad) => { const t = setTimeout(() => bad(new Error('Tidak bisa menghubungi server online. Coba lagi.')), 12000); ch.subscribe((st) => { if (st === 'SUBSCRIBED') { clearTimeout(t); ok(); } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { clearTimeout(t); bad(new Error('Koneksi ke server online gagal.')); } }); }); }
+const sbChannel = (code, key) => sbClient.channel('lf-room-' + code, { config: { broadcast: { self: false }, presence: { key: key } } });
+async function hostOnline(host, name) {
+  await sbLoad(); const code = randCode(); host.code = code; const ch = sbChannel(code, 'host'); const clients = {};
+  const sendTo = (id, msg) => { try { ch.send({ type: 'broadcast', event: 'to-client', payload: { to: id, msg: msg } }); } catch (e) { } };
+  host.bcastFn = (msg) => sendTo('*', msg);
+  ch.on('broadcast', { event: 'to-host' }, ({ payload }) => {
+    const from = payload.from, msg = payload.msg; if (!from || !msg) return;
+    if (msg.t === 'join') {
+      const send = (m) => sendTo(from, m); let member = msg.token ? host.findByToken(msg.token) : null;
+      if (member) host.reconnect(member, send); else { member = host.addMember(msg.name, send); if (!member) { sendTo(from, { t: 'error', msg: 'Ruangan penuh (maks 8).' }); return; } }
+      clients[from] = member; sendTo(from, { t: 'welcome', pid: member.pid, token: member.token }); host.sendFull(member); if (host.stage === 'lobby') host.sendLobby();
+    } else if (clients[from]) host.handle(clients[from].pid, msg);
+  });
+  ch.on('presence', { event: 'leave' }, ({ key }) => { const m = clients[key]; if (m) host.disconnect(m.pid); });
+  await sbSubscribe(ch); await ch.track({ host: true });
+  const me = host.addMember(name, (m) => setTimeout(() => onMsg(m), 0)); me.local = true;
+  setTimeout(() => onMsg({ t: 'welcome', pid: me.pid, token: me.token }), 0); setTimeout(() => host.sendLobby(), 10);
+  return { send: (msg) => host.handle(me.pid, msg), close: () => { try { ch.unsubscribe(); } catch (e) { } } };
+}
+async function joinOnline(code, name) {
+  await sbLoad(); code = code.toUpperCase(); const ch = sbChannel(code, MY_ID); let welcomed = false;
+  ch.on('broadcast', { event: 'to-client' }, ({ payload }) => { if (payload.to !== MY_ID && payload.to !== '*') return; const m = payload.msg; if (m.t === 'welcome') { welcomed = true; try { sessionStorage.setItem('lf-token-' + code, m.token); } catch (e) { } } onMsg(m); });
+  ch.on('presence', { event: 'leave' }, ({ key }) => { if (key === 'host') onMsg({ t: 'closed' }); });
+  await sbSubscribe(ch); await ch.track({ id: MY_ID });
+  const t0 = Date.now(); let here = false; while (Date.now() - t0 < 5000) { const st = ch.presenceState(); if (st.host && st.host.length) { here = true; break; } await new Promise((r) => setTimeout(r, 250)); }
+  if (!here) { try { ch.unsubscribe(); } catch (e) { } throw new Error('Ruangan ' + code + ' tidak ditemukan. Pastikan pembuatnya masih membuka halaman dan kodenya benar.'); }
+  const send = (m) => { try { ch.send({ type: 'broadcast', event: 'to-host', payload: { from: MY_ID, msg: m } }); } catch (e) { } };
+  let tok = null; try { tok = sessionStorage.getItem('lf-token-' + code); } catch (e) { } send({ t: 'join', name: name, token: tok });
+  const t1 = Date.now(); while (!welcomed && Date.now() - t1 < 6000) await new Promise((r) => setTimeout(r, 200));
+  if (!welcomed) { try { ch.unsubscribe(); } catch (e) { } throw new Error('Pembuat ruangan tidak menjawab. Coba lagi.'); }
+  return { send: send, close: () => { try { ch.unsubscribe(); } catch (e) { } } };
+}
+const send = (m) => { if (A.net) A.net.send(m); };
+function leave() { if (A.net && A.net.close) A.net.close(); if (A.host) A.host.stop(); A.net = null; A.host = null; A.playing = false; A.M = F.blank(); A.pid = ''; $('hud').classList.remove('on'); $('ctl').classList.remove('on'); if (world) world.clearPeople(); show('menu'); }
+
+// ---------- pesan dari host ----------
+function onMsg(m) {
+  if (m.t === 'welcome') A.pid = m.pid;
+  else if (m.t === 'lobby') { A.roster = m.members; A.code = m.code; if (!A.playing) { show('lobby'); renderLobby(); } }
+  else if (m.t === 'roster') { A.roster = m.members; renderWho(); }
+  else if (m.t === 'start') { A.M = F.blank(); A.M.players = {}; F.apply(A.M, m); snapPlayers(); A.paused = !!m.paused; startPlay(); }
+  else if (m.t === 's') { if (!A.playing) return; F.apply(A.M, m); A.dirty = true; handleEv(m.ev); }
+  else if (m.t === 'pause') { A.paused = m.on; toast(m.on ? 'Permainan dijeda' : 'Lanjut bermain'); }
+  else if (m.t === 'error') { toast(m.msg); err(m.msg); }
+  else if (m.t === 'closed') { toast('Pembuat ruangan keluar.'); leave(); }
+}
+function snapPlayers() { Object.keys(A.M.players).forEach((id) => { const p = A.M.players[id]; p.x = p.sx; p.z = p.sz; p.face = p.sface; }); }
+function renderLobby() {
+  $('lCode').textContent = A.code; const me = A.roster.filter((m) => m.pid === A.pid)[0]; const isHost = me && me.host;
+  $('lMem').innerHTML = A.roster.map((m) => '<div class="mem">' + av(m.charId) + '<div style="flex:1"><b>' + esc(m.name) + '</b>' + (m.host ? ' <span class="dim small">(pembuat)</span>' : '') + (m.pid === A.pid ? ' <span class="dim small">(kamu)</span>' : '') + '<div class="dim small">' + CHI(m.charId).name + '</div></div></div>').join('');
+  const used = {}; A.roster.forEach((m) => { used[m.charId] = m.pid; });
+  $('lChars').innerHTML = F.CHARS.map((c) => '<div class="ch' + (me && me.charId === c.id ? ' sel' : '') + (used[c.id] && used[c.id] !== A.pid ? ' taken' : '') + '" data-c="' + c.id + '">' + av(c.id) + c.name + '</div>').join('');
+  $('lChars').querySelectorAll('.ch').forEach((e) => { e.onclick = () => { if (!e.classList.contains('taken')) send({ t: 'pickChar', charId: +e.dataset.c }); }; });
+  $('lHost').style.display = isHost ? 'flex' : 'none'; $('lWait').style.display = isHost ? 'none' : 'block';
+}
+$('bStart').onclick = () => send({ t: 'start' });
+function startPlay() {
+  A.playing = true; show(null); $('hud').classList.add('on'); $('ctl').classList.add('on'); A.dirty = true; renderWho();
+  let seen = false; try { seen = localStorage.getItem('lf-help') === '1'; } catch (e) { } if (!seen) { help(); try { localStorage.setItem('lf-help', '1'); } catch (e) { } }
+  if (SFX && SFX.unlock) SFX.unlock();
+}
+function help() { modal('<h3>Selamat datang di kebun Kakek</h3><p class="story">Kakek meninggalkan kebun ini untukmu. Rumputnya tinggi dan kandangnya kosong. Mulailah dari yang kecil: <b>bersihkan rumput</b>, <b>tanam</b> bibit, <b>siram</b>, lalu <b>panen</b> saat labu matang. Pergi ke <b>Pasar</b> untuk menjual hasil dan membeli bibit dan pakan. Di <b>Peternakan</b> kamu bisa membeli ayam atau sapi, karena kandang awalnya kosong. <b>Pancing</b> ikan di tepi sungai. Hasil jual masuk ke kas bersama.</p><p class="story dim small">Jalan: joystick di layar atau WASD. Aksi: tombol bulat atau Spasi. Tombol Peta menunjukkan seluruh desa. Satu orang bisa memancing sementara yang lain memberi makan ternak. Pembagian tugas bebas.</p>', [{ t: 'Mulai', p: 1 }]); }
+$('bHow').onclick = help;
+
+// ---------- peta ----------
+const SCP = [[-3, -9.2], [-2.6, -6.4], [0.8, -4.8], [4.8, -3.4], [7.2, 0.2], [6.6, 4.2], [8.8, 8.4], [12.5, 13]];
+function mapDraw(cv, big) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, X0 = -18, X1 = 19, Z0 = -11, Z1 = 13; const px = (x) => (x - X0) / (X1 - X0) * W, pz = (z) => (z - Z0) / (Z1 - Z0) * H, sc = W / (X1 - X0);
+  g.fillStyle = '#5c8a3a'; g.fillRect(0, 0, W, H); const gr = g.createLinearGradient(0, 0, 0, pz(-8)); gr.addColorStop(0, '#6a5a48'); gr.addColorStop(1, 'rgba(106,90,72,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, pz(-6));
+  g.strokeStyle = '#4aa0d8'; g.lineWidth = 1.6 * sc; g.lineCap = 'round'; g.beginPath(); SCP.forEach((p, i) => { i ? g.lineTo(px(p[0]), pz(p[1])) : g.moveTo(px(p[0]), pz(p[1])); }); g.stroke();
+  g.save(); g.translate(px(0.8), pz(1.4)); g.rotate(-0.22); g.fillStyle = '#6a4a2a'; g.fillRect(-4.1 * sc, -2.8 * sc, 8.2 * sc, 5.6 * sc); g.restore();
+  g.fillStyle = '#b8864a'; [[-7.3, 0.4, 6.2, 3.9], [-8.8, -5.6, 3.4, 2.6], [9.2, 2.6, 3.3, 2.6], [-15.5, 5.5, 4.4, 3.2], [21, 9.5, 3.6, 2.8], [-16, -6.5, 4, 3], [17, -5.5, 3.8, 2.8], [-9.6, 6.2, 2.6, 2.2]].forEach((h) => g.fillRect(px(h[0] - h[2] / 2), pz(h[1] - h[3] / 2), h[2] * sc, h[3] * sc));
+  g.strokeStyle = '#e8d8a0'; g.lineWidth = 2; g.strokeRect(px(F.PEN.x - F.PEN.hx), pz(F.PEN.z - F.PEN.hz), F.PEN.hx * 2 * sc, F.PEN.hz * 2 * sc);
+  F.PLACES.forEach((p) => { g.font = (big ? 26 : 13) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(p.i, px(p.x), pz(p.z)); if (big) { g.font = 'bold 15px sans-serif'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText(p.n, px(p.x), pz(p.z) + 22); g.fillStyle = '#fff'; g.fillText(p.n, px(p.x), pz(p.z) + 22); } });
+  Object.keys(A.M.players).forEach((id) => { const p = A.M.players[id]; const m = A.roster.filter((r) => r.pid === id)[0]; g.fillStyle = m ? CHI(m.charId).color : '#fff'; g.beginPath(); g.arc(px(p.x), pz(p.z), (big ? 8 : 4), 0, 6.283); g.fill(); g.lineWidth = id === A.pid ? 3 : 1.5; g.strokeStyle = id === A.pid ? '#fff' : '#000'; g.stroke(); });
+}
+function openMap() { modal('<h3>Peta desa</h3><canvas id="bigmap" width="740" height="540" style="width:100%;border-radius:12px;border:2px solid var(--line)"></canvas><p class="small dim">Lingkaran putih = kamu. Titik warna = pemain lain.</p>'); mapDraw($('bigmap'), true); }
+$('bMap').onclick = openMap; $('mini').onclick = openMap;
+
+// ---------- menu ----------
+function openMenu() {
+  const me = A.roster.filter((m) => m.pid === A.pid)[0]; const b = [{ t: 'Lanjut', p: 1 }, { t: 'Cara main', f: help }];
+  if (me && me.host) b.splice(1, 0, { t: A.paused ? 'Lanjutkan' : 'Jeda', f: () => send({ t: 'pause' }) });
+  b.push({ t: 'Keluar', f: () => { if (confirm('Keluar dari permainan?')) leave(); } }); modal('<h3>Menu</h3><p class="small dim">Kode ruangan: ' + esc(A.code || '-') + '</p>', b);
+}
+$('bMenu').onclick = openMenu;
+let sndOn = true; try { sndOn = localStorage.getItem('lf-sfx') !== '0'; } catch (e) { }
+$('bSnd').onclick = () => { SFX.unlock(); sndOn = !sndOn; SFX.set(sndOn); try { localStorage.setItem('lf-sfx', sndOn ? '1' : '0'); } catch (e) { } $('bSnd').textContent = sndOn ? '🔊' : '🔇'; }; $('bSnd').textContent = sndOn ? '🔊' : '🔇';
+addEventListener('pointerdown', () => SFX.unlock(), { once: true }); addEventListener('keydown', () => SFX.unlock(), { once: true });
+const myName = () => ($('nm').value.trim() || 'Pemain').slice(0, 14);
+try { $('nm').value = localStorage.getItem('lf-name') || ''; } catch (e) { }
+const saveName = () => { try { localStorage.setItem('lf-name', $('nm').value.trim()); } catch (e) { } };
+$('bSolo').onclick = () => { saveName(); const host = new F.Host(); A.host = host; const me = host.addMember(myName(), (m) => setTimeout(() => onMsg(m), 0)); me.local = true; host.code = 'SOLO'; A.net = { send: (msg) => host.handle(me.pid, msg) }; setTimeout(() => { onMsg({ t: 'welcome', pid: me.pid, token: me.token }); host.start(); }, 0); };
+$('bMake').onclick = async () => { saveName(); err(''); $('bMake').disabled = true; try { const host = new F.Host(); A.host = host; A.net = await hostOnline(host, myName()); } catch (e) { A.host = null; err(e.message); } $('bMake').disabled = false; };
+$('bJoin').onclick = async () => { saveName(); err(''); const c = $('cd').value.trim().toUpperCase(); if (c.length !== 4) { err('Masukkan kode 4 huruf.'); return; } $('bJoin').disabled = true; try { A.net = await joinOnline(c, myName()); } catch (e) { err(e.message); } $('bJoin').disabled = false; };
+$('bLeave').onclick = leave;
+if (Q.get('room')) $('cd').value = Q.get('room').slice(0, 4).toUpperCase();
+
+// ---------- kontrol ----------
+const keys = new Set(); const joy = { x: 0, y: 0, id: null };
+addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault(); if (k === ' ' || k === 'e' || k === 'enter') { if (!e.repeat) doAct(); } else if (k === 'm') { if (A.playing) openMap(); } else keys.add(k); });
+addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+const jz = $('joy'), jk = jz.querySelector('i');
+function jmove(e) { const r = jz.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2); const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } joy.x = dx; joy.y = dy; jk.style.transform = 'translate(' + dx * 38 + 'px,' + dy * 38 + 'px)'; }
+jz.addEventListener('pointerdown', (e) => { joy.id = e.pointerId; jz.setPointerCapture(e.pointerId); jmove(e); });
+jz.addEventListener('pointermove', (e) => { if (e.pointerId === joy.id) jmove(e); });
+const jend = (e) => { if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; jk.style.transform = ''; } }; jz.addEventListener('pointerup', jend); jz.addEventListener('pointercancel', jend);
+function inputVec() { let jx = joy.x, jy = joy.y; if (keys.has('a') || keys.has('arrowleft')) jx -= 1; if (keys.has('d') || keys.has('arrowright')) jx += 1; if (keys.has('w') || keys.has('arrowup')) jy -= 1; if (keys.has('s') || keys.has('arrowdown')) jy += 1; const l = Math.hypot(jx, jy); if (l > 1) { jx /= l; jy /= l; } if (l < 0.12) return [0, 0]; const a = world ? world.camAz() : 0.3; return [Math.cos(a) * jx + Math.sin(a) * jy, -Math.sin(a) * jx + Math.cos(a) * jy]; }
+let lastIn = [0, 0], lastInT = 0;
+function doAct() { if (!A.playing || A.paused) return; const me = A.M.players[A.pid]; if (!me) return; const h = F.hint(A.M, me); if (!h || h.kind === 'shop' || h.kind === 'ranch') return; send({ t: 'act', k: 'a' }); }
+$('bAct').onclick = doAct;
+
+// ---------- efek ----------
+function handleEv(evs) { (evs || []).forEach((e) => {
+  if (e.big) { const b = $('ban'); b.textContent = (e.icon || '') + ' ' + e.txt; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); SFX.blip(e.sfx); return; }
+  if (e.pid === A.pid) SFX.blip(e.sfx); else if (e.sfx === 'coin' || e.sfx === 'gold') SFX.blip(e.sfx);
+  if (world && e.txt) { const s = world.toScreen(e.x, 2.8, e.z); if (s.vis) { const d = document.createElement('div'); d.className = 'fl'; d.style.left = s.x + 'px'; d.style.top = s.y + 'px'; d.textContent = (e.icon ? e.icon + ' ' : '') + e.txt; $('pop').appendChild(d); setTimeout(() => d.remove(), 1600); } }
+}); }
+function renderWho() { $('who').innerHTML = A.roster.filter((m) => m.on !== false).map((m) => av(m.charId)).join(''); }
+let lastHud = '', lastShp = '';
+function renderHud() {
+  const M = A.M, tod = M.tod; const icon = tod < 0.62 ? '☀️' : tod < 0.78 ? '🌇' : '🌙'; const sec = Math.floor(tod * 24 * 60 / 60 + 6) % 24;
+  $('hDay').innerHTML = '<span>Hari ' + M.day + ' · Musim Semi</span><span>' + icon + ' ' + String(sec).padStart(2, '0') + ':00</span>'; $('hTb').style.width = (tod * 100) + '%';
+  const st = M.stock; $('hRes').innerHTML = '<span>🪙 ' + M.coins + '</span><span>🌱 ' + M.seeds + '</span><span>🌾 ' + M.feed + '</span>' + ((st.veg + st.egg + st.milk + st.fish + st.gold) ? '<span>🎒 ' + (st.veg ? '🎃' + st.veg + ' ' : '') + (st.egg ? '🥚' + st.egg + ' ' : '') + (st.milk ? '🥛' + st.milk + ' ' : '') + (st.fish ? '🐟' + st.fish + ' ' : '') + (st.gold ? '🐠' + st.gold : '') + '</span>' : '');
+  const pr = Math.min(100, M.earned / M.goal * 100); $('hGoal').innerHTML = 'Target kas bersama: ' + M.earned + ' / ' + M.goal + ' 🪙<div class="tb" style="margin-top:3px"><b style="width:' + pr + '%"></b></div>';
+}
+function renderCtl() {
+  const me = A.M.players[A.pid]; if (!me) return; const h = F.hint(A.M, me); const b = $('bAct'), hn = $('hint'), shp = $('shp'); let html = '';
+  if (h && h.kind === 'shop') { const st = A.M.stock; const val = st.veg * F.PRICE.veg + st.egg * F.PRICE.egg + st.milk * F.PRICE.milk + st.fish * F.PRICE.fish + st.gold * F.PRICE.gold; html = '<button class="btn primary" data-k="shop" data-a="sell"' + (val ? '' : ' disabled') + '>Jual semua (+' + val + ' 🪙)</button><button class="btn" data-k="shop" data-a="seed">🌱 Bibit ×3 (' + F.COST.seed * 3 + ' 🪙)</button><button class="btn" data-k="shop" data-a="feed">🌾 Pakan ×3 (' + F.COST.feed * 3 + ' 🪙)</button>'; }
+  else if (h && h.kind === 'ranch') { const c = (k) => A.M.animals.filter((a) => a.k === k).length; html = '<button class="btn primary" data-k="ranch" data-a="ayam">🐔 Beli ayam (' + F.ANIMAL_COST.ayam + ' 🪙) ' + c('ayam') + '/' + F.ANIMAL_MAX.ayam + '</button><button class="btn primary" data-k="ranch" data-a="sapi">🐄 Beli sapi (' + F.ANIMAL_COST.sapi + ' 🪙) ' + c('sapi') + '/' + F.ANIMAL_MAX.sapi + '</button>'; }
+  if (html !== lastShp) { lastShp = html; shp.innerHTML = html; shp.classList.toggle('on', !!html); shp.querySelectorAll('button').forEach((x) => { x.onclick = () => send({ t: 'act', k: x.dataset.k, a: x.dataset.a }); }); }
+  const idle = !h || h.idle || h.kind === 'shop' || h.kind === 'ranch'; b.disabled = idle; b.textContent = h && !idle ? h.icon : '✋';
+  hn.textContent = h ? ((h.kind === 'shop' ? '🪙 Pasar Desa' : h.kind === 'ranch' ? '🐄 Peternakan' : h.icon + ' ' + h.verb) + (h.need ? ' (' + h.need + ')' : '')) : 'Jalan-jalan dan lihat sekitar';
+  if (world) { let t = null; if (h && !h.idle) { if (h.kind === 'plot') t = F.PLOTS[h.i]; else if (h.kind === 'pen') t = [F.PEN.x, F.PEN.z]; else if (h.kind === 'fish') t = F.FISH[h.i]; else if (h.kind === 'shop') t = F.SHOP; else if (h.kind === 'ranch') t = F.RANCH; } world.marker(t ? t[0] : 0, t ? t[1] : 0, !!t, h && h.kind === 'plot' ? 1.4 : 3.6); }
+}
+
+// ---------- loop ----------
+let last = 0, hudT = 0, lastMood = '';
+function loop(ts) {
+  requestAnimationFrame(loop); const t = ts / 1000, dt = Math.min(0.1, Math.max(0.001, t - last)); last = t;
+  if (A.playing) {
+    const M = A.M, v = A.paused ? [0, 0] : inputVec(); const now = performance.now();
+    if (Math.abs(v[0] - lastIn[0]) + Math.abs(v[1] - lastIn[1]) > 0.04 || (now - lastInT > 160 && (v[0] || v[1]))) { lastIn = v; lastInT = now; send({ t: 'in', x: +v[0].toFixed(2), z: +v[1].toFixed(2) }); }
+    Object.keys(M.players).forEach((id) => { const p = M.players[id]; if (id === A.pid) { F.move(p, v[0], v[1], dt); const dx = p.sx - p.x, dz = p.sz - p.z, d = Math.hypot(dx, dz); if (d > 1.6) { p.x = p.sx; p.z = p.sz; } else { const k = Math.min(1, dt * (v[0] || v[1] ? 2.5 : 6)); p.x += dx * k; p.z += dz * k; } } else { const k = Math.min(1, dt * 12); p.x += (p.sx - p.x) * k; p.z += (p.sz - p.z) * k; let df = p.sface - p.face; df = Math.atan2(Math.sin(df), Math.cos(df)); p.face += df * Math.min(1, dt * 10); } });
+    if (world) {
+      world.setPeople(Object.keys(M.players).map((id) => { const p = M.players[id]; const r = A.roster.filter((m) => m.pid === id)[0] || {}; return { pid: id, charId: r.charId || 0, name: r.name || '', x: p.x, z: p.z, face: p.face, mv: id === A.pid ? (v[0] || v[1] ? 1 : 0) : p.mv, local: id === A.pid }; }));
+      Object.keys(M.players).forEach((id) => { const p = M.players[id]; world.fishFx(id, p.fish, p.x, p.z); });
+      const me = M.players[A.pid]; if (me) world.camTo(me.x, me.z);
+      if (A.dirty) { world.setFarm(M); A.dirty = false; }
+      const mood = M.tod < 0.1 ? 'dawn' : M.tod < 0.62 ? 'day' : M.tod < 0.78 ? 'dusk' : 'night'; if (mood !== lastMood) { lastMood = mood; world.mood(mood); SFX.dayMood(M.tod); }
+    }
+    hudT += dt; if (hudT > 0.12) { hudT = 0; renderHud(); renderCtl(); mapDraw($('mini'), false); }
+  }
+  if (world) { world.frame(t); }
+}
+if (world) { world.snap && world.snap(); }
+window.addEventListener('resize', () => world && world.resize());
+requestAnimationFrame(loop);
+window.__lf = { A, F, world, onMsg };
+</script>
+</body>
+</html>
