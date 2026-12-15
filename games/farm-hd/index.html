@@ -29,7 +29,7 @@ html,body{margin:0;height:100%;background:#8fc7ee;overflow:hidden;font-family:sy
 #inv{font-size:13px;white-space:pre-line}#dlg .box{max-height:88vh;overflow:auto}
 @media (max-width:600px){#hud{font-size:12px;max-width:calc(100vw - 190px);padding:5px 9px}#hud b{font-size:14px}#mm canvas{width:120px;height:80px}#bMenu{top:104px}#banner{top:100px}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
 <canvas id="c"></canvas><div id="vig"></div><div id="labels"></div>
 <div id="hud" class="pill"><b id="zn">Kebun Kakek</b><br><span id="tm"></span><br><span id="inv"></span></div>
@@ -44,6 +44,8 @@ html,body{margin:0;height:100%;background:#8fc7ee;overflow:hidden;font-family:sy
 <div id="big"><canvas id="bigc"></canvas><p>Ketuk / tekan M untuk menutup</p></div>
 <script type="module">
 import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const W=96,H=64,T=16;
 const hs=(x,y,s=0)=>{let h=Math.imul(x+1,73856093)^Math.imul(y+1,19349663)^Math.imul(s+1,83492791);h^=h>>>13;h=Math.imul(h,0x5bd1e995);h^=h>>>15;return (h>>>0)/4294967296};
 const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,s=t=>t*t*(3-2*t);const a=hs(xi,yi,7),b=hs(xi+1,yi,7),c=hs(xi,yi+1,7),d=hs(xi+1,yi+1,7);return a+(b-a)*s(fx)+(c-a)*s(fy)+(a-b-c+d)*s(fx)*s(fy)};
@@ -261,18 +263,74 @@ function drawChar(g,ox,oy,d,f,pal){const lg=f===1?2:f===2?-2:0,bob=f?1:0;
 function charTex(pal){const c=document.createElement('canvas');c.width=PW*3;c.height=PH*4;const g=c.getContext('2d');for(let d=0;d<4;d++)for(let f=0;f<3;f++)drawChar(g,f*PW+10,d*PH+28,d,f,pal);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.magFilter=tx.minFilter=THREE.NearestFilter;tx.repeat.set(1/3,1/4);return tx}
 const pg=new THREE.PlaneGeometry(PW/16,PH/16).translate(0,PH/32-.12,0);
 const PALS=[{shirt:'#d65a3a',pants:'#3b4a8a',hair:'#6b4a2a',hat:'#e6c35a',skin:'#f1c9a0'},{shirt:'#4a9a6a',pants:'#5a4a3a',hair:'#2a2a2a',hat:null,skin:'#e8b88a'},{shirt:'#e8e8ee',pants:'#4a6a9a',hair:'#8a5a2a',hat:null,skin:'#f1c9a0'},{shirt:'#8a5ab0',pants:'#3a3a4a',hair:'#d0d0d0',hat:null,skin:'#e8c09a'},{shirt:'#c9a03a',pants:'#6a4a2a',hair:'#3a2a1a',hat:'#a04a2a',skin:'#d9a878'},{shirt:'#2e9e92',pants:'#3a4a5a',hair:'#1a1a1a',hat:null,skin:'#c99068'},{shirt:'#c0392b',pants:'#2a2a3a',hair:'#5a3a1a',hat:null,skin:'#f1c9a0'}];
-let ptex=charTex(PALS[0]);
-const pm=new THREE.MeshBasicMaterial({map:ptex,transparent:true,alphaTest:.4});const pl=new THREE.Mesh(pg,pm);pl.rotation.x=-PHI*.85;scene.add(pl);
+// ===== model 3D (rounded box, gaya Harvest Moon) =====
+const RBG=new RoundedBoxGeometry(1,1,1,3,.2),SPH=new THREE.SphereGeometry(1,12,8),CONE3=new THREE.ConeGeometry(.5,1,8),CYL3=new THREE.CylinderGeometry(.5,.5,1,10);
+const MC3={};const mt3=c=>MC3[c]||(MC3[c]=new THREE.MeshLambertMaterial({color:c}));
+const shade=(c,f)=>'#'+new THREE.Color(c).multiplyScalar(f).getHexString();
+function pt3(par,geo,c,x,y,z,sx,sy,sz){const m=new THREE.Mesh(geo,mt3(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);par.add(m);return m}
+const rb3=(p,c,x,y,z,sx,sy,sz)=>pt3(p,RBG,c,x,y,z,sx,sy,sz),sp3=(p,c,x,y,z,sx,sy,sz)=>pt3(p,SPH,c,x,y,z,sx,sy===undefined?sx:sy,sz===undefined?(sy===undefined?sx:sy):sz),cn3=(p,c,x,y,z,sx,sy,sz)=>pt3(p,CONE3,c,x,y,z,sx,sy,sz);
+function bake(g){g.children.filter(c=>c.isGroup).forEach(bake);const by=new Map();g.children.filter(c=>c.isMesh).forEach(c=>{g.remove(c);if(!c.visible)return;c.updateMatrix();let geo=c.geometry;if(geo.index)geo=geo.toNonIndexed();else geo=geo.clone();geo.applyMatrix4(c.matrix);if(!by.has(c.material))by.set(c.material,[]);by.get(c.material).push(geo)});by.forEach((a,mat)=>g.add(new THREE.Mesh(mergeGeometries(a),mat)));return g}
+const grp=(p,x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
+// ---- karakter ----
+function buildChar(pal){const g=new THREE.Group(),R=grp(g,0,0,0),parts={shirt:[],pants:[],hair:[],hat:[],skin:[]},add=(k,m)=>{parts[k].push(m);return m};
+ const lg=[-.13,.13].map(x=>{const l=grp(R,x,.55,0);add('pants',rb3(l,pal.pants,0,-.24,0,.23,.5,.25));rb3(l,'#3a2a20',0,-.5,.04,.25,.1,.32);return l});
+ add('shirt',rb3(R,pal.shirt,0,.86,0,.58,.62,.36));rb3(R,'rgba(0,0,0,0)',0,0,0,0,0,0).visible=false;
+ const ar=[-.38,.38].map(x=>{const a=grp(R,x,1.1,0);add('shirt',rb3(a,pal.shirt,0,-.18,0,.17,.4,.2));add('skin',rb3(a,pal.skin,0,-.42,0,.15,.14,.17));return a});
+ const H=grp(R,0,1.48,0);add('skin',rb3(H,pal.skin,0,0,0,.62,.58,.56));
+ [-.14,.14].forEach(x=>{sp3(H,'#1c1c1c',x,.0,.285,.045,.065,.03);sp3(H,'#f0a090',x*1.5,-.12,.275,.055,.035,.02)});
+ add('hair',rb3(H,pal.hair,0,.22,-.02,.66,.2,.6));add('hair',rb3(H,pal.hair,0,.0,-.23,.64,.5,.14));add('hair',rb3(H,pal.hair,-.31,.04,-.05,.08,.36,.42));add('hair',rb3(H,pal.hair,.31,.04,-.05,.08,.36,.42));add('hair',rb3(H,pal.hair,0,.2,.24,.62,.12,.1));
+ const brim=pt3(H,CYL3,pal.hat||'#e6c35a',0,.3,0,1.0,.05,1.0),crown=pt3(H,CYL3,pal.hat||'#e6c35a',0,.4,0,.6,.22,.6);add('hat',brim);add('hat',crown);
+ const ch={g,R,lg,ar,H,parts,ry:0};setOutfit(ch,pal);return ch}
+function setOutfit(ch,pal){for(const k in ch.parts)ch.parts[k].forEach(m=>{const c=pal[k];if(k==='hat'){m.visible=!!c;if(c)m.material=mt3(c)}else if(c)m.material=mt3(c)})}
+const DIRA=[Math.PI,-Math.PI/2,0,Math.PI/2];
+function animChar(ch,dir,mv,an,dt,sit){const tg=DIRA[dir],df=((tg-ch.ry+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;ch.ry+=df*Math.min(1,dt*14);ch.R.rotation.y=ch.ry;
+ const s=sit?0:mv?Math.sin(an)*.8:0;ch.lg[0].rotation.x=sit?-1.2:s;ch.lg[1].rotation.x=sit?-1.2:-s;ch.ar[0].rotation.x=sit?-.7:-s;ch.ar[1].rotation.x=sit?-.7:s;ch.R.position.y=mv&&!sit?Math.abs(Math.sin(an))*.05:0}
+function npcMesh(pal){const ch=buildChar(pal),g=new THREE.Group();bake(ch.g);g.add(ch.g);g.scale.setScalar(.9);const sh=new THREE.Mesh(sgeo,smat);sh.scale.set(.8,1,.6);sh.position.y=.03;g.add(sh);return g}
+const PL=buildChar(PALS[0]);PL.g.scale.setScalar(.9);const pl=PL.g;scene.add(pl);
 const psh=new THREE.Mesh(sgeo,smat);psh.scale.set(.9,1,.9);scene.add(psh);
-function npcMesh(pal){const tx=charTex(pal);tx.offset.set(0,1-3/4);const m=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.4}));m.rotation.x=-PHI*.85;return m}
+// ---- hewan (menghadap +x) ----
+function legsAnim(g,ph,amp){const L=g.userData.legs;if(!L)return;L.forEach((l,j)=>l.rotation.z=Math.sin(ph+((j===1||j===2)?Math.PI:0))*amp)}
+function mkCow(v){const g=new THREE.Group(),w='#f8f6f0',k=v?'#8a5530':'#2a2a2e',pk='#f2b0a6',hn='#f3e6b8',dk='#2a2024',rd='#d63a30';
+ rb3(g,w,0,1.12,0,1.75,1.0,1.0);rb3(g,k,-.35,1.42,0,.6,.5,1.04);rb3(g,k,.45,1.05,0,.45,.55,1.02);rb3(g,k,.15,1.62,.1,.35,.18,.6);rb3(g,pk,-.5,.62,0,.5,.25,.5);rb3(g,w,.9,1.3,0,.6,.8,.82);rb3(g,rd,.92,1.3,0,.64,.2,.86);sp3(g,'#e8c040',.98,1.12,0,.08);
+ const h=grp(g,1.3,1.45,0);rb3(h,w,.1,0,0,.72,.66,.7);rb3(h,k,.08,.24,0,.66,.22,.72);rb3(h,pk,.5,-.14,0,.32,.34,.56);sp3(h,dk,.58,-.14,.14,.05);sp3(h,dk,.58,-.14,-.14,.05);sp3(h,dk,.3,.1,.3,.07);sp3(h,dk,.3,.1,-.3,.07);
+ cn3(h,hn,0,.42,.22,.1,.26,.1).rotation.z=.4;cn3(h,hn,0,.42,-.22,.1,.26,.1).rotation.z=.4;rb3(h,k,-.05,.12,.42,.32,.12,.24).rotation.x=.4;rb3(h,w,-.05,.12,-.42,.32,.12,.24).rotation.x=-.4;
+ const legs=[[.65,.34],[.65,-.34],[-.65,.34],[-.65,-.34]].map(([x,z],i)=>{const l=grp(g,x,.75,z);rb3(l,i%2?k:w,0,-.2,0,.34,.5,.34);rb3(l,dk,0,-.5,0,.36,.16,.36);return l});
+ const t=grp(g,-.9,1.5,0);rb3(t,w,-.05,-.3,0,.1,.65,.1).rotation.z=.12;rb3(t,k,-.08,-.7,0,.18,.22,.18);g.userData={legs,t,h};return g}
+function mkHorse(){const g=new THREE.Group(),b='#9a6234',d='#4a2c16',bl='#f6efe0',rd='#d6382e',dk='#2a1a10';
+ rb3(g,b,0,1.3,0,2.0,1.05,1.0);rb3(g,rd,-.1,1.84,0,.95,.14,.84);rb3(g,rd,-.1,1.74,0,.92,.2,1.02);rb3(g,b,-.95,1.35,0,.3,.8,.85);
+ const nk=grp(g,.8,1.55,0);rb3(nk,b,.3,.22,0,.78,.8,.76).rotation.z=-.85;rb3(nk,d,-.08,.42,0,.2,.8,.2).rotation.z=-.85;rb3(nk,rd,0,-.12,0,.82,.22,.82).rotation.z=-.85;
+ const h=grp(nk,.68,.46,0);h.rotation.z=-.15;rb3(h,b,.2,0,0,.62,.62,.6);rb3(h,b,.62,-.12,0,.52,.44,.5);rb3(h,bl,.86,-.18,0,.24,.34,.44);
+ sp3(h,dk,.5,.12,.31,.05,.06,.05);sp3(h,dk,.5,.12,-.31,.05,.06,.05);sp3(h,dk,.96,-.2,.1,.05);sp3(h,dk,.96,-.2,-.1,.05);rb3(h,b,.02,.4,.16,.16,.32,.12);rb3(h,b,.02,.4,-.16,.16,.32,.12);rb3(h,d,.05,.45,0,.24,.2,.3);
+ const legs=[[.75,.32],[.75,-.32],[-.75,.32],[-.75,-.32]].map(([x,z])=>{const l=grp(g,x,.85,z);rb3(l,b,0,-.3,0,.4,.7,.4);rb3(l,bl,0,-.72,0,.42,.22,.42);rb3(l,dk,0,-.88,0,.44,.12,.44);return l});
+ const t=grp(g,-1.1,1.8,0);rb3(t,d,-.12,-.45,0,.3,1.0,.3).rotation.z=.22;g.userData={legs,t,h};return g}
+function mkChicken(){const g=new THREE.Group(),w='#f9f7f0',o='#f0a02a',r='#d93030',dk='#1a1a1a',cr='#ecdcb8';
+ rb3(g,w,0,.5,0,.8,.66,.62);rb3(g,w,-.42,.72,0,.3,.34,.4).rotation.z=.4;rb3(g,cr,-.46,.62,0,.26,.3,.34).rotation.z=.5;
+ const h=grp(g,.38,.82,0);rb3(h,w,0,0,0,.42,.4,.4);rb3(h,o,.26,-.04,0,.18,.1,.16);rb3(h,r,.2,-.16,0,.08,.14,.1);rb3(h,r,-.02,.28,0,.14,.18,.1);rb3(h,r,.06,.26,0,.12,.12,.08);sp3(h,dk,.15,.06,.2,.04);sp3(h,dk,.15,.06,-.2,.04);
+ rb3(g,w,-.05,.45,.33,.3,.3,.08).rotation.z=.15;rb3(g,w,-.05,.45,-.33,.3,.3,.08).rotation.z=.15;
+ const legs=[.14,-.14].map(z=>{const l=grp(g,0,.22,z);rb3(l,o,0,-.08,0,.08,.22,.08);rb3(l,o,.06,-.2,0,.2,.05,.12);return l});g.userData={legs,h};return g}
+function mkSheep(){const g=new THREE.Group(),wl='#f4efe4',dk='#3a3234',pk='#e8b8a8';
+ rb3(g,wl,0,1.0,0,1.5,.95,1.0);sp3(g,wl,-.35,1.5,.15,.45,.3,.4);sp3(g,wl,.3,1.5,-.2,.5,.3,.42);sp3(g,wl,0,1.55,0,.5,.3,.5);sp3(g,wl,.5,1.35,.1,.4,.25,.5);sp3(g,wl,-.75,1.0,0,.2,.2,.2);
+ const h=grp(g,.95,1.15,0);rb3(h,dk,.12,0,0,.46,.52,.42);sp3(h,wl,0,.3,0,.3,.2,.3);rb3(h,dk,-.05,.02,.3,.3,.12,.1).rotation.x=.4;rb3(h,dk,-.05,.02,-.3,.3,.12,.1).rotation.x=-.4;
+ sp3(h,'#fff',.33,.08,.15,.06);sp3(h,'#fff',.33,.08,-.15,.06);sp3(h,'#111',.37,.08,.15,.03);sp3(h,'#111',.37,.08,-.15,.03);sp3(h,pk,.36,-.12,0,.07,.05,.1);
+ const legs=[[.5,.28],[.5,-.28],[-.5,.28],[-.5,-.28]].map(([x,z])=>{const l=grp(g,x,.55,z);rb3(l,dk,0,-.25,0,.18,.55,.18);return l});g.userData={legs,h};return g}
+function mkCat(col){col=col||'#d98a3a';const g=new THREE.Group();
+ rb3(g,col,0,.45,0,.8,.38,.34);rb3(g,shade(col,.7),-.1,.65,0,.1,.06,.36);rb3(g,shade(col,.7),.12,.65,0,.1,.06,.36);
+ const h=grp(g,.5,.62,0);rb3(h,col,0,0,0,.4,.36,.4);rb3(h,col,0,.24,.13,.1,.14,.1);rb3(h,col,0,.24,-.13,.1,.14,.1);sp3(h,'#2a2a2a',.2,.04,.1,.04,.06,.04);sp3(h,'#2a2a2a',.2,.04,-.1,.04,.06,.04);sp3(h,'#f0a0a0',.21,-.05,0,.04,.03,.05);
+ const legs=[[.28,.1],[.28,-.1],[-.28,.1],[-.28,-.1]].map(([x,z])=>{const l=grp(g,x,.3,z);rb3(l,col,0,-.13,0,.1,.3,.1);return l});
+ const t=grp(g,-.42,.5,0);rb3(t,col,-.2,.2,0,.1,.5,.1).rotation.z=.6;g.userData={legs,t,h};return g}
+function mkDog(col){const g=new THREE.Group(),dk=shade(col,.65);
+ rb3(g,col,0,.6,0,1.0,.5,.45);rb3(g,shade(col,1.15),.05,.44,0,.5,.12,.4).visible=false;
+ const h=grp(g,.62,.84,0);rb3(h,col,0,0,0,.44,.4,.4);rb3(h,'#f2e6d0',.28,-.08,0,.22,.2,.26);sp3(h,'#222',.4,-.02,0,.06,.05,.08);sp3(h,'#111',.16,.08,.19,.04);sp3(h,'#111',.16,.08,-.19,.04);rb3(h,dk,-.04,.02,.24,.14,.3,.1);rb3(h,dk,-.04,.02,-.24,.14,.3,.1);
+ const legs=[[.34,.15],[.34,-.15],[-.34,.15],[-.34,-.15]].map(([x,z])=>{const l=grp(g,x,.42,z);rb3(l,col,0,-.18,0,.15,.4,.15);rb3(l,'#f2e6d0',0,-.38,0,.17,.08,.17);return l});
+ const t=grp(g,-.52,.75,0);rb3(t,col,-.1,.12,0,.1,.32,.1).rotation.z=.7;g.userData={legs,t,h};return g}
+const dogMesh=col=>{const g=bake(mkDog(col));g.scale.setScalar(.8);return g};
 function dogTex(col){const c=document.createElement('canvas');c.width=48;c.height=14;const g=c.getContext('2d');for(let f=0;f<2;f++){const o=f*24,k=f?1:0;g.fillStyle=col;g.fillRect(o+4,4,13,6);g.fillRect(o+15,1,6,6);g.fillRect(o+1,3,4,2);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(o+16,0,2,4);g.fillRect(o+4,8,13,2);g.fillStyle=col;g.fillRect(o+5+k*2,10,2,4-k);g.fillRect(o+14-k*2,10,2,4-k);g.fillRect(o+8-k,10,2,3+k);g.fillRect(o+11+k,10,2,3+k);g.fillStyle='#fff';g.fillRect(o+19,3,1,1);g.fillStyle='#111';g.fillRect(o+21,3,1,1)}
  const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.magFilter=tx.minFilter=THREE.NearestFilter;tx.repeat.set(.5,1);return tx}
 const dgeo=new THREE.PlaneGeometry(24/16,14/16).translate(0,14/32,0);
-function dogMesh(col){const tx=dogTex(col);const m=new THREE.Mesh(dgeo,new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.4,side:THREE.DoubleSide}));m.rotation.x=-PHI*.85;m.userData.tx=tx;return m}
 // ===== state =====
 const SEAS=['Semi','Panas','Gugur','Dingin'],WD=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
 const cal=d=>({s:Math.floor((d-1)/30)%4,dom:(d-1)%30+1,y:Math.floor((d-1)/120)+1,wd:(d+1)%7});
-const fresh=()=>({v:1,day:1,min:8*60,coins:60,seeds:5,crops:0,dog:null,done:{},sta:100,sm:100,nostam:false,tools:{hoe:0,can:0,rod:0},own:{},fit:{shirt:0,pants:0,hat:0,hair:0},an:{ayam:[],sapi:[]},capL:0,horse:null,feed:3,egg:0,milk:0,fishn:0,fishv:0});
+const fresh=()=>({v:1,day:1,min:8*60,coins:60,seeds:5,crops:0,dog:null,done:{},sta:100,sm:100,nostam:false,tools:{hoe:0,can:0,rod:0},own:{},fit:{shirt:0,pants:0,hat:0,hair:0},an:{ayam:[],sapi:[],domba:[]},cat:null,wool:0,capL:0,horse:null,feed:3,egg:0,milk:0,fishn:0,fishv:0});
 let G=fresh();const SAVEK='lfhd-save';let noSave=false;
 const clearedKeys=[];
 function save(){if(noSave)return;try{G.v=1;G.ts=Date.now();G.plots=[...plots].map(([k,p])=>[k,p.st,p.wet,p.g]);G.cleared=clearedKeys;localStorage.setItem(SAVEK,JSON.stringify(G));cloudPush()}catch(e){}}
@@ -298,7 +356,7 @@ let prompted={};
 function evBanner(){const l=evToday();if(l.length)bn('Hari ini: '+l.map(e=>e.name+' jam '+hhmm(e.from)+' di '+e.pn).join(' · '),6000)}
 function evListText(){return EV.map(e=>'Tanggal '+e.dom+' tiap musim, '+hhmm(e.from)+'–'+hhmm(e.to)+': '+e.name+' ('+e.pn+')').join('\n')}
 // ===== days =====
-function newDay(){if(G.horse&&G.horse.fed>=G.day&&G.horse.br>=G.day)G.horse.age++;[...G.an.ayam,...G.an.sapi].forEach(a=>{if(a.fed)a.ready=1;a.fed=0});G.day++;G.min=6*60;G.sta=G.sm;plots.forEach((p,k)=>{if((p.st===2||p.st===3)&&p.wet){p.g++;p.st=p.g>=3?4:3}p.wet=0});if(G.dog){}refreshPlots();prompted={};save();evBanner()}
+function newDay(){if(G.horse&&G.horse.fed>=G.day&&G.horse.br>=G.day)G.horse.age++;[...G.an.ayam,...G.an.sapi,...G.an.domba].forEach(a=>{if(a.fed)a.ready=1;a.fed=0});G.day++;G.min=6*60;G.sta=G.sm;plots.forEach((p,k)=>{if((p.st===2||p.st===3)&&p.wet){p.g++;p.st=p.g>=3?4:3}p.wet=0});if(G.dog){}refreshPlots();prompted={};save();evBanner()}
 function sleep(){trans(()=>{newDay();say('Selamat pagi! '+dateStr(G.day),3000)})}
 function passOut(){trans(()=>{newDay();G.sta=Math.round(G.sm*.5);if(mounted)dismount();if(mode==='in'){mode='out';outdoor.visible=true;inter.visible=false;if(cur)cur.group.visible=false}P.x=10.5;P.z=36.3;P.dir=2;if(dogE)dogE.x=10.5,dogE.z=37;bn('Kamu kelelahan dan tertidur. Hari baru dimulai.',4000)})}
 // ===== interiors =====
@@ -398,7 +456,7 @@ function endRace(){const order=[...race.dogs].sort((a,b)=>(a.fin||99)-(b.fin||99
 function raceStep(dt){race.t+=dt;if(race.t<0){const n=Math.ceil(-race.t);if(race.last!==n){race.last=n;bn(String(n),900)}return}
  if(!race.go){race.go=1;bn('MULAI!',1000)}
  race.boost=Math.max(0,race.boost-dt*.5);
- for(const d of race.dogs){if(d.fin)continue;d.nt-=dt;if(d.nt<=0){d.nt=.5+Math.random()*.5;d.nz=(Math.random()-.5)*.5}d.e=Math.max(0,d.e-dt/(5+d.sta*1.6));const v=(1.7+d.spd*.14)*(.6+.4*d.e)*(1+d.nz)*(d.mine?1+race.boost:1);d.x+=v*dt;d.m.position.set(d.x,.02,d.z);d.sh.position.set(d.x,.05,d.z);d.m.userData.tx.offset.x=(Math.floor(d.x*3)%2)*.5;if(d.x>=51.5)d.fin=++race.n}
+ for(const d of race.dogs){if(d.fin)continue;d.nt-=dt;if(d.nt<=0){d.nt=.5+Math.random()*.5;d.nz=(Math.random()-.5)*.5}d.e=Math.max(0,d.e-dt/(5+d.sta*1.6));const v=(1.7+d.spd*.14)*(.6+.4*d.e)*(1+d.nz)*(d.mine?1+race.boost:1);d.x+=v*dt;d.m.position.set(d.x,.02,d.z);d.sh.position.set(d.x,.05,d.z);legsAnim(d.m,d.x*7,.6);if(d.x>=51.5)d.fin=++race.n}
  const mine=race.dogs.find(d=>d.mine);if(mine&&mine.fin)race.end+=dt;
  if(race.n>=5||race.end>1.8||race.t>40)endRace()}
 // ===== rooms =====
@@ -412,8 +470,8 @@ function lighting(h){let sky,sunC,sunI,hemiI,hemiC;
  else if(h>=5&&h<7.5){const k=(h-5)/2.5;sky=lerpC('#2a3358','#f3b27a',Math.min(1,k*1.4)).lerp(new THREE.Color('#8fc7ee'),Math.max(0,k*1.4-1));sunC='#ffc58a';sunI=.5+1.1*k;hemiI=.35+.45*k;hemiC='#c9c6e8'}
  else if(h>=17&&h<20){const k=(h-17)/3;sky=lerpC('#8fc7ee','#e8885a',Math.min(1,k*2)).lerp(new THREE.Color('#1e2748'),Math.max(0,k*2-1));sunC='#ff9a5a';sunI=1.7-1.25*k;hemiI=.8-.45*k;hemiC='#c9b8d8'}
  else{sky='#141c38';sunC='#6f86d8';sunI=.35;hemiI=.32;hemiC='#6a7fc0'}
- const c=new THREE.Color(sky);scene.background=c;scene.fog.color=c;scene.fog.near=34;scene.fog.far=80;sun.color.set(sunC);sun.intensity=sunI;hemi.intensity=hemiI;hemi.color.set(hemiC);pm.color.set(lerpC('#ffffff','#8a9ad8',Math.max(0,Math.min(1,(.8-hemiI)/.5))))}
-function indoorLight(){const c=new THREE.Color('#2b2119');scene.background=c;scene.fog.color=c;scene.fog.near=70;scene.fog.far=150;sun.color.set('#ffe9c0');sun.intensity=.7;hemi.intensity=1.15;hemi.color.set('#fff0dc');pm.color.set('#ffffff')}
+ const c=new THREE.Color(sky);scene.background=c;scene.fog.color=c;scene.fog.near=34;scene.fog.far=80;sun.color.set(sunC);sun.intensity=sunI;hemi.intensity=hemiI;hemi.color.set(hemiC)}
+function indoorLight(){const c=new THREE.Color('#2b2119');scene.background=c;scene.fog.color=c;scene.fog.near=70;scene.fog.far=150;sun.color.set('#ffe9c0');sun.intensity=.7;hemi.intensity=1.15;hemi.color.set('#fff0dc')}
 // ===== input =====
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(k==='m')toggleMap();if(k===' '||k==='e'||k==='enter'){e.preventDefault();if(!e.repeat||mode==='race')doAct()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 actB.addEventListener('pointerdown',e=>{e.preventDefault();doAct()});
@@ -449,33 +507,36 @@ function fishStep(dt){fish.t+=dt;const bx=fish.tx+.5,bz=fish.tz+.5;bob.position.
 // outfits
 const OUT={shirt:{n:'Baju',it:[['Merah','#d65a3a',0],['Hijau','#4a9a6a',40],['Biru','#4a6fa5',40],['Ungu','#8a5ab0',60],['Kuning','#e6c35a',60],['Putih','#e8e8ee',40],['Hitam','#2a2a33',80],['Batik cokelat','#8a4a2a',120]]},pants:{n:'Celana',it:[['Biru tua','#3b4a8a',0],['Cokelat','#5a4a3a',30],['Hitam','#2a2a33',40],['Hijau army','#4a5a3a',50],['Krem','#d8d0b8',60]]},hat:{n:'Topi',it:[['Topi jerami','#e6c35a',0],['Tanpa topi',null,0],['Topi merah','#c0392b',50],['Topi biru','#3a5a9a',50],['Topi hitam','#2a2a2a',80]]},hair:{n:'Rambut',it:[['Cokelat','#6b4a2a',0],['Hitam','#1a1a1a',0],['Pirang','#d9b45a',40],['Merah tua','#a0402a',40],['Putih','#d0d0d0',80]]}};
 const owned=(c,i)=>OUT[c].it[i][2]===0||!!G.own[c+i];
-function applyOutfit(){const f=G.fit;ptex=charTex({shirt:OUT.shirt.it[f.shirt][1],pants:OUT.pants.it[f.pants][1],hat:OUT.hat.it[f.hat][1],hair:OUT.hair.it[f.hair][1],skin:'#f1c9a0'});pm.map=ptex;pm.needsUpdate=true}
+function applyOutfit(){const f=G.fit;setOutfit(PL,{shirt:OUT.shirt.it[f.shirt][1],pants:OUT.pants.it[f.pants][1],hat:OUT.hat.it[f.hat][1],hair:OUT.hair.it[f.hair][1],skin:'#f1c9a0'})}
 function outfitMenu(shop){dlg(shop?'Butik Bu Dewi':'Lemari','Pilih kategori. Koin: '+G.coins,Object.keys(OUT).map(c=>({t:OUT[c].n,stay:1,f:()=>catMenu(c,shop)})).concat([{t:'Tutup'}]))}
 function catMenu(c,shop){const items=OUT[c].it;dlg((shop?'Butik · ':'Lemari · ')+OUT[c].n,'Koin: '+G.coins,items.map((it,i)=>{const ow=owned(c,i),eq=G.fit[c]===i;if(!shop&&!ow)return null;return{t:(eq?'✓ ':'')+it[0]+(ow?'':' ('+it[2]+' koin)'),stay:1,f:()=>{if(!ow){if(G.coins<it[2]){say('Koin kurang');return catMenu(c,shop)}G.coins-=it[2];G.own[c+i]=1}G.fit[c]=i;applyOutfit();catMenu(c,shop)}}}).filter(Boolean).concat([{t:'Kembali',stay:1,f:()=>outfitMenu(shop)},{t:'Tutup'}]))}
 // smith / bakery / shop
 function smithMenu(){const render=()=>dlg('Pandai Besi Pak Bima','Koin: '+G.coins+'\nCangkul dan penyiram: area kerja lebih luas dan stamina lebih hemat. Pancing: ikan lebih sulit lepas dan peluang ikan langka naik.',Object.keys(TOOLC).map(k=>{const lv=G.tools[k];return lv>=3?{t:TOOLNAME[k]+' '+TOOLN[lv]+' (maksimal)',stay:1}:{t:'Upgrade '+TOOLNAME[k]+' ke '+TOOLN[lv+1]+' ('+TOOLC[k][lv]+' koin)',stay:1,f:()=>{const c=TOOLC[k][lv];if(G.coins<c)say('Koin kurang');else{G.coins-=c;G.tools[k]++;say(TOOLNAME[k]+' kini '+TOOLN[G.tools[k]]+'!',2500)}render()}}}).concat([{t:'Tutup',f:save}]));render()}
 function bakeryMenu(){const render=()=>dlg('Toko Roti Bu Rini','Roti hangat memulihkan stamina.\nKoin: '+G.coins+' · Stamina: '+G.sta+'/'+G.sm,[{t:'Beli roti, +50 stamina (20 koin)',stay:1,f:()=>{if(G.coins<20)say('Koin kurang');else{G.coins-=20;G.sta=Math.min(G.sm,G.sta+50);say('Nyam! Stamina pulih')}render()}},{t:'Ngobrol',f:()=>talk({npcName:'Bu Rini'})},{t:'Tutup'}]);render()}
-function shopMenu(){const buy=(n,c,f)=>()=>{if(G.coins<c)say('Koin kurang');else{G.coins-=c;G[f]+=n}render()},render=()=>{const val=G.crops*12+G.egg*8+G.milk*25+G.fishv;dlg('Toko Bu Sari','Koin: '+G.coins+' · Benih: '+G.seeds+' · Pakan: '+G.feed+'\nHasil: Labu '+G.crops+' · Telur '+G.egg+' · Susu '+G.milk+' · Ikan '+G.fishn,[{t:'Beli benih ×1 (3)',stay:1,f:buy(1,3,'seeds')},{t:'Beli benih ×5 (15)',stay:1,f:buy(5,15,'seeds')},{t:'Beli pakan ×1 (2)',stay:1,f:buy(1,2,'feed')},{t:'Beli pakan ×5 (10)',stay:1,f:buy(5,10,'feed')},{t:'Jual semua hasil ('+val+' koin)',stay:1,f:()=>{G.coins+=val;G.crops=G.egg=G.milk=G.fishn=G.fishv=0;render()}},{t:'Tutup',f:save}])};render()}
+function shopMenu(){const buy=(n,c,f)=>()=>{if(G.coins<c)say('Koin kurang');else{G.coins-=c;G[f]+=n}render()},render=()=>{const val=G.crops*12+G.egg*8+G.milk*25+(G.wool||0)*20+G.fishv;dlg('Toko Bu Sari','Koin: '+G.coins+' · Benih: '+G.seeds+' · Pakan: '+G.feed+'\nHasil: Labu '+G.crops+' · Telur '+G.egg+' · Susu '+G.milk+' · Wol '+(G.wool||0)+' · Ikan '+G.fishn,[{t:'Beli benih ×1 (3)',stay:1,f:buy(1,3,'seeds')},{t:'Beli benih ×5 (15)',stay:1,f:buy(5,15,'seeds')},{t:'Beli pakan ×1 (2)',stay:1,f:buy(1,2,'feed')},{t:'Beli pakan ×5 (10)',stay:1,f:buy(5,10,'feed')},{t:'Jual semua hasil ('+val+' koin)',stay:1,f:()=>{G.coins+=val;G.crops=G.egg=G.milk=G.wool=G.fishn=G.fishv=0;render()}},{t:'Tutup',f:save}])};render()}
 // livestock & horse
-const AP={ayam:150,sapi:600,kuda:1500},CAPC=[1500,3500],PEN={x0:26.4,x1:31.6,z0:40.4,z1:45.6};
-const cap=k=>k==='ayam'?4+2*G.capL:k==='sapi'?2+G.capL:1;
-function critTex(fw,fh,draw){const c=document.createElement('canvas');c.width=fw*2;c.height=fh;const g=c.getContext('2d');for(let f=0;f<2;f++)draw(g,f*fw,f);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.magFilter=tx.minFilter=THREE.NearestFilter;tx.repeat.set(.5,1);return tx}
-const CT={ayam:[12,10,(g,o,f)=>{g.fillStyle='#f4f4f0';g.fillRect(o+2,4,7,4);g.fillRect(o+8,2,3,3);g.fillRect(o+1,3,2,2);g.fillStyle='#e8a030';g.fillRect(o+11,3,1,1);g.fillRect(o+4+f,8,1,2);g.fillRect(o+6-f,8,1,2);g.fillStyle='#d03030';g.fillRect(o+9,1,1,1);g.fillStyle='#111';g.fillRect(o+9,3,1,1)}],
- sapi:[24,16,(g,o,f)=>{g.fillStyle='#f2f2ee';g.fillRect(o+3,4,14,8);g.fillRect(o+16,3,6,6);g.fillStyle='#2a2a2a';g.fillRect(o+6,4,4,3);g.fillRect(o+12,8,4,3);g.fillRect(o+17,3,2,2);g.fillStyle='#e8a0a0';g.fillRect(o+20,6,2,3);g.fillStyle='#f2f2ee';g.fillRect(o+4+f,12,2,4);g.fillRect(o+7-f,12,2,4);g.fillRect(o+12+f,12,2,4);g.fillRect(o+15-f,12,2,4);g.fillStyle='#2a2a2a';g.fillRect(o+2,5,1,5);g.fillStyle='#111';g.fillRect(o+19,4,1,1)}],
- kuda:[32,22,(g,o,f)=>{g.fillStyle='#8a5a30';g.fillRect(o+5,6,18,9);g.fillRect(o+21,2,5,9);g.fillRect(o+24,1,7,5);g.fillStyle='#4a2f18';g.fillRect(o+20,1,2,9);g.fillRect(o+2,6,3,9);g.fillStyle='#8a5a30';g.fillRect(o+6+f*2,15,2,7);g.fillRect(o+10-f*2,15,2,7);g.fillRect(o+18+f*2,15,2,7);g.fillRect(o+22-f*2,15,2,7);g.fillStyle='#e8d8c0';g.fillRect(o+30,3,1,2);g.fillStyle='#111';g.fillRect(o+28,2,1,1)}]};
-const CG={};function critMesh(k){const[fw,fh,dr]=CT[k];CG[k]=CG[k]||new THREE.PlaneGeometry(fw/16,fh/16).translate(0,fh/32,0);const m=new THREE.Mesh(CG[k],new THREE.MeshBasicMaterial({map:critTex(fw,fh,dr),transparent:true,alphaTest:.4,side:THREE.DoubleSide}));m.rotation.x=-PHI*.85;m.renderOrder=1;return m}
+const AP={ayam:150,sapi:600,domba:400,kuda:1500,kucing:120},CAPC=[1500,3500],PEN={x0:26.4,x1:31.6,z0:40.4,z1:45.6};
+const cap=k=>k==='ayam'?4+2*G.capL:k==='sapi'?2+G.capL:k==='domba'?2+G.capL:1;
+const SC={ayam:.4,sapi:.62,domba:.6,kuda:.7,kucing:.7},MK={ayam:mkChicken,sapi:mkCow,domba:mkSheep,kuda:mkHorse,kucing:mkCat},SHW={ayam:[.5,.4],sapi:[1.7,1.0],domba:[1.4,.9],kuda:[2.1,1.0],kucing:[.6,.35]};
 const crit=[];let mounted=false;
-const hStage=h=>h.age<5?0:h.age<12?1:2,HSC=[.6,.85,1.1],HSN=['anak kuda','kuda remaja','kuda dewasa'];
-function syncCrit(){const want=[];G.an.ayam.forEach(a=>want.push({k:'ayam',ref:a}));G.an.sapi.forEach(a=>want.push({k:'sapi',ref:a}));if(G.horse)want.push({k:'kuda',ref:G.horse});
- for(let i=crit.length-1;i>=0;i--)if(!want.some(w=>w.ref===crit[i].ref)){scene.remove(crit[i].m);crit.splice(i,1)}
- want.forEach(w=>{if(crit.some(c=>c.ref===w.ref))return;const m=critMesh(w.k);m.userData.tx=m.material.map;scene.add(m);const x=PEN.x0+Math.random()*(PEN.x1-PEN.x0),z=PEN.z0+Math.random()*(PEN.z1-PEN.z0);crit.push({k:w.k,ref:w.ref,x,z,tx:x,tz:z,wt:1+Math.random()*3,m,mv:0,fl:1})})}
-function critStep(dt){for(const c of crit){const m=c.m;if(mode!=='out'){m.visible=false;continue}m.visible=true;
- if(c.k==='kuda'&&mounted){c.x=P.x;c.z=P.z;if(P.dir===1)c.fl=-1;else if(P.dir===3)c.fl=1;c.mv+=P.mv?dt*5:0}
- else{c.wt-=dt;if(c.wt<=0){c.wt=2+Math.random()*4;c.tx=PEN.x0+Math.random()*(PEN.x1-PEN.x0);c.tz=PEN.z0+Math.random()*(PEN.z1-PEN.z0)}const dx=c.tx-c.x,dz=c.tz-c.z,dl=Math.hypot(dx,dz);if(dl>.08){const s=Math.min(dl,(c.k==='kuda'?.9:c.k==='sapi'?.4:.6)*dt);c.x+=dx/dl*s;c.z+=dz/dl*s;c.mv+=s;if(Math.abs(dx)>.03)c.fl=dx>0?1:-1}}
- const sc=c.k==='kuda'?HSC[hStage(c.ref)]:1;m.position.set(c.x,hAt(c.x,c.z),c.z);m.scale.set(c.fl*sc,sc,1);m.userData.tx.offset.x=(Math.floor(c.mv*3)%2)*.5}}
-function critAct(fx,fz){let best=null,bd=9;for(const c of crit){if(!c.m.visible||(c.k==='kuda'&&mounted))continue;const d=Math.hypot(c.x-fx,c.z-fz),r=c.k==='ayam'?.9:1.3;if(d<r&&d<bd){bd=d;best=c}}
- if(!best)return null;const a=best.ref;if(best.k==='kuda')return{l:G.horse.n,f:horseMenu};const pr=best.k==='ayam'?'telur':'susu';
- if(a.ready)return{l:'Ambil '+pr,f:()=>{a.ready=0;if(best.k==='ayam')G.egg++;else G.milk++;say('+1 '+pr,1200)}};
+const hStage=h=>h.age<5?0:h.age<12?1:2,HSC=[.55,.8,1],HSN=['anak kuda','kuda remaja','kuda dewasa'];
+const HOME={x:10.5,z:38.4};
+function syncCrit(){const want=[];G.an.ayam.forEach(a=>want.push({k:'ayam',ref:a}));G.an.sapi.forEach(a=>want.push({k:'sapi',ref:a}));(G.an.domba||[]).forEach(a=>want.push({k:'domba',ref:a}));if(G.horse)want.push({k:'kuda',ref:G.horse});if(G.cat)want.push({k:'kucing',ref:G.cat});
+ for(let i=crit.length-1;i>=0;i--)if(!want.some(w=>w.ref===crit[i].ref)){scene.remove(crit[i].m);scene.remove(crit[i].sh);crit.splice(i,1)}
+ want.forEach(w=>{if(crit.some(c=>c.ref===w.ref))return;const m=bake(w.k==='sapi'?mkCow(w.ref.c|0):MK[w.k]());scene.add(m);const sh=new THREE.Mesh(sgeo,smat);sh.scale.set(SHW[w.k][0]*SC[w.k]*1.2,1,SHW[w.k][1]*SC[w.k]*1.2);scene.add(sh);
+  const cat=w.k==='kucing',x=cat?HOME.x:PEN.x0+Math.random()*(PEN.x1-PEN.x0),z=cat?HOME.z:PEN.z0+Math.random()*(PEN.z1-PEN.z0);crit.push({k:w.k,ref:w.ref,x,z,tx:x,tz:z,wt:1+Math.random()*3,m,sh,mv:0,ry:Math.random()*6})})}
+function critStep(dt){const tm=performance.now()/1000;for(const c of crit){const m=c.m;if(mode!=='out'){m.visible=false;c.sh.visible=false;continue}m.visible=true;c.sh.visible=true;let moving=0,ty=null;
+ if(c.k==='kuda'&&mounted){c.x=P.x;c.z=P.z;const d=DIRS[P.dir];ty=Math.atan2(-d[1],d[0]);moving=P.mv?1:0;if(moving)c.mv+=dt*5}
+ else{c.wt-=dt;if(c.wt<=0){c.wt=2+Math.random()*4;if(c.k==='kucing'){c.tx=HOME.x+(Math.random()-.5)*7;c.tz=HOME.z+(Math.random()-.5)*3;if(blocked(c.tx,c.tz)){c.tx=c.x;c.tz=c.z}}else{c.tx=PEN.x0+Math.random()*(PEN.x1-PEN.x0);c.tz=PEN.z0+Math.random()*(PEN.z1-PEN.z0)}}
+  const dx=c.tx-c.x,dz=c.tz-c.z,dl=Math.hypot(dx,dz);if(dl>.08){const s=Math.min(dl,(c.k==='kuda'?.9:c.k==='sapi'?.4:c.k==='kucing'?.8:.55)*dt);c.x+=dx/dl*s;c.z+=dz/dl*s;c.mv+=s*(c.k==='ayam'?1.6:1);moving=1;ty=Math.atan2(-dz,dx)}}
+ if(ty!==null){const df=((ty-c.ry+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;c.ry+=df*Math.min(1,dt*7)}
+ m.rotation.y=c.ry;const sc=SC[c.k]*(c.k==='kuda'?HSC[hStage(c.ref)]:1);m.scale.setScalar(sc);const gy=hAt(c.x,c.z);m.position.set(c.x,gy,c.z);c.sh.position.set(c.x,gy+.04,c.z);c.sh.rotation.y=c.ry;
+ legsAnim(m,c.mv*(c.k==='ayam'?5:3.5),moving?(c.k==='ayam'?.7:.4):0);const u=m.userData;if(u.t)u.t.rotation.x=Math.sin(tm*3+c.ry)*.25;
+ if(u.h&&c.k!=='kuda')u.h.rotation.z=Math.sin(tm*1.2+c.mv)*.08+(moving?0:-.15*Math.max(0,Math.sin(tm*.5+c.ry)))}}
+function critAct(fx,fz){let best=null,bd=9;for(const c of crit){if(!c.m.visible||(c.k==='kuda'&&mounted))continue;const d=Math.hypot(c.x-fx,c.z-fz),r=c.k==='ayam'||c.k==='kucing'?.9:1.4;if(d<r&&d<bd){bd=d;best=c}}
+ if(!best)return null;const a=best.ref;if(best.k==='kuda')return{l:G.horse.n,f:horseMenu};if(best.k==='kucing')return{l:'Elus '+G.cat.n,f:()=>say(G.cat.n+': Meong~',1500)};
+ const pr={ayam:'telur',sapi:'susu',domba:'wol'}[best.k],fld={ayam:'egg',sapi:'milk',domba:'wool'}[best.k];
+ if(a.ready)return{l:'Ambil '+pr,f:()=>{a.ready=0;G[fld]=(G[fld]||0)+1;say('+1 '+pr,1200)}};
  if(!a.fed)return G.feed>0?{l:'Beri pakan ('+G.feed+')',f:()=>{G.feed--;a.fed=1;say('Nyam nyam!',1200)}}:{l:'Pakan habis',f:()=>say('Beli pakan di Toko')};
  return{l:'Sudah kenyang',f:()=>say('Besok ada '+pr)}}
 function mount(){mounted=true;say('Naik kuda! Jalan lebih cepat.')}
@@ -484,9 +545,9 @@ function horseMenu(){const h=G.horse,st=hStage(h);dlg(h.n+' ('+HSN[st]+')','Umur
  {t:h.fed>=G.day?'Sudah kenyang':'Beri pakan (1 pakan)',f:()=>{if(h.fed>=G.day)return say('Sudah kenyang');if(G.feed<1)return say('Pakan habis');G.feed--;h.fed=G.day;say(h.n+' makan lahap')}},
  {t:h.br>=G.day?'Sudah disikat':'Sikat bulunya',f:()=>{if(h.br>=G.day)return say('Sudah disikat');h.br=G.day;say(h.n+' senang disikat')}},
  {t:st===2?'Naiki':'Belum cukup besar (dewasa hari ke-12)',f:()=>{if(st===2)mount()}},{t:'Tutup'}])}
-function ranchMenu(){const buy=k=>()=>{const n=k==='kuda'?(G.horse?1:0):G.an[k].length;if(n>=cap(k))say('Kandang penuh ('+cap(k)+' maksimal)');else if(G.coins<AP[k])say('Koin kurang ('+AP[k]+')');else{G.coins-=AP[k];if(k==='kuda')G.horse={n:['Hitam','Bayu','Petir','Sari'][Math.floor(Math.random()*4)],age:0,fed:0,br:0};else G.an[k].push({fed:0,ready:0});syncCrit();say('Hewan baru dibeli!',2000)}render()},
- render=()=>dlg('Pak Joko','Koin: '+G.coins+'\nAyam '+G.an.ayam.length+'/'+cap('ayam')+' · Sapi '+G.an.sapi.length+'/'+cap('sapi')+' · Kuda '+(G.horse?1:0)+'/1 · Kandang level '+(G.capL+1)+'\nHewan butuh pakan tiap hari. Ayam bertelur, sapi menghasilkan susu.',[
- {t:'Beli ayam ('+AP.ayam+' koin)',stay:1,f:buy('ayam')},{t:'Beli sapi ('+AP.sapi+' koin)',stay:1,f:buy('sapi')},{t:G.horse?'Kuda: sudah punya':'Beli anak kuda ('+AP.kuda+' koin)',stay:1,f:buy('kuda')},
+function ranchMenu(){const buy=k=>()=>{const n=k==='kuda'?(G.horse?1:0):k==='kucing'?(G.cat?1:0):G.an[k].length;if(n>=cap(k))say('Kandang penuh ('+cap(k)+' maksimal)');else if(G.coins<AP[k])say('Koin kurang ('+AP[k]+')');else{G.coins-=AP[k];if(k==='kuda')G.horse={n:['Hitam','Bayu','Petir','Sari'][Math.floor(Math.random()*4)],age:0,fed:0,br:0};else if(k==='kucing')G.cat={n:['Mimi','Oyen','Pus','Tiger'][Math.floor(Math.random()*4)]};else G.an[k].push({fed:0,ready:0,c:Math.random()<.5?0:1});syncCrit();say('Hewan baru dibeli!',2000)}render()},
+ render=()=>dlg('Pak Joko','Koin: '+G.coins+'\nAyam '+G.an.ayam.length+'/'+cap('ayam')+' · Sapi '+G.an.sapi.length+'/'+cap('sapi')+' · Domba '+G.an.domba.length+'/'+cap('domba')+' · Kuda '+(G.horse?1:0)+'/1 · Kucing '+(G.cat?1:0)+'/1 · Kandang level '+(G.capL+1)+'\nHewan butuh pakan tiap hari. Ayam bertelur, sapi susu, domba wol.',[
+ {t:'Beli ayam ('+AP.ayam+' koin)',stay:1,f:buy('ayam')},{t:'Beli sapi ('+AP.sapi+' koin)',stay:1,f:buy('sapi')},{t:'Beli domba ('+AP.domba+' koin)',stay:1,f:buy('domba')},{t:G.cat?'Kucing: '+G.cat.n:'Beli anak kucing ('+AP.kucing+' koin)',stay:1,f:buy('kucing')},{t:G.horse?'Kuda: sudah punya':'Beli anak kuda ('+AP.kuda+' koin)',stay:1,f:buy('kuda')},
  {t:G.capL<2?'Perluas kandang ('+CAPC[G.capL]+' koin)':'Kandang sudah maksimal',stay:1,f:()=>{if(G.capL<2){if(G.coins<CAPC[G.capL])say('Koin kurang');else{G.coins-=CAPC[G.capL];G.capL++;say('Kandang diperluas!')}}render()}},
  {t:G.dog?'Anjingmu: '+G.dog.name:'Beli anak anjing (80 koin)',stay:1,f:()=>{if(!G.dog){if(G.coins<80)say('Koin kurang (80)');else{G.coins-=80;G.dog={name:DOGN[(Math.random()*DOGN.length)|0],spd:1,sta:1,loy:0,fed:0,tr:0};if(dogE){dogE.x=P.x;dogE.z=P.z}say('Kamu punya anjing: '+G.dog.name+'!',3000)}}render()}},{t:'Tutup',f:save}]);render()}
 Object.assign(HD,{smith:smithMenu,boutique:()=>outfitMenu(true),ward:()=>outfitMenu(false),bakery:bakeryMenu});
@@ -524,9 +585,8 @@ function frame(nw){const raw=Math.min(.05,(nw-last)/1000);last=nw;const dt=pause
  if(dirty[ph]){drawTiles(tcv[ph].getContext('2d'),ph);tex[ph].needsUpdate=true;dirty[ph]=false}
  if(race&&mode==='race')raceStep(dt);if(fish)fishStep(dt);critStep(dt);
  // player + dog
- const gy=mode==='out'||mode==='race'?hAt(P.x,P.z):0;pl.position.set(P.x,gy+(mounted?.55:0),P.z+(mounted?.12:0));psh.position.set(P.x,gy+.04,P.z);
- const fr=P.mv?1+(Math.sin(P.an)>0?0:1):0;ptex.offset.set(fr/3,1-(P.dir+1)/4);
- if(G.dog&&mode==='out'){dogE.mesh.visible=true;const d=DIRS[P.dir],tx=P.x-d[0]*.95+(d[1]?.5:0),tz=P.z-d[1]*.95+(d[0]?.5:0),dx=tx-dogE.x,dz=tz-dogE.z,dl=Math.hypot(dx,dz);if(dl>.15){const s=Math.min(dl,(dl>3?7:3.8)*dt);dogE.x+=dx/dl*s;dogE.z+=dz/dl*s;dogE.mv+=s;if(Math.abs(dx)>.05)dogE.fl=dx>0?1:-1}dogE.mesh.position.set(dogE.x,hAt(dogE.x,dogE.z),dogE.z);dogE.mesh.scale.x=dogE.fl;dogE.mesh.userData.tx.offset.x=(Math.floor(dogE.mv*3)%2)*.5}else if(mode!=='race')dogE.mesh.visible=false;
+ const gy=mode==='out'||mode==='race'?hAt(P.x,P.z):0;pl.position.set(P.x,gy+(mounted?.72:0),P.z);psh.position.set(P.x,gy+.04,P.z);psh.visible=!mounted;animChar(PL,P.dir,P.mv,P.an,raw,mounted);
+  if(G.dog&&mode==='out'){dogE.mesh.visible=true;const d=DIRS[P.dir],tx=P.x-d[0]*.95+(d[1]?.5:0),tz=P.z-d[1]*.95+(d[0]?.5:0),dx=tx-dogE.x,dz=tz-dogE.z,dl=Math.hypot(dx,dz);if(dl>.15){const s=Math.min(dl,(dl>3?7:3.8)*dt);dogE.x+=dx/dl*s;dogE.z+=dz/dl*s;dogE.mv+=s;if(Math.abs(dx)>.05)dogE.fl=dx>0?1:-1}dogE.mesh.position.set(dogE.x,hAt(dogE.x,dogE.z),dogE.z);dogE.ry=dogE.ry||0;{const tg=dogE.fl>0?0:Math.PI,df=((tg-dogE.ry+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;dogE.ry+=df*Math.min(1,raw*10);dogE.mesh.rotation.y=dogE.ry}legsAnim(dogE.mesh,dogE.mv*7,dogE.mv>0&&dl>.15?.6:0)}else if(mode!=='race')dogE.mesh.visible=false;
  // camera
  let tx2,tz2,ty2,Dd;
  if(mode==='in'){const w=cur.w,h=cur.h,a=cam.aspect;tx2=w/2;tz2=(h-1)/2+.4;ty2=.4;Dd=Math.min(36,Math.max((w+1.5)/(2*.3057*a),(h+3)/(2*.3057)*.72))}
@@ -551,7 +611,7 @@ function frame(nw){const raw=Math.min(.05,(nw-last)/1000);last=nw;const dt=pause
  fc++;ft+=raw;if(ft>1){fpsEl.textContent=Math.round(fc/ft)+' fps · '+R.info.render.calls+' call';fc=0;ft=0}
  requestAnimationFrame(frame)}
 addEventListener('pagehide',save);
-const had=load();refreshPlots();applyOutfit();syncCrit();
+const had=load();G.an.domba=G.an.domba||[];G.wool=G.wool||0;refreshPlots();applyOutfit();syncCrit();
 if(!had)bn('Selamat datang di Kebun Kakek! Cangkul gulma di ladang, tanam, lalu siram tiap hari.',7000);else evBanner();
 requestAnimationFrame(frame);
 window.__m={tools:()=>G.tools,fish:()=>fish,fishPull,startFish,crit,syncCrit,mountF:mount,dismount,get mounted(){return mounted},applyOutfit,cloudPush,P,get G(){return G},plots,tp:(x,z)=>{P.x=x;P.z=z;snapCam=true},setMin:v=>G.min=v,enter:n=>enterRoom(blds.find(b=>b.name===n)),act:doAct,actionNow,newDay,startRace,face:d=>P.dir=d,EV,solid,blds,get mode(){return mode},get race(){return race},dogE,hAt,evLive};
