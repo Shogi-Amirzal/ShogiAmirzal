@@ -98,7 +98,7 @@ body.touch #bRun{display:block}#bRun.on{background:rgba(240,190,70,.8)}
  <div id="bag"></div>
 </div>
 <div id="hr"><div class="row"><button class="pill" id="bMap">🗺</button><button class="pill" id="bMenu">☰</button></div>
- <div id="base"><div class="lbl"><span id="wL"></span><span id="zN"></span></div><div class="wsg"><span>U</span><div class="bar" id="wb_n"><b></b></div><span>T</span><div class="bar" id="wb_e"><b></b></div><span>B</span><div class="bar" id="wb_w"><b></b></div><span>S</span><div class="bar" id="wb_s"><b></b></div></div><div class="lbl"><span id="fN"></span></div></div>
+ <div id="base"><div class="lbl"><span id="wL"></span><span id="zN"></span></div><div class="wsg"><span>U</span><div class="bar" id="wb_n"><b></b></div><span>T</span><div class="bar" id="wb_e"><b></b></div><span>B</span><div class="bar" id="wb_w"><b></b></div><span>S</span><div class="bar" id="wb_s"><b></b></div></div><div class="lbl" style="margin-top:3px"><span>🛡️ Gudang</span><span id="gN"></span></div><div class="bar" id="gdB"><b style="background:linear-gradient(90deg,#7ad0ff,#2a7ab0)"></b></div><div class="lbl"><span id="fN"></span></div></div>
  <div id="net"></div></div></div>
 <div id="ctl"><div id="joy"><i></i></div><div id="actw"><div id="hint"></div><div class="brow"><button class="rbtn" id="bRun">LARI</button><button class="rbtn" id="bAtk">👊</button><button class="rbtn" id="bShoot">🎯</button><button class="rbtn" id="bAct">✋</button></div></div>
 <div id="kbh">WASD: jalan · Shift: lari · Q: pukul · F: tembak · Spasi/E: aksi · M: peta</div></div>
@@ -225,8 +225,8 @@ const zoneAt=(x,z)=>{for(const q of ZONES)if(x>=q[1]&&x<=q[3]&&z>=q[2]&&z<=q[4])
 const SPAWN_E=[[62.5,14.5],[62.5,34.5],[36.5,1],[36.5,46.5],[48,15],[58,30],[45,26],[50,46]],SPAWN_W=[[26.5,1],[26.5,46.5],[1,14.5],[18,46],[20,10]];
 
 /* ================= STATE ================= */
-const newWorld=()=>({v:3,b:{},traps:[0,0,0,0],arms:{},dog:{own:null,g:'c1'},dug:{},day:1,min:7*60,stash:{wood:6,parts:3,med:2,ml:2,ms:0,mr:0},looted:{},open:{},wl:1,wall:{n:60,w:60,e:60,s:60},drops:[],nights:0,kills:0});
-function normW(){W.drops=W.drops||[];W.looted=W.looted||{};W.open=W.open||{};W.dog=W.dog||{own:null,g:'c1'};if(!W.dog.g)W.dog.g='c1';W.dug=W.dug||{};W.b=W.b||{};W.traps=W.traps||[0,0,0,0];W.arms=W.arms||{};W.wl=W.wl||1;W.wall=W.wall||{n:60,w:60,e:60,s:60};W.stash=W.stash||{};for(const k in ITEMS)W.stash[k]=W.stash[k]|0}
+const newWorld=()=>({v:3,b:{},traps:[0,0,0,0],arms:{},dog:{own:null,g:'c1'},dug:{},day:1,min:6*60,wave:{on:0},gud:100,best:0,stash:{wood:6,parts:3,med:2,ml:2,ms:0,mr:0},looted:{},open:{},wl:1,wall:{n:60,w:60,e:60,s:60},drops:[],nights:0,kills:0});
+function normW(){W.drops=W.drops||[];W.looted=W.looted||{};W.open=W.open||{};W.dog=W.dog||{own:null,g:'c1'};if(!W.dog.g)W.dog.g='c1';W.dug=W.dug||{};W.b=W.b||{};W.traps=W.traps||[0,0,0,0];W.arms=W.arms||{};W.wl=W.wl||1;W.wall=W.wall||{n:60,w:60,e:60,s:60};W.stash=W.stash||{};for(const k in ITEMS)W.stash[k]=W.stash[k]|0;W.wave=W.wave||{on:0};if(W.gud==null)W.gud=GUDMAX;if(!W.wave.on&&(W.min>=18*60||W.min<6*60))W.min=6*60}
 let W=null,ME=null,MODE=null; // MODE: 'solo' | 'online'
 const newMe=(who)=>{const g=CHARS[who].gun,m={mw:'tangan',gw:g,who,x:13,z:26.5,hp:CHARS[who].hp,bag:{},in:null,load:{}};if(g&&GUNS[g].mag)m.load[g]=GUNS[g].cap;return m};
 const RAL='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rid=(n=8)=>{const a=new Uint32Array(n);crypto.getRandomValues(a);return[...a].map(v=>RAL[v%RAL.length]).join('')};
@@ -451,15 +451,15 @@ let paused=true,inGame=false;
 function dlg(t,x,btns){paused=true;$('dT').textContent=t;$('dX').innerHTML=x;const d=$('dBt');d.innerHTML='';btns.forEach(b=>{const e=document.createElement('button');e.className='btn block'+(b.p?' primary':'');e.textContent=b.t;e.disabled=!!b.dis;e.onclick=()=>{$('dlg').classList.remove('on');paused=false;b.f&&b.f()};d.appendChild(e)});$('dlg').classList.add('on')}
 const bagN=()=>Object.values(ME.bag).reduce((a,b)=>a+b,0);
 const cap=()=>BAGCAP[CHARS[ME.who].kind];
-const isNight=()=>W.min>=18*60+30||W.min<4*60;
+const isNight=()=>!!(W.wave&&W.wave.on);const GUDMAX=100,GUDD={n:10,r:8,f:20,b:40};
 function popAt(x,y,z,txt,col){const v=new THREE.Vector3(x,y,z).project(cam);if(v.z>1)return;const e=document.createElement('div');e.className='fl';e.textContent=txt;if(col)e.style.color=col;e.style.left=((v.x+1)/2*innerWidth)+'px';e.style.top=((1-v.y)/2*innerHeight)+'px';$('pop').appendChild(e);setTimeout(()=>e.remove(),1000)}
 function hud(){weapBtnsLazy();const c=CHARS[ME.who],h=Math.floor(W.min/60),m=Math.floor(W.min%60);
- $('hD').textContent='Hari '+W.day+(isNight()?' · Malam '+W.day:'');$('hT').textContent=(isNight()?'🌙 ':'☀️ ')+String(h).padStart(2,'0')+':'+String(m-m%5).padStart(2,'0');
+ const wv=isNight();$('hD').textContent='Hari '+W.day+(wv?' · Gelombang '+W.wave.n:'');$('hT').textContent=wv?'🧟 sisa '+((W.wave.left|0)+ZS.length):'☀️ '+String(h).padStart(2,'0')+':'+String(m-m%5).padStart(2,'0');
  $('hWho').innerHTML='<b style="color:'+c.col+'">'+c.name+'</b>';$('hZone').textContent=cur?cur.name:inHouse(P.x,P.z)?'Rumah markas':zoneAt(Math.floor(P.x),Math.floor(P.z));
  $('hpB').firstChild.style.width=(100*Math.max(0,ME.hp)/c.hp)+'%';$('stB').firstChild.style.width=(100*P.st)+'%';
  const it=Object.keys(ME.bag).filter(k=>ME.bag[k]).map(k=>ITEMS[k].i+ME.bag[k]).join(' ');$('bag').textContent='🎒 '+bagN()+'/'+cap()+(it?'  '+it:'')+'  ·  '+(ME.who==='bara'?'🤲':MELEE[ME.mw||'tangan'].i)+(ME.gw?' '+GUNS[ME.gw].i+(GUNS[ME.gw].mag?(ME.load[ME.gw]|0):''):'');
  const showB=isNight()||(!cur&&inBase(P.x,P.z));$('base').style.display=showB?'block':'none';
- if(showB){$('wL').textContent='🧱 '+WNAME[W.wl];const mx=WMAX[W.wl];for(const s of SIDES){const e=$('wb_'+s),r=Math.max(0,W.wall[s])/mx;e.firstChild.style.width=(100*r)+'%';e.classList.toggle('lo',r<.35)}$('zN').textContent='🧟 '+ZS.length;$('fN').textContent='📦 🪵'+(W.stash.wood|0)+' 🔩'+(W.stash.parts|0)+' 💊'+(W.stash.med|0)+' '+ITEMS.ml.i+(W.stash.ml|0)}
+ if(showB){$('wL').textContent='🧱 '+WNAME[W.wl];const mx=WMAX[W.wl];for(const s of SIDES){const e=$('wb_'+s),r=Math.max(0,W.wall[s])/mx;e.firstChild.style.width=(100*r)+'%';e.classList.toggle('lo',r<.35)}$('zN').textContent='🧟 '+(isNight()?(W.wave.left|0)+ZS.length:ZS.length);const gd=Math.max(0,W.gud==null?GUDMAX:W.gud);$('gN').textContent=gd+'/'+GUDMAX;$('gdB').firstChild.style.width=(100*gd/GUDMAX)+'%';$('gdB').classList.toggle('lo',gd<35);$('fN').textContent='📦 🪵'+(W.stash.wood|0)+' 🔩'+(W.stash.parts|0)+' 💊'+(W.stash.med|0)+' '+ITEMS.ml.i+(W.stash.ml|0)}
  $('net').textContent=MODE==='online'?('🌐 '+NET.code+' · '+(1+RP.size)+' pemain'+(NET.host?' · tuan rumah':'')+(NET.ok?'':' · ⚠️ koneksi')):''}
 function stashHTML(){return Object.keys(ITEMS).map(k=>'<div><b>'+ITEMS[k].i+' '+(W.stash[k]|0)+'</b>'+ITEMS[k].n+'</div>').join('')}
 let pickWho=LS('zt-who')||'ayah';
@@ -478,7 +478,7 @@ $('pmClose').onclick=()=>$('pmenu').classList.remove('on');
 $('pmSnd').onclick=()=>{SND=!SND;LS('zt-snd',SND?'1':'0');$('pmSnd').textContent='Suara: '+(SND?'nyala':'mati')};
 $('pmHelp').onclick=()=>{$('pmenu').classList.remove('on');help()};
 $('pmExit').onclick=()=>{$('pmenu').classList.remove('on');exitGame()};
-function help(){dlg('Cara main','<b>Siang</b>: jelajahi kota, cari barang di peti ✨, bawa pulang ke <b>📦 gudang</b>, ruang paling dalam di rumah markas. Tas terbatas.<br><b>Malam</b> (lebih singkat): zombie masuk lewat <b>celah depan</b> dan <b>celah samping kanan</b> halaman, melewati karung pasir, lalu menyusuri lorong rumah menuju gudang. Kalau sampai, persediaan dirusak. Jaga pintu rumah, tembak dari menara, pasang jebakan di luar celah depan.<br><b>Tembok</b>: zombie gendut & raksasa mendobrak tembok halaman. Perbaiki dengan 🪵 (✋ di dekat tembok) dan tingkatkan: pagar kayu → papan → bata → beton + kawat.<br><b>Pukul 04:00</b> semua <b>tidur</b> dan bangun pagi di rumah (punya 🛏️ kamar = nyawa penuh).<br><b>Pukul</b>: tombol oranye. <b>Tembak</b>: tombol merah, garis kuning = sisa isi magazin. Magazin 🟡 pistol, 🔴 shotgun, 🔵 senapan ditemukan di kota (kantor polisi!) atau dirakit di 🔨 bengkel. Habis? Otomatis pakai 🪨 ketapel. <b>✋</b> khusus aksi.<br><b>Pingsan</b> saat malam: teman bisa membangunkanmu. Kalau tidak, kamu baru bangun setelah malam berakhir, dan tasmu tercecer di tempat kamu jatuh. Kalau semua pingsan, malam langsung berakhir tapi zombie menjarah gudang. Pingsan saat siang: siuman di rumah setelah beberapa detik.<br><b>Rumah markas</b>: bangun kamar, bengkel, ruang obat, radio di tempatnya (tanda 🏗️). 📻 Radio bisa minta kiriman udara 🪂.<br><b>Peran keluarga</b>:<br>🧒 <b>Bara</b> & 👦 <b>Benzi</b> muat lewat <b>lubang kecil</b> di tembok halaman dan dinding rumah, termasuk lubang langsung ke gudang. Bara juga lewat pintu kucing & gorong-gorong, jarang ketahuan zombie.<br>👦 <b>Benzi</b> bisa <b>memanjat</b> mobil, karung pasir, dan tembok kayu.<br>👨👩 <b>Ayah & Mama</b> mendobrak pintu terkunci (3 tendangan, berisik) dan pakai pistol.<br>🐕 <b>Bobi</b>: ajak ikut (mengendus barang terkubur, 🐾 Gali), atau tempatkan di celah depan/samping untuk menggonggong & menggigit zombie.',[{t:'Mengerti',p:1}])}
+function help(){dlg('Cara main','<b>Siang</b>: jelajahi kota, cari barang di peti ✨, bawa pulang ke <b>📦 gudang</b>, ruang paling dalam di rumah markas. Tas terbatas.<br><b>Pukul 18:00 gelombang zombie datang</b> dan jam berhenti. Zombie masuk lewat <b>celah depan</b> dan <b>celah samping kanan</b> halaman, melewati karung pasir, lalu menyusuri lorong rumah menuju gudang. Setiap zombie yang sampai mengurangi 🛡️ nyawa gudang. Jaga pintu rumah, tembak dari menara, pasang jebakan di luar celah depan.<br><b>Tembok</b>: zombie gendut & raksasa mendobrak tembok halaman. Perbaiki dengan 🪵 (✋ di dekat tembok) dan tingkatkan: pagar kayu → papan → bata → beton + kawat.<br>Begitu <b>semua zombie habis</b>, semua <b>tidur</b> dan bangun pukul 06:00 di rumah (punya 🛏️ kamar = nyawa penuh). Gelombang berikutnya lebih banyak & lebih kuat.<br><b>Kalah</b> kalau 🛡️ gudang jebol atau semua pingsan bersamaan. Gelombang itu diulang dari awal (keadaan saat pukul 18:00).<br><b>Pukul</b>: tombol oranye. <b>Tembak</b>: tombol merah, garis kuning = sisa isi magazin. Magazin 🟡 pistol, 🔴 shotgun, 🔵 senapan ditemukan di kota (kantor polisi!) atau dirakit di 🔨 bengkel. Habis? Otomatis pakai 🪨 ketapel. <b>✋</b> khusus aksi.<br><b>Pingsan</b> saat gelombang: teman bisa membangunkanmu (dekati, tekan ✋, diam 3 detik; batal kalau bergerak atau diserang). Kalau tidak, kamu baru bangun setelah gelombang selesai, dan tasmu tercecer di tempat kamu jatuh. Main sendiri: boleh bangkit sendiri 1× per gelombang. Pingsan saat siang: siuman di rumah setelah beberapa detik.<br><b>Rumah markas</b>: bangun kamar, bengkel, ruang obat, radio di tempatnya (tanda 🏗️). 📻 Radio bisa minta kiriman udara 🪂.<br><b>Peran keluarga</b>:<br>🧒 <b>Bara</b> & 👦 <b>Benzi</b> muat lewat <b>lubang kecil</b> di tembok halaman dan dinding rumah, termasuk lubang langsung ke gudang. Bara juga lewat pintu kucing & gorong-gorong, jarang ketahuan zombie.<br>👦 <b>Benzi</b> bisa <b>memanjat</b> mobil, karung pasir, dan tembok kayu.<br>👨👩 <b>Ayah & Mama</b> mendobrak pintu terkunci (3 tendangan, berisik) dan pakai pistol.<br>🐕 <b>Bobi</b>: ajak ikut (mengendus barang terkubur, 🐾 Gali), atau tempatkan di celah depan/samping untuk menggonggong & menggigit zombie.',[{t:'Mengerti',p:1}])}
 
 /* ================= MAP ================= */
 const mapc=$('mapc');mapc.width=MW*6;mapc.height=MH*6;
@@ -486,7 +486,7 @@ function drawMap(){const g=mapc.getContext('2d');g.drawImage(tc,0,0,MW*6,MH*6);g
  BLD.forEach(b=>{g.fillStyle=b.roof;g.fillRect(b.x*6,b.z*6,b.w*6,b.d*6);g.fillStyle='#fff';g.font='bold 11px system-ui';g.textAlign='center';g.fillText(b.name,(b.x+b.w/2)*6,(b.z+b.d/2)*6+4);if(b.lock&&!W.open[b.id])g.fillText('🔒',(b.x+b.w/2)*6,(b.z+b.d/2)*6-8)});
  g.fillStyle='#c9a46a';PER.forEach(([x,z,s])=>{if(!(BREACH[s][0]===x&&BREACH[s][1]===z&&W.wall[s]<=0))g.fillRect(x*6,z*6,6,6)});g.fillStyle='#efe4c8';HW.forEach(([x,z])=>g.fillRect(x*6,z*6,6,6));g.fillStyle='#fff';g.font='bold 11px system-ui';g.textAlign='center';g.fillText('Markas',13*6,23.8*6);
  if(!wreckOpen()){g.fillStyle='#e33';g.font='bold 12px system-ui';g.fillText('✖',29.5*6,35.5*6);g.fillText('✖',34.5*6,35.5*6)}
- g.fillStyle='#8f6';ZS.forEach(z=>{g.fillRect(z.x*6-2,z.z*6-2,4,4)});
+ g.fillStyle='#8f6';ZS.forEach(z=>{g.fillRect(z.x*6-2,z.z*6-2,4,4)});if(isNight()&&W.wave.rush){g.strokeStyle='#ff4040';g.lineWidth=2;ZS.forEach(z=>{g.beginPath();g.arc(z.x*6,z.z*6,9,0,7);g.stroke()})}
  W.drops.forEach(d=>{g.font=(d.air?'16px':'12px')+' system-ui';g.fillText(d.air?'🪂':'🎒',d.x*6,d.z*6)});g.font='13px system-ui';g.fillText('🐕',DOG.x*6,DOG.z*6+4);
  for(const r of RP.values())if(r.l==='out'){g.fillStyle=CHARS[r.who]?CHARS[r.who].col:'#fff';g.beginPath();g.arc(r.x*6,r.z*6,5,0,7);g.fill()}
  const px=(cur?cur.dx+.5:P.x)*6,pz=(cur?cur.dz+.5:P.z)*6;g.fillStyle=CHARS[ME.who].col;g.beginPath();g.arc(px,pz,6,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
@@ -513,7 +513,7 @@ const ZPAL=[{shirt:'#6a6a5a',pants:'#3a3a40',hair:'#2a2a20',skin:'#8fbf6a'},{shi
 function zMesh(z){const t=ZT[z.t],pal=z.t==='b'?{shirt:'#4a1a3a',pants:'#2a1a2a',hair:'#1a1a1a',skin:'#7aa85a'}:z.t==='r'?{shirt:'#b23b3b',pants:'#3a3a40',hair:'#2a2a20',skin:'#9ac476'}:z.t==='f'?{shirt:'#8c5a34',pants:'#3a3a40',hair:'#2a2a20',skin:'#88b866'}:ZPAL[z.id%ZPAL.length];
  const ch=buildChar(pal,true);ch.g.scale.setScalar(t.sc);if(z.t==='f')ch.R.scale.set(1.35,1,1.35);zgrp.add(ch.g);z.ch=ch;z.an=Math.random()*6;z.ry=0}
 function addZ(x,z,t){const o={id:zid++,x,z,tx:x,tz:z,a:Math.random()*6,t,hp:ZT[t].hp,cd:0,wx:x,wz:z,wt:0,al:0,alx:0,alz:0,stun:0,flash:0};zMesh(o);ZS.push(o);return o}
-function delZ(o){zgrp.remove(o.ch.g);const i=ZS.indexOf(o);if(i>=0)ZS.splice(i,1)}
+function delZ(o){if(W&&W.wave)W.wave.idle=0;zgrp.remove(o.ch.g);const i=ZS.indexOf(o);if(i>=0)ZS.splice(i,1)}
 const wreckOpen=()=>W.day>=2;
 let lastWreck=null;function applyWreck(){const o=wreckOpen();if(o===lastWreck)return;lastWreck=o;WRECK.forEach(([x,z])=>solid[I(x,z)]=o?0:1);wreckCars.forEach(g=>g.visible=!o);fieldsDirty=true}
 // flowfield
@@ -531,26 +531,33 @@ function zBlocked(x,z){const r=.26;for(const[ox,oz]of[[-r,-r],[r,-r],[-r,r],[r,r
 function targets(){const L=[];if(ME&&!ME.in&&!P.down&&inGame&&!P.post)L.push({pid:PID,x:P.x,z:P.z,who:ME.who,run:P.run});for(const[pid,r]of RP)if(r.l==='out'&&!r.dn&&!r.po)L.push({pid,x:r.x,z:r.z,who:r.who,run:r.run});return L}
 let spawnT=0,bossDone=-1,groanT=0;
 function zCount(){const n=isNight();return n?Math.min(36,8+W.day*3):Math.min(22,5+W.day*2)}
-function spawnOne(night){const pls=targets();const pool=night?SPAWN_E.concat(SPAWN_W):SPAWN_E;for(let k=0;k<6;k++){const s=pool[Math.floor(Math.random()*pool.length)],x=s[0]+(Math.random()-.5),z=s[1]+(Math.random()-.5);
+function spawnOne(night,tt){const pls=targets();const pool=night?SPAWN_E.concat(SPAWN_W):SPAWN_E;for(let k=0;k<6;k++){const s=pool[Math.floor(Math.random()*pool.length)],x=s[0]+(Math.random()-.5),z=s[1]+(Math.random()-.5);
   if(zBlocked(x,z))continue;if(pls.some(p=>Math.hypot(p.x-x,p.z-z)<10))continue;if(!night&&x<34&&!pool.includes(s))continue;
-  let t='n';const r=Math.random();if(W.day>=5&&r<.15)t='f';else if(W.day>=3&&r<.35)t='r';addZ(x,z,t);return true}return false}
+  let t=tt||'n';if(!tt){const r=Math.random();if(W.day>=5&&r<.15)t='f';else if(W.day>=3&&r<.35)t='r'}addZ(x,z,t);return true}return false}
 function sideNear(x,z){const cx=Math.floor(x),cz=Math.floor(z);let best=null,bd=1.15;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const tx=cx+dx,tz=cz+dz;if(!inb(tx,tz))continue;const s=PSIDE[I(tx,tz)];if(s<0)continue;const d=Math.hypot(tx+.5-x,tz+.5-z);if(d<bd){bd=d;best=SIDES[s]}}return best}
 function bashWall(z,s,x,zz){const t=ZT[z.t];W.wall[s]=Math.max(0,W.wall[s]-t.gate*2.2);wDirty();fx({k:'bash',x,z:zz});if(W.wl>=4){z.hp-=.4;z.flash=.15}if(W.wall[s]<=0)annc('🧱 Tembok '+SIDEN[s]+' jebol! Tambal dengan 🪵.',1)}
-function steal(z,msg){const lost=[];for(const k in ITEMS){const v=W.stash[k]|0;if(v>0){const n=Math.ceil(v*.25);W.stash[k]=v-n;lost.push(ITEMS[k].i+'-'+n)}}wDirty();if(z)fx({k:'die',x:z.x,z:z.z});annc((msg||'🧟 Zombie masuk gudang! Persediaan rusak ')+lost.join(' '),1)}
+function hurtGud(z){W.gud=Math.max(0,(W.gud==null?GUDMAX:W.gud)-(GUDD[z.t]||10));wDirty();fx({k:'die',x:z.x,z:z.z});annc('🧟 Zombie masuk gudang! 🛡️ '+W.gud+'/'+GUDMAX,1)}
+function waveType(n){const r=Math.random();if(n>=5&&r<.12)return'f';if(n>=3&&r<.32)return'r';return'n'}
+function waveSim(dt){const w=W.wave;if(w.done)return;if(w.hold>0){w.hold-=dt;return}
+ w.st=(w.st||0)-dt;const cap=12+Math.floor(w.n*1.5);
+ if(w.left>0&&w.st<=0&&ZS.length<cap){w.st=Math.max(.5,1.4-w.n*.05);let t=waveType(w.n);if(w.boss&&w.left<=Math.ceil(w.total/2)){t='b'}if(spawnOne(true,t)){if(t==='b'){w.boss=0;annc('👹 Zombie raksasa datang!')}w.left--;wDirty()}}
+ const rem=w.left+ZS.length;w.idle=(w.idle||0)+dt;
+ if(w.left===0&&rem>0&&rem<=3&&!w.rush){w.rush=1;wDirty();annc('🧟 Sisa '+rem+' zombie! Mereka ditandai di 🗺 peta.')}
+ if(w.left===0&&rem>0&&w.idle>75){for(const z of[...ZS])delZ(z);annc('🏃 Zombie yang tersisa kabur.')}
+ if(w.left===0&&ZS.length===0)waveWon()}
 function hostSim(dt){applyWreck();applyBuilt();fields();dogSim(dt);
  for(const z of ZS){z.trapT=(z.trapT||0)-dt;if(z.trapT>0)continue;for(let i=0;i<4;i++){if(!(W.traps[i]>0))continue;const t=TRAP_PT[i];if(Math.hypot(z.x-t[0],z.z-t[1])<.6){z.trapT=2.5;W.traps[i]--;wDirty();z.hp-=2;z.stun=1.3;z.flash=.15;fx({k:'hit',x:t[0],z:t[1],m:'🪤 CRAK!'});break}}}
  const night=isNight();spawnT-=dt;
- if(spawnT<=0){spawnT=night?3:6;const want=zCount();let n=night?2+Math.floor(W.day/2):1;while(n-->0&&ZS.length<want)if(!spawnOne(night))break}
- if(night&&W.day%5===0&&bossDone!==W.day&&W.min>=20*60&&W.min<23*60){bossDone=W.day;const s=SPAWN_E[0];addZ(s[0],s[1],'b');annc('👹 Zombie raksasa datang!')}
+ if(night)waveSim(dt);else if(spawnT<=0){spawnT=6;if(ZS.length<zCount())spawnOne(false)}
  const pls=targets();fpT-=dt;if(fpT<=0){fpT=.5;FP.clear()}const rm=[];
  for(const z of ZS){const t=ZT[z.t];z.cd-=dt;if(z.stun>0){z.stun-=dt;continue}
   let tgt=null,best=1e9;for(const p of pls){let det=night?11:7;if(p.who==='bara')det*=.45;if(p.run)det*=1.3;const d=Math.hypot(p.x-z.x,p.z-z.z);if(d<det&&d<best){best=d;tgt=p}}
-  let gx=null,gz=null,spd=t.spd*(night&&z.t==='n'?1.25:1);
+  let gx=null,gz=null,spd=t.spd*(night&&z.t==='n'?1.25:1)*(night&&W.wave.rush?1.35:1);
   if(tgt&&best>=2.2){let f=FP.get(tgt.pid);if(!f){f=bfs(Math.floor(tgt.x),Math.floor(tgt.z));FP.set(tgt.pid,f)}const ci=I(Math.floor(z.x),Math.floor(z.z));if(f[ci]<0)tgt=null}
   if(tgt){if(best<.95){if(z.cd<=0){z.cd=1.1;hitPlayer(tgt.pid,t.dmg,z)}gx=null}else{let f=FP.get(tgt.pid);if(!f){f=bfs(Math.floor(tgt.x),Math.floor(tgt.z));FP.set(tgt.pid,f)}const s=best<2.2?[tgt.x,tgt.z]:stepField(f,z.x,z.z);if(s){gx=s[0];gz=s[1]}else{gx=tgt.x;gz=tgt.z}}}
   else if(z.al>0){z.al-=dt;gx=z.alx;gz=z.alz;if(Math.hypot(gx-z.x,gz-z.z)<1)z.al=0}
   else if(night){
-   if(inGudang(z.x,z.z)){rm.push(z);steal(z);continue}
+   if(inGudang(z.x,z.z)){rm.push(z);hurtGud(z);continue}
    const brute=z.t==='f'||z.t==='b';
    if(brute&&z.side===undefined){let bs=null,bd=1e9;for(const s of SIDES){const p=BASHP[s],d=Math.hypot(p[0]-z.x,p[1]-z.z);if(d<bd){bd=d;bs=s}}z.side=bs}
    if(brute&&z.side&&W.wall[z.side]>0&&!inBase(z.x,z.z)){const p=BASHP[z.side];if(Math.hypot(p[0]-z.x,p[1]-z.z)<1.1){if(z.cd<=0){z.cd=1;bashWall(z,z.side,p[0],p[1])}}else{const s=stepField(FW[z.side],z.x,z.z);if(s){gx=s[0];gz=s[1]}}}
@@ -570,8 +577,11 @@ function damageZ(id,dmg,fx_,fz_){const z=ZS.find(q=>q.id===id);if(!z)return;z.hp
  if(z.hp<=0){fx({k:'die',x:z.x,z:z.z});delZ(z);W.kills=(W.kills|0)+1;wDirty()}}
 function alertZ(x,z,r){for(const q of ZS)if(Math.hypot(q.x-x,q.z-z)<r){q.al=6;q.alx=x+(Math.random()-.5);q.alz=z+(Math.random()-.5)}}
 function hitPlayer(pid,d,z){if(pid===PID)takeHit(d);else net('dm',{to:pid,d})}
-function takeHit(d){if(P.down||!inGame)return;ME.hp=Math.max(0,ME.hp-d);SFX.hurt();$('hurt').style.opacity=1;P.hurtT=.35;popAt(P.x,1.8,P.z,'-'+d+' ❤️','#ff7a6a');if(ME.hp<=0)goDown();saveMe()}
-function goDown(){P.wait=isNight();P.down=P.wait?1:(MODE==='online'&&RP.size?25:8);SFX.down();myPos(true)}
+function takeHit(d){if(P.down||!inGame)return;if(P.cast){P.cast=null;toast('Batal membangunkan, kamu diserang!',1400)}ME.hp=Math.max(0,ME.hp-d);SFX.hurt();$('hurt').style.opacity=1;P.hurtT=.35;popAt(P.x,1.8,P.z,'-'+d+' ❤️','#ff7a6a');if(ME.hp<=0)goDown();saveMe()}
+function goDown(){P.cast=null;P.wait=isNight();P.self=0;
+ if(P.wait&&!RP.size&&!W.wave.self){P.self=1;P.wait=false;P.down=6;W.wave.self=1;wDirty()}
+ else P.down=P.wait?1:(MODE==='online'&&RP.size?25:8);SFX.down();myPos(true)}
+function selfUp(){P.down=0;P.self=0;ME.hp=Math.ceil(CHARS[ME.who].hp*.4);SFX.morning();toast('💪 Bangkit sendiri! (hanya sekali per gelombang)',2600);myPos(true);saveMe()}
 function revive(){if(!P.down)return;P.down=0;P.wait=false;ME.hp=Math.ceil(CHARS[ME.who].hp*.4);toast('Kamu dibangunkan temanmu!',2200);SFX.morning();myPos(true)}
 function respawn(){P.down=0;P.wait=false;const bag=ME.bag;if(Object.values(bag).some(v=>v>0)&&!ME.in){ev({t:'drop',x:+P.x.toFixed(1),z:+P.z.toFixed(1),bag})}ME.bag={};ME.hp=Math.ceil(CHARS[ME.who].hp*.5);
  trans(()=>{if(cur){cur=null;inter.clear();inter.visible=false;outdoor.visible=true;ME.in=null}P.post=null;P.x=13;P.z=26.5;toast('Kamu siuman di rumah markas. Tas tercecer di tempat kamu pingsan.',3200);myPos(true);saveMe()})}
@@ -626,7 +636,7 @@ function wallNear(){const cx=Math.floor(P.x),cz=Math.floor(P.z);let best=null,bd
 function bInfo(k){if(k==='tembok'){const n=(W.wl|0)+1;if(n>4)return null;return{n:'🧱 '+WNAME[n],c:WALLUP[n],d:'Semua sisi tembok halaman diperkuat & diperbaiki penuh (tahan '+WMAX[n]+').'+(n>=3?' Tidak bisa dipanjat lagi.':'')+(n===4?' Kawat melukai zombie yang mendobrak.':'')}}return BUILD[k]||null}
 function actionNow(){if(busy||paused||!inGame||P.down)return null;
  if(P.post)return{l:'⬇️ Turun dari menara',f:leavePost};
- const dm=downMate();if(dm)return{l:'🤝 Bangunkan '+(RP.get(dm).name||'teman'),f:()=>{net('rv',{to:dm});toast('Membangunkan...',1200)}};
+ const dm=downMate();if(dm)return{l:'🤝 Bangunkan '+(RP.get(dm).name||'teman')+' (3 detik)',f:()=>{P.cast={pid:dm,t:0};toast('Membangunkan... jangan bergerak',1400)}};
  if(cur){const dx=Math.floor(IW/2)+.5;if(near(dx,ID-.3,1.1))return{l:'🚪 Keluar',f:leaveBld};
   for(const c of crates)if(!W.looted[c.key]&&near(c.x,c.z,1.25))return{l:'✋ Cari di peti',f:()=>loot(c)};
   return null}
@@ -678,7 +688,7 @@ function stationAct(r){const c=CHARS[ME.who];
  return null}
 function bengkelMenu(){dlg('🔨 Bengkel','Rakit magazin dari 🔩 onderdil di gudang. Hasilnya masuk gudang.<div class="stash">'+stashHTML()+'</div>',['ml','ms','mr'].map(m=>({t:'Rakit '+ITEMS[m].i+' '+ITEMS[m].n+' ('+MAGC[m]+' 🔩)',dis:(W.stash.parts|0)<MAGC[m],f:()=>ev({t:'craft',m})})).concat([{t:'Tutup'}]))}
 function radioMenu(){const d=W.day,nb=d%5===0?d:d+(5-d%5),cd=W.airLast?3-(d-W.airLast):0;
- dlg('📻 Radio','"...ksshh... gerombolan besar terlihat bergerak... '+(nb===d?'<b>malam ini</b>':'dalam <b>'+(nb-d)+' hari</b>')+' (malam '+nb+') ada zombie raksasa..."<br><br>'+(W.airReq?'🪂 Kiriman udara sudah diminta, jatuh di kota besok pagi.':cd>0?'Kiriman udara berikutnya bisa diminta '+cd+' hari lagi.':'Kamu bisa minta <b>kiriman udara</b>: peti berisi magazin, onderdil, obat (kadang senjata) dijatuhkan di kota besok pagi. Sekali tiap 3 hari.'),
+ dlg('📻 Radio','"...ksshh... gerombolan besar terlihat bergerak... '+(nb===d?'<b>malam ini</b>':'dalam <b>'+(nb-d)+' hari</b>')+' (gelombang '+nb+') ada zombie raksasa..."<br>Rekor keluarga: bertahan sampai gelombang <b>'+(W.best|0)+'</b>.<br><br>'+(W.airReq?'🪂 Kiriman udara sudah diminta, jatuh di kota besok pagi.':cd>0?'Kiriman udara berikutnya bisa diminta '+cd+' hari lagi.':'Kamu bisa minta <b>kiriman udara</b>: peti berisi magazin, onderdil, obat (kadang senjata) dijatuhkan di kota besok pagi. Sekali tiap 3 hari.'),
  [{t:'🪂 Minta kiriman udara',p:1,dis:!!W.airReq||cd>0,f:()=>ev({t:'air'})},{t:'Tutup'}])}
 function dogMenu(){const mine=W.dog.own===PID,g=W.dog.g||'c1',other=W.dog.own&&!mine;
  dlg('🐕 Bobi',(mine?'Bobi sedang ikut kamu.':other?'Bobi sedang ikut anggota keluarga lain.':'Bobi sedang '+{c1:'menjaga celah depan',c2:'menjaga celah samping kanan',home:'menunggu di rumah'}[g]+'.')+'<br>Bobi menggonggong kalau zombie dekat dan menggigit zombie yang lewat. Kalau ikut kamu, dia mengendus barang terkubur.',[
@@ -731,17 +741,30 @@ function blocked(x,z){const r=.28;
 function assist(ix,iz,dt){const ax=Math.abs(ix)>Math.abs(iz);const tx=Math.floor(P.x+(ax?Math.sign(ix)*.8:0)),tz=Math.floor(P.z+(ax?0:Math.sign(iz)*.8));if(!inb(tx,tz))return;const i=I(tx,tz);if(solid[i]&&!(isKid()&&KH[i]))return;const k=Math.min(1,dt*9);
  if(ax){const nz=P.z+(tz+.5-P.z)*k;if(!blocked(P.x,nz))P.z=nz}else{const nx=P.x+(tx+.5-P.x)*k;if(!blocked(nx,P.z))P.x=nx}}
 let lastNight=null,lastDay=null,saveT=0;
-function onClock(){const n=isNight();if(lastNight===null){lastNight=n;lastDay=W.day;return}
- if(n!==lastNight){lastNight=n;if(n){SFX.night();ban('🌙 Malam '+W.day+': jaga celah markas!');if(!cur&&!inBase(P.x,P.z))toast('Gelap! Zombie makin banyak. Cepat pulang ke markas.',3000)}}
+function onClock(){if(lastNight===null){lastNight=isNight();lastDay=W.day;return}lastNight=isNight();
  if(W.day!==lastDay){lastDay=W.day;if(W.day===2)setTimeout(()=>toast('🚧 Jembatan selatan sekarang terbuka.',3000),7000)}}
-// tuan rumah: jam. Malam 20% lebih singkat, berakhir 04:00 → semua tidur → pagi 07:00
-const NSPD=3.25,DSPD=3;let allDownT=0;
-function hostClock(dt){const was=isNight();W.min+=dt*(was?NSPD:DSPD);
- if(W.min>=24*60){W.min-=24*60;W.day++;wDirty()}
- if(was&&!isNight()){morning();return}
- if(isNight()&&inGame){const all=P.down>0&&[...RP.values()].every(r=>r.dn);allDownT=all?allDownT+dt:0;if(allDownT>3){allDownT=0;steal(null,'💀 Semua pingsan! Zombie menjarah gudang ');W.min=4*60;morning();return}}
- if(!was&&isNight())wDirty()}
-function morning(){W.min=7*60;W.nights=(W.nights|0)+1;
+// Siang 06:00–18:00 berjalan. Pukul 18:00 gelombang datang, jam berhenti sampai semua zombie habis → semua tidur → 06:00.
+const DSPD=3;let allDownT=0,MESNAP=null;
+function hostClock(dt){if(isNight()){checkLose(dt);return}W.min+=dt*DSPD;if(W.min>=18*60)startWave()}
+function startWave(){const n=W.day,pl=1+RP.size,pf=[1,1,1.35,1.7,2][Math.min(4,pl)],total=Math.min(70,Math.round((6+n*3)*pf));
+ for(const z of[...ZS])delZ(z);W.min=21*60;W.gud=GUDMAX;W.wave={on:1,n,total,left:total,boss:n%5===0?1:0,hold:4,self:0};
+ W.snap=null;const sn=JSON.parse(JSON.stringify(W));W.snap=sn;wDirty();NET.wT=0;net('wv',{n,total});waveFx(n,total)}
+function waveFx(n,total){SFX.night();ban('🌙 Gelombang '+n+': '+total+' zombie datang!',3200);P.cast=null;
+ MESNAP=JSON.stringify({bag:ME.bag,hp:ME.hp,load:ME.load,mw:ME.mw,gw:ME.gw,x:P.x,z:P.z,out:!cur});
+ if(cur||!inBase(P.x,P.z))setTimeout(()=>toast('Cepat pulang ke markas! Habisi semua zombie, baru bisa tidur.',3200),1500)}
+function checkLose(dt){const w=W.wave;if(w.done||w.hold>0||!inGame){allDownT=0;return}
+ if(W.gud<=0){lose('🏚️ Gudang jebol!');return}
+ const all=P.down>0&&!P.self&&[...RP.values()].every(r=>r.dn);allDownT=all?allDownT+dt:0;if(allDownT>1.5){allDownT=0;lose('💀 Semua pingsan!')}}
+function waveWon(){const w=W.wave;w.done=1;W.best=Math.max(W.best|0,w.n);W.snap=null;wDirty();NET.wT=0;annc('✅ Gelombang '+w.n+' selesai! Semua tidur...');setTimeout(morning,2500)}
+function lose(reason){const sn=W.snap;for(const z of[...ZS])delZ(z);if(!sn){morning();return}
+ W=JSON.parse(JSON.stringify(sn));W.snap=sn;W.wave.hold=6;lastBuilt='';wDirty();NET.wT=0;net('ls',{r:reason});loseFx(reason)}
+function loseFx(reason){if(!inGame)return;const f=$('fade');f.style.transition='opacity .6s';f.style.opacity=1;busy=true;ban('💀 Kalah! '+reason,2400);SFX.down();
+ setTimeout(()=>{if(cur){inter.visible=false;inter.clear();cur=null;outdoor.visible=true}ME.in=null;P.post=null;P.jump=null;P.cast=null;P.down=0;P.wait=false;P.self=0;$('downv').style.display='none';$('dlg').classList.remove('on');paused=false;
+  let m=null;try{m=JSON.parse(MESNAP)}catch(e){}
+  if(m){ME.bag=m.bag||{};ME.hp=Math.max(1,m.hp|0);ME.load=m.load||{};ME.mw=m.mw;ME.gw=m.gw;if(m.out){P.x=m.x;P.z=m.z}else{P.x=13;P.z=26.5}}else{P.x=13;P.z=26.5;ME.hp=Math.ceil(CHARS[ME.who].hp*.6)}
+  saveMe();myPos(true);weapBtns();
+  setTimeout(()=>{f.style.opacity=0;busy=false;setTimeout(()=>f.style.transition='',700);ban('🔁 Ulangi gelombang '+(W.wave.n||'')+' · bersiap!',3000)},1600)},900)}
+function morning(){W.day++;W.min=6*60;W.nights=(W.nights|0)+1;W.wave={on:0};W.snap=null;W.gud=GUDMAX;
  for(const k in W.looted)if(Math.random()<.35)delete W.looted[k];for(const k in W.dug)if(Math.random()<.3)delete W.dug[k];
  for(const z of[...ZS])delZ(z);let air='';if(W.airReq&&W.airReq<=W.day){W.airReq=0;air=spawnAir()}
  wDirty();NET.wT=0;net('sl',{d:W.day,air});sleepFx(W.day,air)}
@@ -749,20 +772,20 @@ function spawnAir(){const S=[[44,30],[20,9],[57,31],[8,45],[46,17],[23,41],[60,6
  const bag={ml:1+(r()<.5?1:0),parts:2,med:1};if(r()<.5)bag.ms=1;if(r()<.35)bag.mr=1;const arm=r()<.35?['shotgun','rifle','parang'][Math.floor(r()*3)]:null;
  W.drops.push({id:rid(5),x:p[0]+.5,z:p[1]+.5,bag,arm,air:1});return zoneAt(p[0],p[1])||'kota'}
 let sleeping=false;
-function sleepFx(day,air){if(sleeping||!inGame)return;sleeping=true;const f=$('fade');f.style.transition='opacity .7s';f.style.opacity=1;busy=true;ban('💤 04:00 · keluarga tidur...',2200);
- setTimeout(()=>{if(cur){inter.visible=false;inter.clear();cur=null;outdoor.visible=true}ME.in=null;P.post=null;P.jump=null;if(P.down>0&&Object.values(ME.bag).some(v=>v>0)){ev({t:'drop',x:+P.x.toFixed(1),z:+P.z.toFixed(1),bag:ME.bag});ME.bag={}}P.down=0;P.wait=false;P.reload=0;$('downv').style.display='none';$('dlg').classList.remove('on');paused=false;
+function sleepFx(day,air){if(sleeping||!inGame)return;sleeping=true;const f=$('fade');f.style.transition='opacity .7s';f.style.opacity=1;busy=true;ban('💤 Gelombang selesai · keluarga tidur...',2200);
+ setTimeout(()=>{if(cur){inter.visible=false;inter.clear();cur=null;outdoor.visible=true}ME.in=null;P.post=null;P.jump=null;if(P.down>0&&Object.values(ME.bag).some(v=>v>0)){ev({t:'drop',x:+P.x.toFixed(1),z:+P.z.toFixed(1),bag:ME.bag});ME.bag={}}P.down=0;P.wait=false;P.self=0;P.cast=null;P.reload=0;$('downv').style.display='none';$('dlg').classList.remove('on');paused=false;
   const c=CHARS[ME.who],bed=!!W.b.kamar,k=Math.max(0,['ayah','mama','benzi','bara'].indexOf(ME.who));
   const q=(bed?[[8.5,20.6],[9.6,20.8],[7.6,21.3],[10.4,21.3]]:[[12.6,26.2],[13.4,26.2],[12.6,27.2],[13.4,27.2]])[k];P.x=q[0];P.z=q[1];P.ang=Math.PI;
   ME.hp=bed?c.hp:Math.max(ME.hp,Math.ceil(c.hp*.7));P.st=1;saveMe();myPos(true);
-  setTimeout(()=>{f.style.opacity=0;busy=false;sleeping=false;setTimeout(()=>f.style.transition='',800);SFX.morning();ban('☀️ Pagi! Hari '+day,2800);
+  setTimeout(()=>{f.style.opacity=0;busy=false;sleeping=false;setTimeout(()=>f.style.transition='',800);SFX.morning();ban('☀️ Pagi! Hari '+day+' · 06:00',2800);
    toast(bed?'😴 Tidur nyenyak di kamar. Nyawa penuh!':'😴 Tidur di lantai (belum ada 🛏️ kamar), nyawa pulih sebagian.',3200);if(air)setTimeout(()=>toast('🪂 Kiriman udara jatuh di '+air+'! Lihat 🗺 peta.',3800),3500)},1900)},800)}
 function step(dt){
  if(!inGame){R.render(scene,cam);return}
- if(MODE!=='online'||NET.host){hostClock(dt);hostSim(dt)}else{W.min+=dt*(isNight()?NSPD:DSPD);if(W.min>=1440){W.min-=1440}}
+ if(MODE!=='online'||NET.host){hostClock(dt);hostSim(dt)}else if(!isNight())W.min=Math.min(18*60,W.min+dt*DSPD);
  onClock();
  const c=CHARS[ME.who];
  P.cdM-=dt;P.cdS-=dt;if(P.reload>0)P.reload-=dt;if(P.swing>0)P.swing-=dt;if(P.aim>0)P.aim-=dt;if(P.hurtT>0){P.hurtT-=dt;if(P.hurtT<=0)$('hurt').style.opacity=0}
- if(P.down>0){$('downv').style.display='flex';if(P.wait){$('downT').textContent=(MODE==='online'&&RP.size?'Minta teman membangunkanmu, atau ':'')+'tunggu sampai malam berakhir (04:00)'}else{P.down-=dt;$('downT').textContent=(MODE==='online'&&RP.size?'Minta teman membangunkanmu · ':'')+'siuman di markas dalam '+Math.ceil(P.down)+' detik';if(P.down<=0)respawn()}}else $('downv').style.display='none';
+ if(P.down>0){$('downv').style.display='flex';if(P.wait){$('downT').textContent=(RP.size?'Minta teman membangunkanmu, atau tunggu sampai gelombang selesai':'Tunggu sampai gelombang selesai')}else if(P.self){P.down-=dt;$('downT').textContent='Bangkit sendiri dalam '+Math.ceil(P.down)+' detik (1× per gelombang)';if(P.down<=0)selfUp()}else{P.down-=dt;$('downT').textContent=(MODE==='online'&&RP.size?'Minta teman membangunkanmu · ':'')+'siuman di markas dalam '+Math.ceil(P.down)+' detik';if(P.down<=0)respawn()}}else $('downv').style.display='none';
  if(P.post){const po=POSTS[P.post];P.x=po.x;P.z=po.z;P.mv=0;P.jy=po.y;const zn=nearestZ(GUNS[shotGun()].rng+po.rng);if(zn&&P.aim<=0)P.ang=Math.atan2(zn.x-P.x,zn.z-P.z)}
  else if(P.jump){const j=P.jump;j.t+=dt/.5;const k=Math.min(1,j.t);P.x=j.sx+(j.ex-j.sx)*k;P.z=j.sz+(j.ez-j.sz)*k;P.jy=Math.sin(k*Math.PI)*.9;P.mv=1;P.an+=dt*10;if(k>=1){P.jump=null;P.jy=0}}
  else if(!P.post&&P.jy)P.jy=0;
@@ -786,7 +809,8 @@ function step(dt){
  remoteStep(dt);
  for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.t-=dt;t.l.material.opacity=Math.max(0,t.t/.14);if(t.t<=0){outdoor.remove(t.l);t.l.geometry.dispose();tracers.splice(i,1)}}
  dropSync();applyBuilt();
- const a=actionNow();const h=$('hint');if(a){h.textContent=a.l;h.classList.add('on')}else h.classList.remove('on');$('bAct').classList.toggle('idle',!a);
+ if(P.cast){const r=RP.get(P.cast.pid);if(!r||!r.dn||P.mv||P.down||Math.hypot(r.x-P.x,r.z-P.z)>1.9){P.cast=null;toast('Batal membangunkan.',1200)}else{P.cast.t+=dt;if(P.cast.t>=3){net('rv',{to:P.cast.pid});P.cast=null;SFX.morning();toast('🤝 Berhasil dibangunkan!',1600)}}}
+ const a=P.cast?null:actionNow();const h=$('hint');if(P.cast){h.textContent='🤝 Membangunkan... '+Math.min(99,Math.floor(P.cast.t/3*100))+'%';h.classList.add('on')}else if(a){h.textContent=a.l;h.classList.add('on')}else h.classList.remove('on');$('bAct').classList.toggle('idle',!a);
  const ih=!cur&&inHouse(P.x,P.z),tx=P.x,tz=P.z,d=cur?7.5:ih?8.5:10,hgt=cur?9.5:ih?12.5:15;cam.position.lerp(new THREE.Vector3(tx,hgt,tz+d),cur?1:Math.min(1,dt*6));cam.lookAt(tx,0,tz-1.2);
  lighting();
  if(tt>0){tt-=dt;if(tt<=0)toastE.style.display='none'}if(bt>0){bt-=dt;if(bt<=0)$('ban').style.opacity=0}
@@ -841,7 +865,9 @@ function onBroadcast(evn,p){if(!p||p.f===PID)return;
  else if(evn==='rv'&&p.to===PID)revive();
  else if(evn==='fx')showFx(p);
  else if(evn==='an')showAnn(p.m);
- else if(evn==='sl'&&!NET.host)sleepFx(p.d,p.air)}
+ else if(evn==='sl'&&!NET.host)sleepFx(p.d,p.air);
+ else if(evn==='wv'&&!NET.host)waveFx(p.n,p.total);
+ else if(evn==='ls'&&!NET.host)loseFx(p.r)}
 function remoteStep(dt){const loc=ME?(ME.in||'out'):'out';for(const r of RP.values()){const vis=r.l===loc;r.g.visible=vis;
   if(r.g.parent!==(vis&&loc!=='out'?inter:scene)){(vis&&loc!=='out'?inter:scene).add(r.g)}
   if(!vis){r.x=r.tx;r.z=r.tz;continue}const dx=r.tx-r.x,dz=r.tz-r.z;if(Math.hypot(dx,dz)>5){r.x=r.tx;r.z=r.tz}else{const k=Math.min(1,dt*10);r.x+=dx*k;r.z+=dz*k}
@@ -861,7 +887,7 @@ async function startOnline(code,create){$('merr').textContent='';const name=myNa
  if(!SBC)SBC=supabase.createClient(SB,SKEY,{auth:{persistSession:false,autoRefreshToken:false},realtime:{params:{eventsPerSecond:40}}});
  NET.joinT=Date.now();NET.host=true;NET.ready=false;
  const ch=SBC.channel('zt-'+code,{config:{broadcast:{self:false},presence:{key:PID}}});NET.ch=ch;
- ['p','z','w','e','r','dm','rv','fx','an','sl'].forEach(evn=>ch.on('broadcast',{event:evn},({payload})=>onBroadcast(evn,payload)));
+ ['p','z','w','e','r','dm','rv','fx','an','sl','wv','ls'].forEach(evn=>ch.on('broadcast',{event:evn},({payload})=>onBroadcast(evn,payload)));
  ch.on('presence',{event:'sync'},()=>electHost());
  ch.on('presence',{event:'join'},()=>{if(NET.host){wDirty();NET.wT=0}});
  ch.subscribe(async st=>{if(st==='SUBSCRIBED'){NET.ready=true;NET.ok=true;await ch.track({pid:PID,t:NET.joinT,n:name});electHost();if(!NET.host)net('e',{t:'hello'})}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){NET.ok=false}});
@@ -878,7 +904,7 @@ function enterGame(){$('menu').classList.remove('on');$('hud').classList.add('on
  BLD.forEach(b=>{if(b.lock)doorMeshes[b.id].material=mt(W.open[b.id]?'#6a4a2a':'#3a2a1a')});
  inGame=true;paused=false;
  if(ME.in){const b=BLD.find(q=>q.id===ME.in);ME.in=null;if(b)enterBld(b,true)}
- if(!LS('zt-help3')){LS('zt-help3','1');help()}}
+ if(!LS('zt-help4')){LS('zt-help4','1');help()}}
 function exitGame(){if(MODE==='online'){if(NET.host&&NET.code)rpc('zt_world_save',{p_code:NET.code,p_state:W}).catch(()=>{});if(NET.ch){NET.ch.unsubscribe();SBC.removeChannel(NET.ch);NET.ch=null}for(const pid of[...RP.keys()])removeRP(pid)}
  else saveSolo();saveMe();inGame=false;paused=true;MODE=null;for(const z of[...ZS])delZ(z);if(cur){cur=null;inter.clear();inter.visible=false;outdoor.visible=true}
  $('hud').classList.remove('on');$('ctl').classList.remove('on');$('downv').style.display='none';renderLast();$('menu').classList.add('on')}
