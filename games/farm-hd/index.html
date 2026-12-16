@@ -724,7 +724,7 @@ const HD={kPasar:()=>kotaSell(),kJewel:()=>kotaJewel(),kGift:()=>kotaGift(),kZoo
  barn:()=>{const n=G.an.ayam.length+G.an.sapi.length+G.an.domba.length;const r=()=>dlg('Papan Kandang','Ayam '+G.an.ayam.length+' · Sapi '+G.an.sapi.length+' · Domba '+G.an.domba.length+'\nHewan ternak tinggal di kandang. Keluarkan ke halaman agar bisa jalan-jalan; mereka kembali sendiri saat petang (18:00) atau saat hari berganti.\nSaat ini: '+(outAn?'di halaman luar':'di dalam kandang'),[n?{t:outAn?'Masukkan semua hewan':'Keluarkan semua hewan',stay:1,f:()=>{outAn=!outAn;say(outAn?'Hewan dikeluarkan ke halaman':'Hewan masuk kandang');r()}}:null,{t:'Tutup'}].filter(Boolean));r()},
  tools:()=>dlg('Gudang','Cangkul, ember siram, dan karung benih tersimpan rapi. Semua alat sudah otomatis kamu bawa.',[{t:'Tutup'}])};
 // ===== actions =====
-let runE=1,runTired=0;function runNow(l,dt){const w=(keys.shift||(jid!=null&&l>=.98))&&!runTired;if(w){runE-=dt/4.5;if(runE<=0){runE=0;runTired=1;say('Kecapekan! Atur napas dulu...',1800)}return true}runE=Math.min(1,runE+dt/(runTired?7:5));if(runTired&&runE>=.6)runTired=0;return false}
+let standY=0,runE=1,runTired=0;function runNow(l,dt){const w=(keys.shift||(jid!=null&&l>=.98))&&!runTired;if(w){runE-=dt/4.5;if(runE<=0){runE=0;runTired=1;say('Kecapekan! Atur napas dulu...',1800)}return true}runE=Math.min(1,runE+dt/(runTired?7:5));if(runTired&&runE>=.6)runTired=0;return false}
 const P={x:10.5,z:36.3,dir:2,mv:0,an:0,fa:0,fd:2};const keys={};let jx=0,jy=0,curAct=null;
 const dogE={x:10.5,z:37.2,mesh:dogMesh('#c98a4b'),fl:1,mv:0};dogE.mesh.visible=false;scene.add(dogE.mesh);
 function actionNow(){if(busy||paused)return null;if(mode==='race')return{l:'Semangat!',f:()=>{race.boost=Math.min(.35,race.boost+.1)}};
@@ -1180,7 +1180,7 @@ function frame(nw){const raw=Math.min(.05,(nw-last)/1000);last=nw;const dt=pause
  clipSet();if(dirty[ph]){drawTiles(tcv[ph].getContext('2d'),ph);tex[ph].needsUpdate=true;dirty[ph]=false}
  if(race&&mode==='race')raceStep(dt);if(fish)fishStep(dt);critStep(dt);remoteStep(raw);if(MP.ready){npcStep(dt);vaStep(dt)}if(mode==='in'&&cur)for(const it of cur.items)if(it.m)it.m.visible=!npcOut(it.name);
  // player + dog
- const gy=mode==='out'||mode==='race'?hAt(P.x,P.z):0;pl.position.set(P.x,gy+(mounted?.72:0),P.z);psh.position.set(P.x,gy+.04,P.z);psh.visible=!mounted;animChar(PL,P.dir,P.mv,P.an,raw,mounted,P.fa);
+ const stT=mode==='out'&&P.x>=39&&P.x<=52?(P.z>=52.85&&P.z<=53.6?1.05:P.z>=52.15&&P.z<52.85?.7:P.z>=51.45&&P.z<52.15?.35:0):0;standY+=(stT-standY)*Math.min(1,dt*16);const gy=(mode==='out'||mode==='race'?hAt(P.x,P.z):0)+standY;pl.position.set(P.x,gy+(mounted?.72:0),P.z);psh.position.set(P.x,gy+.04,P.z);psh.visible=!mounted;animChar(PL,P.dir,P.mv,P.an,raw,mounted,P.fa);
   if(G.dog&&mode==='out'){dogE.mesh.visible=true;const d=DIRS[P.dir],tx=P.x-d[0]*.95+(d[1]?.5:0),tz=P.z-d[1]*.95+(d[0]?.5:0),dx=tx-dogE.x,dz=tz-dogE.z,dl=Math.hypot(dx,dz);if(dl>.15){const s=Math.min(dl,(dl>3?7:3.8)*dt);dogE.x+=dx/dl*s;dogE.z+=dz/dl*s;dogE.mv+=s;if(Math.abs(dx)>.05)dogE.fl=dx>0?1:-1}dogE.mesh.position.set(dogE.x,hAt(dogE.x,dogE.z),dogE.z);dogE.ry=dogE.ry||0;{const tg=dogE.fl>0?0:Math.PI,df=((tg-dogE.ry+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;dogE.ry+=df*Math.min(1,raw*10);dogE.mesh.rotation.y=dogE.ry}legsAnim(dogE.mesh,dogE.mv*7,dogE.mv>0&&dl>.15?.6:0)}else if(mode!=='race')dogE.mesh.visible=false;
  // camera
  let tx2,tz2,ty2,Dd;
