@@ -478,7 +478,7 @@ $('pmClose').onclick=()=>$('pmenu').classList.remove('on');
 $('pmSnd').onclick=()=>{SND=!SND;LS('zt-snd',SND?'1':'0');$('pmSnd').textContent='Suara: '+(SND?'nyala':'mati')};
 $('pmHelp').onclick=()=>{$('pmenu').classList.remove('on');help()};
 $('pmExit').onclick=()=>{$('pmenu').classList.remove('on');exitGame()};
-function help(){dlg('Cara main','<b>Siang</b>: jelajahi kota, cari barang di peti ✨, bawa pulang ke <b>📦 gudang</b>, ruang paling dalam di rumah markas. Tas terbatas.<br><b>Malam</b> (lebih singkat): zombie masuk lewat <b>celah depan</b> dan <b>celah samping kanan</b> halaman, melewati karung pasir, lalu menyusuri lorong rumah menuju gudang. Kalau sampai, persediaan dirusak. Jaga pintu rumah, tembak dari menara, pasang jebakan di luar celah depan.<br><b>Tembok</b>: zombie gendut & raksasa mendobrak tembok halaman. Perbaiki dengan 🪵 (✋ di dekat tembok) dan tingkatkan: pagar kayu → papan → bata → beton + kawat.<br><b>Pukul 04:00</b> semua <b>tidur</b> dan bangun pagi di rumah (punya 🛏️ kamar = nyawa penuh).<br><b>Pukul</b>: tombol oranye. <b>Tembak</b>: tombol merah, garis kuning = sisa isi magazin. Magazin 🟡 pistol, 🔴 shotgun, 🔵 senapan ditemukan di kota (kantor polisi!) atau dirakit di 🔨 bengkel. Habis? Otomatis pakai 🪨 ketapel. <b>✋</b> khusus aksi.<br><b>Pingsan</b>: teman bisa membangunkan. Kalau tidak, kamu siuman di rumah dan tas tercecer.<br><b>Rumah markas</b>: bangun kamar, bengkel, ruang obat, radio di tempatnya (tanda 🏗️). 📻 Radio bisa minta kiriman udara 🪂.<br><b>Peran keluarga</b>:<br>🧒 <b>Bara</b> & 👦 <b>Benzi</b> muat lewat <b>lubang kecil</b> di tembok halaman dan dinding rumah, termasuk lubang langsung ke gudang. Bara juga lewat pintu kucing & gorong-gorong, jarang ketahuan zombie.<br>👦 <b>Benzi</b> bisa <b>memanjat</b> mobil, karung pasir, dan tembok kayu.<br>👨👩 <b>Ayah & Mama</b> mendobrak pintu terkunci (3 tendangan, berisik) dan pakai pistol.<br>🐕 <b>Bobi</b>: ajak ikut (mengendus barang terkubur, 🐾 Gali), atau tempatkan di celah depan/samping untuk menggonggong & menggigit zombie.',[{t:'Mengerti',p:1}])}
+function help(){dlg('Cara main','<b>Siang</b>: jelajahi kota, cari barang di peti ✨, bawa pulang ke <b>📦 gudang</b>, ruang paling dalam di rumah markas. Tas terbatas.<br><b>Malam</b> (lebih singkat): zombie masuk lewat <b>celah depan</b> dan <b>celah samping kanan</b> halaman, melewati karung pasir, lalu menyusuri lorong rumah menuju gudang. Kalau sampai, persediaan dirusak. Jaga pintu rumah, tembak dari menara, pasang jebakan di luar celah depan.<br><b>Tembok</b>: zombie gendut & raksasa mendobrak tembok halaman. Perbaiki dengan 🪵 (✋ di dekat tembok) dan tingkatkan: pagar kayu → papan → bata → beton + kawat.<br><b>Pukul 04:00</b> semua <b>tidur</b> dan bangun pagi di rumah (punya 🛏️ kamar = nyawa penuh).<br><b>Pukul</b>: tombol oranye. <b>Tembak</b>: tombol merah, garis kuning = sisa isi magazin. Magazin 🟡 pistol, 🔴 shotgun, 🔵 senapan ditemukan di kota (kantor polisi!) atau dirakit di 🔨 bengkel. Habis? Otomatis pakai 🪨 ketapel. <b>✋</b> khusus aksi.<br><b>Pingsan</b> saat malam: teman bisa membangunkanmu. Kalau tidak, kamu baru bangun setelah malam berakhir, dan tasmu tercecer di tempat kamu jatuh. Kalau semua pingsan, malam langsung berakhir tapi zombie menjarah gudang. Pingsan saat siang: siuman di rumah setelah beberapa detik.<br><b>Rumah markas</b>: bangun kamar, bengkel, ruang obat, radio di tempatnya (tanda 🏗️). 📻 Radio bisa minta kiriman udara 🪂.<br><b>Peran keluarga</b>:<br>🧒 <b>Bara</b> & 👦 <b>Benzi</b> muat lewat <b>lubang kecil</b> di tembok halaman dan dinding rumah, termasuk lubang langsung ke gudang. Bara juga lewat pintu kucing & gorong-gorong, jarang ketahuan zombie.<br>👦 <b>Benzi</b> bisa <b>memanjat</b> mobil, karung pasir, dan tembok kayu.<br>👨👩 <b>Ayah & Mama</b> mendobrak pintu terkunci (3 tendangan, berisik) dan pakai pistol.<br>🐕 <b>Bobi</b>: ajak ikut (mengendus barang terkubur, 🐾 Gali), atau tempatkan di celah depan/samping untuk menggonggong & menggigit zombie.',[{t:'Mengerti',p:1}])}
 
 /* ================= MAP ================= */
 const mapc=$('mapc');mapc.width=MW*6;mapc.height=MH*6;
@@ -536,7 +536,7 @@ function spawnOne(night){const pls=targets();const pool=night?SPAWN_E.concat(SPA
   let t='n';const r=Math.random();if(W.day>=5&&r<.15)t='f';else if(W.day>=3&&r<.35)t='r';addZ(x,z,t);return true}return false}
 function sideNear(x,z){const cx=Math.floor(x),cz=Math.floor(z);let best=null,bd=1.15;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const tx=cx+dx,tz=cz+dz;if(!inb(tx,tz))continue;const s=PSIDE[I(tx,tz)];if(s<0)continue;const d=Math.hypot(tx+.5-x,tz+.5-z);if(d<bd){bd=d;best=SIDES[s]}}return best}
 function bashWall(z,s,x,zz){const t=ZT[z.t];W.wall[s]=Math.max(0,W.wall[s]-t.gate*2.2);wDirty();fx({k:'bash',x,z:zz});if(W.wl>=4){z.hp-=.4;z.flash=.15}if(W.wall[s]<=0)annc('🧱 Tembok '+SIDEN[s]+' jebol! Tambal dengan 🪵.',1)}
-function steal(z){const lost=[];for(const k in ITEMS){const v=W.stash[k]|0;if(v>0){const n=Math.ceil(v*.25);W.stash[k]=v-n;lost.push(ITEMS[k].i+'-'+n)}}wDirty();fx({k:'die',x:z.x,z:z.z});annc('🧟 Zombie masuk gudang! Persediaan rusak '+lost.join(' '),1)}
+function steal(z,msg){const lost=[];for(const k in ITEMS){const v=W.stash[k]|0;if(v>0){const n=Math.ceil(v*.25);W.stash[k]=v-n;lost.push(ITEMS[k].i+'-'+n)}}wDirty();if(z)fx({k:'die',x:z.x,z:z.z});annc((msg||'🧟 Zombie masuk gudang! Persediaan rusak ')+lost.join(' '),1)}
 function hostSim(dt){applyWreck();applyBuilt();fields();dogSim(dt);
  for(const z of ZS){z.trapT=(z.trapT||0)-dt;if(z.trapT>0)continue;for(let i=0;i<4;i++){if(!(W.traps[i]>0))continue;const t=TRAP_PT[i];if(Math.hypot(z.x-t[0],z.z-t[1])<.6){z.trapT=2.5;W.traps[i]--;wDirty();z.hp-=2;z.stun=1.3;z.flash=.15;fx({k:'hit',x:t[0],z:t[1],m:'🪤 CRAK!'});break}}}
  const night=isNight();spawnT-=dt;
@@ -571,9 +571,9 @@ function damageZ(id,dmg,fx_,fz_){const z=ZS.find(q=>q.id===id);if(!z)return;z.hp
 function alertZ(x,z,r){for(const q of ZS)if(Math.hypot(q.x-x,q.z-z)<r){q.al=6;q.alx=x+(Math.random()-.5);q.alz=z+(Math.random()-.5)}}
 function hitPlayer(pid,d,z){if(pid===PID)takeHit(d);else net('dm',{to:pid,d})}
 function takeHit(d){if(P.down||!inGame)return;ME.hp=Math.max(0,ME.hp-d);SFX.hurt();$('hurt').style.opacity=1;P.hurtT=.35;popAt(P.x,1.8,P.z,'-'+d+' ❤️','#ff7a6a');if(ME.hp<=0)goDown();saveMe()}
-function goDown(){P.down=MODE==='online'&&RP.size?25:8;SFX.down();myPos(true)}
-function revive(){if(!P.down)return;P.down=0;ME.hp=Math.ceil(CHARS[ME.who].hp*.4);toast('Kamu dibangunkan temanmu!',2200);SFX.morning();myPos(true)}
-function respawn(){P.down=0;const bag=ME.bag;if(Object.values(bag).some(v=>v>0)&&!ME.in){ev({t:'drop',x:+P.x.toFixed(1),z:+P.z.toFixed(1),bag})}ME.bag={};ME.hp=Math.ceil(CHARS[ME.who].hp*.5);
+function goDown(){P.wait=isNight();P.down=P.wait?1:(MODE==='online'&&RP.size?25:8);SFX.down();myPos(true)}
+function revive(){if(!P.down)return;P.down=0;P.wait=false;ME.hp=Math.ceil(CHARS[ME.who].hp*.4);toast('Kamu dibangunkan temanmu!',2200);SFX.morning();myPos(true)}
+function respawn(){P.down=0;P.wait=false;const bag=ME.bag;if(Object.values(bag).some(v=>v>0)&&!ME.in){ev({t:'drop',x:+P.x.toFixed(1),z:+P.z.toFixed(1),bag})}ME.bag={};ME.hp=Math.ceil(CHARS[ME.who].hp*.5);
  trans(()=>{if(cur){cur=null;inter.clear();inter.visible=false;outdoor.visible=true;ME.in=null}P.post=null;P.x=13;P.z=26.5;toast('Kamu siuman di rumah markas. Tas tercecer di tempat kamu pingsan.',3200);myPos(true);saveMe()})}
 
 /* ================= DUNIA: event, efek ================= */
@@ -735,10 +735,11 @@ function onClock(){const n=isNight();if(lastNight===null){lastNight=n;lastDay=W.
  if(n!==lastNight){lastNight=n;if(n){SFX.night();ban('🌙 Malam '+W.day+': jaga celah markas!');if(!cur&&!inBase(P.x,P.z))toast('Gelap! Zombie makin banyak. Cepat pulang ke markas.',3000)}}
  if(W.day!==lastDay){lastDay=W.day;if(W.day===2)setTimeout(()=>toast('🚧 Jembatan selatan sekarang terbuka.',3000),7000)}}
 // tuan rumah: jam. Malam 20% lebih singkat, berakhir 04:00 → semua tidur → pagi 07:00
-const NSPD=3.25,DSPD=3;
+const NSPD=3.25,DSPD=3;let allDownT=0;
 function hostClock(dt){const was=isNight();W.min+=dt*(was?NSPD:DSPD);
  if(W.min>=24*60){W.min-=24*60;W.day++;wDirty()}
  if(was&&!isNight()){morning();return}
+ if(isNight()&&inGame){const all=P.down>0&&[...RP.values()].every(r=>r.dn);allDownT=all?allDownT+dt:0;if(allDownT>3){allDownT=0;steal(null,'💀 Semua pingsan! Zombie menjarah gudang ');W.min=4*60;morning();return}}
  if(!was&&isNight())wDirty()}
 function morning(){W.min=7*60;W.nights=(W.nights|0)+1;
  for(const k in W.looted)if(Math.random()<.35)delete W.looted[k];for(const k in W.dug)if(Math.random()<.3)delete W.dug[k];
@@ -749,7 +750,7 @@ function spawnAir(){const S=[[44,30],[20,9],[57,31],[8,45],[46,17],[23,41],[60,6
  W.drops.push({id:rid(5),x:p[0]+.5,z:p[1]+.5,bag,arm,air:1});return zoneAt(p[0],p[1])||'kota'}
 let sleeping=false;
 function sleepFx(day,air){if(sleeping||!inGame)return;sleeping=true;const f=$('fade');f.style.transition='opacity .7s';f.style.opacity=1;busy=true;ban('💤 04:00 · keluarga tidur...',2200);
- setTimeout(()=>{if(cur){inter.visible=false;inter.clear();cur=null;outdoor.visible=true}ME.in=null;P.post=null;P.jump=null;P.down=0;P.reload=0;$('downv').style.display='none';$('dlg').classList.remove('on');paused=false;
+ setTimeout(()=>{if(cur){inter.visible=false;inter.clear();cur=null;outdoor.visible=true}ME.in=null;P.post=null;P.jump=null;if(P.down>0&&Object.values(ME.bag).some(v=>v>0)){ev({t:'drop',x:+P.x.toFixed(1),z:+P.z.toFixed(1),bag:ME.bag});ME.bag={}}P.down=0;P.wait=false;P.reload=0;$('downv').style.display='none';$('dlg').classList.remove('on');paused=false;
   const c=CHARS[ME.who],bed=!!W.b.kamar,k=Math.max(0,['ayah','mama','benzi','bara'].indexOf(ME.who));
   const q=(bed?[[8.5,20.6],[9.6,20.8],[7.6,21.3],[10.4,21.3]]:[[12.6,26.2],[13.4,26.2],[12.6,27.2],[13.4,27.2]])[k];P.x=q[0];P.z=q[1];P.ang=Math.PI;
   ME.hp=bed?c.hp:Math.max(ME.hp,Math.ceil(c.hp*.7));P.st=1;saveMe();myPos(true);
@@ -761,7 +762,7 @@ function step(dt){
  onClock();
  const c=CHARS[ME.who];
  P.cdM-=dt;P.cdS-=dt;if(P.reload>0)P.reload-=dt;if(P.swing>0)P.swing-=dt;if(P.aim>0)P.aim-=dt;if(P.hurtT>0){P.hurtT-=dt;if(P.hurtT<=0)$('hurt').style.opacity=0}
- if(P.down>0){P.down-=dt;$('downv').style.display='flex';$('downT').textContent=(MODE==='online'&&RP.size?'Minta teman membangunkanmu · ':'')+'siuman di markas dalam '+Math.ceil(P.down)+' detik';if(P.down<=0)respawn()}else $('downv').style.display='none';
+ if(P.down>0){$('downv').style.display='flex';if(P.wait){$('downT').textContent=(MODE==='online'&&RP.size?'Minta teman membangunkanmu, atau ':'')+'tunggu sampai malam berakhir (04:00)'}else{P.down-=dt;$('downT').textContent=(MODE==='online'&&RP.size?'Minta teman membangunkanmu · ':'')+'siuman di markas dalam '+Math.ceil(P.down)+' detik';if(P.down<=0)respawn()}}else $('downv').style.display='none';
  if(P.post){const po=POSTS[P.post];P.x=po.x;P.z=po.z;P.mv=0;P.jy=po.y;const zn=nearestZ(GUNS[shotGun()].rng+po.rng);if(zn&&P.aim<=0)P.ang=Math.atan2(zn.x-P.x,zn.z-P.z)}
  else if(P.jump){const j=P.jump;j.t+=dt/.5;const k=Math.min(1,j.t);P.x=j.sx+(j.ex-j.sx)*k;P.z=j.sz+(j.ez-j.sz)*k;P.jy=Math.sin(k*Math.PI)*.9;P.mv=1;P.an+=dt*10;if(k>=1){P.jump=null;P.jy=0}}
  else if(!P.post&&P.jy)P.jy=0;
