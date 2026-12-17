@@ -252,7 +252,7 @@ const CHARS={
  benzi:{name:'Rocket',cls:'Scout',role:'Pelari & pemanjat',kind:'kid',sc:.78,spd:3.9,hp:7,mel:1,gun:'sling',col:'#f09a2e',pal:{shirt:'#a8581a',pants:'#2e3a50',hair:'#2e2018',skin:'#e8b88e'},desc:'Scout. Paling cepat, memanjat pagar & mobil. Ketapelnya membuat zombie terhuyung. 1½ jalur lubang sempit.',
   st:[3,5,2,3],pros:['Paling cepat','Memanjat & lompat jembatan rusak','Ketapel membuat zombie terhuyung','Perbaiki turret 2× cepat'],cons:['Nyawa sedang (7)','Hanya 1½ jalur lubang sempit'],abl:['🧗 Panjat','🪨 Ketapel kuat','⚡ Gesit']},
  bara:{name:'Pocket',cls:'Penyusup',role:'Penyusup bertubuh kecil',kind:'small',sc:.64,spd:3.2,hp:5,mel:.5,gun:'sling',col:'#3fb07a',pal:{shirt:'#2a5e44',pants:'#363c58',hair:'#1a1410',skin:'#eec4a0'},desc:'Penyusup. 3 jalur lubang sempit, pintu kucing & gorong-gorong, jarang ketahuan. Lempar 🧨 petasan.',
-  st:[2,2,1,5],pros:['Paling senyap','Lewat semua lubang sempit & gorong-gorong','🧨 Petasan pemancing zombie','Bisa mengendalikan turret'],cons:['Nyawa paling sedikit (5)','Tidak bisa memegang senjata'],abl:['🐾 Lubang rahasia','🧨 Petasan','🐈 Pintu kucing']}
+  st:[2,2,1,5],pros:['Paling senyap','Lewat semua lubang sempit & gorong-gorong','🧨 Petasan pemancing zombie','Bisa mengendalikan turret'],cons:['Nyawa paling sedikit (5)','Cuma bisa ketapel (lebih lemah)'],abl:['🐾 Lubang rahasia','🧨 Petasan','🐈 Pintu kucing']}
 };
 // senjata tanpa peluru: tembakan tak terbatas, isi ulang otomatis tiap 'clip' tembakan. Tingkat = makin canggih
 const GUNS={sling:{n:'Ketapel',i:'🪨',t:0,dmg:1.2,rng:7,cd:.6,noise:3,col:'#e0b070'},
@@ -1079,7 +1079,7 @@ function leavePost(){const id=P.post;if(!id)return;const po=POSTS[id];P.post=nul
 function equip(k,fromArm){if(MELEE[k]){const o=ME.mw;ME.mw=k;if(o&&o!=='tangan')ev({t:'arm',k:o,n:1})}else{const o=ME.gw;ME.gw=k;if(o&&o!=='sling')ev({t:'arm',k:o,n:1});ME.clip=ME.clip||{};ME.clip[k]=GUNS[k].clip||0}if(fromArm)ev({t:'arm',k,n:-1});weapBtns();SFX.pick();toast('Sekarang memakai '+ARMN(k),2000);saveMe()}
 function weaponFound(k){if(ME.who==='bara'){ev({t:'arm',k,n:1});toast('Pocket menemukan '+ARMN(k)+'! Dikirim ke gudang senjata markas.',2800);return}
  const curK=MELEE[k]?ME.mw:ME.gw;dlg('Menemukan '+ARMN(k)+'!','Sekarang kamu memakai '+(curK?ARMN(curK):'tidak ada')+'.'+(GUNS[k]?' Tingkat senjata: '+GUNS[k].t+' (makin tinggi makin canggih). Tembakan tak terbatas, isi ulang otomatis.':''),[{t:'Pakai sekarang',p:1,f:()=>equip(k)},{t:'Kirim ke gudang senjata',f:()=>{ev({t:'arm',k,n:1});toast('Disimpan di gudang senjata markas.',1800)}}])}
-function armoryMenu(){const ks=Object.keys(W.arms).filter(k=>W.arms[k]>0);if(ME.who==='bara'){toast('Bara belum bisa memakai senjata. Andalannya 🧨 petasan.',1800);return}
+function armoryMenu(){const ks=Object.keys(W.arms).filter(k=>W.arms[k]>0);if(ME.who==='bara'){toast('Pocket cuma bisa pakai 🪨 ketapel. Andalannya 🧨 petasan.',1800);return}
  dlg('🗡️ Gudang senjata','Dipakai sekarang: '+ARMN(ME.mw)+(ME.gw?' · '+ARMN(ME.gw):'')+'<br>'+(ks.length?'Pilih senjata untuk dipakai (senjata lama kembali ke gudang):':'Gudang senjata masih kosong. Cari senjata di rumah, sekolah, kantor polisi, atau dari kiriman udara 🪂.'),
   ks.map(k=>({t:ARMN(k)+' ×'+W.arms[k],f:()=>equip(k,true)})).concat(ME.mw!=='tangan'?[{t:'Lepas '+ARMN(ME.mw),f:()=>{ev({t:'arm',k:ME.mw,n:1});ME.mw='tangan';saveMe()}}]:[]).concat([{t:'Tutup'}]))}
 const KICK={};
@@ -1187,7 +1187,7 @@ function step(dt){
  {const left=(18*60-W.min)/DSPD;if(!isNight()&&left<=30&&sirenDay!==W.day){sirenDay=W.day;[0,450,900].forEach(t=>setTimeout(()=>beep(660,.35,'sawtooth',.07,440),t));ban('🔔 30 detik lagi gelap! Pulang ke markas!',3000)}
   const out=(!isNight()&&left<=30)||isNight();const ha=$('homeA');if(out&&!P.down&&(cur||!inBase(P.x,P.z))){const tx=13-(cur?(BLD.find(b=>b.id===ME.in)||{dx:P.x}).dx:P.x),tz=27-(cur?(BLD.find(b=>b.id===ME.in)||{dz:P.z}).dz:P.z);ha.style.display='block';$('homeAr').style.transform='rotate('+Math.atan2(tx,-tz)+'rad)';$('homeAt').textContent='Markas '+Math.round(Math.hypot(tx,tz))+' m'}else ha.style.display='none'}
  if(!cur&&!P.down&&inBase(P.x,P.z)&&Object.values(ME.bag).some(v=>v>0)){const n=bagN();ev({t:'stash',bag:{...ME.bag}});ME.bag={};SFX.stash();toast('📦 '+n+' barang otomatis masuk gudang',1800);saveMe()}
- if(PCH){if(ME.who!=='bara')setWeap(PCH,shotGun(),ME.mw);showWeap(PCH,P.swing>0);animChar(PCH,P.ang,P.mv,P.an,dt,{crawl:P.crawl>0||(P.hole>0&&ME.who==='bara'),duck:P.hole>0&&ME.who==='benzi',swing:P.swing,aim:P.aim,down:P.down>0});PCH.g.position.set(P.x,P.jy||0,P.z)}droneStep(dt);partStep(dt);bossBar();if(mapOn){mapT-=dt;if(mapT<=0){mapT=.35;drawMap()}}tutStep();if(isNight()&&!MS.night){MS.night=1;MS.k=MS.rv=MS.dmg=MS.dn=0}
+ if(PCH){setWeap(PCH,ME.who==='bara'?'sling':shotGun(),ME.who==='bara'?null:ME.mw);showWeap(PCH,P.swing>0);animChar(PCH,P.ang,P.mv,P.an,dt,{crawl:P.crawl>0||(P.hole>0&&ME.who==='bara'),duck:P.hole>0&&ME.who==='benzi',swing:P.swing,aim:P.aim,down:P.down>0});PCH.g.position.set(P.x,P.jy||0,P.z)}droneStep(dt);partStep(dt);bossBar();if(mapOn){mapT-=dt;if(mapT<=0){mapT=.35;drawMap()}}tutStep();if(isNight()&&!MS.night){MS.night=1;MS.k=MS.rv=MS.dmg=MS.dn=0}
  dogRender(dt);
  // zombie render
  const host=MODE!=='online'||NET.host;
@@ -1301,7 +1301,7 @@ function netTick(dt){if(MODE!=='online')return;
  for(const[pid,r]of[...RP])if(performance.now()-r.seen>9000){removeRP(pid)}}
 function removeRP(pid){const r=RP.get(pid);if(!r)return;scene.remove(r.g);RP.delete(pid)}
 function onBroadcast(evn,p){if(!p||p.f===PID)return;
- if(evn==='p'){let r=RP.get(p.f);if(!r||r.who!==p.w||r.sk!==(p.sk|0)){if(r)scene.remove(r.g);const c=CHARS[p.w]||CHARS.ayah;const ch=charMesh(p.w,p.sk);ch.g.scale.setScalar(c.sc);const g=new THREE.Group();g.add(ch.g);if(p.w==='viper'){const d=mkDrone();d.position.set(-.6,1.9,-.3);g.add(d)}const lb=labelSprite(p.n,c.col);lb.position.y=2.1*c.sc+.3;g.add(lb);scene.add(g);r={g,ch,lb,x:p.x,z:p.z,an:0,who:p.w,sk:p.sk|0,name:p.n};RP.set(p.f,r)}if(p.w!=='bara'&&p.g)setWeap(r.ch,p.g,p.mw);
+ if(evn==='p'){let r=RP.get(p.f);if(!r||r.who!==p.w||r.sk!==(p.sk|0)){if(r)scene.remove(r.g);const c=CHARS[p.w]||CHARS.ayah;const ch=charMesh(p.w,p.sk);ch.g.scale.setScalar(c.sc);const g=new THREE.Group();g.add(ch.g);if(p.w==='viper'){const d=mkDrone();d.position.set(-.6,1.9,-.3);g.add(d)}const lb=labelSprite(p.n,c.col);lb.position.y=2.1*c.sc+.3;g.add(lb);scene.add(g);r={g,ch,lb,x:p.x,z:p.z,an:0,who:p.w,sk:p.sk|0,name:p.n};RP.set(p.f,r)}if(p.g)setWeap(r.ch,p.w==='bara'?'sling':p.g,p.w==='bara'?null:p.mw);
   Object.assign(r,{hp:p.hp,po:p.po||0,pp:p.pp||0,tx:p.x,tz:p.z,a:p.a,mv:p.m,l:p.l,dn:p.dn,run:p.r,sw:p.sw,cr:p.cr,seen:performance.now(),name:p.n});}
  else if(evn==='z'&&!NET.host){const seen=new Set();for(const a of p.z){const id=a[0];seen.add(id);let z=ZS.find(q=>q.id===id);if(!z){z={id,x:a[1]/10,z:a[2]/10,t:a[4],hp:ZT[a[4]].hp,cd:0,wx:0,wz:0,wt:0,al:0,stun:0,flash:0};zMesh(z);ZS.push(z)}z.tx=a[1]/10;z.tz=a[2]/10;z.a=a[3]/100;z.mv=a[5];if(a[6])z.flash=.12}for(const h of p.bh||[]){const z=ZS.find(q=>q.id===h[0]);if(z){z.hp=h[1]/10;z.mhp=h[2]/10}}
   for(const z of[...ZS])if(!seen.has(z.id))delZ(z);
