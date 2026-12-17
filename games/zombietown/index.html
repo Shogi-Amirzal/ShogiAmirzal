@@ -272,24 +272,24 @@ for(let x=2;x<=24;x++){PER.push([x,17,'n']);if(x!==12&&x!==13)PER.push([x,33,'s'
 for(let z=18;z<=32;z++){PER.push([2,z,'w']);if(z!==24)PER.push([24,z,'e'])}
 PER.forEach(p=>{solid[I(p[0],p[1])]=1;PSIDE[I(p[0],p[1])]=SIDES.indexOf(p[2])});
 const BREACH={n:[13,17],w:[2,25],e:[24,29],s:[6,33]},BASHP={n:[13.5,16.4],w:[1.4,25.5],e:[25.6,29.5],s:[6.5,34.6]};
-setR(7,19,18,27,T.floor);setR(12,28,13,28,T.floor);
+setR(6,19,19,28,T.floor);setR(12,29,13,29,T.floor);setR(10,30,15,31,T.floor);
 const hw=(x,z,k)=>{HW.push([x,z,k||'w']);solid[I(x,z)]=1};
-for(let x=6;x<=19;x++){hw(x,18);if(x!==12&&x!==13)hw(x,28,x===8||x===17?'win':'w')}
-for(let z=19;z<=27;z++){hw(6,z);hw(19,z)}
-for(const x of[11,15])for(const z of[19,21])hw(x,z);
-for(let x=7;x<=18;x++){if(x!==8&&x!==17)hw(x,22);if(![9,12,13,16].includes(x))hw(x,24)}
-for(const x of[11,14])for(let z=25;z<=27;z++)hw(x,z);
+for(let x=5;x<=20;x++){hw(x,18);if(x!==12&&x!==13)hw(x,29,x===8||x===17?'win':'w')}
+for(let z=19;z<=28;z++){hw(5,z);hw(20,z)}
+hw(10,19);hw(15,19);
+for(let x=6;x<=19;x++){if(![7,8,17,18].includes(x))hw(x,22);if(![7,8,12,13,17,18].includes(x))hw(x,25)}
+for(const x of[11,14])for(let z=26;z<=28;z++)hw(x,z);
 // KH 1 = khusus Bara, 2 = Bara & Benzi. OW = jendela Benzi, hanya untuk keluar (ke barat)
-const KIDHOLES=[[22,17,1],[2,21,1],[20,33,2],[6,20,1],[19,26,2],[13,22,1]],OWIN=[[6,26]];const OW=new Uint8Array(MW*MH),HOLEIC=[];
+const KIDHOLES=[[22,17,1],[2,21,1],[20,33,2],[5,20,1],[20,27,2],[13,22,1]],OWIN=[[5,27]];const OW=new Uint8Array(MW*MH),HOLEIC=[];
 const canHole=(i,nx)=>{if(!ME)return false;if(ME.who==='bara')return KH[i]>0;if(ME.who==='benzi'){if(KH[i]===2)return true;if(OW[i]&&nx!==undefined&&nx<=P.x+1e-6)return true}return false};
 function nearHole(x,z){const cx=Math.floor(x),cz=Math.floor(z);for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const tx=cx+dx,tz=cz+dz;if(inb(tx,tz)&&(canHole(I(tx,tz))||(OW[I(tx,tz)]&&ME&&ME.who==='benzi'))&&Math.hypot(tx+.5-x,tz+.5-z)<.85)return true}return false}KIDHOLES.forEach(([x,z,k])=>KH[I(x,z)]=k);OWIN.forEach(([x,z])=>OW[I(x,z)]=1);
 HW.forEach(h=>{if(KH[I(h[0],h[1])])h[2]='hole';if(OW[I(h[0],h[1])])h[2]='ow'});
 // 1 = selalu menghalangi tembakan, 2 = tembok (tidak menghalangi dari menara)
 const LOSB=new Uint8Array(MW*MH);BLD.forEach(b=>{for(let z=b.z;z<b.z+b.d;z++)for(let x=b.x;x<b.x+b.w;x++)LOSB[I(x,z)]=1});HW.forEach(([x,z,k])=>{if(k!=='win')LOSB[I(x,z)]=2});PER.forEach(([x,z])=>LOSB[I(x,z)]=2);
-const SANDB=[[11,31],[12,31],[13,31],[14,31],[9,29],[10,29],[11,29],[14,29],[15,29],[16,29]];SANDB.forEach(([x,z])=>solid[I(x,z)]=1);
-const inBase=(x,z)=>x>=2&&x<25&&z>=17&&z<34,inHouse=(x,z)=>x>=6&&x<20&&z>=18&&z<29,inGudang=(x,z)=>x>=12&&x<15&&z>=19&&z<22;
-const ROOMS={gudang:{x:13.5,z:20.5,lb:'📦 Gudang'},kamar:{x:8.5,z:20.5,lb:'🛏️ Kamar'},radio:{x:17.2,z:20.5,lb:'📻 Radio'},bengkel:{x:8.8,z:25.9,lb:'🔨 Bengkel'},obat:{x:16.6,z:25.9,lb:'💊 Ruang obat'}};
-const FURNB={kamar:[[9,19],[10,19]],gudang:[[12,19],[14,19]],radio:[[18,19]],bengkel:[[7,27],[8,27]],obat:[[18,27]]};
+const SANDB=[[9,30],[9,31],[10,31],[16,30],[16,31],[15,31],[21,23],[22,23]];SANDB.forEach(([x,z])=>solid[I(x,z)]=1);
+const inBase=(x,z)=>x>=2&&x<25&&z>=17&&z<34,inHouse=(x,z)=>x>=5&&x<21&&z>=18&&z<30,inGudang=(x,z)=>x>=11&&x<15&&z>=19&&z<22,inPorch=(x,z)=>x>=10&&x<16&&z>=29.9&&z<32;
+const ROOMS={gudang:{x:13,z:20.5,lb:'📦 Gudang'},kamar:{x:7.8,z:20.5,lb:'🛏️ Kamar'},radio:{x:17.7,z:20.5,lb:'📻 Radio'},bengkel:{x:8.5,z:26.9,lb:'🔨 Bengkel'},obat:{x:16.8,z:26.9,lb:'💊 Ruang obat'}};
+const FURNB={kamar:[[6,19],[7,19]],gudang:[[12,19],[14,19]],radio:[[18,19]],bengkel:[[6,28],[7,28]],obat:[[19,28]]};
 for(let i=0;i<MW*MH;i++){const t=tl[i];if(t===T.water||t===T.wreck||t===T.culvert)solid[i]=1}
 const TREES=[];const free=(x,z)=>inb(x,z)&&tl[I(x,z)]===T.grass&&!solid[I(x,z)];
 for(let x=0;x<MW;x++){for(const z of[0,MH-1])if(free(x,z)&&rnd()<.8){TREES.push([x,z]);solid[I(x,z)]=1}}
@@ -384,7 +384,13 @@ BLD.forEach(b=>{const g=grp(outdoor,b.x+b.w/2,0,b.z+b.d/2),h=b.kind==='school'||
  for(let i=-1;i<=1;i+=2){const wx=dx+i*Math.min(2,b.w/3);if(Math.abs(wx)<b.w/2-.4)bx(g,'#9fc4dc',wx,h*.6,fz+.01,.8,.6,.04)}
  if(SIGN[b.kind]){const s=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(b.w-.6,4.2),.9),new THREE.MeshLambertMaterial({map:signTex(b.name,SIGN[b.kind])}));s.position.set(0,h-.35,fz+.06);g.add(s)}
  if(b.kind==='hospital'){bx(g,'#d33',0,h+.15,fz-.4,.2,.7,.2);bx(g,'#d33',0,h+.15,fz-.4,.7,.2,.2)}});
-{const g=grp(outdoor,17.5,0,30.5);pt(g,CYL,'#333',0,1.4,0,.1,2.8,.1);sp(g,'#ffe6a0',0,2.9,0,.22)}
+{const g=grp(outdoor,18.5,0,30.5);pt(g,CYL,'#333',0,1.4,0,.1,2.8,.1);sp(g,'#ffe6a0',0,2.9,0,.22)}
+/* teras beratap: tiang kayu + atap seng (memudar kalau ada pemain di bawahnya) */
+const porchM=new THREE.MeshLambertMaterial({color:'#9aa8b2',transparent:true,opacity:.8});
+{[[10.12,29.95],[15.88,29.95],[10.12,31.85],[15.88,31.85]].forEach(([x,z])=>rb(outdoor,'#6a4a2a',x,.95,z,.14,1.9,.14));
+ const rf=new THREE.Mesh(BOX,porchM);rf.position.set(13,1.95,30.95);rf.scale.set(6.4,.08,2.3);rf.rotation.x=-.08;outdoor.add(rf);
+ for(let i=0;i<8;i++){const r2=new THREE.Mesh(BOX,porchM);r2.position.set(10.1+i*.82,2.01,30.95);r2.scale.set(.05,.04,2.3);r2.rotation.x=-.08;outdoor.add(r2)}
+ bx(outdoor,'#5a3a22',13,1.85,31.95,6.3,.12,.12)}
 /* ---- markas: rumah terbuka (atap dibuka supaya kelihatan lorongnya) ---- */
 {const n=HW.length,im=new THREE.InstancedMesh(BOX,mt('#e2d4b4'),n),cp=new THREE.InstancedMesh(BOX,mt('#a8916a'),n),d=new THREE.Object3D();
  HW.forEach(([x,z,k],i)=>{const h=k==='win'?.55:1.15,y0=k==='hole'?.55:0;if(k==='ow'){d.position.set(x+.5,.25,z+.5);d.scale.set(1,.5,1)}else{d.position.set(x+.5,y0+(h-y0)/2,z+.5);d.scale.set(1,h-y0,1)}d.updateMatrix();im.setMatrixAt(i,d.matrix);
@@ -396,7 +402,7 @@ BLD.forEach(b=>{const g=grp(outdoor,b.x+b.w/2,0,b.z+b.d/2),h=b.kind==='school'||
  SANDB.forEach(([x,z])=>{for(let j=0;j<3;j++){const y=j<2?.17:.47,ox=j<2?(j?.24:-.24):0;rb(outdoor,j===2?'#bfa87c':'#c9b48a',x+.5+ox,y,z+.5,.5,.3,.82)}});
  const hor=s=>s==='n'||s==='s';PER.forEach(([x,z,s])=>{if(KH[I(x,z)]){bx(outdoor,'#1c140e',x+.5,.25,z+.5,hor(s)?.62:.56,.5,hor(s)?.56:.62);bx(outdoor,'#f0c030',x+.5,.56,z+.5,hor(s)?1.04:.6,.08,hor(s)?.6:1.04)}});
  KIDHOLES.concat(OWIN.map(([x,z])=>[x,z,3])).forEach(([x,z,k])=>{const lb=labelSprite(k===3?'⬅🪟':'🐾','#fff');lb.position.set(x+.5,1.7,z+.5);lb.scale.set(.9,.3,1);lb.visible=false;outdoor.add(lb);HOLEIC.push({lb,x,z,k})})}
-function holeIcons(){const kid=ME&&(ME.who==='bara'||ME.who==='benzi');for(const h of HOLEIC){const ok=kid&&!cur&&(ME.who==='bara'?h.k!==3:h.k!==1)&&Math.hypot(h.x+.5-P.x,h.z+.5-P.z)<5;h.lb.visible=ok}}
+function holeIcons(){const pu=!cur&&inPorch(P.x,P.z);porchM.opacity+=((pu?.22:.8)-porchM.opacity)*.15;const kid=ME&&(ME.who==='bara'||ME.who==='benzi');for(const h of HOLEIC){const ok=kid&&!cur&&(ME.who==='bara'?h.k!==3:h.k!==1)&&Math.hypot(h.x+.5-P.x,h.z+.5-P.z)<5;h.lb.visible=ok}}
 const WLOOK=[null,{h:.85,t:.14,c:'#9a7448',cc:'#6a4a2a'},{h:1,t:.3,c:'#a07a4e',cc:'#5e4226'},{h:1.15,t:.42,c:'#a8573f',cc:'#d8cfc0'},{h:1.35,t:.46,c:'#8e9194',cc:'#3a3a3a'}];
 const wBody=new THREE.InstancedMesh(BOX,new THREE.MeshLambertMaterial({color:'#9a7448'}),PER.length),wCap=new THREE.InstancedMesh(BOX,new THREE.MeshLambertMaterial({color:'#6a4a2a'}),PER.length);wBody.frustumCulled=wCap.frustumCulled=false;outdoor.add(wBody,wCap);
 function wallMesh(){const L=WLOOK[W.wl]||WLOOK[1],d=new THREE.Object3D();wBody.material.color.set(L.c);wCap.material.color.set(L.cc);
@@ -440,7 +446,7 @@ function mkTower(x,z){const g=grp(outdoor,x,0,z);[[-.45,-.45],[.45,-.45],[-.45,.
 const POSTS={towerL:{x:3.5,z:31.5,y:2.3,b:'menaraL',rng:3},towerR:{x:22.5,z:31.5,y:2.3,b:'menaraR',rng:3}};
 const towers={L:mkTower(3.5,31.5),R:mkTower(22.5,31.5)};
 // ===== TURRET: 4 dudukan tetap, butuh cetak biru, otomatis atau dikendalikan pemain (daya ×2) =====
-const TSLOT=[{x:10.5,z:32.3,n:'depan kiri',ex:10.5,ez:31.2},{x:15.5,z:32.3,n:'depan kanan',ex:15.5,ez:31.2},{x:22.4,z:23,n:'celah samping',ex:21.3,ez:23},{x:16.5,z:23.5,n:'lorong',ex:16.5,ez:23.5,low:1}];
+const TSLOT=[{x:10.5,z:30.5,n:'teras kiri',ex:11.5,ez:30.6},{x:15.5,z:30.5,n:'teras kanan',ex:14.5,ez:30.6},{x:21.5,z:22.4,n:'celah samping',ex:22.5,ez:21.6},{x:13,z:23.8,n:'depan gudang',ex:13,ez:23.8,low:1}];
 const TTYPE={gun:{n:'Turret senapan',i:'🔫',rng:8,dmg:1.5,cd:.8,c:{parts:6,wood:2},col:'#ffe27a',hc:'#4a5a6a'},fire:{n:'Turret api',i:'🔥',rng:3.6,dmg:.8,cd:.45,aoe:1,c:{parts:8,wood:1},col:'#ff8a3a',hc:'#8a3a20'},shock:{n:'Turret kejut',i:'⚡',rng:6,dmg:.6,cd:1.4,ap:1,st:1.3,c:{parts:8},col:'#8fe0ff',hc:'#2a5a8a'}},TMAX=50;
 TSLOT.forEach((t,i)=>{POSTS['tur'+i]={x:t.x,z:t.z,y:.55,rng:0,tur:i,ex:t.ex,ez:t.ez,high:!t.low}});
 const turG=TSLOT.map(t=>{const g=grp(outdoor,t.x,0,t.z);return g});const turHead=[];let turKey='';
@@ -461,11 +467,11 @@ function rebuildBase(){roomG.clear();for(const r in FURNB)FURNB[r].forEach(([x,z
  for(const r in ROOMS){const R_=ROOMS[r],on=r==='gudang'||!!W.b[r];const lb=labelSprite(on?R_.lb:'🏗️ '+R_.lb.replace(/^\S+ /,''),on?'#e4ffcc':'#ffd28a');lb.position.set(R_.x,2.3,R_.z-.4);lb.scale.set(2.4,.6,1);roomG.add(lb);
   if(!on){const m=bx(roomG,'#5a4a38',R_.x,.03,R_.z,1.6,.04,1.2);m.material=new THREE.MeshLambertMaterial({color:'#5a4a38',transparent:true,opacity:.6});continue}
   FURNB[r].forEach(([x,z])=>solid[I(x,z)]=1);
-  if(r==='kamar')[[9,'#e7b84a'],[10,'#c9708f']].forEach(([x,c])=>{rb(roomG,'#6a4a2a',x+.5,.22,19.55,.85,.36,1.05);rb(roomG,c,x+.5,.45,19.7,.75,.12,.75);rb(roomG,'#fff',x+.5,.5,19.25,.6,.12,.28)});
+  if(r==='kamar')[[6,'#e7b84a'],[7,'#c9708f']].forEach(([x,c])=>{rb(roomG,'#6a4a2a',x+.5,.22,19.55,.85,.36,1.05);rb(roomG,c,x+.5,.45,19.7,.75,.12,.75);rb(roomG,'#fff',x+.5,.5,19.25,.6,.12,.28)});
   if(r==='gudang'){rb(roomG,'#7a5a2a',12.5,.32,19.5,.9,.6,.7);bx(roomG,'#e6c35a',12.5,.38,19.86,.2,.2,.04);rb(roomG,'#6a4a2a',14.5,.8,19.4,.9,1.6,.5);[.45,.95,1.45].forEach(y=>{rb(roomG,'#b08a52',14.3,y,19.45,.3,.25,.3);rb(roomG,'#8a9aa8',14.7,y,19.45,.25,.22,.3)})}
   if(r==='radio'){rb(roomG,'#6a4a2a',18.5,.4,19.5,.9,.7,.8);rb(roomG,'#3a3a3a',18.5,.95,19.5,.6,.35,.35);pt(roomG,CYL,'#aaa',18.7,1.35,19.5,.03,.5,.03)}
-  if(r==='bengkel'){rb(roomG,'#8a6a46',8,.42,27.5,1.9,.7,.8);rb(roomG,'#7a7a80',7.4,.88,27.5,.4,.2,.3);rb(roomG,'#b05a2a',8.5,.86,27.5,.5,.14,.2)}
-  if(r==='obat'){rb(roomG,'#9aa6ae',18.5,.25,27.5,.85,.4,.9);rb(roomG,'#e8eef2',18.5,.48,27.55,.75,.12,.8);bx(roomG,'#d33',18.5,.62,27.2,.3,.04,.1)}}
+  if(r==='bengkel'){rb(roomG,'#8a6a46',7,.42,28.5,1.9,.7,.8);rb(roomG,'#7a7a80',6.4,.88,28.5,.4,.2,.3);rb(roomG,'#b05a2a',7.5,.86,28.5,.5,.14,.2)}
+  if(r==='obat'){rb(roomG,'#9aa6ae',19.5,.25,28.5,.85,.4,.9);rb(roomG,'#e8eef2',19.5,.48,28.55,.75,.12,.8);bx(roomG,'#d33',19.5,.62,28.2,.3,.04,.1)}}
  fieldsDirty=true}
 let lastBuilt='';function applyBuilt(){turMesh();const k=JSON.stringify([W.b,W.traps,W.wl,SIDES.map(s=>W.wall[s]<=0?0:W.wall[s]/WMAX[W.wl]<.35?1:2)]);if(k===lastBuilt)return;lastBuilt=k;
  towers.L.visible=!!W.b.menaraL;towers.R.visible=!!W.b.menaraR;solid[I(3,31)]=W.b.menaraL?1:0;solid[I(22,31)]=W.b.menaraR?1:0;trapG.forEach((g,i)=>g.visible=W.traps[i]>0);
@@ -481,7 +487,7 @@ function mkDog(){const g=new THREE.Group(),b='#b5793f',d='#6a4220',R_=grp(g);
  const L=[[-.11,.2],[.11,.2],[-.11,-.2],[.11,-.2]].map(([x,z])=>{const l=grp(R_,x,.3,z);rb(l,b,0,-.14,0,.09,.3,.1);return l});
  bx(R_,'#c0392b',0,.6,.24,.3,.06,.06);
  const sh=new THREE.Mesh(sgeo,smat);sh.scale.set(.6,1,.8);sh.position.y=.03;g.add(sh);return{g,R:R_,H,T:T_,L,ry:0}}
-const DOGP={c1:[12.9,32.5],c2:[23.1,24.5],home:[13,26.6],hole:[12.5,23.5]};
+const DOGP={c1:[12.9,32.5],c2:[23.1,24.5],home:[13,27],hole:[10,23.6]};
 const DOG={x:12.9,z:32.5,tx:12.9,tz:32.5,a:Math.PI,mv:0,an:0,sit:0,barkT:0,biteT:0,ch:mkDog()};outdoor.add(DOG.ch.g);
 const hideM=HIDE.map(([x,z])=>{const g=grp(outdoor,x+.5,0,z+.5);rb(g,'#7a5a3a',0,.05,0,.7,.08,.7);const pw=sp(g,'#ffe27a',0,.7,0,.12);g.visible=false;return{g,pw}});
 function dogOwnerPos(){const o=W.dog&&W.dog.own;if(!o)return null;if(o===PID)return ME&&!ME.in&&inGame?{x:P.x,z:P.z,out:1}:{in:ME&&ME.in};const r=RP.get(o);if(!r)return null;return r.l==='out'?{x:r.x,z:r.z,out:1}:{in:r.l}}
@@ -605,7 +611,7 @@ const HP=[
  {i:'☀️',n:'Siang',c:'#ffc04a',s:'Jelajahi 4 zona, makin jauh makin bagus',h:'<div class="hstrip"><div style="background:rgba(120,200,100,.18)"><b>Zona 1</b>Kota · pistol</div><div style="background:rgba(90,160,80,.18)"><b>Zona 2</b>Polisi · shotgun</div><div style="background:rgba(160,140,60,.2)"><b>Zona 3</b>Militer · AK-47</div><div style="background:rgba(170,60,50,.22)"><b>Zona 4</b>Lab · senapan runduk</div></div>',
   b:[['✨','Buka peti','Masuk gedung, buka peti bercahaya. Bawa sebanyak apa pun.'],['📦','Pulang = aman','Barang otomatis masuk gudang begitu kamu masuk halaman markas.'],['🔔','Sirene','30 detik sebelum gelap: sirene + panah merah ke markas.'],['🔧','Jembatan rusak','Perbaiki (🪵6 🔩3), Rocket bisa melompat, Pocket lewat gorong-gorong.'],['📜','Cetak biru','Di kantor polisi & pangkalan militer, untuk membangun turret.'],['🗺️','Peta','Tombol 🗺 (atau M): zona, jembatan rusak ✖, kiriman udara 🪂.']]},
  {i:'🌙',n:'Gelombang',c:'#ff5a4a',s:'Pukul 18:00 zombie menyerbu markas',h:'',
-  b:[['🚪','Dua celah','Zombie masuk lewat celah depan & samping halaman, lalu menyusuri lorong ke 📦 gudang.'],['🛡️','Nyawa gudang','Setiap zombie yang sampai gudang mengurangi nyawanya.'],['🧱','Tembok','Perbaiki dengan 🪵. Tingkatkan: kayu → papan → bata → beton + kawat.'],['🗼','Menara','Tembak dari atas, melewati tembok, aman dari cakaran.'],['🔫','Turret','4 dudukan. Otomatis, atau kendalikan sendiri untuk daya ×2.'],['🐕','Bobi','Taruh di celah atau lorong gudang: menggonggong & menggigit.']]},
+  b:[['🚪','Dua celah','Zombie masuk lewat celah depan & samping halaman, lewat teras dan lorong, lalu belok ke 📦 gudang lewat Kamar atau Radio.'],['🛡️','Nyawa gudang','Setiap zombie yang sampai gudang mengurangi nyawanya.'],['🧱','Tembok','Perbaiki dengan 🪵. Tingkatkan: kayu → papan → bata → beton + kawat.'],['🗼','Menara','Tembak dari atas, melewati tembok, aman dari cakaran.'],['🔫','Turret','4 dudukan: 2 di teras (balik karung pasir), 1 di celah samping, 1 di depan gudang (pertahanan terakhir). Otomatis, atau kendalikan sendiri untuk daya ×2.'],['🐕','Bobi','Taruh di celah atau lorong gudang: menggonggong & menggigit.']]},
  {i:'🔫',n:'Senjata',c:'#7ac0ff',s:'Tanpa peluru, makin canggih makin kuat',h:'<div class="hstrip"><div style="background:rgba(255,255,255,.07)"><b>🪨</b>Ketapel<br>awal</div><em>➜</em><div style="background:rgba(255,255,255,.07)"><b>🔫</b>Pistol<br>rumah</div><em>➜</em><div style="background:rgba(255,255,255,.07)"><b>💥</b>Shotgun<br>polisi</div><em>➜</em><div style="background:rgba(255,255,255,.07)"><b>⚡</b>AK-47<br>militer</div><em>➜</em><div style="background:rgba(255,255,255,.07)"><b>🎯</b>Runduk<br>lab</div></div>',
   b:[['♾️','Tanpa peluru','Tembak sepuasnya. Garis kuning di tombol = isi, lalu isi ulang otomatis.'],['🎯','Bidik pintar','Otomatis memilih zombie paling berbahaya yang terlihat.'],['👆','Kunci target','Ketuk zombie di layar (lingkaran merah). Ketuk tempat kosong untuk lepas.'],['🧱','Terhalang','Tembakan tidak tembus tembok. Tembak lewat pintu, jendela depan, atau menara.'],['🔪','Jarak dekat','Tongkat, parang, kapak: tombol oranye 👊. Parang & kapak tembus zirah.']]},
  {i:'🧟',n:'Zombie',c:'#8fd860',s:'Makin lama makin kuat dan aneh',h:'',
