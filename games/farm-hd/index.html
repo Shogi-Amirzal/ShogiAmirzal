@@ -144,9 +144,10 @@ for(const[lx,ly,rx,ry]of[])for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math
 for(let y=69;y<=77;y++)for(let x=20;x<=132;x++){const c=t[I(x,y)],cut=71+Math.round(1.3*Math.sin(x*.4)+.9*Math.sin(x*.13));if(y>=cut){if(c!==2&&c!==8)set(x,y,y<cut+2?2:8)}else if(y>=cut-2&&(c===0||c===6))set(x,y,3)}
 // pantai barat diperluas: taman pasir, lapangan voli, dock pancing
 const VB={x0:36,y0:63,x1:50,y1:70,nx:43},DKG=new Uint8Array(W*H);
-for(let y=61;y<=70;y++)for(let x=29;x<=53;x++){const c=t[I(x,y)];if(c===0||c===6||((c===2||c===8)&&x>=36&&y>=69))set(x,y,3)}
-for(let x=40;x<=53;x++){const cy=x<=43?73:73+Math.round(.8*Math.sin(x*.9));for(let y=71;y<=77;y++){if(y<=cy)set(x,y,3);else if(y<=cy+1)set(x,y,2);else set(x,y,8)}}
+for(let y=61;y<=70;y++)for(let x=25;x<=53;x++){const c=t[I(x,y)];if(c===0||c===6||c===2||c===8)set(x,y,3)}
+for(let x=40;x<=53;x++){const cy=x<=43?73:73+Math.round(.8*Math.sin(x*.9));for(let y=71;y<=77;y++){if(y<=cy||(x>=46&&y<=76))set(x,y,3);else if(y<=cy+1||(x>=46&&y===77))set(x,y,2);else set(x,y,8)}}
 rect(41,74,42,77,9);rect(39,76,44,77,9);for(let y=74;y<=77;y++)for(let x=39;x<=44;x++)if(t[I(x,y)]===9)DKG[I(x,y)]=1;
+for(let y=67;y<=73;y++)for(let x=54;x<=55;x++)DKG[I(x,y)]=1;
 // danau timur + pulau kurcaci
 {const LX=138,LY=50,CX=138,CY=50.4;for(let y=36;y<=64;y++)for(let x=118;x<=158;x++){const c=t[I(x,y)];if(c===1||c===9||c===7)continue;const d=Math.hypot((x+.5-LX)/13,(y+.5-LY)/11);if(d<.8)set(x,y,8);else if(d<1)set(x,y,2);else if(d<1.12&&c===0)set(x,y,3)}
  for(let y=36;y<=62;y++)for(let x=118;x<=156;x++){const d=Math.hypot(x+.5-CX,y+.5-CY),c=t[I(x,y)];if(c!==2&&c!==8&&c!==3&&c!==0)continue;if(d>6.6)continue;if(d<=5)set(x,y,0);else if(d<=5.8)set(x,y,3);else set(x,y,2)}}
@@ -369,7 +370,15 @@ inst(rockGeo,rockMat,by('rock'),rockFn);inst(stGeo,stMat,by('stump'),stFn);
  for(const[x,z]of[[39.06,77.9],[44.94,77.9]]){bx(.2,.2,.2,x,1.15,z,'#ffd36a');bx(.26,.05,.26,x,1.28,z,'#5a3a1a')}
  for(const x of[40.95,43.05]){cy(.08,1.9,x,.95,74.05,'#6b4423');bx(.2,.2,.2,x,2.0,74.05,'#ffd36a')}
  bx(2.3,.1,.1,42,1.82,74.05,'#6b4423');bx(1.3,.3,.06,42,1.55,74.05,'#d9b36a');
- bx(.5,.4,.5,44.3,.3,76.6,'#8a5a2b');cy(.18,.3,39.8,.25,77.3,'#3f7fa8');
+ bx(.5,.4,.5,44.3,.3,76.6,'#8a5a2b');
+ dk(54,56,67,74);
+ for(const x of[54.08,55.92]){bx(.07,.07,7,x,.95,70.5,'#8a5a2b');bx(.05,.05,7,x,.6,70.5,'#7a4f26');for(let z=67.3;z<=73.8;z+=1.1){cy(.06,.9,x,.55,z,'#6b4423')}}
+ for(const x of[54.08,55.92])for(const z of[67.2,69.6,72,73.9]){cy(.1,1.9,x,.95,z,'#4a2f17');bx(.2,.2,.2,x,2.0,z,'#ffd36a');bx(.26,.05,.26,x,2.13,z,'#5a3a1a')}
+ for(const x of[54.15,55.85])cy(.13,.4,x,.3,74.05,'#3b2a1a');
+ bx(.55,.5,.55,54.45,.35,68.2,'#8a5a2b');bx(.5,.45,.5,55.55,.33,69.4,'#a9743c');cy(.25,.5,55.5,.35,72.3,'#6b4423');cy(.27,.06,55.5,.62,72.3,'#3f2a18');
+ bx(2.3,.1,.1,55,2.2,67.1,'#6b4423');bx(1.4,.32,.06,55,1.88,67.1,'#d9b36a');
+ for(let i=0;i<4;i++)bx(.06,.06,1.6,54.35+i*.43,.14,73.1,'#555');
+cy(.18,.3,39.8,.25,77.3,'#3f7fa8');
  bakeVC(gP);scene.add(gP)}
 {const nm=new THREE.Mesh(new THREE.BoxGeometry(.02,.72,VB.y1+1-VB.y0),new THREE.MeshLambertMaterial({color:'#ffffff',transparent:true,opacity:.35,side:THREE.DoubleSide}));nm.position.set(VB.nx+.5,1.26,(VB.y0+VB.y1+1)/2);scene.add(nm)}
 const obst=new Map();
@@ -1324,7 +1333,7 @@ const BS=[];
 const nearTree=p=>objs.some(o=>(o.k==='tree'||o.k==='stump'||o.k==='rock')&&Math.hypot(o.x+.5-p[0]-.5,o.y+.5-p[1]-.5)<3);
 for(const p of BSAND){if(BS.length<3&&!nearTree(p)&&BS.every(q=>Math.hypot(q[0]-p[0],q[1]-p[1])>=5)&&BSAND.some(q=>q[0]===p[0]+1&&q[1]===p[1]))BS.push(p)}
 while(BS.length<3)BS.push([36+BS.length*2,66+BS.length*3]);
-BS.length=0;BS.push([52,66],[34,62],[47,72]);
+BS.length=0;BS.push([47,73],[51,74],[53,73]);
 const SHORE=(()=>{for(const p of BSAND){const w=t[I(p[0]-1,p[1])];if((w===2||w===8)&&BS.every(q=>Math.hypot(q[0]-p[0],q[1]-p[1])>=3))return p}return[34,68]})();
 {const UC=['#e0463a','#3a8fd8','#e8c040'];BS.slice(0,2).forEach((p,i)=>{const g=new THREE.Group(),M2=(geo,c)=>{const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:c}));return m};
  g.add(M2(new THREE.CylinderGeometry(.04,.04,2,6).translate(0,1,0),'#8a6a3a'));const cn=M2(new THREE.ConeGeometry(1.05,.5,8).translate(0,2.1,0),UC[i%3]);g.add(cn);const cc=['#ffffff','#f08ab0','#7ad0e8'][i%3],lg=new THREE.Group(),FR='#8a6a3a';
