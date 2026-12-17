@@ -168,30 +168,47 @@ const BUILD={kamar:{n:'🛏️ Kamar',c:{wood:4},d:'Tidur nyenyak: nyawa penuh t
 const WMAX=[0,60,100,160,240],WNAME=['','Pagar kayu','Dinding papan','Tembok bata','Beton + kawat'],WALLUP={2:{wood:6,parts:2},3:{wood:8,parts:6},4:{wood:6,parts:12}};
 const costTxt=c=>Object.keys(c).map(k=>ITEMS[k].i+c[k]).join(' ');
 const canPay=c=>Object.keys(c).every(k=>(W.stash[k]|0)>=c[k]);
-const WLOOT={house:[['pistol',.12],['tongkat',.08],['parang',.05],['kapak',.02]],school:[['tongkat',.1],['kapak',.02]],police:[['shotgun',.22],['ak',.05],['pistol',.12]],shop:[['pistol',.08],['parang',.04]],hospital:[]};
+const WLOOT={gas:[['pistol',.1],['kapak',.06]],army:[['ak',.3],['shotgun',.15]],lab:[['rifle',.3],['ak',.15]],house:[['pistol',.12],['tongkat',.08],['parang',.05],['kapak',.02]],school:[['tongkat',.1],['kapak',.02]],police:[['shotgun',.22],['ak',.05],['pistol',.12]],shop:[['pistol',.08],['parang',.04]],hospital:[]};
 const ZT={n:{hp:3,spd:1.05,dmg:1,sc:.86,gate:1},r:{hp:2,spd:2.3,dmg:1,sc:.8,gate:1},f:{hp:7,spd:.85,dmg:2,sc:1.15,gate:2.5},b:{hp:30,spd:1.1,dmg:3,sc:1.6,gate:5},a:{hp:6,spd:.95,dmg:1.5,sc:.95,gate:1.5,arm:1},
  p:{hp:2.5,spd:.95,dmg:.8,sc:.85,gate:.8},g:{hp:4,spd:.8,dmg:1,sc:1.05,gate:1},c:{hp:1.5,spd:1.9,dmg:.6,sc:.55,gate:.5},s:{hp:3.5,spd:1.15,dmg:1.2,sc:.88,gate:1},
  j:{hp:3,spd:1,dmg:.8,sc:.9,gate:.8},i:{hp:8,spd:.8,dmg:1.5,sc:1.2,gate:2},k:{hp:1,spd:1.5,dmg:.5,sc:.45,gate:.4},B:{hp:42,spd:1.05,dmg:3.5,sc:1.75,gate:6,half:1},K:{hp:170,spd:.95,dmg:4,sc:2.3,gate:9,half:1}};
 const ZNAME={p:'🤮 Peludah',g:'💣 Penggembung',c:'🕷️ Perayap',s:'👻 Senyap',j:'🗣️ Penjerit',i:'🫃 Induk'};
-const MW=64,MH=48;
+const MW=128,MH=40;
 const T={grass:0,road:1,water:2,plaza:3,dirt:4,bridge:5,culvert:6,wreck:7,yard:8,floor:9};
 const tl=new Uint8Array(MW*MH),solid=new Uint8Array(MW*MH);
 const I=(x,z)=>z*MW+x,inb=(x,z)=>x>=0&&z>=0&&x<MW&&z<MH;
 let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
-for(let z=0;z<MH;z++)for(let x=0;x<MW;x++)tl[I(x,z)]=(x>=30&&x<=33)?T.water:T.grass;
+// 4 zona dipisah 3 sungai; markas di pojok kiri bawah. Makin ke timur makin berbahaya (& makin bagus barangnya)
+const RIV=[{x0:38,x1:41},{x0:72,x1:75},{x0:102,x1:105}];
+const zoneIdx=x=>x<38?1:x<72?2:x<102?3:4,ZNAMES=['','Kota','Pinggir kota','Pangkalan militer','Zona terlarang'];
+for(let z=0;z<MH;z++)for(let x=0;x<MW;x++)tl[I(x,z)]=RIV.some(r=>x>=r.x0&&x<=r.x1)?T.water:T.grass;
 const setR=(x0,z0,x1,z1,t)=>{for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(inb(x,z))tl[I(x,z)]=t};
-setR(0,14,63,15,T.road);setR(26,0,27,47,T.road);setR(36,0,37,47,T.road);setR(14,34,29,35,T.road);setR(34,34,63,35,T.road);
-setR(30,14,33,15,T.bridge);setR(30,34,33,35,T.bridge);setR(30,42,33,42,T.culvert);
-const WRECK=[[29,34],[29,35],[34,34],[34,35]];WRECK.forEach(([x,z])=>tl[I(x,z)]=T.wreck);
+setR(0,14,MW-1,15,T.road);setR(8,34,MW-1,35,T.road);[26,56,88,116].forEach(x=>setR(x,0,x+1,MH-1,T.road));RIV.forEach(r=>{for(let z=0;z<MH;z++)for(let x=r.x0;x<=r.x1;x++)tl[I(x,z)]=T.water});
+// jembatan: sebagian rusak (celah 1 petak). Benzi bisa melompat celahnya; orang dewasa harus memperbaiki (🪵🔩)
+const BRG=[{id:'r1n',r:0,z:14},{id:'r1s',r:0,z:34,broken:1},{id:'r2n',r:1,z:14,broken:1},{id:'r2s',r:1,z:34},{id:'r3n',r:2,z:14},{id:'r3s',r:2,z:34,broken:1}];
+BRG.forEach(b=>{const R_=RIV[b.r];b.gx=R_.x0+2;for(let z=b.z;z<=b.z+1;z++)for(let x=R_.x0;x<=R_.x1;x++)tl[I(x,z)]=(b.broken&&x===b.gx)?T.water:T.bridge});
+// gorong-gorong khusus Bara di tiap sungai
+const CULV=RIV.map((r,i)=>({i,z:24,xw:r.x0-.8,xe:r.x1+1.8,cx:(r.x0+r.x1+1)/2}));CULV.forEach(c=>{for(let x=RIV[c.i].x0;x<=RIV[c.i].x1;x++)tl[I(x,c.z)]=T.culvert});
+const WRECK=[];
 const BLD=[
- {id:'mini',name:'Minimarket',x:14,z:37,w:8,d:5,wall:'#e8e2d0',roof:'#2f7a4a',kind:'shop'},
- {id:'rumahA',name:'Rumah tetangga',x:5,z:3,w:6,d:5,wall:'#e6d3b0',roof:'#4a5a7a',kind:'house'},
- {id:'rumahB',name:'Rumah terkunci',x:15,z:3,w:6,d:5,wall:'#d7c3d8',roof:'#6a3a5a',kind:'house',lock:1,pet:1},
- {id:'rumahC',name:'Rumah pojok',x:4,z:37,w:6,d:5,wall:'#cfe0c8',roof:'#5a6a3a',kind:'house',lock:1,pet:1},
- {id:'sekolah',name:'Sekolah',x:40,z:2,w:12,d:8,wall:'#f0e0b0',roof:'#a8452e',kind:'school'},
- {id:'polisi',name:'Kantor polisi',x:50,z:20,w:8,d:6,wall:'#d0d8e6',roof:'#2a3a6a',kind:'police',lock:1,pet:1},
- {id:'rs',name:'Rumah sakit',x:40,z:38,w:12,d:7,wall:'#f4f6f8',roof:'#3a7a8a',kind:'hospital'},
- {id:'rumahD',name:'Rumah seberang',x:54,z:38,w:6,d:5,wall:'#e8d0b8',roof:'#7a5a2a',kind:'house'}
+ {id:'rumahA',name:'Rumah tetangga',x:3,z:3,w:6,d:5,wall:'#e6d3b0',roof:'#4a5a7a',kind:'house'},
+ {id:'rumahB',name:'Rumah terkunci',x:12,z:3,w:6,d:5,wall:'#d7c3d8',roof:'#6a3a5a',kind:'house',lock:1,pet:1},
+ {id:'sekolah',name:'Sekolah',x:29,z:2,w:8,d:7,wall:'#f0e0b0',roof:'#a8452e',kind:'school'},
+ {id:'mini',name:'Minimarket',x:29,z:19,w:8,d:5,wall:'#e8e2d0',roof:'#2f7a4a',kind:'shop'},
+ {id:'rumahC',name:'Rumah pojok',x:29,z:27,w:6,d:4,wall:'#cfe0c8',roof:'#5a6a3a',kind:'house',lock:1,pet:1},
+ {id:'polisi',name:'Kantor polisi',x:44,z:3,w:9,d:6,wall:'#d0d8e6',roof:'#2a3a6a',kind:'police',lock:1,pet:1},
+ {id:'rs',name:'Rumah sakit',x:59,z:3,w:11,d:7,wall:'#f4f6f8',roof:'#3a7a8a',kind:'hospital'},
+ {id:'pom',name:'Pom bensin',x:44,z:19,w:8,d:5,wall:'#f0e8d0',roof:'#d0802a',kind:'gas'},
+ {id:'rumahD',name:'Rumah seberang',x:60,z:19,w:7,d:5,wall:'#e8d0b8',roof:'#7a5a2a',kind:'house'},
+ {id:'rumahE',name:'Rumah kosong',x:44,z:27,w:6,d:4,wall:'#d8d0c0',roof:'#5a4a6a',kind:'house',lock:1,pet:1},
+ {id:'rumahF',name:'Rumah biru',x:61,z:27,w:6,d:4,wall:'#c8d8e8',roof:'#3a5a7a',kind:'house'},
+ {id:'barak',name:'Barak tentara',x:78,z:3,w:9,d:6,wall:'#8a9070',roof:'#4a5a2a',kind:'army',lock:1,pet:1},
+ {id:'gudangS',name:'Gudang senjata',x:91,z:3,w:9,d:6,wall:'#7a8068',roof:'#3a4a22',kind:'army'},
+ {id:'posjaga',name:'Pos jaga',x:78,z:21,w:7,d:5,wall:'#9a9a80',roof:'#4a5a2a',kind:'army'},
+ {id:'hanggar',name:'Hanggar',x:91,z:20,w:9,d:7,wall:'#8a8a8a',roof:'#4a4a4a',kind:'army'},
+ {id:'lab',name:'Laboratorium',x:107,z:3,w:8,d:7,wall:'#e0e0ea',roof:'#5a3a8a',kind:'lab',lock:1,pet:1},
+ {id:'bunker',name:'Bunker',x:119,z:20,w:7,d:6,wall:'#6a6a70',roof:'#3a3a40',kind:'lab'},
+ {id:'klinik',name:'Klinik darurat',x:107,z:24,w:8,d:5,wall:'#f0f0f0',roof:'#3a7a8a',kind:'hospital'}
 ];
 BLD.forEach(b=>{for(let z=b.z;z<b.z+b.d;z++)for(let x=b.x;x<b.x+b.w;x++)solid[I(x,z)]=1;b.dx=b.x+Math.floor(b.w/2);b.dz=b.z+b.d;
  for(let z=b.dz;z<=b.dz+1;z++)if(inb(b.dx,z)&&tl[I(b.dx,z)]===T.grass)tl[I(b.dx,z)]=T.plaza});
@@ -225,22 +242,21 @@ for(let i=0;i<MW*MH;i++){const t=tl[i];if(t===T.water||t===T.wreck||t===T.culver
 const TREES=[];const free=(x,z)=>inb(x,z)&&tl[I(x,z)]===T.grass&&!solid[I(x,z)];
 for(let x=0;x<MW;x++){for(const z of[0,MH-1])if(free(x,z)&&rnd()<.8){TREES.push([x,z]);solid[I(x,z)]=1}}
 for(let z=0;z<MH;z++){for(const x of[0,MW-1])if(free(x,z)&&rnd()<.8){TREES.push([x,z]);solid[I(x,z)]=1}}
-for(let n=0;n<160;n++){const x=1+Math.floor(rnd()*(MW-2)),z=1+Math.floor(rnd()*(MH-2));let ok=free(x,z);
+for(let n=0;n<340;n++){const x=1+Math.floor(rnd()*(MW-2)),z=1+Math.floor(rnd()*(MH-2));let ok=free(x,z);
  for(let dz=-1;dz<=1&&ok;dz++)for(let dx=-1;dx<=1;dx++){const t=inb(x+dx,z+dz)?tl[I(x+dx,z+dz)]:0;if(t!==T.grass)ok=false}
- if(x>=25&&x<=38&&Math.abs(z-42)<4)ok=false;if(x<=26&&z>=15&&z<=35)ok=false;
+ if(x<=26&&z>=15&&z<=36)ok=false;
  if(ok&&!BLD.some(b=>x>=b.x-1&&x<=b.x+b.w&&z>=b.z-1&&z<=b.z+b.d+2)){TREES.push([x,z]);solid[I(x,z)]=1}}
 TREES.forEach(([x,z])=>LOSB[I(x,z)]=1);
-const CARS=[[22,14.5,0,'#a33'],[45,14.6,0,'#567'],[27,28,1,'#887'],[36.5,24,1,'#3a6'],[29.1,34.9,0,'#666',1],[34.4,34.4,0,'#844',1],[58,34.6,0,'#559']];
+const CARS=[[20,14.5,0,'#a33'],[50,14.6,0,'#567'],[26.5,10,1,'#887'],[66,34.6,0,'#559'],[93,14.5,0,'#3a6'],[121,34.5,0,'#844'],[56.5,30,1,'#666'],[88.5,28,1,'#a63'],[110,14.5,0,'#555']];
 CARS.forEach(([x,z,,,w])=>{if(!w)solid[I(Math.floor(x),Math.floor(z))]=1});
-const CLIMB=new Uint8Array(MW*MH);CARS.forEach(([x,z])=>CLIMB[I(Math.floor(x),Math.floor(z))]=1);WRECK.forEach(([x,z])=>CLIMB[I(x,z)]=1);SANDB.forEach(([x,z])=>CLIMB[I(x,z)]=1);
-const HIDE=[[3,12],[13,10],[23,10],[1,37],[23,45],[40,18],[56,12],[46,30],[60,44],[39,46],[53,9],[12,45],[44,13],[61,24]].filter(([x,z])=>inb(x,z)&&!solid[I(x,z)]&&tl[I(x,z)]!==T.water);
-const ZONES=[['Markas',2,17,24,33],['Minimarket',12,34,23,44],['Sungai',29,0,34,47],['Sekolah',38,0,53,12],['Kantor polisi',47,17,60,29],['Rumah sakit',38,32,53,47],['Seberang sungai',34,0,63,47],['Sisi barat',0,0,29,47]];
-const zoneAt=(x,z)=>{for(const q of ZONES)if(x>=q[1]&&x<=q[3]&&z>=q[2]&&z<=q[4])return q[0];return''};
-const SPAWN_E=[[62.5,14.5],[62.5,34.5],[36.5,1],[36.5,46.5],[48,15],[58,30],[45,26],[50,46]],SPAWN_W=[[26.5,1],[26.5,46.5],[1,14.5],[18,46],[20,10]];
+const CLIMB=new Uint8Array(MW*MH);CARS.forEach(([x,z])=>CLIMB[I(Math.floor(x),Math.floor(z))]=1);BRG.forEach(b=>{if(b.broken)for(let z=b.z;z<=b.z+1;z++)CLIMB[I(b.gx,z)]=1});SANDB.forEach(([x,z])=>CLIMB[I(x,z)]=1);
+const HIDE=[];{let sd=99;const r2=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646};for(let k=0;k<400&&HIDE.length<30;k++){const x=1+Math.floor(r2()*(MW-2)),z=1+Math.floor(r2()*(MH-2));if(solid[I(x,z)]||tl[I(x,z)]!==T.grass||(x<=26&&z>=15))continue;if(HIDE.some(([a,b])=>Math.hypot(a-x,b-z)<7))continue;HIDE.push([x,z])}}
+const ZONES=[];const zoneAt=(x,z)=>{if(x>=2&&x<=24&&z>=17&&z<=33)return'Markas';if(RIV.some(r=>x>=r.x0&&x<=r.x1))return'Sungai';const zi=zoneIdx(x);return ZNAMES[zi]+' · zona '+zi};
+const SPAWN_E=[[36,1.5],[36,12],[37,17],[36,30],[20,1.5],[8,1.5],[1.5,10],[44,14.5],[44,34.5],[30,37.5],[34,37.5]],SPAWN_W=[];
 
 /* ================= STATE ================= */
 const newWorld=(mode)=>({mode:mode==='hard'?'hard':'normal',v:3,b:{},traps:[0,0,0,0],arms:{},dog:{own:null,g:'c1'},dug:{},day:1,min:6*60,wave:{on:0},gud:100,best:0,stash:{wood:6,parts:3,med:2},looted:{},open:{},wl:1,wall:{n:60,w:60,e:60,s:60},drops:[],nights:0,kills:0});
-function normW(){W.drops=W.drops||[];W.looted=W.looted||{};W.open=W.open||{};W.dog=W.dog||{own:null,g:'c1'};if(!W.dog.g)W.dog.g='c1';W.dug=W.dug||{};W.b=W.b||{};W.traps=W.traps||[0,0,0,0];W.arms=W.arms||{};W.wl=W.wl||1;W.wall=W.wall||{n:60,w:60,e:60,s:60};W.stash=W.stash||{};for(const k in W.stash)if(!ITEMS[k])delete W.stash[k];for(const k in ITEMS)W.stash[k]=W.stash[k]|0;W.wave=W.wave||{on:0};delete W.up;if(W.arms.serbu){W.arms.ak=(W.arms.ak|0)+W.arms.serbu;delete W.arms.serbu}W.mode=W.mode==='hard'?'hard':'normal';W.tur=W.tur||[null,null,null,null];W.bp=W.bp||{};if(W.gud==null)W.gud=GUDMAX;if(!W.wave.on&&(W.min>=18*60||W.min<6*60))W.min=6*60}
+function normW(){W.drops=W.drops||[];W.looted=W.looted||{};W.open=W.open||{};W.dog=W.dog||{own:null,g:'c1'};if(!W.dog.g)W.dog.g='c1';W.dug=W.dug||{};W.b=W.b||{};W.traps=W.traps||[0,0,0,0];W.arms=W.arms||{};W.wl=W.wl||1;W.wall=W.wall||{n:60,w:60,e:60,s:60};W.stash=W.stash||{};for(const k in W.stash)if(!ITEMS[k])delete W.stash[k];for(const k in ITEMS)W.stash[k]=W.stash[k]|0;W.wave=W.wave||{on:0};delete W.up;if(W.arms.serbu){W.arms.ak=(W.arms.ak|0)+W.arms.serbu;delete W.arms.serbu}W.mode=W.mode==='hard'?'hard':'normal';W.tur=W.tur||[null,null,null,null];W.bp=W.bp||{};W.br=W.br||{};if(W.mapv!==2){W.mapv=2;W.looted={};W.open={};W.drops=[];W.dug={};W.br={}}if(W.gud==null)W.gud=GUDMAX;if(!W.wave.on&&(W.min>=18*60||W.min<6*60))W.min=6*60}
 let W=null,ME=null,MODE=null; // MODE: 'solo' | 'online'
 const newMe=(who)=>({mw:'tangan',gw:'sling',who,x:13,z:26.5,hp:CHARS[who].hp,bag:{},in:null,clip:{}});
 const RAL='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rid=(n=8)=>{const a=new Uint32Array(n);crypto.getRandomValues(a);return[...a].map(v=>RAL[v%RAL.length]).join('')};
@@ -285,11 +301,13 @@ function drawTiles(g){for(let z=0;z<MH;z++)for(let x=0;x<MW;x++){const t=tl[I(x,
 const tc=document.createElement('canvas');tc.width=MW*TS;tc.height=MH*TS;drawTiles(tc.getContext('2d'));
 const ttex=new THREE.CanvasTexture(tc);ttex.colorSpace=THREE.SRGBColorSpace;ttex.anisotropy=4;
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(MW,MH),new THREE.MeshLambertMaterial({map:ttex}));ground.rotation.x=-Math.PI/2;ground.position.set(MW/2,0,MH/2);outdoor.add(ground);
-const river=new THREE.Mesh(new THREE.PlaneGeometry(4,MH),new THREE.MeshLambertMaterial({color:'#2f73aa',transparent:true,opacity:.85}));river.rotation.x=-Math.PI/2;river.position.set(32,-.12,MH/2);outdoor.add(river);
-for(const x of[29.95,34.05])bx(outdoor,'#6b6255',x,-.05,MH/2,.12,.3,MH);
-function bridge(z0){const g=grp(outdoor,32,0,z0+1);bx(g,'#7a5a3a',0,.06,0,4.4,.12,2);[-1,1].forEach(s=>{for(let i=-2;i<=2;i++)bx(g,'#5a3e26',i,.45,s*1,.12,.7,.12);bx(g,'#8a6a46',0,.75,s*1,4.4,.1,.12)})}
-bridge(14);bridge(34);
-{const g=grp(outdoor,32,0,42.5);bx(g,'#7a7a74',0,.25,0,4.6,.5,1.2);[-2.35,2.35].forEach(x=>{const r=pt(g,CYL,'#2a2a2a',x,.22,0,.55,.1,.55);r.rotation.z=Math.PI/2});bx(g,'#9a9a92',0,.52,0,4.4,.06,1.3)}
+RIV.forEach(r=>{const w=r.x1-r.x0+1,cx=r.x0+w/2;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,MH),new THREE.MeshLambertMaterial({color:'#2f73aa',transparent:true,opacity:.85}));m.rotation.x=-Math.PI/2;m.position.set(cx,-.12,MH/2);outdoor.add(m);for(const x of[r.x0-.05,r.x1+1.05])bx(outdoor,'#6b6255',x,-.05,MH/2,.12,.3,MH)});
+const brFix={};
+BRG.forEach(b=>{const R_=RIV[b.r],w=R_.x1-R_.x0+1,cx=R_.x0+w/2,g=grp(outdoor,cx,0,b.z+1);
+ for(let x=R_.x0;x<=R_.x1;x++){const ox=x+.5-cx;if(b.broken&&x===b.gx){const fg=grp(g,ox,0,0);bx(fg,'#9a7a4a',0,.06,0,1,.12,2);fg.visible=false;brFix[b.id]=fg;bx(g,'#3a2a1a',ox-.42,.02,-.6,.2,.1,.5);bx(g,'#3a2a1a',ox+.4,.0,.5,.2,.1,.6);continue}bx(g,'#7a5a3a',ox,.06,0,1.02,.12,2)}
+ [-1,1].forEach(sd=>{for(let x=R_.x0;x<=R_.x1;x++){if(b.broken&&x===b.gx)continue;bx(g,'#5a3e26',x+.5-cx,.45,sd,.12,.7,.12)}});
+ if(b.broken){const sg=labelSprite('🔧','#ffd27a');sg.position.set(b.gx+.5-cx,1.4,0);sg.scale.set(.8,.3,1);g.add(sg);brFix[b.id+'_s']=sg}});
+CULV.forEach(c=>{const R_=RIV[c.i],w=R_.x1-R_.x0+1,g=grp(outdoor,R_.x0+w/2,0,c.z+.5);bx(g,'#7a7a74',0,.25,0,w+.6,.5,1.2);[-(w+.7)/2,(w+.7)/2].forEach(x=>{const r=pt(g,CYL,'#2a2a2a',x,.22,0,.55,.1,.55);r.rotation.z=Math.PI/2});bx(g,'#9a9a92',0,.52,0,w+.4,.06,1.3)});
 function car(x,z,rot,c){const g=grp(outdoor,x,0,z);g.rotation.y=rot?Math.PI/2:0;rb(g,c,0,.45,0,1.9,.6,.95);rb(g,'#cfd8e0',-.1,.85,0,1.0,.42,.85);[[-.6,.45],[.6,.45],[-.6,-.45],[.6,-.45]].forEach(([a,b])=>{const w=pt(g,CYL,'#1a1a1a',a,.22,b,.42,.2,.42);w.rotation.x=Math.PI/2});g.rotation.z=(hs(x,z,5)-.5)*.08;return g}
 const wreckCars=[];CARS.forEach(c=>{const g=car(c[0],c[1],c[2],c[3]);if(c[4])wreckCars.push(g)});
 {const tr=new THREE.InstancedMesh(CYL,mt('#6a4a2a'),TREES.length),c1=new THREE.InstancedMesh(SPH,mt('#3f7a3a'),TREES.length),c2=new THREE.InstancedMesh(SPH,mt('#4f8f44'),TREES.length),d=new THREE.Object3D();
@@ -299,12 +317,12 @@ function gableGeo(w,d,h){const x=w/2,z=d/2,v=[];const q=(a,b,c,e)=>v.push(...a,.
  q([-x,0,z],[x,0,z],[x,h,0],[-x,h,0]);q([x,0,-z],[-x,0,-z],[-x,h,0],[x,h,0]);q([-x,-.06,z],[-x,-.06,-z],[x,-.06,-z],[x,-.06,z]);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g}
 function gableEnds(w,d,h){const x=w/2,z=d/2,v=[-x,0,z,-x,0,-z,-x,h,0, x,0,-z,x,0,z,x,h,0];const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g}
-const SIGN={base:'#c0392b',shop:'#2f7a4a',school:'#a8452e',police:'#2a3a6a',hospital:'#c0392b'};
+const SIGN={base:'#c0392b',shop:'#2f7a4a',school:'#a8452e',police:'#2a3a6a',hospital:'#c0392b',gas:'#d0802a',army:'#4a5a2a',lab:'#5a3a8a'};
 function signTex(txt,bg){const c=document.createElement('canvas');c.width=256;c.height=56;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,256,56);g.fillStyle='#fff';g.font='bold 30px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,128,30);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 const doorMeshes={};
-BLD.forEach(b=>{const g=grp(outdoor,b.x+b.w/2,0,b.z+b.d/2),h=b.kind==='school'||b.kind==='hospital'?2.8:b.kind==='house'?1.9:2.2;
+BLD.forEach(b=>{const g=grp(outdoor,b.x+b.w/2,0,b.z+b.d/2),h=b.kind==='school'||b.kind==='hospital'||b.kind==='lab'?2.8:b.kind==='house'?1.9:2.3;
  bx(g,b.wall,0,h/2,0,b.w-.1,h,b.d-.1);
- const flat=b.kind==='school'||b.kind==='hospital'||b.kind==='police'||b.kind==='shop';
+ const flat=b.kind!=='house';
  if(flat){bx(g,shade(b.wall,.8),0,h+.08,0,b.w+.1,.16,b.d+.1);bx(g,b.roof,0,h+.26,0,b.w-.3,.2,b.d-.3);[[0,b.d/2],[0,-b.d/2]].forEach(([x,z])=>bx(g,shade(b.wall,.7),x,h+.3,z,b.w+.1,.3,.12));[[b.w/2,0],[-b.w/2,0]].forEach(([x,z])=>bx(g,shade(b.wall,.7),x,h+.3,z,.12,.3,b.d+.1))}
  else{const rf=new THREE.Mesh(gableGeo(b.w+.6,b.d+.5,1.3),mt(b.roof));rf.position.y=h;g.add(rf);
   const gc=new THREE.Mesh(gableEnds(b.w-.1,b.d-.1,1.2),new THREE.MeshLambertMaterial({color:b.wall,side:THREE.DoubleSide}));gc.position.y=h;g.add(gc);bx(g,shade(b.roof,.7),0,h+1.32,0,b.w+.7,.1,.14)}
@@ -448,12 +466,15 @@ const FURN={house:[['bed',1,1,2,3,'#c9708f'],['table',5,2,2,2,'#8a6a46'],['shelf
  school:[['desk',2,2,1,1,'#b08a5a'],['desk',4,2,1,1,'#b08a5a'],['desk',6,2,1,1,'#b08a5a'],['desk',2,4,1,1,'#b08a5a'],['desk',4,4,1,1,'#b08a5a'],['desk',6,4,1,1,'#b08a5a'],['board',3,0,4,1,'#2a4a3a']],
  police:[['locker',1,0,1,1,'#5a6a7a'],['locker',2,0,1,1,'#5a6a7a'],['locker',3,0,1,1,'#5a6a7a'],['desk',6,3,2,1,'#6a4a2a'],['cell',8,0,2,3,'#3a3a3a']],
  hospital:[['bed',1,1,1,2,'#e8eef2'],['bed',3,1,1,2,'#e8eef2'],['bed',5,1,1,2,'#e8eef2'],['bed',7,1,1,2,'#e8eef2'],['counter',8,5,3,1,'#c8d4dc']],
+ gas:[['shelf',1,1,1,4,'#c8a060'],['shelf',4,1,1,4,'#c8a060'],['counter',8,4,2,1,'#6a4a2a']],
+ army:[['locker',1,0,1,1,'#4a5a3a'],['locker',2,0,1,1,'#4a5a3a'],['locker',3,0,1,1,'#4a5a3a'],['bed',6,1,1,2,'#6a7050'],['bed',8,1,1,2,'#6a7050'],['table',3,4,2,1,'#5a4a2a']],
+ lab:[['counter',1,1,3,1,'#d8dde8'],['counter',6,1,3,1,'#d8dde8'],['desk',2,4,2,1,'#b0b8c8'],['cell',8,4,2,2,'#5a6070']],
  base:[['bed',1,0,2,2,'#e7b84a'],['bed',4,0,2,2,'#c9708f'],['table',4,3,2,2,'#8a6a46'],['chest',8,1,2,1,'#7a5a2a'],['sofa',1,4,1,2,'#5a7aa8']]};
-const LOOT={house:[['wood',.45],['parts',.3],['med',.25]],shop:[['med',.35],['parts',.35],['wood',.3]],school:[['wood',.5],['parts',.35],['med',.15]],police:[['parts',.6],['med',.2],['wood',.2]],hospital:[['med',.8],['parts',.2]]};
-const CRATES={house:[[8,4],[3,2]],shop:[[2,3],[5,3],[8,2]],school:[[8,2],[1,5],[8,5]],police:[[1,4],[5,1],[6,5]],hospital:[[2,5],[6,5],[9,1]]};
+const LOOT={gas:[['parts',.6],['wood',.3],['med',.1]],army:[['parts',.6],['med',.3],['wood',.1]],lab:[['med',.5],['parts',.5]],house:[['wood',.45],['parts',.3],['med',.25]],shop:[['med',.35],['parts',.35],['wood',.3]],school:[['wood',.5],['parts',.35],['med',.15]],police:[['parts',.6],['med',.2],['wood',.2]],hospital:[['med',.8],['parts',.2]]};
+const CRATES={gas:[[2,5],[6,3],[9,1]],army:[[1,4],[5,1],[8,5],[4,3]],lab:[[1,4],[5,5],[9,2]],house:[[8,4],[3,2]],shop:[[2,3],[5,3],[8,2]],school:[[8,2],[1,5],[8,5]],police:[[1,4],[5,1],[6,5]],hospital:[[2,5],[6,5],[9,1]]};
 function buildInterior(b){inter.clear();crates.length=0;
  IW=Math.max(10,Math.min(12,b.w));ID=7;ISOL=new Uint8Array(IW*ID);
- const fc=document.createElement('canvas');fc.width=64;fc.height=64;const g=fc.getContext('2d');g.fillStyle=b.kind==='hospital'?'#d8dee2':'#b8a588';g.fillRect(0,0,64,64);g.fillStyle='rgba(0,0,0,.08)';g.fillRect(0,0,64,2);g.fillRect(0,0,2,64);
+ const fc=document.createElement('canvas');fc.width=64;fc.height=64;const g=fc.getContext('2d');g.fillStyle=b.kind==='hospital'||b.kind==='lab'?'#d8dee2':b.kind==='army'?'#8a8a70':'#b8a588';g.fillRect(0,0,64,64);g.fillStyle='rgba(0,0,0,.08)';g.fillRect(0,0,64,2);g.fillRect(0,0,2,64);
  const ft=new THREE.CanvasTexture(fc);ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set(IW,ID);ft.colorSpace=THREE.SRGBColorSpace;
  const fl=new THREE.Mesh(new THREE.PlaneGeometry(IW,ID),new THREE.MeshLambertMaterial({map:ft}));fl.rotation.x=-Math.PI/2;fl.position.set(IW/2,0,ID/2);inter.add(fl);
  bx(inter,b.wall,IW/2,1.2,-.15,IW+.3,2.4,.3);bx(inter,shade(b.wall,.85),-.15,1.2,ID/2,.3,2.4,ID);bx(inter,shade(b.wall,.85),IW+.15,1.2,ID/2,.3,2.4,ID);
@@ -519,14 +540,14 @@ $('pmClose').onclick=()=>$('pmenu').classList.remove('on');
 $('pmSnd').onclick=()=>{SND=!SND;LS('zt-snd',SND?'1':'0');$('pmSnd').textContent='Suara: '+(SND?'nyala':'mati')};
 $('pmHelp').onclick=()=>{$('pmenu').classList.remove('on');help()};
 $('pmExit').onclick=()=>{$('pmenu').classList.remove('on');exitGame()};
-function help(){dlg('Cara main','<b>Siang (±2,5 menit)</b>: jelajahi kota, buka peti ✨, ambil sebanyak apa pun. Makin jauh makin berisiko. Barang otomatis masuk 📦 gudang begitu kamu masuk halaman markas. 30 detik sebelum gelap ada sirene 🔔 dan panah ke markas.<br><b>Pukul 18:00 gelombang zombie datang</b>. Mereka masuk lewat celah depan & samping halaman lalu menyusuri lorong ke gudang. Setiap zombie yang sampai mengurangi 🛡️ nyawa gudang. Habisi semua, lalu semua tidur dan bangun pukul 06:00.<br><b>Kalah</b> kalau 🛡️ gudang jebol atau semua pingsan. Gelombang diulang dari awal.<br><b>Senjata</b> tanpa peluru, tembakan tak terbatas (isi ulang otomatis). Makin canggih makin kuat: 🪨 ketapel → 🔫 pistol (rumah, minimarket) → 💥 shotgun (kantor polisi) → ⚡ AK-47 → 🎯 senapan runduk (kiriman udara 🪂). Tembakan terhalang tembok & gedung; tembak lewat jendela depan rumah atau dari 🗼 menara.<br><b>Zombie makin kuat & aneh</b>: pelari, peludah, penggembung (meledak), berzirah, perayap (lewat lubang anak!), senyap, penjerit, induk. <b>Bos tiap 3 gelombang</b>; gelombang 10 <b>Raja Zombie</b> = tamat (lalu boleh lanjut tanpa akhir).<br><b>Bidik</b>: otomatis memilih zombie paling berbahaya. Ketuk zombie di layar untuk mengunci target (lingkaran merah); ketuk tempat kosong untuk lepas.<br><b>Turret</b>: cari 📜 cetak biru (kantor polisi, kiriman udara), pasang di 4 dudukan markas. Menembak otomatis; naik & kendalikan untuk daya ×2 (Bara juga bisa!). Perbaiki dengan 🔩, Benzi lebih cepat.<br><b>Mode</b>: Normal, teman bisa membangunkanmu (tekan ✋, diam 3 detik). Hard, yang pingsan baru bangun setelah gelombang selesai dan zombie lebih banyak.<br><b>Tembok</b> halaman: perbaiki dengan 🪵 (✋ dekat tembok atau di 🔨 bengkel) dan tingkatkan sampai beton + kawat.<br><b>Peran keluarga</b>:<br>🧒 <b>Bara</b>: 3 jalur lubang kecil (tanda kuning/biru 🐾), pintu kucing & gorong-gorong. Jarang ketahuan. Lempar 🧨 petasan (tiap 20 detik) untuk memancing zombie.<br>👦 <b>Benzi</b>: 1 lubang dua arah (tanda biru) + jendela bengkel yang hanya bisa untuk keluar. Memanjat mobil, karung pasir & tembok kayu. Ketapelnya membuat zombie terhuyung.<br>👨👩 <b>Ayah & Mama</b>: pukulan kuat, mendobrak pintu terkunci, jaga pintu rumah.<br>🐕 <b>Bobi</b>: ajak ikut (mengendus barang, 🐾 Gali) atau jaga celah.',[{t:'Mengerti',p:1}])}
+function help(){dlg('Cara main','<b>Siang (±2,5 menit)</b>: jelajahi dunia, buka peti ✨, ambil sebanyak apa pun. Markas di pojok kiri bawah; ke timur ada <b>4 zona</b> dipisah sungai. Makin jauh makin banyak zombie, tapi barangnya makin bagus: zona 2 kantor polisi & pom bensin, zona 3 pangkalan militer (AK-47, cetak biru turret), zona 4 laboratorium (senapan runduk). Jembatan bertanda 🔧 rusak: perbaiki (🪵6 🔩3), Benzi bisa melompatinya, Bara lewat gorong-gorong. Barang otomatis masuk 📦 gudang begitu kamu masuk halaman markas. 30 detik sebelum gelap ada sirene 🔔 dan panah ke markas.<br><b>Pukul 18:00 gelombang zombie datang</b>. Mereka masuk lewat celah depan & samping halaman lalu menyusuri lorong ke gudang. Setiap zombie yang sampai mengurangi 🛡️ nyawa gudang. Habisi semua, lalu semua tidur dan bangun pukul 06:00.<br><b>Kalah</b> kalau 🛡️ gudang jebol atau semua pingsan. Gelombang diulang dari awal.<br><b>Senjata</b> tanpa peluru, tembakan tak terbatas (isi ulang otomatis). Makin canggih makin kuat: 🪨 ketapel → 🔫 pistol (rumah, minimarket) → 💥 shotgun (kantor polisi) → ⚡ AK-47 → 🎯 senapan runduk (kiriman udara 🪂). Tembakan terhalang tembok & gedung; tembak lewat jendela depan rumah atau dari 🗼 menara.<br><b>Zombie makin kuat & aneh</b>: pelari, peludah, penggembung (meledak), berzirah, perayap (lewat lubang anak!), senyap, penjerit, induk. <b>Bos tiap 3 gelombang</b>; gelombang 10 <b>Raja Zombie</b> = tamat (lalu boleh lanjut tanpa akhir).<br><b>Bidik</b>: otomatis memilih zombie paling berbahaya. Ketuk zombie di layar untuk mengunci target (lingkaran merah); ketuk tempat kosong untuk lepas.<br><b>Turret</b>: cari 📜 cetak biru (kantor polisi, kiriman udara), pasang di 4 dudukan markas. Menembak otomatis; naik & kendalikan untuk daya ×2 (Bara juga bisa!). Perbaiki dengan 🔩, Benzi lebih cepat.<br><b>Mode</b>: Normal, teman bisa membangunkanmu (tekan ✋, diam 3 detik). Hard, yang pingsan baru bangun setelah gelombang selesai dan zombie lebih banyak.<br><b>Tembok</b> halaman: perbaiki dengan 🪵 (✋ dekat tembok atau di 🔨 bengkel) dan tingkatkan sampai beton + kawat.<br><b>Peran keluarga</b>:<br>🧒 <b>Bara</b>: 3 jalur lubang kecil (tanda kuning/biru 🐾), pintu kucing & gorong-gorong. Jarang ketahuan. Lempar 🧨 petasan (tiap 20 detik) untuk memancing zombie.<br>👦 <b>Benzi</b>: 1 lubang dua arah (tanda biru) + jendela bengkel yang hanya bisa untuk keluar. Memanjat mobil, karung pasir & tembok kayu. Ketapelnya membuat zombie terhuyung.<br>👨👩 <b>Ayah & Mama</b>: pukulan kuat, mendobrak pintu terkunci, jaga pintu rumah.<br>🐕 <b>Bobi</b>: ajak ikut (mengendus barang, 🐾 Gali) atau jaga celah.',[{t:'Mengerti',p:1}])}
 
 /* ================= MAP ================= */
 const mapc=$('mapc');mapc.width=MW*6;mapc.height=MH*6;
 function drawMap(){const g=mapc.getContext('2d');g.drawImage(tc,0,0,MW*6,MH*6);g.fillStyle='rgba(30,60,30,.85)';TREES.forEach(([x,z])=>g.fillRect(x*6+1,z*6+1,4,4));
- BLD.forEach(b=>{g.fillStyle=b.roof;g.fillRect(b.x*6,b.z*6,b.w*6,b.d*6);g.fillStyle='#fff';g.font='bold 11px system-ui';g.textAlign='center';g.fillText(b.name,(b.x+b.w/2)*6,(b.z+b.d/2)*6+4);if(b.lock&&!W.open[b.id])g.fillText('🔒',(b.x+b.w/2)*6,(b.z+b.d/2)*6-8)});
+ BLD.forEach(b=>{g.fillStyle=b.roof;g.fillRect(b.x*6,b.z*6,b.w*6,b.d*6);g.fillStyle='#fff';g.font='bold 8px system-ui';g.textAlign='center';g.fillText(b.name,(b.x+b.w/2)*6,(b.z+b.d/2)*6+4);if(b.lock&&!W.open[b.id])g.fillText('🔒',(b.x+b.w/2)*6,(b.z+b.d/2)*6-8)});
  g.fillStyle='#c9a46a';PER.forEach(([x,z,s])=>{if(!(BREACH[s][0]===x&&BREACH[s][1]===z&&W.wall[s]<=0))g.fillRect(x*6,z*6,6,6)});g.fillStyle='#efe4c8';HW.forEach(([x,z])=>g.fillRect(x*6,z*6,6,6));if(ME&&(ME.who==='bara'||ME.who==='benzi')){KIDHOLES.forEach(([x,z,k])=>{if(ME.who==='bara'||k===2){g.fillStyle=k===2?'#5ab4ff':'#ffd23a';g.fillRect(x*6,z*6,6,6)}});if(ME.who==='benzi')OWIN.forEach(([x,z])=>{g.fillStyle='#5ab4ff';g.fillRect(x*6,z*6,6,6)})}g.fillStyle='#fff';g.font='bold 11px system-ui';g.textAlign='center';g.fillText('Markas',13*6,23.8*6);
- if(!wreckOpen()){g.fillStyle='#e33';g.font='bold 12px system-ui';g.fillText('✖',29.5*6,35.5*6);g.fillText('✖',34.5*6,35.5*6)}
+ g.font='bold 13px system-ui';g.textAlign='center';BRG.forEach(b=>{if(b.broken&&!(W.br&&W.br[b.id])){g.fillStyle='#ff5040';g.fillText('✖',(b.gx+.5)*6,(b.z+1.4)*6)}});g.fillStyle='rgba(255,255,255,.75)';g.font='bold 12px system-ui';[[19,38.6,1],[55,38.6,2],[88,38.6,3],[116,38.6,4]].forEach(([x,z,i])=>g.fillText('ZONA '+i,x*6,z*6));
  g.fillStyle='#8f6';ZS.forEach(z=>{if(!revZ(z))return;g.fillStyle='bBK'.includes(z.t)?'#f44':'#8f6';const sz='bBK'.includes(z.t)?8:4;g.fillRect(z.x*6-sz/2,z.z*6-sz/2,sz,sz)});if(isNight()&&W.wave.rush){g.strokeStyle='#ff4040';g.lineWidth=2;ZS.forEach(z=>{g.beginPath();g.arc(z.x*6,z.z*6,9,0,7);g.stroke()})}
  W.drops.forEach(d=>{g.font=(d.air?'16px':'12px')+' system-ui';g.fillText(d.air?'🪂':'🎒',d.x*6,d.z*6)});g.font='13px system-ui';g.fillText('🐕',DOG.x*6,DOG.z*6+4);
  for(const r of RP.values())if(r.l==='out'){g.fillStyle=CHARS[r.who]?CHARS[r.who].col:'#fff';g.beginPath();g.arc(r.x*6,r.z*6,5,0,7);g.fill()}
@@ -558,8 +579,8 @@ function zMesh(z){const t=ZT[z.t],pal=z.t==='b'?{shirt:'#4a1a3a',pants:'#2a1a2a'
  const ch=buildChar(pal,true);ch.g.scale.setScalar(t.sc);if(z.t==='f')ch.R.scale.set(1.35,1,1.35);if(z.t==='g')ch.R.scale.set(1.6,1.05,1.6);if(z.t==='i')ch.R.scale.set(1.5,1,1.5);if(z.t==='K'){bx(ch.g,'#e8c030',0,1.88,0,.5,.16,.5);[-.18,0,.18].forEach(x=>bx(ch.g,'#e8c030',x,2.0,0,.08,.14,.08))}if(z.t==='j')rb(ch.H,'#300',0,-.14,.28,.3,.2,.04);if(z.t==='a'||z.t==='B'){bx(ch.g,'#6c747e',0,.98,0,.66,.5,.46);bx(ch.g,'#8a929c',0,1.62,0,.56,.16,.56);bx(ch.g,'#c8b040',0,1.0,.24,.18,.18,.02)}zgrp.add(ch.g);z.ch=ch;z.an=Math.random()*6;z.ry=0}
 function addZ(x,z,t){const o={id:zid++,x,z,tx:x,tz:z,a:Math.random()*6,t,hp:ZT[t].hp,cd:0,wx:x,wz:z,wt:0,al:0,alx:0,alz:0,stun:0,flash:0};zMesh(o);ZS.push(o);return o}
 function delZ(o){if(W&&W.wave)W.wave.idle=0;zgrp.remove(o.ch.g);const i=ZS.indexOf(o);if(i>=0)ZS.splice(i,1)}
-const wreckOpen=()=>W.day>=2;
-let lastWreck=null;function applyWreck(){const o=wreckOpen();if(o===lastWreck)return;lastWreck=o;WRECK.forEach(([x,z])=>solid[I(x,z)]=o?0:1);wreckCars.forEach(g=>g.visible=!o);fieldsDirty=true}
+const wreckOpen=()=>true;
+let lastWreck=null;function applyWreck(){const k=JSON.stringify(W.br||{});if(k===lastWreck)return;lastWreck=k;BRG.forEach(b=>{if(!b.broken)return;const ok=!!(W.br&&W.br[b.id]);for(let z=b.z;z<=b.z+1;z++){solid[I(b.gx,z)]=ok?0:1;CLIMB[I(b.gx,z)]=ok?0:1;LOSB[I(b.gx,z)]=0}if(brFix[b.id])brFix[b.id].visible=ok;if(brFix[b.id+'_s'])brFix[b.id+'_s'].visible=!ok});fieldsDirty=true}
 // flowfield
 const DIR8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 function zBlockT(x,z){return !inb(x,z)||!!solid[I(x,z)]}
@@ -586,7 +607,11 @@ function zBlocked(x,z){const r=.26;for(const[ox,oz]of[[-r,-r],[r,-r],[-r,r],[r,r
 // target pemain (hanya di luar & tidak pingsan)
 function targets(){const L=[];if(ME&&!ME.in&&!P.down&&inGame&&!P.post)L.push({pid:PID,x:P.x,z:P.z,who:ME.who,run:P.run});for(const[pid,r]of RP)if(r.l==='out'&&!r.dn&&!r.po)L.push({pid,x:r.x,z:r.z,who:r.who,run:r.run});return L}
 let spawnT=0,bossDone=-1,groanT=0;
-function zCount(){const n=isNight();return n?Math.min(36,8+W.day*3):Math.min(22,5+W.day*2)}
+function maxZone(){let m=1;for(const p of targets())m=Math.max(m,zoneIdx(p.x));return m}
+function zCount(){return Math.min(30,4+maxZone()*5+W.day)}
+function dayType(zi){const r=Math.random();if(zi<=1)return r<.85?'n':'r';if(zi===2)return r<.55?'n':r<.85?'r':'f';if(zi===3)return r<.4?'a':r<.7?'n':r<.9?'r':'f';return r<.3?'a':r<.5?'p':r<.65?'g':r<.8?'f':r<.9?'c':'n'}
+function daySpawn(){const pls=targets();if(!pls.length)return;const p=pls[Math.floor(Math.random()*pls.length)];
+ for(let k=0;k<8;k++){const a=Math.random()*6.283,r=13+Math.random()*8,x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r;if(!inb(Math.floor(x),Math.floor(z))||zBlocked(x,z)||inBase(x,z))continue;if(pls.some(q=>Math.hypot(q.x-x,q.z-z)<11))continue;addZ(x,z,dayType(zoneIdx(x)));return}}
 function spawnOne(night,tt){const pls=targets();const pool=night?SPAWN_E.concat(SPAWN_W):SPAWN_E;for(let k=0;k<6;k++){const s=pool[Math.floor(Math.random()*pool.length)],x=s[0]+(Math.random()-.5),z=s[1]+(Math.random()-.5);
   if(zBlocked(x,z))continue;if(pls.some(p=>Math.hypot(p.x-x,p.z-z)<10))continue;if(!night&&x<34&&!pool.includes(s))continue;
   let t=tt||'n';if(!tt){const r=Math.random();if(W.day>=5&&r<.15)t='f';else if(W.day>=3&&r<.35)t='r'}addZ(x,z,t);return true}return false}
@@ -609,7 +634,7 @@ function waveSim(dt){const w=W.wave;if(w.done)return;if(w.hold>0){w.hold-=dt;ret
 function hostSim(dt){applyWreck();applyBuilt();fields();dogSim(dt);
  for(const z of ZS){z.trapT=(z.trapT||0)-dt;if(z.trapT>0)continue;for(let i=0;i<4;i++){if(!(W.traps[i]>0))continue;const t=TRAP_PT[i];if(Math.hypot(z.x-t[0],z.z-t[1])<.6){z.trapT=2.5;W.traps[i]--;wDirty();z.hp-=2;z.stun=1.3;z.flash=.15;fx({k:'hit',x:t[0],z:t[1],m:'🪤 CRAK!'});break}}}
  const night=isNight();spawnT-=dt;
- if(night)waveSim(dt);else if(spawnT<=0){spawnT=6;if(ZS.length<zCount())spawnOne(false)}
+ if(night)waveSim(dt);else if(spawnT<=0){spawnT=6.5-maxZone();if(ZS.length<zCount())daySpawn()}
  const pls=targets();fpT-=dt;if(fpT<=0){fpT=.5;FP.clear()}const rm=[];
  for(const z of ZS){const t=ZT[z.t];z.cd-=dt;if(z.stun>0){z.stun-=dt;continue}
   let tgt=null,best=1e9;for(const p of pls){let det=night?11:7;if(p.who==='bara')det*=.45;if(p.run)det*=1.3;const d=Math.hypot(p.x-z.x,p.z-z.z);if(d<det&&d<best){best=d;tgt=p}}
@@ -633,7 +658,7 @@ function hostSim(dt){applyWreck();applyBuilt();fields();dogSim(dt);
    if(brute&&z.side===undefined){let bs=null,bd=1e9;for(const s of SIDES){const p=BASHP[s],d=Math.hypot(p[0]-z.x,p[1]-z.z);if(d<bd){bd=d;bs=s}}z.side=bs}
    if(brute&&z.side&&W.wall[z.side]>0&&!inBase(z.x,z.z)){const p=BASHP[z.side];if(Math.hypot(p[0]-z.x,p[1]-z.z)<1.1){if(z.cd<=0){z.cd=1;bashWall(z,z.side,p[0],p[1])}}else{const s=stepField(FW[z.side],z.x,z.z);if(s){gx=s[0];gz=s[1]}}}
    else{const s=stepField(z.t==='c'?FBC:FB,z.x,z.z);if(s){gx=s[0];gz=s[1]}}}
-  else{z.wt-=dt;if(z.wt<=0||Math.hypot(z.wx-z.x,z.wz-z.z)<.5){z.wt=3+Math.random()*4;z.wx=z.x+(Math.random()-.5)*8;z.wz=z.z+(Math.random()-.5)*8;if(inBase(z.wx,z.wz)||(z.x>34&&z.wx<34.5)){z.wx=z.x;z.wz=z.z}}gx=z.wx;gz=z.wz;spd*=.45}
+  else{z.wt-=dt;if(z.wt<=0||Math.hypot(z.wx-z.x,z.wz-z.z)<.5){z.wt=3+Math.random()*4;z.wx=z.x+(Math.random()-.5)*8;z.wz=z.z+(Math.random()-.5)*8;if(inBase(z.wx,z.wz)||zoneIdx(z.wx)<zoneIdx(z.x)){z.wx=z.x;z.wz=z.z}}gx=z.wx;gz=z.wz;spd*=.45}
   if(gx!==null){let dx=gx-z.x,dz=gz-z.z;const l=Math.hypot(dx,dz);if(l>.05){dx/=l;dz/=l;
     for(const o of ZS){if(o===z)continue;const ox=z.x-o.x,oz=z.z-o.z,d=Math.hypot(ox,oz);if(d<.7&&d>.001){dx+=ox/d*.6;dz+=oz/d*.6}}
     const l2=Math.hypot(dx,dz)||1;const sx=dx/l2*spd*dt,sz=dz/l2*spd*dt,ox0=z.x,oz0=z.z,zb=z.t==='c'?zBlockedC:zBlocked;if(!zb(z.x+sx,z.z))z.x+=sx;if(!zb(z.x,z.z+sz))z.z+=sz;z.a=Math.atan2(dx,dz);z.mv=1;
@@ -693,6 +718,7 @@ function handleEv(e,from){switch(e.t){
  case 'tur':{const T=TTYPE[e.k],ok=!!T&&W.bp[e.k]&&!W.tur[e.i]&&canPay(T.c);if(ok){for(const q in T.c)W.stash[q]-=T.c[q];W.tur[e.i]={t:e.k,hp:TMAX};wDirty();annc('🏗️ '+T.n+' terpasang di '+TSLOT[e.i].n+'!')}reply(from,{t:'msg',ok,m:ok?'':'Bahan di gudang kurang.'});break}
  case 'trep':{const t=W.tur[e.i],ok=!!t&&(W.stash.parts|0)>=1&&t.hp<TMAX;if(ok){W.stash.parts--;t.hp=Math.min(TMAX,t.hp+(e.bz?TMAX*.8:TMAX*.4));wDirty()}reply(from,{t:'msg',ok,m:ok?'🔧 Turret diperbaiki'+(e.bz?' (Benzi cekatan!)':''):'🔩 Onderdil habis.'});break}
  case 'bp':if(TTYPE[e.k]&&!W.bp[e.k]){W.bp[e.k]=1;wDirty();annc('📜 Cetak biru '+TTYPE[e.k].n+' didapat! Pasang di dudukan turret markas.',1)}break;
+ case 'brfix':{const c_={wood:6,parts:3},ok=BRG.some(b=>b.id===e.id&&b.broken)&&!(W.br&&W.br[e.id])&&canPay(c_);if(ok){for(const q in c_)W.stash[q]-=c_[q];W.br=W.br||{};W.br[e.id]=1;wDirty();annc('🌉 Jembatan diperbaiki! Jalan pintas terbuka (untuk zombie juga).')}reply(from,{t:'msg',ok,m:ok?'':'Bahan di gudang kurang.'});break}
  case 'arm':W.arms[e.k]=Math.max(0,(W.arms[e.k]|0)+(e.n|0));wDirty();break;
  case 'air':{const ok=!W.airReq&&!(W.airLast&&W.day-W.airLast<3);if(ok){W.airReq=W.day+1;W.airLast=W.day;wDirty()}reply(from,{t:'msg',ok,m:ok?'📻 "Dimengerti! Peti dijatuhkan di kota besok pagi." Nanti cari 🪂 di peta.':'Kiriman udara belum bisa diminta.'});break}
  case 'dug':if(!W.dug[e.i]){W.dug[e.i]=1;wDirty();reply(from,{t:'dig',i:e.i})}break;
@@ -737,8 +763,8 @@ function actionNow(){if(busy||paused||!inGame||P.down)return null;
    if(CHARS[ME.who].kind==='adult'){const k=KICK[b.id]|0;return{l:'🦶 Dobrak pintu ('+k+'/3) · berisik!',f:()=>kick(b)}}
    return{l:'🔒 Terkunci',f:()=>{SFX.no();toast('Terkunci. Bara bisa masuk lewat pintu kucing, atau Ayah/Mama mendobraknya (berisik).',3200)}}}
   return{l:'🚪 Masuk '+b.name,f:()=>enterBld(b)}}}
- for(const x of[29.2,34.8])if(near(x,42.5,1.2)){if(isSmall())return{l:'🕳 Merangkak lewat gorong-gorong',f:()=>crossCulvert(x<32)};return{l:'🕳 Gorong-gorong',f:()=>{SFX.no();toast('Lubangnya terlalu sempit. Hanya Bara yang muat.',2600)}}}
- if(!wreckOpen()&&(near(29.5,35,1.6)||near(34.5,35,1.6)))return{l:'🚗 Rongsokan',f:()=>toast('Jembatan selatan tertutup rongsokan. Terbuka mulai hari 2.',3000)};
+ for(const c of CULV)for(const w of[1,0]){const x=w?c.xw:c.xe;if(near(x,c.z+.5,1.2)){if(isSmall())return{l:'🕳 Merangkak lewat gorong-gorong',f:()=>crossCulvert(c,!!w)};return{l:'🕳 Gorong-gorong',f:()=>{SFX.no();toast('Lubangnya terlalu sempit. Hanya Bara yang muat.',2600)}}}}
+ for(const b of BRG){if(!b.broken||(W.br&&W.br[b.id]))continue;if(near(b.gx+.5,b.z+1,2.2))return{l:'🔧 Perbaiki jembatan (🪵6 🔩3)'+(ME.who==='benzi'?' · atau lompat 🧗':''),f:()=>dlg('🔧 Jembatan rusak','Jembatan ini berlubang. Perbaiki supaya semua (dan zombie!) bisa lewat: 🪵6 🔩3 dari gudang.'+(ME.who==='benzi'?'<br>Benzi bisa melompati lubangnya: hadap ke lubang lalu tekan ✋ saat muncul 🧗 Panjat.':'')+'<div class="stash">'+stashHTML()+'</div>',[{t:'Perbaiki',p:1,dis:!canPay({wood:6,parts:3}),f:()=>ev({t:'brfix',id:b.id})},{t:'Nanti'}])}}
  return null}
 function doAct(){if(P.down)return;if(P.post){leavePost();return}const a=actionNow();if(a)a.f()}
 function doAttack(){if(!inGame||paused||P.down||cur||P.post)return;const zn=nearestZV(1.7);if(zn){melee(zn);return}if(P.cdM<=0){P.swing=.3;P.cdM=.45;SFX.swing()}}
@@ -809,11 +835,11 @@ function climbSpot(){if(cur)return null;const cx=Math.floor(P.x),cz=Math.floor(P
  for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const x1=cx+dx,z1=cz+dz,x2=cx+2*dx,z2=cz+2*dz;if(!inb(x2,z2))continue;if(!CLIMB[I(x1,z1)]||!solid[I(x1,z1)])continue;if(solid[I(x2,z2)])continue;
   const d=Math.hypot(x1+.5-P.x,z1+.5-P.z);if(d>1.15)continue;const sc=dx*f[0]+dz*f[1];if(sc>bs){bs=sc;best={ex:x2+.5,ez:z2+.5,a:Math.atan2(dx,dz)}}}return best}
 function climb(c){P.jump={sx:P.x,sz:P.z,ex:c.ex,ez:c.ez,t:0};P.ang=c.a;beep(440,.1,'triangle',.08,660)}
-function crossCulvert(fromWest){trans(()=>{SFX.crawl();P.x=fromWest?35.3:28.7;P.z=42.5;P.ang=fromWest?Math.PI/2:-Math.PI/2;toast('Bara keluar di seberang sungai!',2000)})}
+function crossCulvert(c,fromWest){trans(()=>{SFX.crawl();P.x=fromWest?c.xe+.4:c.xw-.4;P.z=c.z+.5;P.ang=fromWest?Math.PI/2:-Math.PI/2;toast('Bara keluar di seberang sungai!',2000)})}
 function loot(c){const b=c.b,n=bagN();
  if(b.lock&&!W.open[b.id]){W.open[b.id]=1;ev({t:'open',bid:b.id});doorMeshes[b.id].material=mt('#6a4a2a');SFX.pick();ban('🔑 Kunci ditemukan!');toast('Bara membuka pintu dari dalam. Sekarang semua bisa masuk '+b.name+'.',3200);return}
  W.looted[c.key]=1;ev({t:'loot',key:c.key});
- if(b.kind==='police'&&!W.bp.gun&&Math.random()<.35){ev({t:'bp',k:'gun'});refreshCrates();SFX.pick();toast('📜 Cetak biru turret senapan!',2600);saveMe();return}
+ {const BPL={police:['gun'],army:['fire','shock'],lab:['shock','fire']},miss=(BPL[b.kind]||[]).filter(k=>!W.bp[k]);if(miss.length&&Math.random()<.4){const k=miss[0];ev({t:'bp',k});refreshCrates();SFX.pick();toast('📜 Cetak biru '+TTYPE[k].n+'!',2600);saveMe();return}}
  for(const[wk,pr]of WLOOT[b.kind]||[])if(Math.random()<pr){refreshCrates();SFX.pick();weaponFound(wk);saveMe();return}
  const tbl=LOOT[b.kind];const got=[];let room=cap()-n;const tries=2+Math.floor(Math.random()*2);
  for(let i=0;i<tries&&room>0;i++){let r=Math.random(),k=tbl[0][0];for(const[q,p]of tbl){if(r<p){k=q;break}r-=p}ME.bag[k]=(ME.bag[k]|0)+1;room--;got.push(ITEMS[k].i+'+1')}
@@ -838,7 +864,7 @@ function assist(ix,iz,dt){const ax=Math.abs(ix)>Math.abs(iz);const tx=Math.floor
  if(ax){const nz=P.z+(tz+.5-P.z)*k;if(!blocked(P.x,nz))P.z=nz}else{const nx=P.x+(tx+.5-P.x)*k;if(!blocked(nx,P.z))P.x=nx}}
 let lastNight=null,lastDay=null,saveT=0;
 function onClock(){if(lastNight===null){lastNight=isNight();lastDay=W.day;return}lastNight=isNight();
- if(W.day!==lastDay){lastDay=W.day;if(W.day===2)setTimeout(()=>toast('🚧 Jembatan selatan sekarang terbuka.',3000),7000)}}
+ if(W.day!==lastDay){lastDay=W.day}}
 // Siang 06:00–18:00 berjalan. Pukul 18:00 gelombang datang, jam berhenti sampai semua zombie habis → semua tidur → 06:00.
 const DSPD=4.8;let allDownT=0,MESNAP=null,sirenDay=-1;
 function hostClock(dt){if(isNight()){checkLose(dt);return}W.min+=dt*DSPD;if(W.min>=18*60)startWave()}
@@ -865,7 +891,7 @@ function morning(){W.day++;W.min=6*60;W.nights=(W.nights|0)+1;W.wave={on:0};W.sn
  for(const k in W.looted)if(Math.random()<.35)delete W.looted[k];for(const k in W.dug)if(Math.random()<.3)delete W.dug[k];
  for(const z of[...ZS])delZ(z);let air='';if(W.airReq&&W.airReq<=W.day){W.airReq=0;air=spawnAir()}
  wDirty();NET.wT=0;net('sl',{d:W.day,air});sleepFx(W.day,air)}
-function spawnAir(){const S=[[44,30],[20,9],[57,31],[8,45],[46,17],[23,41],[60,6],[47,44]].filter(([x,z])=>!solid[I(x,z)]);const p=S[Math.floor(Math.random()*S.length)]||[44,30],r=Math.random;
+function spawnAir(){const S=[[48,16],[57,30],[66,12],[84,16],[95,30],[80,33],[112,16],[122,30],[33,16]].filter(([x,z])=>!solid[I(x,z)]);const p=S[Math.floor(Math.random()*S.length)]||[44,30],r=Math.random;
  const bag={parts:3,wood:2,med:1};const pool=['shotgun','ak','kapak'].concat((W.best|0)>=6?['rifle','rifle','ak']:[]),arm=r()<.45?pool[Math.floor(r()*pool.length)]:null;
  const miss=Object.keys(TTYPE).filter(k=>!W.bp[k]&&(k==='gun'||(W.best|0)>=3));const bp=miss.length&&r()<.55?miss[Math.floor(r()*miss.length)]:null;W.drops.push({bp,id:rid(5),x:p[0]+.5,z:p[1]+.5,bag,arm,air:1});return zoneAt(p[0],p[1])||'kota'}
 let sleeping=false;
@@ -910,7 +936,7 @@ function step(dt){
  turHead.forEach((h,i)=>{if(!h)return;const S=TSLOT[i];let b=null,bd=TTYPE[W.tur[i].t].rng;for(const q of ZS){const d=Math.hypot(q.x-S.x,q.z-S.z);if(d<bd){bd=d;b=q}}if(b)h.rotation.y=Math.atan2(b.x-S.x,b.z-S.z)});
  {const lk=P.lock!=null?ZS.find(q=>q.id===P.lock):null;if(!lk)P.lock=null;lockRing.visible=!!lk&&!cur;if(lk)lockRing.position.set(lk.x,.06,lk.z)}
  for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.t-=dt;t.l.material.opacity=Math.max(0,t.t/.14);if(t.t<=0){outdoor.remove(t.l);t.l.geometry.dispose();tracers.splice(i,1)}}
- dropSync();applyBuilt();
+ dropSync();applyWreck();applyBuilt();
  if(P.cast){const r=RP.get(P.cast.pid);if(!r||!r.dn||P.mv||P.down||Math.hypot(r.x-P.x,r.z-P.z)>1.9){P.cast=null;toast('Batal membangunkan.',1200)}else{P.cast.t+=dt;if(P.cast.t>=3){net('rv',{to:P.cast.pid});P.cast=null;SFX.morning();toast('🤝 Berhasil dibangunkan!',1600)}}}
  const a=P.cast?null:actionNow();const h=$('hint');if(P.cast){h.textContent='🤝 Membangunkan... '+Math.min(99,Math.floor(P.cast.t/3*100))+'%';h.classList.add('on')}else if(a){h.textContent=a.l;h.classList.add('on')}else h.classList.remove('on');$('bAct').classList.toggle('idle',!a);
  const ih=!cur&&inHouse(P.x,P.z),tx=P.x,tz=P.z,d=cur?7.5:ih?8.5:10,hgt=cur?9.5:ih?12.5:15;cam.position.lerp(new THREE.Vector3(tx,hgt,tz+d),cur?1:Math.min(1,dt*6));cam.lookAt(tx,0,tz-1.2);
@@ -1007,7 +1033,7 @@ function enterGame(){$('menu').classList.remove('on');$('hud').classList.add('on
  BLD.forEach(b=>{if(b.lock)doorMeshes[b.id].material=mt(W.open[b.id]?'#6a4a2a':'#3a2a1a')});
  inGame=true;paused=false;
  if(ME.in){const b=BLD.find(q=>q.id===ME.in);ME.in=null;if(b)enterBld(b,true)}
- if(!LS('zt-help7')){LS('zt-help7','1');help()}}
+ if(!LS('zt-help8')){LS('zt-help8','1');help()}}
 function exitGame(){if(MODE==='online'){if(NET.host&&NET.code)rpc('zt_world_save',{p_code:NET.code,p_state:W}).catch(()=>{});if(NET.ch){NET.ch.unsubscribe();SBC.removeChannel(NET.ch);NET.ch=null}for(const pid of[...RP.keys()])removeRP(pid)}
  else saveSolo();saveMe();inGame=false;paused=true;MODE=null;for(const z of[...ZS])delZ(z);if(cur){cur=null;inter.clear();inter.visible=false;outdoor.visible=true}
  $('hud').classList.remove('on');$('ctl').classList.remove('on');$('downv').style.display='none';renderLast();$('menu').classList.add('on')}
@@ -1018,7 +1044,7 @@ W=newWorld();ME=newMe('ayah');
 let last=performance.now();function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;try{step(dt)}catch(e){console.error(e)}requestAnimationFrame(loop)}
 cam.position.set(13,15,36);cam.lookAt(13,0,25);requestAnimationFrame(loop);
 window.__zt={get W(){return W},get ME(){return ME},P,BLD,ZS,addZ,NET,RP,enterBld,leaveBld,doAct,doShoot,actionNow,crossCulvert,takeHit,startSolo,startOnline,exitGame,
- setMin:m=>{W.min=m},ev,equip,nearestZ,bestTarget,nearestZV,killZ,enterPost,get TSLOT(){return TSLOT},morning,hostClock,get DOG(){return DOG},inHouse,inBase,blocked,get FB(){return FB},fields,bInfo};
+ setMin:m=>{W.min=m},ev,equip,nearestZ,bestTarget,nearestZV,killZ,enterPost,fields,get FBv(){return FB},climbSpot,drawMap,get TSLOT(){return TSLOT},morning,hostClock,get DOG(){return DOG},inHouse,inBase,blocked,get FB(){return FB},fields,bInfo};
 </script>
 </body>
 </html>
