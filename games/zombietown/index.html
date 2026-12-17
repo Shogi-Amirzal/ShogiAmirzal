@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Zombie Town</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#170d10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zombie Town">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="description" content="Zombie Town: Last Stand. Satu regu, satu markas, satu kota yang terbelah sungai. Jelajahi siang hari, bertahan saat malam, main online bareng teman dari HP masing-masing. 6 karakter dengan peran berbeda.">
 <link rel="canonical" href="https://www.shogiamirzal.com/games/zombietown/">
 <meta property="og:title" content="Zombie Town">
@@ -14,6 +21,8 @@
 :root{--panel:rgba(16,20,26,.92);--line:rgba(160,200,140,.32);--acc:#a6e07a;--acc2:#e4ffcc;--txt:#eef2ea;--dim:#9aa69a;--bad:#ff6a5a;--good:#8fe6a0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;background:#0b0e13;color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
+html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}button,.btn,.chip{touch-action:manipulation}.card,#help,.mpf,#mpanel{touch-action:pan-y}
+body.standalone #fsb,body.standalone #pmFs{display:none}
 #c{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;outline:none}
 h1,h2,h3{margin:.2em 0;font-weight:800;letter-spacing:.02em}
 .screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:12px;z-index:60;background:rgba(5,7,10,.84);overflow:auto}
@@ -699,7 +708,7 @@ $('bGoSolo').onclick=()=>{au();mStep('solo')};$('bGoOn').onclick=()=>{au();mStep
 renderChars();$('nm').value=LS('zt-name')||'';$('tm').value=LS('zt-team')||'';
 function renderLast(){const c=LS('zt-last');$('lastw').innerHTML=c?'<button class="btn block" id="bLast">▶️ Lanjutkan dunia online '+c+'</button>':'';if(c)$('bLast').onclick=()=>startOnline(c,false)}
 renderLast();
-function lock(){try{const d=document.documentElement;if(touch&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}}
+function lock(){try{const d=document.documentElement,f=fsReq(d);if(touch&&!standalone&&!fsEl()&&f&&fsOK()){const r=f.call(d,{navigationUI:'hide'});if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}}catch(e){}}
 function myName(){const n=($('nm').value||'').replace(/[^\p{L}\p{N} ]/gu,'').trim().slice(0,14);if(n)LS('zt-name',n);return n||CHARS[pickWho].name}
 let pickMode=LS('zt-mode')==='hard'?'hard':'normal';
 function renderMode(){document.querySelectorAll('#modes .btn').forEach(b=>b.classList.toggle('primary',b.dataset.m===pickMode));$('modeD').textContent=pickMode==='hard'?'Hard: pemain pingsan tidak bisa dibangunkan (tunggu gelombang selesai), zombie 40% lebih banyak, berzirah muncul lebih awal.':'Normal: teman bisa membangunkan yang pingsan. Main sendiri boleh bangkit sendiri 1× per gelombang.'}
@@ -762,8 +771,21 @@ $('mboard').onclick=async()=>{au();dlg('🏆 Papan Rekor Regu','Memuat...',[{t:'
  const esc=t=>String(t||'').replace(/[<>&]/g,'');const my=LS('zt-last');
  $('dX').innerHTML=!L?'Gagal memuat. Periksa koneksi internet.':!L.length?'Belum ada regu yang tercatat. Main online & menangkan gelombang untuk masuk papan rekor!':
   '<table class="bd"><tr><th>#</th><th>Regu</th><th>Gelombang</th><th>Mode</th></tr>'+L.map((r,i)=>'<tr class="'+(r.code===my?'me':'')+'"><td>'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</td><td><b>'+esc(r.team)+'</b><small>'+esc(r.players)+'</small></td><td><b>'+r.best+'</b>'+(r.won?' 👑':'')+'<small>hari '+r.day+'</small></td><td>'+(r.mode==='hard'?'💀 Hard':'😊 Normal')+'</td></tr>').join('')+'</table><p class="small dim" style="margin:8px 0 0">Hanya dunia online. Rekor tercatat tiap gelombang dimenangkan.</p>'};
-function toggleFs(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,fsReq=d=>(d.requestFullscreen||d.webkitRequestFullscreen||d.webkitRequestFullScreen),fsOK=()=>!!fsReq(document.documentElement)&&(document.fullscreenEnabled!==false||document.webkitFullscreenEnabled);
+const UA=navigator.userAgent,isIOS=/iPhone|iPod/.test(UA)||(/iPad|Macintosh/.test(UA)&&navigator.maxTouchPoints>1),inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|TikTok|MicroMessenger/i.test(UA);
+const standalone=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone;if(standalone)document.body.classList.add('standalone');
+function fsGuide(){const txt=inApp?'Browser di dalam aplikasi (WhatsApp/Instagram/dll) tidak mendukung layar penuh.<br><br>Ketuk menu <b>⋮</b> atau <b>…</b> lalu pilih <b>Buka di Chrome</b> / <b>Buka di Safari</b>.':isIOS?'iPhone tidak mendukung tombol layar penuh di browser. Supaya tampil penuh tanpa bilah alamat:<br><br>1. Di Safari ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas)<br>2. Pilih <b>Tambah ke Layar Utama</b><br>3. Buka Zombie Town dari ikon baru di layar utama':'Browser ini menolak layar penuh. Coba buka di <b>Chrome</b>, atau pasang ke layar utama: menu <b>⋮</b> lalu <b>Tambahkan ke layar utama</b> / <b>Instal aplikasi</b>.';
+ dlg('⛶ Layar penuh',txt,[{t:'Oke',p:1}])}
+function goFs(){const d=document.documentElement,f=fsReq(d);if(!f||!fsOK()){fsGuide();return}try{const r=f.call(d,{navigationUI:'hide'});const ok=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};if(r&&r.then)r.then(ok).catch(()=>fsGuide());else ok()}catch(e){fsGuide()}}
+function toggleFs(){if(standalone)return;if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else goFs()}
 $('fsb').onclick=toggleFs;$('pmFs').onclick=toggleFs;
+/* anti-zoom di HP: cubit, ketuk dua kali, gestur iOS */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+let lastTE=0;document.addEventListener('touchend',e=>{const n=Date.now(),t=e.target;if(n-lastTE<320&&!(t&&t.closest&&t.closest('input,textarea,button,a,.chip,.rbtn,select')))e.preventDefault();lastTE=n},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+if(window.visualViewport){let vpT=0;visualViewport.addEventListener('resize',()=>{if(visualViewport.scale>1.02&&document.activeElement.tagName!=='INPUT'){clearTimeout(vpT);vpT=setTimeout(()=>{const m=document.querySelector('meta[name=viewport]');const c=m.content;m.content=c+',x=1';setTimeout(()=>m.content=c,60)},400)}})}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* ================= MAP ================= */
 const MS_=10,mapc=$('mapc');mapc.width=MW*MS_;mapc.height=MH*MS_;
