@@ -48,6 +48,30 @@ input{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,
 .abl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}.abl span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:3px 9px;font-size:12px}
 .mback{background:none;border:0;color:var(--dim);font-size:14px;cursor:pointer;padding:0 0 6px}
 @media(max-height:430px){.mhint{display:none}#mpanel .btn{padding:8px 10px}.abl{margin:6px 0 8px}#mpanel input{padding:8px 10px}#mtitle h1{font-size:34px}#mtitle span{font-size:10px}.cn b{font-size:26px}.sb{margin:6px 0;font-size:11.5px}#mpanel{padding:10px 12px}.pc{font-size:12px}#chs .chip{padding:4px 10px;font-size:12px}}
+#help{position:fixed;inset:0;z-index:80;display:none;background:radial-gradient(ellipse at 25% 15%,rgba(110,45,25,.55),rgba(8,8,12,.97) 65%);backdrop-filter:blur(8px);padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));gap:14px}
+#help.on{display:flex}
+#hnav{width:190px;flex:none;display:flex;flex-direction:column;gap:6px;overflow:auto}
+#hnav h3{font-family:Impact,'Arial Black',system-ui,sans-serif;font-size:26px;margin:2px 0 8px;letter-spacing:.04em;background:linear-gradient(180deg,#ffe0a0,#ff9a3a 50%,#c2321e);-webkit-background-clip:text;background-clip:text;color:transparent}
+#hnav button{display:flex;align-items:center;gap:10px;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#ddd;border-radius:12px;padding:8px 10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+#hnav button i{font-style:normal;font-size:20px;width:26px;text-align:center}
+#hnav button.on{background:linear-gradient(90deg,color-mix(in srgb,var(--hc) 35%,transparent),rgba(255,255,255,.04));border-color:var(--hc);color:#fff;box-shadow:0 0 16px color-mix(in srgb,var(--hc) 40%,transparent)}
+#hmain{flex:1;min-width:0;display:flex;flex-direction:column;background:linear-gradient(160deg,rgba(28,22,32,.85),rgba(12,13,18,.92));border:1px solid rgba(255,170,100,.22);border-radius:20px;overflow:hidden;position:relative}
+#hbody{flex:1;overflow:auto;padding:18px 22px}
+#hclose{position:absolute;top:10px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.4);color:#fff;font-size:18px;cursor:pointer;z-index:2}
+.hh{display:flex;align-items:center;gap:14px;margin-bottom:6px}.hh .hi{width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px;background:color-mix(in srgb,var(--hc) 25%,transparent);border:1px solid var(--hc);flex:none}
+.hh h2{margin:0;font-family:Impact,'Arial Black',system-ui,sans-serif;font-size:32px;letter-spacing:.03em;color:var(--hc);line-height:1}.hh p{margin:3px 0 0;color:var(--dim);font-size:14px}
+.hg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
+.hc{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.hc>i{font-style:normal;font-size:24px;line-height:1.1;flex:none}.hc b{display:block;font-size:14px;margin-bottom:2px}.hc span{font-size:13px;color:#c8c8c8;line-height:1.4}
+.hc small{display:inline-block;margin-top:4px;font-size:11px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--hc) 30%,transparent);color:#fff}
+.hstrip{display:flex;gap:6px;margin-top:12px;align-items:stretch}.hstrip div{flex:1;border-radius:12px;padding:8px;text-align:center;font-size:12px;line-height:1.35}.hstrip div b{display:block;font-size:15px}
+.hstrip em{font-style:normal;align-self:center;color:#ffb070;font-size:20px;flex:none}
+#hfoot{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid rgba(255,255,255,.08);gap:10px}
+#hdots{display:flex;gap:6px}#hdots u{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2)}#hdots u.on{background:var(--hc);box-shadow:0 0 8px var(--hc)}
+#hfoot .btn{min-width:120px}
+@media(max-height:470px){#hnav{width:62px}#hnav h3,#hnav button span{display:none}#hnav button{justify-content:center;padding:7px 0}#hbody{padding:12px 16px}.hh .hi{width:44px;height:44px;font-size:24px}.hh h2{font-size:24px}.hg{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:7px;margin-top:8px}.hc{padding:7px 9px}.hc span{font-size:12px}#hfoot{padding:6px 12px}#hfoot .btn{padding:7px 12px;min-width:96px}}
+#fsb{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);color:#fff;font-size:18px;cursor:pointer;z-index:3}
+#mhelp{background:none;border:0;color:#ffcf9a;font-size:13px;cursor:pointer;text-decoration:underline;display:block;margin:8px auto 0}
 .dim{color:var(--dim)}.small{font-size:13px}.err{color:var(--bad);font-size:13px;min-height:1em;margin:4px 0}
 #hud{position:fixed;left:0;right:0;top:0;z-index:10;padding:calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 6px calc(8px + env(safe-area-inset-left));display:none;pointer-events:none}
 #hud.on{display:block}
@@ -126,12 +150,13 @@ body.touch #bRun{display:block}#bRun.on{background:rgba(240,190,70,.8)}
 <div id="rot"><i>📱</i><b>Putar HP ke mode mendatar</b><span class="small dim">Zombie Town dimainkan dengan HP mendatar</span></div>
 
 <div class="screen on" id="menu">
+ <button id="fsb" title="Layar penuh">⛶</button>
  <div id="mtitle"><h1>ZOMBIE TOWN</h1><span>Bertahan bareng keluarga</span></div>
  <div id="chs"></div>
  <div id="mpanel">
   <div id="mstep1"><div id="cinfo"></div>
    <div class="row"><button class="btn primary" id="bGoSolo">▶ Main sendiri</button><button class="btn primary" id="bGoOn">🌐 Online</button></div>
-   <p class="small dim mhint" style="margin:8px 0 0;text-align:center">Ketuk karakter untuk melihat kelebihannya</p></div>
+   <p class="small dim mhint" style="margin:8px 0 0;text-align:center">Ketuk karakter untuk melihat kelebihannya</p><button id="mhelp">❓ Cara main</button></div>
   <div id="mstep2" style="display:none"><button class="mback" id="bBack">← Kembali</button><div class="cn" id="mst"></div>
    <div class="row" id="modes" style="align-items:center;margin-top:8px"><button class="btn" data-m="normal">😊 Normal</button><button class="btn" data-m="hard">💀 Hard</button></div>
    <p class="small dim" id="modeD" style="margin:4px 0 8px"></p>
@@ -144,12 +169,13 @@ body.touch #bRun{display:block}#bRun.on{background:rgba(240,190,70,.8)}
  </div>
 </div>
 
+<div id="help"><div id="hnav"></div><div id="hmain"><button id="hclose">✕</button><div id="hbody"></div><div id="hfoot"><button class="btn" id="hprev">← Sebelumnya</button><div id="hdots"></div><button class="btn primary" id="hnext">Berikutnya →</button></div></div></div>
 <div class="screen" id="pmenu"><div class="card">
  <h2>Menu</h2>
  <div id="pmInfo" class="small dim" style="line-height:1.6"></div>
  <h3 style="margin-top:10px">Gudang markas</h3>
  <div class="stash" id="pmStash"></div>
- <div class="row"><button class="btn" id="pmHelp">❓ Cara main</button><button class="btn" id="pmSnd">Suara: nyala</button></div>
+ <div class="row"><button class="btn" id="pmHelp">❓ Cara main</button><button class="btn" id="pmSnd">Suara: nyala</button><button class="btn" id="pmFs">⛶ Layar penuh</button></div>
  <div class="row" style="margin-top:6px"><button class="btn" id="pmExit">🏠 Keluar ke menu awal</button><button class="btn primary" id="pmClose">Lanjut main</button></div>
 </div></div>
 
@@ -572,7 +598,35 @@ $('pmClose').onclick=()=>$('pmenu').classList.remove('on');
 $('pmSnd').onclick=()=>{SND=!SND;LS('zt-snd',SND?'1':'0');$('pmSnd').textContent='Suara: '+(SND?'nyala':'mati')};
 $('pmHelp').onclick=()=>{$('pmenu').classList.remove('on');help()};
 $('pmExit').onclick=()=>{$('pmenu').classList.remove('on');exitGame()};
-function help(){dlg('Cara main','<b>Siang (±2,5 menit)</b>: jelajahi dunia, buka peti ✨, ambil sebanyak apa pun. Markas di pojok kiri bawah; ke timur ada <b>4 zona</b> dipisah sungai. Makin jauh makin banyak zombie, tapi barangnya makin bagus: zona 2 kantor polisi & pom bensin, zona 3 pangkalan militer (AK-47, cetak biru turret), zona 4 laboratorium (senapan runduk). Jembatan bertanda 🔧 rusak: perbaiki (🪵6 🔩3), Benzi bisa melompatinya, Bara lewat gorong-gorong. Barang otomatis masuk 📦 gudang begitu kamu masuk halaman markas. 30 detik sebelum gelap ada sirene 🔔 dan panah ke markas.<br><b>Pukul 18:00 gelombang zombie datang</b>. Mereka masuk lewat celah depan & samping halaman lalu menyusuri lorong ke gudang. Setiap zombie yang sampai mengurangi 🛡️ nyawa gudang. Habisi semua, lalu semua tidur dan bangun pukul 06:00.<br><b>Kalah</b> kalau 🛡️ gudang jebol atau semua pingsan. Gelombang diulang dari awal.<br><b>Senjata</b> tanpa peluru, tembakan tak terbatas (isi ulang otomatis). Makin canggih makin kuat: 🪨 ketapel → 🔫 pistol (rumah, minimarket) → 💥 shotgun (kantor polisi) → ⚡ AK-47 → 🎯 senapan runduk (kiriman udara 🪂). Tembakan terhalang tembok & gedung; tembak lewat jendela depan rumah atau dari 🗼 menara.<br><b>Zombie makin kuat & aneh</b>: pelari, peludah, penggembung (meledak), berzirah, perayap (lewat lubang anak!), senyap, penjerit, induk. <b>Bos tiap 3 gelombang</b>; gelombang 10 <b>Raja Zombie</b> = tamat (lalu boleh lanjut tanpa akhir).<br><b>Bidik</b>: otomatis memilih zombie paling berbahaya. Ketuk zombie di layar untuk mengunci target (lingkaran merah); ketuk tempat kosong untuk lepas.<br><b>Turret</b>: cari 📜 cetak biru (kantor polisi, kiriman udara), pasang di 4 dudukan markas. Menembak otomatis; naik & kendalikan untuk daya ×2 (Bara juga bisa!). Perbaiki dengan 🔩, Benzi lebih cepat.<br><b>Mode</b>: Normal, teman bisa membangunkanmu (tekan ✋, diam 3 detik). Hard, yang pingsan baru bangun setelah gelombang selesai dan zombie lebih banyak.<br><b>Tembok</b> halaman: perbaiki dengan 🪵 (✋ dekat tembok atau di 🔨 bengkel) dan tingkatkan sampai beton + kawat.<br><b>Peran keluarga</b>:<br>🧒 <b>Bara</b>: 3 jalur lubang kecil (tanda kuning/biru 🐾), pintu kucing & gorong-gorong. Jarang ketahuan. Lempar 🧨 petasan (tiap 20 detik) untuk memancing zombie.<br>👦 <b>Benzi</b>: 1 lubang dua arah (tanda biru) + jendela bengkel yang hanya bisa untuk keluar. Memanjat mobil, karung pasir & tembok kayu. Ketapelnya membuat zombie terhuyung.<br>👨👩 <b>Ayah & Mama</b>: pukulan kuat, mendobrak pintu terkunci, jaga pintu rumah.<br>🐕 <b>Bobi</b>: ajak ikut (mengendus barang, 🐾 Gali) atau jaga celah.',[{t:'Mengerti',p:1}])}
+// ===== Cara main: layar penuh, per topik =====
+const HP=[
+ {i:'🎯',n:'Tujuan',c:'#ff9a3a',s:'Bertahan 10 gelombang & kalahkan Raja Zombie',h:'<div class="hstrip"><div style="background:rgba(255,200,80,.15)"><b>☀️ Siang</b>±2,5 menit<br>jelajah & kumpulkan</div><em>➜</em><div style="background:rgba(255,80,60,.15)"><b>🌙 18:00</b>gelombang zombie<br>habisi semua</div><em>➜</em><div style="background:rgba(120,140,255,.15)"><b>💤 Tidur</b>bangun 06:00<br>gelombang berikutnya lebih berat</div></div>',
+  b:[['🏆','Menang','Gelombang 10: kalahkan 👑 Raja Zombie. Setelah tamat boleh lanjut tanpa akhir.'],['🛡️','Kalah','Nyawa gudang habis, atau semua pemain pingsan bersamaan. Gelombang itu diulang.'],['😊','Normal / 💀 Hard','Hard: yang pingsan tidak bisa dibangunkan, zombie 40% lebih banyak.'],['🌐','Online','Satu dunia untuk keluarga, masing-masing dari HP sendiri. Gabung kapan saja.']]},
+ {i:'☀️',n:'Siang',c:'#ffc04a',s:'Jelajahi 4 zona, makin jauh makin bagus',h:'<div class="hstrip"><div style="background:rgba(120,200,100,.18)"><b>Zona 1</b>Kota · pistol</div><div style="background:rgba(90,160,80,.18)"><b>Zona 2</b>Polisi · shotgun</div><div style="background:rgba(160,140,60,.2)"><b>Zona 3</b>Militer · AK-47</div><div style="background:rgba(170,60,50,.22)"><b>Zona 4</b>Lab · senapan runduk</div></div>',
+  b:[['✨','Buka peti','Masuk gedung, buka peti bercahaya. Bawa sebanyak apa pun.'],['📦','Pulang = aman','Barang otomatis masuk gudang begitu kamu masuk halaman markas.'],['🔔','Sirene','30 detik sebelum gelap: sirene + panah merah ke markas.'],['🔧','Jembatan rusak','Perbaiki (🪵6 🔩3), Rocket bisa melompat, Pocket lewat gorong-gorong.'],['📜','Cetak biru','Di kantor polisi & pangkalan militer, untuk membangun turret.'],['🗺️','Peta','Tombol 🗺 (atau M): zona, jembatan rusak ✖, kiriman udara 🪂.']]},
+ {i:'🌙',n:'Gelombang',c:'#ff5a4a',s:'Pukul 18:00 zombie menyerbu markas',h:'',
+  b:[['🚪','Dua celah','Zombie masuk lewat celah depan & samping halaman, lalu menyusuri lorong ke 📦 gudang.'],['🛡️','Nyawa gudang','Setiap zombie yang sampai gudang mengurangi nyawanya.'],['🧱','Tembok','Perbaiki dengan 🪵. Tingkatkan: kayu → papan → bata → beton + kawat.'],['🗼','Menara','Tembak dari atas, melewati tembok, aman dari cakaran.'],['🔫','Turret','4 dudukan. Otomatis, atau kendalikan sendiri untuk daya ×2.'],['🐕','Bobi','Taruh di celah atau lorong gudang: menggonggong & menggigit.']]},
+ {i:'🔫',n:'Senjata',c:'#7ac0ff',s:'Tanpa peluru, makin canggih makin kuat',h:'<div class="hstrip"><div style="background:rgba(255,255,255,.07)"><b>🪨</b>Ketapel<br>awal</div><em>➜</em><div style="background:rgba(255,255,255,.07)"><b>🔫</b>Pistol<br>rumah</div><em>➜</em><div style="background:rgba(255,255,255,.07)"><b>💥</b>Shotgun<br>polisi</div><em>➜</em><div style="background:rgba(255,255,255,.07)"><b>⚡</b>AK-47<br>militer</div><em>➜</em><div style="background:rgba(255,255,255,.07)"><b>🎯</b>Runduk<br>lab</div></div>',
+  b:[['♾️','Tanpa peluru','Tembak sepuasnya. Garis kuning di tombol = isi, lalu isi ulang otomatis.'],['🎯','Bidik pintar','Otomatis memilih zombie paling berbahaya yang terlihat.'],['👆','Kunci target','Ketuk zombie di layar (lingkaran merah). Ketuk tempat kosong untuk lepas.'],['🧱','Terhalang','Tembakan tidak tembus tembok. Tembak lewat pintu, jendela depan, atau menara.'],['🔪','Jarak dekat','Tongkat, parang, kapak: tombol oranye 👊. Parang & kapak tembus zirah.']]},
+ {i:'🧟',n:'Zombie',c:'#8fd860',s:'Makin lama makin kuat dan aneh',h:'',
+  b:[['🧟','Biasa','Lambat, datang bergerombol.','1'],['🏃','Pelari','Cepat tapi rapuh.','2'],['🤮','Peludah','Meludah dari jauh, bisa kena menara & turret.','4'],['💣','Penggembung','Meledak saat mati. Jangan biarkan dekat tembok!','5'],['🛡️','Berzirah','Kebal senjata ringan. Pakai AK, runduk, parang, kapak.','6'],['🕷️','Perayap','Lewat lubang anak & manjat tembok kayu.','7'],['👻','Senyap','Hampir tak terlihat. Bobi membuatnya kelihatan.','8'],['🗣️','Penjerit','Jeritannya mempercepat zombie lain. Bunuh duluan!','8'],['🫃','Induk','Pecah jadi 3 zombie kecil.','9'],['👹','Raksasa','Bos tiap 3 gelombang. Mendobrak tembok.','3 · 6 · 9'],['👑','Raja Zombie','Bos terakhir. Memanggil pelari.','10']]},
+ {i:'👨‍👩‍👦',n:'Keluarga',c:'#e070b0',s:'Setiap anggota punya peran',h:'',
+  b:[['🛡️','Bravo (Ayah)','Nyawa 12, pukulan terkuat, dobrak pintu 2 tendangan. Jaga pintu rumah.'],['🎯','Echo (Mama)','Tembakan terjauh & akurat. Medis: bangunkan teman 1,5 detik.'],['🧗','Rocket (Benzi)','Tercepat, memanjat, lompat jembatan rusak, ketapel bikin terhuyung. 1½ jalur lubang.'],['🐾','Pocket (Bara)','Paling senyap. 3 jalur lubang, pintu kucing, gorong-gorong, 🧨 petasan.'],['🐕','Bobi','Ajak ikut untuk mengendus barang (🐾 Gali), atau jaga markas.'],['🩹','Pingsan','Teman mendekat, tekan ✋ dan diam beberapa detik untuk membangunkan.']]},
+ {i:'🎮',n:'Kontrol',c:'#b0a0ff',s:'HP mendatar atau keyboard',h:'',
+  b:[['🕹️','Joystick','Kiri bawah: jalan. LARI: berlari (menguras tenaga).'],['👊','Pukul','Tombol oranye. Keyboard: Q.'],['🔫','Tembak','Tombol merah. Keyboard: F. Pocket: lempar petasan.'],['✋','Aksi','Buka pintu, peti, bangun, naik menara, perbaiki. Keyboard: Spasi / E.'],['⌨️','Keyboard','WASD jalan · Shift lari · M peta.'],['☰','Menu','Gudang, suara, layar penuh, cara main, keluar.']]}
+];
+let hpI=0;
+function renderHelp(){const p=HP[hpI];$('help').style.setProperty('--hc',p.c);
+ $('hnav').innerHTML='<h3>CARA MAIN</h3>'+HP.map((q,i)=>'<button class="'+(i===hpI?'on':'')+'" style="--hc:'+q.c+'" data-i="'+i+'"><i>'+q.i+'</i><span>'+q.n+'</span></button>').join('');
+ document.querySelectorAll('#hnav button').forEach(b=>b.onclick=()=>{hpI=+b.dataset.i;renderHelp();beep(700,.04,'triangle',.05)});
+ $('hbody').innerHTML='<div class="hh"><div class="hi">'+p.i+'</div><div><h2>'+p.n+'</h2><p>'+p.s+'</p></div></div>'+p.h+'<div class="hg">'+p.b.map(x=>'<div class="hc"><i>'+x[0]+'</i><div><b>'+x[1]+'</b><span>'+x[2]+'</span>'+(x[3]?'<br><small>Gelombang '+x[3]+'</small>':'')+'</div></div>').join('')+'</div>';$('hbody').scrollTop=0;
+ $('hdots').innerHTML=HP.map((q,i)=>'<u class="'+(i===hpI?'on':'')+'"></u>').join('');$('hprev').disabled=hpI===0;$('hnext').textContent=hpI===HP.length-1?'Selesai ✓':'Berikutnya →'}
+function help(){hpI=0;renderHelp();$('help').classList.add('on');paused=true}
+function closeHelp(){$('help').classList.remove('on');paused=false}
+$('hclose').onclick=closeHelp;$('hprev').onclick=()=>{if(hpI>0){hpI--;renderHelp()}};$('hnext').onclick=()=>{if(hpI<HP.length-1){hpI++;renderHelp()}else closeHelp()};
+$('mhelp').onclick=()=>{au();help()};
+function toggleFs(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+$('fsb').onclick=toggleFs;$('pmFs').onclick=toggleFs;
 
 /* ================= MAP ================= */
 const mapc=$('mapc');mapc.width=MW*6;mapc.height=MH*6;
