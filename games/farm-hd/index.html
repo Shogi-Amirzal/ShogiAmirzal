@@ -7,7 +7,11 @@ html,body{margin:0;height:100%;background:#8fc7ee;overflow:hidden;font-family:sy
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(10,20,40,.38) 100%)}
 .pill{position:fixed;background:rgba(20,28,20,.72);color:#fff;border-radius:14px;padding:6px 12px;font-size:14px}
-#hud{left:10px;top:10px;line-height:1.35}#hud b{font-size:16px}
+#hud{left:10px;top:10px;padding:8px 12px;min-width:236px;background:linear-gradient(180deg,rgba(62,47,30,.92),rgba(34,26,16,.92));border:2px solid #c9a35a;border-radius:14px;box-shadow:0 4px 14px #0008;line-height:1.2}
+#hud .h1{display:flex;align-items:center;gap:9px}#hud .hs{font-size:27px;filter:drop-shadow(0 1px 2px #0008)}#hud .hz{flex:1;min-width:0}#hud b{font-size:16px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hud small{font-size:11.5px;opacity:.8;display:block;margin-top:1px}
+#hud .hc{text-align:right}#hud .hc span{font-size:19px;font-weight:800;letter-spacing:.5px;display:block}#hud .hc em{font-style:normal;font-size:14px}
+#hud .h2{display:flex;align-items:center;gap:8px;margin-top:7px;padding-top:6px;border-top:1px solid #fff2;font-size:13px}#hud .h2>span{white-space:nowrap}
+#hud .hb2{flex:1;display:flex;align-items:center;gap:5px;min-width:70px}#hud .hb2 s{flex:1;height:9px;border-radius:5px;background:#0007;overflow:hidden;text-decoration:none}#hud .hb2 u{display:block;height:100%;width:100%;background:#8bc34a;text-decoration:none;transition:width .3s,background .3s}#hud .hb2 em{font-style:normal;font-size:11.5px;opacity:.9;min-width:42px;text-align:right}
 #mm{right:10px;top:10px;padding:4px;border-radius:10px}#mm canvas{display:block;width:176px;height:auto;image-rendering:pixelated;border-radius:6px}
 #toast{left:50%;top:70px;transform:translateX(-50%);font-size:20px;font-weight:700;opacity:0;transition:opacity .5s;pointer-events:none}
 #nt{position:fixed;right:10px;top:160px;display:flex;flex-direction:column;gap:5px;align-items:flex-end;pointer-events:none;z-index:5}
@@ -48,7 +52,7 @@ html,body{margin:0;height:100%;background:#8fc7ee;overflow:hidden;font-family:sy
 #dlg b{font-size:17px}#dlg p{white-space:pre-line;line-height:1.45;margin:10px 0 14px}
 .btn{display:block;width:100%;margin:6px 0;padding:12px;border-radius:12px;border:0;background:#4a7a3a;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
 #inv{font-size:13px;white-space:pre-line}#dlg .box{max-height:88vh;overflow:auto}
-@media (max-width:600px){#hud{font-size:12px;max-width:calc(100vw - 190px);padding:5px 9px}#hud b{font-size:14px}#mm canvas{width:110px;height:auto}#bMenu{top:104px}#nt{top:148px}#banner{top:100px}}
+@media (max-width:600px){#hud{max-width:calc(100vw - 190px);min-width:0;padding:5px 9px}#hud .hs{font-size:20px}#hud b{font-size:13px}#hud .hc span{font-size:15px}#hud .h2{font-size:11.5px;gap:5px;margin-top:4px;padding-top:4px}#mm canvas{width:110px;height:auto}#bMenu{top:104px}#nt{top:148px}#banner{top:100px}}
 #dlg .box{height:min(88vh,500px);max-height:none;overflow:hidden;display:flex;flex-direction:column;padding:0;width:min(94vw,460px)}
 #dlg .box b{display:block;padding:13px 16px;background:#4a3a28;font-size:17px;flex:none}
 #dlg .box p{flex:none;max-height:42%;overflow-y:auto;margin:0;padding:12px 16px 4px}
@@ -88,7 +92,7 @@ html,body{margin:0;height:100%;background:#8fc7ee;overflow:hidden;font-family:sy
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
 <canvas id="c"></canvas><div id="vig"></div><div id="labels"></div>
-<div id="hud" class="pill"><b id="zn">Kebun Kakek</b><br><span id="tm"></span><br><span id="inv"></span></div>
+<div id="hud" class="pill"><div class="h1"><div class="hs" id="hS">🌸</div><div class="hz"><b id="zn">Kebun Kakek</b><small id="tm"></small></div><div class="hc"><span id="hT">08:00</span><em id="hW">☀️</em></div></div><div class="h2"><span id="hCoin">🪙 0</span><div class="hb2"><i style="font-style:normal">⚡</i><s><u id="hSB"></u></s><em id="hST"></em></div><span id="inv"></span></div></div>
 <div id="mm" class="pill"><canvas id="mmc" width="176" height="116"></canvas></div>
 <div id="toast" class="pill"></div><div id="nt"></div><div id="pn"><div class="pb"><div class="ph"><b id="pnT"></b><span id="pnP"></span><button class="px" id="pnX">✕</button></div><div class="pt" id="pnTabs"></div><div class="pc" id="pnC"></div></div></div>
 <div id="joy"><div id="knob"></div></div>
@@ -136,6 +140,8 @@ const MH=new Float32Array(W*H);
 for(let y=3;y<=8;y++)for(let x=59;x<=67;x++){if(x>=60&&x<=66&&y>=4&&y<=7)set(x,y,2);else set(x,y,3)}
 // danau barat dan danau timur
 for(const[lx,ly,rx,ry]of[])for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot((x-lx)/rx,(y-ly)/ry);if(d<.5)set(x,y,8);else if(d<1)set(x,y,2);else if(d<1.18)set(x,y,3)}
+// pantai selatan dipangkas rapi (tidak lagi terpotong lurus di tepi peta)
+for(let y=69;y<=77;y++)for(let x=20;x<=132;x++){const c=t[I(x,y)],cut=71+Math.round(1.3*Math.sin(x*.4)+.9*Math.sin(x*.13));if(y>=cut){if(c!==2&&c!==8)set(x,y,y<cut+2?2:8)}else if(y>=cut-2&&(c===0||c===6))set(x,y,3)}
 // danau timur + pulau kurcaci
 {const LX=138,LY=50,CX=138,CY=50.4;for(let y=36;y<=64;y++)for(let x=118;x<=158;x++){const c=t[I(x,y)];if(c===1||c===9||c===7)continue;const d=Math.hypot((x+.5-LX)/13,(y+.5-LY)/11);if(d<.8)set(x,y,8);else if(d<1)set(x,y,2);else if(d<1.12&&c===0)set(x,y,3)}
  for(let y=36;y<=62;y++)for(let x=118;x<=156;x++){const d=Math.hypot(x+.5-CX,y+.5-CY),c=t[I(x,y)];if(c!==2&&c!==8&&c!==3&&c!==0)continue;if(d>6.6)continue;if(d<=5)set(x,y,0);else if(d<=5.8)set(x,y,3);else set(x,y,2)}}
@@ -1407,7 +1413,7 @@ function frame(nw){const raw=Math.min(.05,(nw-last)/1000);last=nw;const dt=pause
   if(s==='live'&&!G.done[k]&&mode==='out'&&!prompted[k]&&!busy&&!paused&&Math.hypot(P.x-e.place[0],P.z-e.place[1])<e.r*.55){prompted[k]=1;startEvent(e)}});
  R.render(scene,cam);
  for(const b of labels){if(mode!=='out'){b.el.style.display='none';continue}const d=Math.hypot(b.pos.x-P.x,b.pos.z-P.z);if(d<9){v3.copy(b.pos).project(cam);b.el.style.display='block';b.el.style.left=((v3.x+1)/2*innerWidth)+'px';b.el.style.top=((1-v3.y)/2*innerHeight)+'px'}else b.el.style.display='none'}
- hudT+=raw;if(hudT>.2){hudT=0;const z=mode==='in'?cur.name:zoneAt(Math.floor(P.x),Math.floor(P.z));if(z!==lastZ2){lastZ2=z;zn.textContent=z;if(mode==='out')toastZ(z)}tm.textContent=dateStr(G.day)+' · '+hhmm(G.min);inv.textContent='🪙 '+(G.wal|0)+'   ⚡ '+(G.nostam?'∞':G.sta+'/'+G.sm)+'   '+(runTired?' 😮‍💨 capek':runE<.98?' 🏃'+Math.round(runE*100)+'%':'')+'   '+(MP.net?'🟢':'🔴')+'👥'+(1+MP.players.filter(p=>p.pres).length);watchInv();if(outAn&&G.min>=1080&&mode!=='race'){outAn=false;say('Hewan kembali ke kandang')}
+ hudT+=raw;if(hudT>.2){hudT=0;const z=mode==='in'?cur.name:zoneAt(Math.floor(P.x),Math.floor(P.z));if(z!==lastZ2){lastZ2=z;zn.textContent=z;if(mode==='out')toastZ(z)}{const c=cal(G.day);tm.textContent=WD[c.wd]+', '+c.dom+' '+SEAS[c.s]+' · Tahun '+c.y;$('hS').textContent=['🌸','☀️','🍂','❄️'][c.s];$('hT').textContent=hhmm(G.min);$('hW').textContent=WXI[wxOf(G.day)][1];$('hCoin').textContent='🪙 '+(G.wal|0);const pct=G.nostam?100:Math.round(G.sta/G.sm*100),sb=$('hSB');sb.style.width=pct+'%';sb.style.background=pct>50?'#8bc34a':pct>25?'#f0a030':'#e04a3a';$('hST').textContent=G.nostam?'∞':G.sta+'/'+G.sm;inv.textContent=(runTired?'😮‍💨 ':runE<.98?'🏃'+Math.round(runE*100)+'% ':'')+(MP.net?'🟢':'🔴')+'👥'+(1+MP.players.filter(p=>p.pres).length)}watchInv();if(outAn&&G.min>=1080&&mode!=='race'){outAn=false;say('Hewan kembali ke kandang')}
   const[my0,my1]=mapY();mg.drawImage(base,0,my0,W,my1-my0,0,0,W,my1-my0);const pp=mode==='in'?outPos:P;mg.fillStyle='#ff0';mg.fillRect(Math.floor(pp.x)-1,Math.floor(pp.z)-my0-1,3,3);if(Math.floor(nw/500)%2)evToday().forEach(e=>{if(evState(e)!=='over'&&!G.done[evKey(e)]){mg.fillStyle='#f33';mg.fillRect(Math.floor(e.place[0])-2,Math.floor(e.place[1])-my0-2,5,5)}})}
  saveT+=raw;if(saveT>15){saveT=0;save()}
  fc++;ft+=raw;if(ft>1){fpsEl.textContent=Math.round(fc/ft)+' fps · '+R.info.render.calls+' call';fc=0;ft=0}
