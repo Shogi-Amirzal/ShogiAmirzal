@@ -657,10 +657,13 @@ function myName(){const n=($('nm').value||'').replace(/[^\p{L}\p{N} ]/gu,'').tri
 let pickMode=LS('zt-mode')==='hard'?'hard':'normal';
 function renderMode(){document.querySelectorAll('#modes .btn').forEach(b=>b.classList.toggle('primary',b.dataset.m===pickMode));$('modeD').textContent=pickMode==='hard'?'Hard: pemain pingsan tidak bisa dibangunkan (tunggu gelombang selesai), zombie 40% lebih banyak, berzirah muncul lebih awal.':'Normal: teman bisa membangunkan yang pingsan. Main sendiri boleh bangkit sendiri 1× per gelombang.'}
 document.querySelectorAll('#modes .btn').forEach(b=>b.onclick=()=>{pickMode=b.dataset.m;LS('zt-mode',pickMode);renderMode()});renderMode();
+function soloGo(){let o=null,m=null;try{o=JSON.parse(LS('zt-solo-w'))}catch(e){}m=loadMe('zt-solo-me');
+ if(o&&o.v===3&&m&&m.who!==pickWho){const a=CHARS[m.who],b=CHARS[pickWho];dlg('🔒 Karakter terkunci','Dunia tersimpanmu (hari '+(o.day||1)+') dimainkan sebagai <b style="color:'+a.col+'">'+a.name+'</b>. Karakter tidak bisa diganti di tengah dunia.',[{t:'Lanjutkan sebagai '+a.name,p:1,f:()=>startSolo()},{t:'Mulai dunia baru sebagai '+b.name+', yang lama hilang',f:()=>startSolo(true)},{t:'Batal'}]);return}
+ startSolo()}
 $('bSolo').onclick=()=>{au();lock();let o=null;try{o=JSON.parse(LS('zt-solo-w'))}catch(e){}
  if(o&&o.v===3&&(o.mode||'normal')!==pickMode){const om=o.mode==='hard'?'💀 Hard':'😊 Normal',nm=pickMode==='hard'?'💀 Hard':'😊 Normal';
-  dlg('Dunia main sendiri','Dunia tersimpanmu mode <b>'+om+'</b> (hari '+(o.day||1)+'). Kamu memilih <b>'+nm+'</b>.',[{t:'Lanjutkan dunia lama ('+om+')',p:1,f:()=>startSolo()},{t:'Mulai dunia baru ('+nm+'), yang lama hilang',f:()=>startSolo(true)},{t:'Batal'}]);return}
- startSolo()};
+  dlg('Dunia main sendiri','Dunia tersimpanmu mode <b>'+om+'</b> (hari '+(o.day||1)+'). Kamu memilih <b>'+nm+'</b>.',[{t:'Lanjutkan dunia lama ('+om+')',p:1,f:()=>setTimeout(soloGo,50)},{t:'Mulai dunia baru ('+nm+'), yang lama hilang',f:()=>startSolo(true)},{t:'Batal'}]);return}
+ soloGo()};
 $('bNew').onclick=()=>{au();lock();startOnline(null,true)};
 $('bJoin').onclick=()=>{au();lock();const c=($('jc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<6){$('merr').textContent='Kode dunia 6 huruf/angka.';return}startOnline(c,false)};
 $('bMenu').onclick=()=>{$('pmInfo').innerHTML='Hari '+W.day+' · '+$('hT').textContent+' · Malam terlewati: '+(W.nights|0)+' · Zombie dikalahkan: '+(W.kills|0)+'<br>'+(MODE==='online'?'Kode dunia: <b style="letter-spacing:.15em;color:#e4ffcc">'+NET.code+'</b> · bagikan ke teman untuk bergabung':'Main sendiri (tersimpan di perangkat ini)');$('pmStash').innerHTML=stashHTML();$('pmSnd').textContent='Suara: '+(SND?'nyala':'mati');$('pmenu').classList.add('on')};
@@ -1073,7 +1076,7 @@ function sleepFx(day,air){if(sleeping||!inGame)return;sleeping=true;wrepSend();c
    toast(bed?'😴 Tidur nyenyak di kamar. Nyawa penuh!':'😴 Tidur di lantai (belum ada 🛏️ kamar), nyawa pulih sebagian.',3200);if(air)setTimeout(()=>toast('🪂 Kiriman udara jatuh di '+air+'! Lihat 🗺 peta.',3800),3500)},1900)},800)}
 function step(dt){
  if(!inGame){menuStep(dt);R.render(ms,mcam);return}
- if(MODE!=='online'||NET.host){hostClock(dt);hostSim(dt)}else if(!isNight())W.min=Math.min(18*60,W.min+dt*DSPD);
+ if(MODE!=='online'||NET.host){hostClock(dt);hostSim(dt)}else if(!isNight()&&NET.gotW)W.min=Math.min(18*60,W.min+dt*DSPD);
  onClock();
  const c=CHARS[ME.who];
  P.cdM-=dt;P.cdS-=dt;if(P.reload>0)P.reload-=dt;if(P.swing>0)P.swing-=dt;if(P.aim>0)P.aim-=dt;if(P.hurtT>0){P.hurtT-=dt;if(P.hurtT<=0)$('hurt').style.opacity=0}
@@ -1188,7 +1191,7 @@ function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspe
 addEventListener('resize',resize);resize();
 
 /* ================= SIMPAN ================= */
-function saveMe(){if(!ME)return;const k=MODE==='online'?'zt-me-'+NET.code:'zt-solo-me';LS(k,JSON.stringify(ME))}
+function saveMe(){if(!ME)return;const k=MODE==='online'?'zt-me-'+NET.code+'-'+PID:'zt-solo-me';LS(k,JSON.stringify(ME))}
 function saveSolo(){LS('zt-solo-w',JSON.stringify(W))}
 function loadMe(k){try{const m=JSON.parse(LS(k));if(m&&m.who&&CHARS[m.who]){if(!m.mw)m.mw='tangan';if(m.gw===undefined)m.gw=CHARS[m.who].gun;m.bag=m.bag||{};for(const q in m.bag)if(!ITEMS[q])delete m.bag[q];delete m.load;m.clip=m.clip||{};if(m.gw==='serbu')m.gw='ak';if(!m.gw||!GUNS[m.gw])m.gw='sling';if(m.in&&!BLD.some(b=>b.id===m.in))m.in=null;return m}}catch(e){}return null}
 
@@ -1213,7 +1216,7 @@ function onBroadcast(evn,p){if(!p||p.f===PID)return;
  else if(evn==='z'&&!NET.host){const seen=new Set();for(const a of p.z){const id=a[0];seen.add(id);let z=ZS.find(q=>q.id===id);if(!z){z={id,x:a[1]/10,z:a[2]/10,t:a[4],hp:ZT[a[4]].hp,cd:0,wx:0,wz:0,wt:0,al:0,stun:0,flash:0};zMesh(z);ZS.push(z)}z.tx=a[1]/10;z.tz=a[2]/10;z.a=a[3]/100;z.mv=a[5];if(a[6])z.flash=.12}
   for(const z of[...ZS])if(!seen.has(z.id))delZ(z);
   if(p.d){DOG.tx=p.d[0]/10;DOG.tz=p.d[1]/10;DOG.a=p.d[2]/100;DOG.mv=p.d[3];DOG.sit=p.d[4]}}
- else if(evn==='w'&&!NET.host){const d0=W.day;W=p.w;if(cur)refreshCrates();BLD.forEach(b=>{if(b.lock)doorMeshes[b.id].material=mt(W.open[b.id]?'#6a4a2a':'#3a2a1a')})}
+ else if(evn==='w'&&!NET.host){const d0=W.day;W=p.w;NET.gotW=true;if(cur)refreshCrates();BLD.forEach(b=>{if(b.lock)doorMeshes[b.id].material=mt(W.open[b.id]?'#6a4a2a':'#3a2a1a')})}
  else if(evn==='e'&&NET.host)handleEv(p,p.f);
  else if(evn==='r'&&p.to===PID)onReply(p.o);
  else if(evn==='dm'&&p.to===PID)takeHit(p.d);
@@ -1229,9 +1232,9 @@ function remoteStep(dt){const loc=ME?(ME.in||'out'):'out';for(const r of RP.valu
   if(r.g.parent!==(vis&&loc!=='out'?inter:scene)){(vis&&loc!=='out'?inter:scene).add(r.g)}
   if(!vis){r.x=r.tx;r.z=r.tz;continue}const dx=r.tx-r.x,dz=r.tz-r.z;if(Math.hypot(dx,dz)>5){r.x=r.tx;r.z=r.tz}else{const k=Math.min(1,dt*10);r.x+=dx*k;r.z+=dz*k}
   if(r.mv)r.an+=dt*10;r.g.position.set(r.x,r.po||0,r.z);showWeap(r.ch,!!r.sw);animChar(r.ch,r.a,!!r.mv,r.an,dt,{down:!!r.dn,swing:r.sw?.2:0,crawl:r.cr===1&&!r.dn,duck:r.cr===2&&!r.dn})}}
-function electHost(){const st=NET.ch.presenceState();const list=[];for(const k in st)for(const m of st[k])list.push({pid:m.pid,t:m.t});list.push({pid:PID,t:NET.joinT});
+function electHost(){if(!NET.ch||!NET.synced||NET.away)return;const st=NET.ch.presenceState();const list=[];for(const k in st)for(const m of st[k])list.push({pid:m.pid,t:m.t});list.push({pid:PID,t:NET.joinT});
  const uniq=new Map();list.forEach(m=>{if(!uniq.has(m.pid)||uniq.get(m.pid).t>m.t)uniq.set(m.pid,m)});const s=[...uniq.values()].sort((a,b)=>a.t-b.t||(a.pid<b.pid?-1:1));
- const was=NET.host;NET.host=s[0].pid===PID;
+ const was=NET.host;NET.host=s[0].pid===PID;if(NET.host)NET.gotW=true;
  for(const pid of[...RP.keys()])if(!uniq.has(pid))removeRP(pid);
  if(NET.host&&!was){for(const z of ZS){z.x=z.tx??z.x;z.z=z.tz??z.z;z.hp=z.hp||ZT[z.t].hp;z.wx=z.x;z.wz=z.z;z.wt=0;z.al=0;z.cd=0;z.stun=0}fieldsDirty=true;if(NET.ready)toast('Kamu sekarang tuan rumah dunia ini (zombie dijalankan dari HP-mu).',2600);wDirty()}}
 async function startOnline(code,create){$('merr').textContent='';const name=myName();
@@ -1240,20 +1243,21 @@ async function startOnline(code,create){$('merr').textContent='';const name=myNa
  catch(e){$('merr').textContent='Gagal terhubung ke server. Periksa koneksi internet.';return}
  let fresh=false;if(!W||W.v!==3){W=newWorld();fresh=!create;rpc('zt_world_save',{p_code:code,p_state:W}).catch(()=>{})}normW();
  MODE='online';NET.code=code;LS('zt-last',code);
- const m=loadMe('zt-me-'+code);ME=m&&m.who===pickWho?m:newMe(pickWho);if(m&&m.who!==pickWho){ME.bag={}}
+ const m=loadMe('zt-me-'+code+'-'+PID)||loadMe('zt-me-'+code);ME=m||newMe(pickWho);const locked=m&&m.who!==pickWho;
  if(!SBC)SBC=supabase.createClient(SB,SKEY,{auth:{persistSession:false,autoRefreshToken:false},realtime:{params:{eventsPerSecond:40}}});
- NET.joinT=Date.now();NET.host=true;NET.ready=false;
+ NET.joinT=Date.now();NET.host=false;NET.ready=false;NET.synced=false;NET.gotW=false;NET.away=false;
  const ch=SBC.channel('zt-'+code,{config:{broadcast:{self:false},presence:{key:PID}}});NET.ch=ch;
  ['p','z','w','e','r','dm','rv','fx','an','sl','wv','ls','end'].forEach(evn=>ch.on('broadcast',{event:evn},({payload})=>onBroadcast(evn,payload)));
- ch.on('presence',{event:'sync'},()=>electHost());
+ ch.on('presence',{event:'sync'},()=>{NET.synced=true;electHost()});
  ch.on('presence',{event:'join'},()=>{if(NET.host){wDirty();NET.wT=0}});
- ch.subscribe(async st=>{if(st==='SUBSCRIBED'){NET.ready=true;NET.ok=true;await ch.track({pid:PID,t:NET.joinT,n:name});electHost();if(!NET.host)net('e',{t:'hello'})}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){NET.ok=false}});
+ ch.subscribe(async st=>{if(st==='SUBSCRIBED'){NET.ready=true;NET.ok=true;await ch.track({pid:PID,t:NET.joinT,n:name});if(NET.synced)electHost();setTimeout(()=>{if(!NET.synced&&NET.ch===ch){NET.synced=true;electHost()}},2500);setTimeout(()=>{if(!NET.host)net('e',{t:'hello'})},600)}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){NET.ok=false}});
  enterGame();
+ if(locked)setTimeout(()=>dlg('🔒 Karakter terkunci','Di dunia <b>'+code+'</b> kamu sudah bermain sebagai <b style="color:'+CHARS[ME.who].col+'">'+CHARS[ME.who].name+'</b>. Karakter tidak bisa diganti di tengah dunia, supaya nyawa, tas, dan senjatamu tetap adil.<br><br>Mau main sebagai karakter lain? Buat dunia online baru.',[{t:'Oke, lanjut sebagai '+CHARS[ME.who].name,p:1}]),450);
  if(fresh)setTimeout(()=>dlg('Markas baru!','Zombie Town diperbarui: markas sekarang rumah berlorong di dalam halaman bertembok, pakai magazin, tanpa makanan. Dunia ini dimulai lagi dari hari 1.',[{t:'Oke',p:1}]),400);
  if(create)setTimeout(()=>dlg('Dunia online dibuat','Kode dunia: <div class="code">'+code+'</div>Bagikan kode ini ke teman. Mereka buka Zombie Town di HP masing-masing, pilih karakter, lalu ketik kode ini dan tekan <b>Gabung</b>. Bisa bergabung kapan saja.',[{t:'Mulai',p:1}]),400)}
 function startSolo(fresh){MODE='solo';NET.host=true;const NEWMODE=pickMode;
  try{W=fresh?null:JSON.parse(LS('zt-solo-w'))}catch(e){W=null}if(fresh){LS('zt-solo-me',null)}
- if(!W||W.v!==3)W=newWorld(NEWMODE);normW();const m=loadMe('zt-solo-me');ME=m&&m.who===pickWho?m:newMe(pickWho);if(m&&m.who!==pickWho&&Object.keys(m.bag).length)ev({t:'stash',bag:m.bag});
+ if(!W||W.v!==3)W=newWorld(NEWMODE);normW();const m=loadMe('zt-solo-me');ME=m||newMe(pickWho);
  enterGame()}
 function enterGame(){$('menu').classList.remove('on');$('hud').classList.add('on');$('ctl').classList.add('on');setWho(ME.who);
  for(const z of[...ZS])delZ(z);lastWreck=null;applyWreck();fieldsDirty=true;lastNight=null;
@@ -1265,6 +1269,10 @@ function enterGame(){$('menu').classList.remove('on');$('hud').classList.add('on
 function exitGame(){if(MODE==='online'){if(NET.host&&NET.code)rpc('zt_world_save',{p_code:NET.code,p_state:W}).catch(()=>{});if(NET.ch){NET.ch.unsubscribe();SBC.removeChannel(NET.ch);NET.ch=null}for(const pid of[...RP.keys()])removeRP(pid)}
  else saveSolo();saveMe();inGame=false;paused=true;MODE=null;for(const z of[...ZS])delZ(z);if(cur){cur=null;inter.clear();inter.visible=false;outdoor.visible=true}
  $('hud').classList.remove('on');$('ctl').classList.remove('on');$('downv').style.display='none';renderLast();$('menu').classList.add('on')}
+document.addEventListener('visibilitychange',()=>{if(MODE!=='online'||!NET.ch||!inGame)return;
+ if(document.hidden){if(NET.host){net('w',{w:W});rpc('zt_world_save',{p_code:NET.code,p_state:W}).catch(()=>{})}saveMe();NET.away=true;NET.host=false;NET.gotW=false;try{NET.ch.untrack()}catch(e){}}
+ else if(NET.away){NET.away=false;NET.joinT=Date.now();NET.gotW=false;
+  (async()=>{try{await NET.ch.track({pid:PID,t:NET.joinT,n:myName()})}catch(e){}electHost();setTimeout(()=>{if(!NET.host)net('e',{t:'hello'})},400)})();toast('🔄 Menyinkronkan dengan regu...',1600)}});
 addEventListener('pagehide',()=>{if(!inGame)return;saveMe();if(MODE==='solo')saveSolo();else if(NET.host)fetch(SB+'/rest/v1/rpc/zt_world_save',{method:'POST',keepalive:true,headers:{apikey:SKEY,Authorization:'Bearer '+SKEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:NET.code,p_state:W})}).catch(()=>{})});
 
 /* ================= LOOP ================= */
