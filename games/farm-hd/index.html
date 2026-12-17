@@ -131,8 +131,8 @@ for(let y=0;y<12;y++)for(let x=0;x<W;x++){const d=Math.hypot((x-62)/4.5,(y-5)/3.
 // danau barat dan danau timur
 for(const[lx,ly,rx,ry]of[])for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot((x-lx)/rx,(y-ly)/ry);if(d<.5)set(x,y,8);else if(d<1)set(x,y,2);else if(d<1.18)set(x,y,3)}
 // danau timur + pulau kurcaci
-{const LX=136,LY=49,CX=136,CY=49.2;for(let y=36;y<=62;y++)for(let x=118;x<=156;x++){const c=t[I(x,y)];if(c===1||c===9||c===7)continue;const d=Math.hypot((x+.5-LX)/10,(y+.5-LY)/9.5);if(d<.8)set(x,y,8);else if(d<1)set(x,y,2);else if(d<1.12&&c===0)set(x,y,3)}
- for(let y=36;y<=62;y++)for(let x=118;x<=156;x++){const d=Math.hypot(x+.5-CX,y+.5-CY),c=t[I(x,y)];if(c!==2&&c!==8&&c!==3&&c!==0)continue;if(d>5.6)continue;if(d<=4)set(x,y,0);else if(d<=4.8)set(x,y,3);else set(x,y,2)}}
+{const LX=138,LY=50,CX=138,CY=50.4;for(let y=36;y<=64;y++)for(let x=118;x<=158;x++){const c=t[I(x,y)];if(c===1||c===9||c===7)continue;const d=Math.hypot((x+.5-LX)/13,(y+.5-LY)/11);if(d<.8)set(x,y,8);else if(d<1)set(x,y,2);else if(d<1.12&&c===0)set(x,y,3)}
+ for(let y=36;y<=62;y++)for(let x=118;x<=156;x++){const d=Math.hypot(x+.5-CX,y+.5-CY),c=t[I(x,y)];if(c!==2&&c!==8&&c!==3&&c!==0)continue;if(d>6.6)continue;if(d<=5)set(x,y,0);else if(d<=5.8)set(x,y,3);else set(x,y,2)}}
 // sungai
 const rcx=y=>73+Math.round(2.2*Math.sin(y*.18));
 for(let y=12;y<80;y++){const c=rcx(y);if(t[I(c,y)]===3||t[I(c,y)]===2||t[I(c,y)]===8)continue;set(c-1,y,2);set(c,y,8);set(c+1,y,2)}
@@ -180,15 +180,15 @@ bldO(64,'Rumah Warga',105,56,4,3,'#e8cfc0','#8a4a5a');  // seniman terpencil (te
 bld('Stasiun Pelabuhan',57,62,6,4,'#d6dde4','#1c4a7a');
 {const L=(x,n)=>{const b=blds.find(q=>q.name==='Rumah Warga'&&(q.ox??q.x)===x);if(b)b.lab=n};L(44,'Rumah Police John');L(63,'Rumah Farmer Carl');L(35,'Rumah Mayor Doug');L(28,'Rumah Wade');L(97,'Rumah Ayam Chuck');L(91,'Rumah Fisher Finn');L(45,'Gubuk Grandma Lily');L(64,'Rumah Artist Remi')}
 // dusun: jalan setapak ke tiap rumah
-lane(15,60,53,60);lane(60,53,55,53);lane(41,17,53,17);lane(84,23,84,19);lane(79,19,102,19);lane(92,19,92,13);lane(102,16,102,19);fence(78,13,86,17,[81,82]);
+lane(15,60,53,60);lane(60,53,55,53);lane(41,17,53,17);lane(84,23,84,18);lane(79,18,102,18);lane(92,18,92,13);lane(102,16,102,18);fence(78,13,86,17,[81,82]);
 // pagar besar Rancho Elias: batas jelas, gerbang megah di selatan
-{const X0=76,X1=99,Y0=6,Y1=21,gate=[83,85],fp=(x,y)=>{if(inb(x,y)&&t[I(x,y)]===0&&!solid[I(x,y)]){objs.push({k:'fence',x,y});sol(x,y)}};
+{const X0=76,X1=99,Y0=6,Y1=19,gate=[83,85],fp=(x,y)=>{if(inb(x,y)&&t[I(x,y)]===0&&!solid[I(x,y)]){objs.push({k:'fence',x,y});sol(x,y)}};
  for(let x=X0;x<=X1;x++){fp(x,Y0);if(x<gate[0]||x>gate[1])fp(x,Y1)}for(let y=Y0+1;y<Y1;y++){fp(X0,y);fp(X1,y)}
  objs.push({k:'gpost',x:gate[0]-1,y:Y1},{k:'gpost',x:gate[1]+1,y:Y1},{k:'gbx',x:gate[0]-1,y:Y1,l:gate[1]-gate[0]+3});sol(gate[0]-1,Y1);sol(gate[1]+1,Y1);
  for(const[x,y]of[[X0,Y0],[X1,Y0],[X0,Y1],[X1,Y1]])objs.push({k:'gpost',x,y});
  resv(X0-1,Y0-1,X1+1,Y1+1)}lane(107,59,107,53);lane(107,53,79,53);
 for(const[x,y,k]of[[13,60,'rock'],[19,56,'rock'],[12,56,'stump'],[37,18,'stump'],[43,13,'stump'],[89,15,'flower'],[83,15,'flower'],[103,58,'flower'],[109,58,'flower'],[61,52,'flower']])if(t[I(x,y)]===0&&!solid[I(x,y)]){objs.push({k,x,y,v:.5});if(k!=='flower')sol(x,y)}
-resv(34,18,43,29);resv(122,38,148,60);resv(36,12,44,19);resv(26,10,36,17);resv(28,17,34,22);resv(115,38,126,46);resv(12,55,20,62);resv(77,7,98,20);resv(98,10,108,20);resv(103,54,110,60);resv(56,47,64,54);resv(56,61,63,67);
+resv(34,18,43,29);resv(124,38,153,63);resv(36,12,44,19);resv(26,10,36,17);resv(28,17,34,22);resv(115,38,126,46);resv(12,55,20,62);resv(77,7,98,20);resv(98,10,108,20);resv(103,54,110,60);resv(56,47,64,54);resv(56,61,63,67);
 // kandang ayam peternak ayam
 fence(116,39,125,45,[120,121]);
 // kolam ikan nelayan
@@ -231,7 +231,7 @@ for(let i=0;i<W*H;i++){if(t[i]===8||t[i]===13||t[i]===14||t[i]===15)solid[i]=1;i
 for(let y=36;y<=37;y++)for(let x=rcx(y)-2;x<=rcx(y)+2;x++)solid[I(x,y)]=0;
 for(let y=54;y<=60;y++)for(const x of[54,55])solid[I(x,y)]=0;
 // zones
-const ZONES=[['Dusun Nelayan',8,54,27,63],['Dusun Ladang',55,44,66,55],['Dusun Tambang',34,12,46,20],['Tenda Kurcaci',130,44,142,55],['Danau Timur',124,39,148,59],['Rancho Elias',77,7,98,20],['Gubuk Kakek-Nenek',99,10,108,20],['Rumah Seniman',101,52,111,61],['Lapangan Balap',37,42,53,52],['Gunung',26,0,86,13],['Onsen',56,1,68,9],['Kota Pelabuhan',22,86,125,115],['Pantai',0,60,175,95],['Peternakan',145,30,170,52],['Kebun Kakek',3,28,34,52],['Desa Lentera',79,22,126,50],['Dusun Balai',36,17,70,44],['Sungai',70,13,77,80],['Tanah Timur',128,8,175,60],['Hutan',0,0,175,95]];
+const ZONES=[['Dusun Nelayan',8,54,27,63],['Dusun Ladang',55,44,66,55],['Dusun Tambang',34,12,46,20],['Tenda Kurcaci',132,44,145,57],['Danau Timur',124,39,152,62],['Rancho Elias',77,7,98,20],['Gubuk Kakek-Nenek',99,10,108,20],['Rumah Seniman',101,52,111,61],['Lapangan Balap',37,42,53,52],['Gunung',26,0,86,13],['Onsen',56,1,68,9],['Kota Pelabuhan',22,86,125,115],['Pantai',0,60,175,95],['Peternakan',145,30,170,52],['Kebun Kakek',3,28,34,52],['Desa Lentera',79,22,126,50],['Dusun Balai',36,17,70,44],['Sungai',70,13,77,80],['Tanah Timur',128,8,175,60],['Hutan',0,0,175,95]];
 const zoneAt=(x,y)=>{for(const z of ZONES)if(x>=z[1]&&y>=z[2]&&x<=z[3]&&y<=z[4])return z[0];return'Hutan'};
 const COL={0:['#5ea64c','#58a046','#64ac52'],1:['#c39a62','#b98f58','#cca36b'],2:['#3f8fd0','#4a98d8','#3b86c4'],3:['#e8d59f','#e1cd96','#efdca8'],4:['#8e8b83','#85827b','#96938b'],6:['#4d903e','#46883a','#549847'],7:['#a7a39b','#9d9991','#b0aca4'],8:['#2c68ae','#2f6fb8','#2862a4'],9:['#a8733b','#9d6a34','#b07b43'],10:['#6a675f','#5f5c55','#75726a']};
 COL[13]=['#3f7a3a','#3a7335','#447f3f'];COL[15]=['#86837b','#7d7a72','#8f8c84'];COL[14]=['#eef3f7','#e4ebf1','#f6f9fb'];COL[5]=['#7a5233','#74502f','#80563a'];COL[11]=['#553721','#4f331f','#5b3c26'];COL[12]=['#d6bb8a','#cfb383','#dcc28f'];
@@ -898,7 +898,7 @@ joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(e.p
 const jend=e=>{if(e.pointerId===jid){jid=null;jx=jy=0;kb.style.left='40px';kb.style.top='40px'}};joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
 const bigEl=$('big'),bigc=$('bigc');
 function toggleMap(){const on=bigEl.style.display!=='flex';bigEl.style.display=on?'flex':'none';if(on){const k=Math.max(4,Math.min(8,Math.floor(Math.min(innerWidth*.96/W,(innerHeight-70)/H)))),pp=mode==='in'?outPos:P;bigc.width=W*k;bigc.height=H*k;const g=bigc.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(base,0,0,W*k,H*k);g.font='bold 15px system-ui';g.textAlign='center';g.lineWidth=4;
- for(const[n,x,y]of[['Gunung',44,3],['Onsen',62,6],['Danau Timur',136,42],['Desa Lentera',93,28],['Kebun Kakek',18,45],['Peternakan',160,44],['Sungai',76,60],['Pantai',30,72],['Dermaga',55,66],['Kota Pelabuhan',60,100],['Hutan',108,45],['Lapangan Balap',45,54]].filter(l=>inReg(l[2]))){g.strokeStyle='rgba(0,0,0,.75)';g.strokeText(n,x*k,y*k);g.fillStyle='#fff';g.fillText(n,x*k,y*k)}
+ for(const[n,x,y]of[['Gunung',44,3],['Onsen',62,6],['Danau Timur',138,43],['Desa Lentera',93,28],['Kebun Kakek',18,45],['Peternakan',160,44],['Sungai',76,60],['Pantai',30,72],['Dermaga',55,66],['Kota Pelabuhan',60,100],['Hutan',108,45],['Lapangan Balap',45,54]].filter(l=>inReg(l[2]))){g.strokeStyle='rgba(0,0,0,.75)';g.strokeText(n,x*k,y*k);g.fillStyle='#fff';g.fillText(n,x*k,y*k)}
  g.fillStyle='#ff0';g.strokeStyle='#000';g.beginPath();g.arc(pp.x*k,pp.z*k,6,0,7);g.fill();g.stroke()}}
 $('mmc').parentElement.onclick=toggleMap;bigEl.onclick=toggleMap;
 const menuMain=()=>dlg('Menu',dateStr(G.day)+' · '+hhmm(G.min)+'\nDompet 🪙 '+(G.wal|0)+' · Kas keluarga 🏠 '+G.coins,[{t:'📋 Status lengkap (ringkasan, hewan, pemain, tas, koleksi)',f:()=>openPanel('sum')},{t:'🗺️ Peta',f:toggleMap},{t:'🌍 Dunia bersama & pemain online',f:worldMenu},{t:'📅 Jadwal event',f:()=>dlg('Jadwal event',evListText(),[{t:'Tutup'}])},{t:'⚡ Stamina: '+(G.nostam?'MATI (santai)':'HIDUP')+' (ketuk untuk ganti)',stay:1,f:()=>{G.nostam=!G.nostam;say('Stamina '+(G.nostam?'dimatikan':'dihidupkan'));MP.want=true;menuMain()}},{t:'🏠 Pulang ke rumah (kalau nyangkut)',f:goHome},{t:'Tutup'}]);
@@ -1144,7 +1144,7 @@ function findPath(sx,sz,tx,tz){if(!walkT(tx,tz))return null;const prev=new Int32
  const out=[];let ax=sx+.5,az=sz+.5,i=0;while(i<p.length){let j=p.length-1;while(j>i&&!clr(ax,az,p[j][0],p[j][1]))j--;out.push(p[j]);ax=p[j][0];az=p[j][1];i=j+1}return out}
 const pickSpot=r=>{for(let k=0;k<16;k++){const x=Math.floor(r[0]+Math.random()*(r[2]-r[0]+1)),z=Math.floor(r[1]+Math.random()*(r[3]-r[1]+1));if(walkT(x,z))return[x+.5,z+.5]}return null};
 // tenda sirkus kurcaci (dekat gunung, bersalju)
-{const TX=135.5,TZ=48.3,g=new THREE.Group(),Mm=(geo,c,o)=>{const m=new THREE.Mesh(geo,o?new THREE.MeshLambertMaterial(o):new THREE.MeshLambertMaterial({color:c}));return m};
+{const TX=138,TZ=49.5,g=new THREE.Group(),Mm=(geo,c,o)=>{const m=new THREE.Mesh(geo,o?new THREE.MeshLambertMaterial(o):new THREE.MeshLambertMaterial({color:c}));return m};
  const stripe=(a,b2)=>{const c=document.createElement('canvas');c.width=128;c.height=16;const x=c.getContext('2d');for(let i=0;i<8;i++){x.fillStyle=i%2?b2:a;x.fillRect(i*16,0,16,16)}const tx=new THREE.CanvasTexture(c);tx.wrapS=THREE.RepeatWrapping;tx.wrapT=THREE.RepeatWrapping;tx.colorSpace=THREE.SRGBColorSpace;return tx};
  const t1=stripe('#d8353a','#fff4e0'),t2=stripe('#2a62c8','#ffd95a');
  g.add(Mm(new THREE.CylinderGeometry(2.7,2.8,1.7,24).translate(0,.85,0),0,{map:t1}));
@@ -1158,15 +1158,15 @@ const pickSpot=r=>{for(let k=0;k<16;k++){const x=Math.floor(r[0]+Math.random()*(
  g.add(Mm(new THREE.CylinderGeometry(3.0,3.15,.16,24).translate(0,.08,0),'#f4f8fb'));
  const dr=Mm(new THREE.BoxGeometry(1.1,1.5,.1).translate(0,.75,2.78),'#2a1a3a');g.add(dr);g.add(Mm(new THREE.BoxGeometry(1.4,.2,.14).translate(0,1.55,2.78),'#ffd95a'));
  for(let i=0;i<10;i++){const a=i/10*Math.PI*2,m=Mm(new THREE.SphereGeometry(.14,8,6).translate(Math.cos(a)*2.85,1.45,Math.sin(a)*2.85),0,{color:['#ffd98a','#ff9a8a','#8ad0ff'][i%3],emissive:['#ffb43a','#ff5a4a','#3a9aff'][i%3],emissiveIntensity:.9});g.add(m)}
- g.position.set(TX,hAt(TX,TZ),TZ);scene.add(g);
+ g.scale.setScalar(.7);g.position.set(TX,hAt(TX,TZ),TZ);scene.add(g);
  const sn=new THREE.MeshLambertMaterial({color:'#f6fafd'});for(const[dx,dz,r]of[[-2.6,1.2,1.2],[2.8,1.6,1.1],[0,3.2,1.3],[-1.8,-2.2,1.0],[2.6,-2,1.1]]){const m=new THREE.Mesh(new THREE.CircleGeometry(r,16).rotateX(-Math.PI/2),sn);m.position.set(TX+dx,hAt(TX+dx,TZ+dz)+.03,TZ+dz);m.material.polygonOffset=true;m.material.polygonOffsetFactor=-2;scene.add(m)}
  for(const[dx,dz,h]of[[-3.3,-1.6,1.6],[3.4,-1.6,1.8],[-3.6,2.6,1.4],[3.5,2.2,1.5]]){const p=new THREE.Group();p.add(Mm(new THREE.CylinderGeometry(.12,.15,.7,6).translate(0,.35,0),'#5a3a1a'),Mm(new THREE.ConeGeometry(.9,h,8).translate(0,.7+h/2,0),'#2f6a4a'),Mm(new THREE.ConeGeometry(.55,h*.5,8).translate(0,.7+h*.8,0),'#f6fafd'));p.position.set(TX+dx,hAt(TX+dx,TZ+dz),TZ+dz);scene.add(p)}
- for(let y=Math.floor(TZ-3.2);y<=Math.floor(TZ+3.2);y++)for(let x=Math.floor(TX-3.2);x<=Math.floor(TX+3.2);x++)if(Math.hypot(x+.5-TX,y+.5-TZ)<3.1)sol(x,y);
- blds.push({name:'Rumah Kurcaci',x:133,y:47,w:5,h:4,dx:135,di:2,lab:'Tenda Kurcaci'});
+ for(let y=Math.floor(TZ-3);y<=Math.floor(TZ+3);y++)for(let x=Math.floor(TX-3);x<=Math.floor(TX+3);x++)if(Math.hypot(x+.5-TX,y+.5-TZ)<2.1)sol(x,y);
+ blds.push({name:'Rumah Kurcaci',x:136,y:48,w:4,h:3,dx:138,di:2,lab:'Tenda Kurcaci'});
  const lb=labelSprite('Tenda Kurcaci');lb.position.set(0,7,0);g.add(lb);
  window.__tent=fl}
 // perahu dayung ke pulau kurcaci
-const NBT=[136,38.7],IBT=[136,45.1];let ferrying=0;
+const NBT=[138,38.7],IBT=[138,44.6];let ferrying=0;
 {const mk=(x,z,r)=>{const g=new THREE.Group(),Mm=(geo,c)=>new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:c}));g.add(Mm(new THREE.BoxGeometry(1.0,.28,2.3).translate(0,.14,0),'#8a5a2a'),Mm(new THREE.BoxGeometry(.8,.06,2.0).translate(0,.3,0),'#c89a5a'),Mm(new THREE.BoxGeometry(.9,.1,.3).translate(0,.5,.2),'#6a4a2a'),Mm(new THREE.CylinderGeometry(.03,.03,1.7,5).rotateZ(Math.PI/2).translate(0,.6,.2),'#5a3a1a'));g.position.set(x,Math.max(hAt(x,z),0)+.04,z);g.rotation.y=r;scene.add(g)};mk(NBT[0],NBT[1],.1);mk(IBT[0],IBT[1],-.1)}
 const ferry=to=>{if(ferrying)return;ferrying=1;paused=true;const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:70;background:#0b2a44;opacity:0;transition:opacity .45s;display:flex;align-items:center;justify-content:center;color:#fff;font:600 20px system-ui';d.textContent='⛵ Mendayung...';document.body.appendChild(d);requestAnimationFrame(()=>d.style.opacity=1);
  setTimeout(()=>{if(to==='isl'){P.x=IBT[0];P.z=IBT[1]+1.6}else{P.x=NBT[0];P.z=NBT[1]-1.8}d.style.opacity=0;setTimeout(()=>{d.remove();paused=false;ferrying=0},500)},1300)};
@@ -1191,7 +1191,7 @@ const boilEgg=()=>{G.egg--;const a=Math.round(G.sm*.15);G.sta=Math.min(G.sm,G.st
  for(let i=0;i<4;i++){g.add(Mm(new THREE.BoxGeometry(1.1,1.4,.1).translate(1+i*2,.7,3.02),'#2a1a10'));g.add(Mm(new THREE.BoxGeometry(1.3,.12,.16).translate(1+i*2,1.45,3.06),'#d8b84a'))}
  for(const[hx,hz]of[[-.8,3.4],[8.9,3.2]]){g.add(Mm(new THREE.BoxGeometry(.9,.6,.9).translate(hx,.3,hz),'#d8b060'))}
  g.position.set(78,hAt(78,8),8);scene.add(g);for(let y=8;y<=10;y++)for(let x=78;x<=85;x++)sol(x,y)}
-const RH=[];{const rl=labelSprite('Rancho Elias');rl.position.set(84.5,hAt(84.5,21.5)+2.9,21.5);scene.add(rl);for(let i=0;i<3;i++){const m=bake(mkHorse(i));m.scale.setScalar(i===2?.45:.7);scene.add(m);RH.push({m,x:80+i*1.1,z:14.6+(i%3)*.9,tx:80+i*1.1,tz:15.2,wt:Math.random()*3})}
+const RH=[];{const rl=labelSprite('Rancho Elias');rl.position.set(84.5,hAt(84.5,19.5)+2.9,19.5);scene.add(rl);for(let i=0;i<3;i++){const m=bake(mkHorse(i));m.scale.setScalar(i===2?.45:.7);scene.add(m);RH.push({m,x:80+i*1.1,z:14.6+(i%3)*.9,tx:80+i*1.1,tz:15.2,wt:Math.random()*3})}
  setInterval(()=>{const on=mode==='out'&&world==='island';for(const h of RH){h.m.visible=on;if(!on)continue;const dx=h.tx-h.x,dz=h.tz-h.z,d=Math.hypot(dx,dz);if(d>.12){h.x+=dx/d*.04;h.z+=dz/d*.04;h.m.rotation.y=Math.atan2(-dz,dx)}else{h.wt-=.06;if(h.wt<0){h.wt=2+Math.random()*5;h.tx=79.5+Math.random()*6;h.tz=14.4+Math.random()*2.6}}h.m.position.set(h.x,hAt(h.x,h.z)+Math.abs(Math.sin(performance.now()/180+h.x))*(d>.12?.05:0),h.z)}},60)}
 // halaman rumah warga
 const yard=(b,kind)=>{if(!b)return;const x0=b.x-2,x1=b.x+b.w+1,y0=b.y-1,y1=b.y+b.h,free=(x,y)=>inb(x,y)&&t[I(x,y)]===0&&!solid[I(x,y)];
