@@ -147,7 +147,7 @@ const VB={x0:36,y0:63,x1:50,y1:69,nx:43},DKG=new Uint8Array(W*H);
 for(let y=61;y<=71;y++)for(let x=25;x<=53;x++){if(y===71&&x>39)continue;const c=t[I(x,y)];if(c===0||c===6||c===2||c===8)set(x,y,3)}
 for(let x=40;x<=53;x++){const cy=x<=43?73:73+Math.round(.8*Math.sin(x*.9));for(let y=71;y<=77;y++){if(y<=cy||(x>=46&&y<=76))set(x,y,3);else if(y<=cy+1||(x>=46&&y===77))set(x,y,2);else set(x,y,8)}}
 rect(41,74,42,77,9);rect(39,76,44,77,9);for(let y=74;y<=77;y++)for(let x=39;x<=44;x++)if(t[I(x,y)]===9)DKG[I(x,y)]=1;
-for(let y=67;y<=73;y++)for(let x=54;x<=55;x++)DKG[I(x,y)]=1;
+for(let y=67;y<=73;y++)for(let x=59;x<=60;x++)DKG[I(x,y)]=1;
 // danau timur + pulau kurcaci
 {const LX=138,LY=50,CX=138,CY=50.4;for(let y=36;y<=64;y++)for(let x=118;x<=158;x++){const c=t[I(x,y)];if(c===1||c===9||c===7)continue;const d=Math.hypot((x+.5-LX)/13,(y+.5-LY)/11);if(d<.8)set(x,y,8);else if(d<1)set(x,y,2);else if(d<1.12&&c===0)set(x,y,3)}
  for(let y=36;y<=62;y++)for(let x=118;x<=156;x++){const d=Math.hypot(x+.5-CX,y+.5-CY),c=t[I(x,y)];if(c!==2&&c!==8&&c!==3&&c!==0)continue;if(d>6.6)continue;if(d<=5)set(x,y,0);else if(d<=5.8)set(x,y,3);else set(x,y,2)}}
@@ -159,7 +159,7 @@ for(let y=12;y<80;y++){const c=rcx(y);if(t[I(c,y)]===2||t[I(c,y)]===8)continue;c
 // plaza and roads
 rect(8,36,160,37,1);rect(80,24,106,40,7);rect(54,13,55,70,1);rect(10,35,10,35,1);
 {const cb=rcx(36);for(let y=36;y<=37;y++)for(let x=cb-3;x<=cb+3;x++)set(x,y,9);BRS.push({x0:cb-3,x1:cb+4,y0:36,y1:38})}rect(80,24,106,40,7);
-rect(54,67,55,73,9);
+rect(54,67,64,70,3);rect(59,67,60,73,9);
 for(const by of[18,52,65]){const cb=rcx(by);BRS.push({x0:cb-3,x1:cb+4,y0:by,y1:by+2});for(let y=by;y<=by+1;y++)for(let x=cb-6;x<=cb+6;x++){if(Math.abs(x-cb)<=3)set(x,y,9);else if(t[I(x,y)]!==3)set(x,y,1)}}
 BRS.forEach((b,i)=>{for(let y=b.y0;y<b.y1;y++)for(let x=b.x0;x<b.x1;x++)BRG[I(x,y)]=i+1});
 // helpers
@@ -264,7 +264,15 @@ for(let y=36;y<=37;y++)for(let x=rcx(36)-3;x<=rcx(36)+3;x++)solid[I(x,y)]=0;
 for(let y=54;y<=60;y++)for(const x of[54,55])solid[I(x,y)]=0;
 {const ch=new Set(),wat=(x,y)=>y>=66&&y<78&&x>=0&&x<W&&(t[I(x,y)]===2||t[I(x,y)]===8)&&Math.abs(x-rcx(y))>4;
 for(let y=62;y<78;y++)for(let x=1;x<W-1;x++){const c=t[I(x,y)];if((c!==0&&c!==6)||solid[I(x,y)])continue;let near=0;for(let dy=-3;dy<=3&&!near;dy++)for(let dx=-3;dx<=3;dx++)if(wat(x+dx,y+dy)){near=1;break}if(near){t[I(x,y)]=3;ch.add(I(x,y))}}
-for(let i=objs.length-1;i>=0;i--){const o=objs[i];if((o.k==='tree'||o.k==='flower'||o.k==='bush')&&ch.has(I(o.x|0,o.y|0)))objs.splice(i,1)}}
+for(let i=objs.length-1;i>=0;i--){const o=objs[i];if((o.k==='tree'||o.k==='flower'||o.k==='bush')&&ch.has(I(o.x|0,o.y|0)))objs.splice(i,1)}
+const N4=[[1,0],[-1,0],[0,1],[0,-1]],isW=c=>c===2||c===8,isG=c=>c===0||c===6;
+for(const k of ch){const x=k%W,y=(k/W)|0;if(N4.some(([dx,dy])=>isG(t[I(x+dx,y+dy)]))&&hs(x,y,76)<.4)t[k]=0}
+const okR=(x,y)=>(x>=24&&x<=53&&y>=61&&y<=71&&!(x>=35&&x<=51&&y<=70&&y>=62)&&!(x>=38&&y>=72))||(x>=46&&x<=53&&y>=71&&y<=77)||(x>=54&&x<=66&&y>=66&&y<=70&&!(x>=58&&x<=61)),
+ prot=(x,y)=>DKG[I(x,y)]||solid[I(x,y)]&&t[I(x,y)]!==8||[[47,73],[51,74],[53,73]].some(q=>Math.hypot(q[0]-x,q[1]-y)<2.5)||(x>=29&&x<=34&&y>=62&&y<=68);
+const ys=[61,78],xs=[24,67];
+for(let y=ys[0];y<ys[1];y++)for(let x=xs[0];x<xs[1];x++)if(okR(x,y)&&!prot(x,y)&&t[I(x,y)]===3&&N4.some(([dx,dy])=>isW(t[I(x+dx,y+dy)]))&&hs(x,y,77)<.4)t[I(x,y)]=2;
+for(let y=ys[0];y<ys[1];y++)for(let x=xs[0];x<xs[1];x++)if(okR(x,y)&&!prot(x,y)&&isW(t[I(x,y)])&&N4.some(([dx,dy])=>t[I(x+dx,y+dy)]===3)&&hs(x,y,78)<.3){t[I(x,y)]=3;solid[I(x,y)]=0}
+for(let y=ys[0];y<ys[1];y++)for(let x=xs[0];x<xs[1];x++)if(okR(x,y)&&!DKG[I(x,y)]&&t[I(x,y)]===8){let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(t[I(x+dx,y+dy)]===3)n=1;if(n)t[I(x,y)]=2}}
 // dermaga kapal: pasir di kiri dek dipisah air supaya dek tidak menempel ke pantai
 for(let y=69;y<=73;y++)for(let x=52;x<=53;x++)t[I(x,y)]=2;
 // zones
@@ -378,10 +386,10 @@ inst(rockGeo,rockMat,by('rock'),rockFn);inst(stGeo,stMat,by('stump'),stFn);
  for(const x of[40.95,43.05]){cy(.08,1.9,x,.95,74.05,'#6b4423');bx(.2,.2,.2,x,2.0,74.05,'#ffd36a')}
  bx(2.3,.1,.1,42,1.82,74.05,'#6b4423');bx(1.3,.3,.06,42,1.55,74.05,'#d9b36a');
  bx(.5,.4,.5,44.3,.3,76.6,'#8a5a2b');
- dk(54,56,67,74);
- for(const x of[54.08,55.92]){bx(.07,.07,7,x,.95,70.5,'#8a5a2b');bx(.05,.05,7,x,.6,70.5,'#7a4f26');}
- for(const x of[54.08,55.92])for(const z of[67.2,73.9]){cy(.1,1.9,x,.95,z,'#4a2f17');bx(.2,.2,.2,x,2.0,z,'#ffd36a');bx(.26,.05,.26,x,2.13,z,'#5a3a1a')}
- bx(2.3,.1,.1,55,2.2,67.1,'#6b4423');bx(1.4,.32,.06,55,1.88,67.1,'#d9b36a');
+ dk(59,61,67,74);
+ for(const x of[59.08,60.92]){bx(.07,.07,7,x,.95,70.5,'#8a5a2b');bx(.05,.05,7,x,.6,70.5,'#7a4f26');}
+ for(const x of[59.08,60.92])for(const z of[67.2,73.9]){cy(.1,1.9,x,.95,z,'#4a2f17');bx(.2,.2,.2,x,2.0,z,'#ffd36a');bx(.26,.05,.26,x,2.13,z,'#5a3a1a')}
+ bx(2.3,.1,.1,60,2.2,67.1,'#6b4423');bx(1.4,.32,.06,60,1.88,67.1,'#d9b36a');
 cy(.18,.3,39.8,.25,77.3,'#3f7fa8');
  bakeVC(gP);scene.add(gP)}
 {const nm=new THREE.Mesh(new THREE.BoxGeometry(.02,.72,VB.y1+1-VB.y0),new THREE.MeshLambertMaterial({color:'#ffffff',transparent:true,opacity:.35,side:THREE.DoubleSide}));nm.position.set(VB.nx+.5,1.26,(VB.y0+VB.y1+1)/2);scene.add(nm)}
@@ -848,7 +856,7 @@ function kotaSeed(){const buy=(ty,n,c)=>()=>{if(G.wal<c){say('Koin kurang');retu
 function kotaInn(){const pr=INN;dlg('Penginapan Kota','Menginap semalam '+pr+' koin. Tidur sampai hari berganti.\nKoin: '+G.wal,[{t:'Menginap ('+pr+' koin)',f:()=>{if(G.wal<pr){say('Koin kurang');return}G.wal-=pr;notif('🛏️ Menginap −'+pr+' koin',{ms:2500});sleep()}},{t:'Nanti'}])}
 function boardKota(){if(G.wal<FARE){say('Koin kurang untuk tiket ('+FARE+')');return}G.wal-=FARE;notif('🎫 Tiket kapal −'+FARE+' koin',{ms:2500});sail('kota')}
 const INN=40;let sailing=0;
-function sail(to){if(sailing)return;sailing=1;paused=true;const el=$('sail');el.style.display='flex';const lab=to==='kota'?'Menuju Kota Pelabuhan':'Pulang ke Pulau Lentera';$('sailT').textContent=lab;const t0=performance.now(),dur=20000,tick=()=>{const p=Math.min(1,(performance.now()-t0)/dur);$('sailB').style.width=(p*100)+'%';$('sailC').textContent=hhmm(G.min);$('sailS').style.left=(5+p*70)+'%';if(p<1)requestAnimationFrame(tick);else{fade.style.opacity=1;setTimeout(()=>{el.style.display='none';if(mode==='in'){mode='out';outdoor.visible=true;inter.visible=false;if(cur)cur.group.visible=false}setWorld(to==='kota'?'kota':'island');if(to==='kota'){P.x=55.5;P.z=88.2}else{P.x=55.5;P.z=69.4}P.dir=to==='kota'?0:3;if(G.dog){dogE.x=P.x;dogE.z=P.z+.5;dogE.mesh.visible=true}snapCam=true;sailing=0;paused=false;fade.style.opacity=0;bn(to==='kota'?'Tiba di Kota Pelabuhan!':'Tiba kembali di Pulau Lentera',3500)},400)}};tick()}
+function sail(to){if(sailing)return;sailing=1;paused=true;const el=$('sail');el.style.display='flex';const lab=to==='kota'?'Menuju Kota Pelabuhan':'Pulang ke Pulau Lentera';$('sailT').textContent=lab;const t0=performance.now(),dur=20000,tick=()=>{const p=Math.min(1,(performance.now()-t0)/dur);$('sailB').style.width=(p*100)+'%';$('sailC').textContent=hhmm(G.min);$('sailS').style.left=(5+p*70)+'%';if(p<1)requestAnimationFrame(tick);else{fade.style.opacity=1;setTimeout(()=>{el.style.display='none';if(mode==='in'){mode='out';outdoor.visible=true;inter.visible=false;if(cur)cur.group.visible=false}setWorld(to==='kota'?'kota':'island');if(to==='kota'){P.x=55.5;P.z=88.2}else{P.x=59.8;P.z=69.4}P.dir=to==='kota'?0:3;if(G.dog){dogE.x=P.x;dogE.z=P.z+.5;dogE.mesh.visible=true}snapCam=true;sailing=0;paused=false;fade.style.opacity=0;bn(to==='kota'?'Tiba di Kota Pelabuhan!':'Tiba kembali di Pulau Lentera',3500)},400)}};tick()}
 const inKota=()=>mode==='out'&&P.z>=84;
 function autoStay(){if(mode!=='out'||MP.asleep||sailing||paused)return;const b=blds.find(q=>q.name==='Penginapan Kota');if(!b)return;const pay=Math.min(INN,G.wal|0);G.wal-=pay;enterRoom(b);setTimeout(()=>{dlg('Kapal terakhir sudah berangkat','Kamu menginap di Penginapan Kota semalam ('+pay+' koin). Selamat tidur!',[{t:'Tidur',f:sleep}])},700)}
 const HD={kPasar:()=>kotaSell(),kJewel:()=>kotaJewel(),kGift:()=>kotaGift(),kZoo:()=>kotaZoo(),kSeed:()=>kotaSeed(),kButik:()=>outfitMenu('k'),kBed:()=>kotaInn(),jadwal:()=>dlg('Kapal ke Kota','Kapal standby di dermaga setiap hari pukul 08:00–19:00. Naik kapan saja.\nTiket '+FARE+' koin sekali bayar, sudah termasuk pulang. Perjalanan sekitar 35 menit permainan.\nKapal terakhir pulang dari Kota pukul 19:00. Setelah itu kamu otomatis menginap di Kota ('+INN+' koin).\n\n'+(boatNow()?'Kapal sedang standby di dermaga!':G.min<OPEN?'Kapal datang pukul 08:00.':'Kapal hari ini sudah berangkat.'),[{t:'Tutup'}]),bed:()=>dlg('Tempat tidur','Tidur sekarang? Hari akan berganti ke besok pagi.',[{t:'Tidur',f:sleep},{t:'Nanti'}]),
@@ -873,7 +881,7 @@ function actionNow(){if(busy||paused)return null;if(mode==='race')return{l:'Sema
  if(G.dog&&dogE.mesh.visible&&Math.hypot(dogE.x-fx,dogE.z-fz)<1.1)return{l:G.dog.name,f:dogMenu};
  const ca=critAct(fx,fz);if(ca)return ca;const na=npcAct(fx,fz);if(na)return na;
  if(P.z>=84&&P.z<=88.4&&Math.abs(P.x-55)<2.2)return boatNow()?{l:'Naik kapal pulang (tiket sudah termasuk)',f:()=>sail('home')}:{l:'Lihat jadwal kapal',f:HD.jadwal};
- if(P.z>=68.6&&P.z<80&&Math.abs(P.x-55)<2.2)return boatNow()?{l:'Naik kapal ke Kota ('+FARE+' koin, pergi-pulang)',f:boardKota}:{l:'Lihat jadwal kapal',f:HD.jadwal};
+ if(P.z>=68.6&&P.z<80&&Math.abs(P.x-59.8)<2.2)return boatNow()?{l:'Naik kapal ke Kota ('+FARE+' koin, pergi-pulang)',f:boardKota}:{l:'Lihat jadwal kapal',f:HD.jadwal};
  if(!ferrying)for(const bo of BO)if(Math.hypot(P.x-bo.x,P.z-bo.z)<1.9)return bo.z<41.7?{l:'⛵ Naik perahu ke Pulau Kurcaci',f:()=>ferry(bo)}:{l:'⛵ Dayung pulang ke daratan',f:()=>ferry(bo)};
  if(P.x>58.5&&P.x<68.2&&P.z>2.6&&P.z<9)return{l:'♨️ Onsen: berendam / rebus telur',f:onsenMenu};
  const e=evLive();if(e&&Math.hypot(P.x-e.place[0],P.z-e.place[1])<e.r)return{l:'Ikut: '+e.name,f:()=>startEvent(e)};
@@ -1372,9 +1380,9 @@ const VIL=[
  {n:'Waitress Tina',pf:'tina',h:['Penginapan'],w:[[540,1140]],r:[96,42,108,43],alt:[[540,1020,[36,94,44,95]]]},
  {n:'Woodcutter Wade',pf:'wade',h:['Rumah Warga',28],w:[[420,1020]],r:[36,17,50,18],alt:[[720,960,[48,94,62,95]],[1020,1110,rg(HS[2],1),{fix:HS[2],pose:'sit'}]]},
  {n:'Chicken Farmer Chuck',pf:'chuck',h:['Rumah Warga',97],w:[[390,1140]],r:[135,30,143,34],alt:[[600,840,[74,94,82,95]]]},
- {n:'Fisher Finn',pf:'finn',h:['Rumah Warga',91],w:[[420,1140]],r:[12,60,30,61],act:'fishsell',alt:[[600,900,rg(SHORE,1),{fix:[SHORE[0]+.5,SHORE[1]+.5],pose:'sit',rod:1}],[1260,1440,rg(SHORE,1),{fix:[SHORE[0]+.5,SHORE[1]+.5],pose:'sit',rod:1}],[0,150,rg(SHORE,1),{fix:[SHORE[0]+.5,SHORE[1]+.5],pose:'sit',rod:1}]]},
+ {n:'Fisher Finn',pf:'finn',h:['Rumah Warga',91],w:[[420,1140]],r:[12,60,30,61],act:'fishsell',alt:[[600,900,rg([40.2,77.3],.2),{fix:[40.2,77.3],pose:'sit',rod:1,fa:0}],[1260,1440,rg([40.2,77.3],.2),{fix:[40.2,77.3],pose:'sit',rod:1,fa:0}],[0,150,rg([40.2,77.3],.2),{fix:[40.2,77.3],pose:'sit',rod:1,fa:0}]]},
  {n:'Harbor Master Dan',pf:'udin',h:['Stasiun Pelabuhan'],w:[[420,1140]],r:[56,66,66,67],act:'jadwal'},
- {n:'Dock Worker Walt',pf:'walt',h:['Gubuk Pantai'],w:[[480,1140]],r:[58,66,72,67],alt:[[540,780,rg([42,77.2],.3),{fix:[42,77.2],pose:'sit',fa:0}]]},
+ {n:'Dock Worker Walt',pf:'walt',h:['Gubuk Pantai'],w:[[480,1140]],r:[58,66,72,67],alt:[[540,780,rg([43.8,77.3],.2),{fix:[43.8,77.3],pose:'sit',fa:0}]]},
  {n:'Rancher Cathy',pf:'cathy',h:['Rumah Ranch'],w:[[420,1140]],r:[146,36,158,37]},
  {n:'Innkeeper Mia',pf:'mia',h:['Penginapan Kota'],w:[[420,1140]],r:[36,94,44,95]},
  {n:'Merchant Max',pf:'maxm',h:['Pasar Kota'],w:[[480,1110]],r:[74,94,82,95]},
