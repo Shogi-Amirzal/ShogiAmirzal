@@ -198,7 +198,7 @@ bldO(45,'Rumah Warga',101,13,4,3,'#e2d3c0','#6a5a7a');
 bldO(70,'Rumah Warga',88,8,9,5,'#efe3c8','#3a4a7a');  // Rancho Elias  // kakek-nenek terpencil (timur laut)
 bldO(64,'Rumah Warga',105,56,4,3,'#e8cfc0','#8a4a5a');  // seniman terpencil (tenggara)
 
-bld('Stasiun Pelabuhan',57,62,6,4,'#d6dde4','#1c4a7a');
+bld('Stasiun Pelabuhan',57,60,6,4,'#d6dde4','#1c4a7a');
 {const L=(x,n)=>{const b=blds.find(q=>q.name==='Rumah Warga'&&(q.ox??q.x)===x);if(b)b.lab=n};L(44,'Rumah Police John');L(63,'Rumah Farmer Carl');L(35,'Rumah Mayor Doug');L(28,'Rumah Wade');L(97,'Rumah Ayam Chuck');L(91,'Rumah Fisher Finn');L(45,'Gubuk Grandma Lily');L(64,'Rumah Artist Remi')}
 // dusun: jalan setapak ke tiap rumah
 lane(15,60,53,60);lane(60,53,55,53);lane(41,17,53,17);lane(84,23,84,18);lane(79,18,102,18);lane(92,18,92,13);lane(102,16,102,18);fence(78,13,86,17,[81,82]);
@@ -242,9 +242,11 @@ bld('Gubuk Pantai',65,67,4,3,'#d7b98a','#2c7aa8');
 resv(8,36,116,37);resv(45,8,63,13);resv(54,13,55,74);resv(108,31,124,41);resv(rcx(36)-3,12,rcx(36)+3,H);
 rect(38,43,52,50,12);resv(36,41,53,52);
 // trees & decor
+const GT=[];
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=t[I(x,y)];if(res[I(x,y)]||solid[I(x,y)])continue;
  if(c===0){const d=vn(x*.11,y*.11)+((x<12||x>W-8)&&y>13?.16:0)+(x<3||x>W-4?.3:0)+(CRN[I(x,y)]?.35:0);
-  if((d>.64&&hs(x,y,1)>.32)||hs(x,y,2)>.992){objs.push({k:'tree',x,y,v:hs(x,y,3)});sol(x,y)}
+  if(d>.64&&hs(x,y,1)>.32&&x>=60&&x<=72&&y>=54&&y<=65){if(!GT.some(q=>Math.hypot(q[0]-x,q[1]-y)<3.4)){GT.push([x,y]);objs.push({k:'tree',x,y,v:hs(x,y,3)});sol(x,y)}}
+  else if((d>.64&&hs(x,y,1)>.32)||hs(x,y,2)>.992){objs.push({k:'tree',x,y,v:hs(x,y,3)});sol(x,y)}
   else if(hs(x,y,4)>.955)objs.push({k:'flower',x,y,v:hs(x,y,5)});
   else if(hs(x,y,6)>.9)objs.push({k:'tuft',x,y})}
  else if(c===13){if(hs(x,y,12)>.5)objs.push({k:'tree',x,y,v:hs(x,y,3)})}
@@ -263,6 +265,8 @@ for(let y=54;y<=60;y++)for(const x of[54,55])solid[I(x,y)]=0;
 {const ch=new Set(),wat=(x,y)=>y>=66&&y<78&&x>=0&&x<W&&(t[I(x,y)]===2||t[I(x,y)]===8)&&Math.abs(x-rcx(y))>4;
 for(let y=62;y<78;y++)for(let x=1;x<W-1;x++){const c=t[I(x,y)];if((c!==0&&c!==6)||solid[I(x,y)])continue;let near=0;for(let dy=-3;dy<=3&&!near;dy++)for(let dx=-3;dx<=3;dx++)if(wat(x+dx,y+dy)){near=1;break}if(near){t[I(x,y)]=3;ch.add(I(x,y))}}
 for(let i=objs.length-1;i>=0;i--){const o=objs[i];if((o.k==='tree'||o.k==='flower'||o.k==='bush')&&ch.has(I(o.x|0,o.y|0)))objs.splice(i,1)}}
+// dermaga kapal: pasir di kiri dek dipisah air supaya dek tidak menempel ke pantai
+for(let y=69;y<=73;y++)for(let x=52;x<=53;x++)t[I(x,y)]=2;
 // zones
 const ZONES=[['Dusun Nelayan',8,54,27,63],['Dusun Ladang',55,44,66,55],['Dusun Tambang',34,12,46,20],['Tenda Kurcaci',132,44,145,57],['Danau Timur',124,39,152,62],['Rancho Elias',77,7,98,20],['Gubuk Kakek-Nenek',99,10,108,20],['Rumah Seniman',101,52,111,61],['Lapangan Balap',37,42,53,52],['Gunung',26,0,86,13],['Onsen',56,1,68,9],['Kota Pelabuhan',22,86,125,115],['Pantai',0,60,175,95],['Peternakan',145,30,170,52],['Kebun Kakek',3,28,34,52],['Desa Lentera',79,22,126,50],['Dusun Balai',36,17,70,44],['Sungai',70,13,77,80],['Tanah Timur',128,8,175,60],['Hutan',0,0,175,95]];
 const zoneAt=(x,y)=>{for(const z of ZONES)if(x>=z[1]&&y>=z[2]&&x<=z[3]&&y<=z[4])return z[0];return'Hutan'};
