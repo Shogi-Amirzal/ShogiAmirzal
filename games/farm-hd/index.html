@@ -201,7 +201,7 @@ bldO(64,'Rumah Warga',105,56,4,3,'#e8cfc0','#8a4a5a');  // seniman terpencil (te
 bld('Stasiun Pelabuhan',57,60,6,4,'#d6dde4','#1c4a7a');
 {const L=(x,n)=>{const b=blds.find(q=>q.name==='Rumah Warga'&&(q.ox??q.x)===x);if(b)b.lab=n};L(44,'Rumah Police John');L(63,'Rumah Farmer Carl');L(35,'Rumah Mayor Doug');L(28,'Rumah Wade');L(97,'Rumah Ayam Chuck');L(91,'Rumah Fisher Finn');L(45,'Gubuk Grandma Lily');L(64,'Rumah Artist Remi')}
 // dusun: jalan setapak ke tiap rumah
-lane(15,60,53,60);lane(60,53,55,53);lane(41,17,53,17);lane(84,23,84,18);lane(79,18,102,18);lane(92,18,92,13);lane(102,16,102,18);fence(78,13,86,17,[81,82]);
+lane(15,60,53,60);lane(79,65,109,65);lane(79,66,109,66);lane(109,65,109,61);resv(79,63,109,68);lane(60,53,55,53);lane(41,17,53,17);lane(84,23,84,18);lane(79,18,102,18);lane(92,18,92,13);lane(102,16,102,18);fence(78,13,86,17,[81,82]);
 // pagar besar Rancho Elias: batas jelas, gerbang megah di selatan
 {const X0=76,X1=99,Y0=6,Y1=19,gate=[83,85],fp=(x,y)=>{if(inb(x,y)&&t[I(x,y)]===0&&!solid[I(x,y)]){objs.push({k:'fence',x,y});sol(x,y)}};
  for(let x=X0;x<=X1;x++){fp(x,Y0);if(x<gate[0]||x>gate[1])fp(x,Y1)}for(let y=Y0+1;y<Y1;y++){fp(X0,y);fp(X1,y)}
