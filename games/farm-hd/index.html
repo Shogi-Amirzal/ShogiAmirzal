@@ -186,9 +186,10 @@ lane(15,60,53,60);lane(60,53,55,53);lane(41,17,53,17);lane(84,23,84,18);lane(79,
  for(let x=X0;x<=X1;x++){fp(x,Y0);if(x<gate[0]||x>gate[1])fp(x,Y1)}for(let y=Y0+1;y<Y1;y++){fp(X0,y);fp(X1,y)}
  objs.push({k:'gpost',x:gate[0]-1,y:Y1},{k:'gpost',x:gate[1]+1,y:Y1},{k:'gbx',x:gate[0]-1,y:Y1,l:gate[1]-gate[0]+3});sol(gate[0]-1,Y1);sol(gate[1]+1,Y1);
  for(const[x,y]of[[X0,Y0],[X1,Y0],[X0,Y1],[X1,Y1]])objs.push({k:'gpost',x,y});
- resv(X0-1,Y0-1,X1+1,Y1+1)}lane(107,59,107,53);lane(107,53,79,53);
-// jalan setapak otomatis: tiap pintu rumah dihubungkan ke jalan terdekat
-for(const b of blds){if(b.y>80||b.name==='Rumah Kurcaci'||b.name==='Tambang')continue;const key=b.name==='Rumah Warga'?(b.w>=7?'rmhBesar':b.w<=4&&b.h<=3&&((b.ox??b.x)===28||(b.ox??b.x)===91)?'rmhKecil':((b.ox??b.x)<50?'cotA':'cotB')):b.name;let di=b.w>>1;if(b.w>=5&&['rmhBesar','rmhKecil','cotA','cotB','Rumah Kakek','Lumbung'].includes(key)){const v=(b.x*7+b.y*3)%3;di=Math.max(1,Math.min(b.w-2,(b.w>>1)+(v===1?-1:v===2?1:0)))}const sx=b.x+di,sy=b.y+b.h;if(!inb(sx,sy))continue;const isP=(x,y)=>inb(x,y)&&(t[I(x,y)]===1||t[I(x,y)]===7||t[I(x,y)]===9),ok=(x,y)=>inb(x,y)&&(t[I(x,y)]===0||t[I(x,y)]===3)&&!solid[I(x,y)];
+ resv(X0-1,Y0-1,X1+1,Y1+1)}lane(107,59,109,53);lane(109,53,107,53);lane(107,53,79,53);lane(98,53,98,41);
+// jalan setapak otomatis: tiap pintu rumah dihubungkan ke jalan utama terdekat
+const MAINP=new Uint8Array(W*H);for(let k=0;k<W*H;k++)MAINP[k]=(t[k]===1||t[k]===7||t[k]===9)?1:0;
+for(const b of blds){if(b.y>80||b.name==='Rumah Kurcaci'||b.name==='Tambang')continue;const key=b.name==='Rumah Warga'?(b.w>=7?'rmhBesar':b.w<=4&&b.h<=3&&((b.ox??b.x)===28||(b.ox??b.x)===91)?'rmhKecil':((b.ox??b.x)<50?'cotA':'cotB')):b.name;let di=b.w>>1;if(b.w>=5&&['rmhBesar','rmhKecil','cotA','cotB','Rumah Kakek','Lumbung'].includes(key)){const v=(b.x*7+b.y*3)%3;di=Math.max(1,Math.min(b.w-2,(b.w>>1)+(v===1?-1:v===2?1:0)))}const sx=b.x+di,sy=b.y+b.h;if(!inb(sx,sy))continue;const isP=(x,y)=>inb(x,y)&&MAINP[I(x,y)]===1,ok=(x,y)=>inb(x,y)&&(t[I(x,y)]===0||t[I(x,y)]===3)&&!solid[I(x,y)];
  if(isP(sx,sy)&&isP(sx,sy+1))continue;for(const yy of[sy,sy+1])if(ok(sx,yy))t[I(sx,yy)]=1;const ex=sy+2;if(isP(sx,ex)||!ok(sx,ex))continue;const prev=new Map([[I(sx,ex),-1]]),q=[[sx,ex,0]];let end=-1;
  while(q.length&&end<0){const[x,y,d]=q.shift();for(const[dx,dy]of[[0,1],[1,0],[-1,0],[0,-1]]){const nx=x+dx,ny=y+dy;if(isP(nx,ny)){end=I(x,y);break}if(d<18&&ok(nx,ny)&&!prev.has(I(nx,ny))){prev.set(I(nx,ny),I(x,y));q.push([nx,ny,d+1])}}}
  for(let k=end;k>=0;k=prev.get(k))t[k]=1}
@@ -1196,8 +1197,11 @@ const HSP=[63.5,6];
  setInterval(()=>{const near=mode==='out'&&Math.hypot(P.x-HSP[0],P.z-HSP[1])<26;const tt=performance.now()/1000;puf.forEach((m,i)=>{m.visible=near;if(!near)return;const ph=(tt*.28+i/10)%1;m.position.set(HSP[0]-2.8+((i*37)%10)*.62+Math.sin(tt+i)*.2,hy+.4+ph*2.4,HSP[1]-1.2+(i%4)*.8);m.scale.setScalar(.8+ph*1.5);m.material.opacity=(1-ph)*.34})},70)}
 const onsenMenu=()=>dlg('Onsen','Air panas alami. Berendam memulihkan stamina.',[{t:'♨️ Berendam',f:soak},...(G.egg>0?[{t:'🥚 Rebus telur ('+G.egg+' butir)',f:boilEgg}]:[]),{t:'Tutup'}]);
 let soaking=0;
-function soak(){if(soaking)return;soaking=1;paused=true;const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(120,200,220,0);transition:background 1s;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;font:600 22px system-ui;text-shadow:0 2px 8px #0008;gap:8px';d.innerHTML='<div style="font-size:54px">♨️</div><div>Berendam...</div><div class="sb" style="font-size:16px;font-weight:400"></div>';document.body.appendChild(d);requestAnimationFrame(()=>d.style.background='rgba(120,200,220,.35)');
- const s0=G.sta,add=G.nostam?0:Math.round(G.sm*.6);let k=0;const iv=setInterval(()=>{k++;G.sta=Math.min(G.sm,s0+Math.round(add*k/8));d.querySelector('.sb').textContent=G.nostam?'':'Stamina '+G.sta+'/'+G.sm;if(k>=8){clearInterval(iv);setTimeout(()=>{d.remove();paused=false;soaking=0;save();notif('♨️ Segar kembali!'+(G.nostam?'':' Stamina '+G.sta+'/'+G.sm),{ms:3000})},600)}},800)}
+let soakPose=0;
+function soak(){if(soaking)return;soaking=1;paused=true;soakPose=1;const bx=P.x,bz=P.z;P.x=63.3;P.z=5.9;P.mv=0;if(typeof snapCam!=='undefined')snapCam=true;
+ const s0=G.sta,add=G.nostam?0:Math.round(G.sm*.6);let k=0;notif('♨️ Berendam...',{ms:1500});
+ const fxv=setInterval(()=>{try{fxBurst(P.x+(Math.random()-.5)*.5,.7,P.z+(Math.random()-.5)*.4,1,['#ffffff'],.9,3,true)}catch(e){}},260);
+ const iv=setInterval(()=>{k++;G.sta=Math.min(G.sm,s0+Math.round(add*k/8));if(k<8)notif('♨️ Berendam...'+(G.nostam?'':' Stamina '+G.sta+'/'+G.sm),{ms:1100});if(k>=8){clearInterval(iv);clearInterval(fxv);soakPose=0;P.x=63.4;P.z=8.7;paused=false;soaking=0;save();notif('♨️ Segar kembali!'+(G.nostam?'':' Stamina '+G.sta+'/'+G.sm),{ms:3000})}},800)}
 const boilEgg=()=>{G.egg--;const a=Math.round(G.sm*.15);G.sta=Math.min(G.sm,G.sta+a);save();notif('🥚 Telur matang dan langsung dimakan! Stamina +'+a,{ms:2800})};
 // kandang & kuda Rancho Elias
 {const g=new THREE.Group(),Mm=(geo,c)=>new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:c}));
@@ -1347,7 +1351,7 @@ function frame(nw){const raw=Math.min(.05,(nw-last)/1000);last=nw;const dt=pause
  clipSet();if(dirty[ph]){drawTiles(tcv[ph].getContext('2d'),ph);tex[ph].needsUpdate=true;dirty[ph]=false}
  if(race&&mode==='race')raceStep(dt);if(mode==='out'){if(runTired&&Math.random()<dt*3)fxBurst(P.x+(Math.random()-.5)*.3,1.5,P.z,1,['#9fd8ff'],.9,4,true);if(runOn&&Math.random()<dt*9)fxBurst(P.x,.1,P.z,1,['#cbb68a'],.45,2.5,true)}if(fish)fishStep(dt);critStep(dt);remoteStep(raw);if(MP.ready){npcStep(dt);vaStep(dt)}if(mode==='in'&&cur)for(const it of cur.items)if(it.m)it.m.visible=!npcOut(it.name);
  // player + dog
- const stT=mode==='out'&&P.x>=39&&P.x<=52?(P.z>=52.85&&P.z<=53.6?1.05:P.z>=52.15&&P.z<52.85?.7:P.z>=51.45&&P.z<52.15?.35:0):0;standY+=(stT-standY)*Math.min(1,dt*16);const gy=(mode==='out'||mode==='race'?hAt(P.x,P.z):0)+standY;pl.position.set(P.x,gy+(mounted?.72:0),P.z);psh.position.set(P.x,gy+.04,P.z);psh.visible=!mounted;animChar(PL,P.dir,P.mv,P.an,raw,mounted,P.fa);
+ const stT=mode==='out'&&P.x>=39&&P.x<=52?(P.z>=52.85&&P.z<=53.6?1.05:P.z>=52.15&&P.z<52.85?.7:P.z>=51.45&&P.z<52.15?.35:0):0;standY+=(stT-standY)*Math.min(1,dt*16);const gy=(mode==='out'||mode==='race'?hAt(P.x,P.z):0)+standY-(soakPose?.5+Math.sin(performance.now()/450)*.04:0);pl.position.set(P.x,gy+(mounted?.72:0),P.z);psh.position.set(P.x,gy+.04,P.z);psh.visible=!mounted;animChar(PL,P.dir,P.mv,P.an,raw,mounted,P.fa);
   if(G.dog&&mode==='out'){dogE.mesh.visible=true;const d=DIRS[P.dir],tx=P.x-d[0]*.95+(d[1]?.5:0),tz=P.z-d[1]*.95+(d[0]?.5:0),dx=tx-dogE.x,dz=tz-dogE.z,dl=Math.hypot(dx,dz);if(dl>.15){const s=Math.min(dl,(dl>3?7:3.8)*dt);dogE.x+=dx/dl*s;dogE.z+=dz/dl*s;dogE.mv+=s;if(Math.abs(dx)>.05)dogE.fl=dx>0?1:-1}dogE.mesh.position.set(dogE.x,hAt(dogE.x,dogE.z),dogE.z);dogE.ry=dogE.ry||0;{const tg=dogE.fl>0?0:Math.PI,df=((tg-dogE.ry+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;dogE.ry+=df*Math.min(1,raw*10);dogE.mesh.rotation.y=dogE.ry}legsAnim(dogE.mesh,dogE.mv*7,dogE.mv>0&&dl>.15?.6:0)}else if(mode!=='race')dogE.mesh.visible=false;
  // camera
  let tx2,tz2,ty2,Dd;
