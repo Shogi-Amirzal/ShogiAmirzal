@@ -129,6 +129,7 @@ body.touch #bRun{display:block}#bRun.on{background:rgba(240,190,70,.8)}
 #tutA{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:13;display:none;pointer-events:none;background:rgba(255,176,48,.92);color:#1a1008;font-weight:900;padding:5px 14px;border-radius:16px;font-size:14px}#tutA span:first-child{display:inline-block}
 @media(max-height:430px){#tut{top:calc(52px + env(safe-area-inset-top));width:min(420px,56vw);padding:6px 10px 8px}.ttb b{font-size:20px}#tutA{bottom:120px}}
 #bossB{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:11;width:min(520px,52vw);display:none;text-align:center;pointer-events:none}#bossB.on{display:block}#bossB b{display:block;font-family:Impact,'Arial Black',system-ui,sans-serif;font-weight:400;font-size:clamp(16px,2vw,24px);letter-spacing:.12em;color:#ff5a3a;text-shadow:0 2px 0 #000,0 0 14px rgba(255,60,30,.6);text-transform:uppercase}#bossB div{height:12px;background:rgba(0,0,0,.6);border:1px solid rgba(255,90,60,.6);transform:skew(-14deg);margin-top:3px}#bossB i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff3020,#ff9a3a);transition:width .2s}
+#ready{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(0,0,0,.35),rgba(0,0,0,.8))}#ready.on{display:flex}.rd{text-align:center;padding:20px 28px;min-width:min(420px,86vw);background:linear-gradient(160deg,rgba(36,26,22,.95),rgba(12,11,13,.96));border-left:4px solid var(--c,#b8241a);box-shadow:0 14px 50px rgba(0,0,0,.6)}.rd .dos{justify-content:center}.rd h2{margin:4px 0 2px;font-family:Impact,'Arial Black',system-ui,sans-serif;font-weight:400;font-size:clamp(34px,5vw,60px);letter-spacing:.05em;text-transform:uppercase}.rd p{margin:0 0 14px;color:#cbbfb4;font-size:14px}#rdGo{font-size:clamp(18px,2vw,24px);padding:12px 40px;letter-spacing:.1em;transform:skew(-6deg)}
 #wrep{position:fixed;inset:0;z-index:55;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);cursor:pointer}#wrep.on{display:flex}
 #wrep .wr{background:linear-gradient(160deg,rgba(34,24,22,.96),rgba(10,10,12,.97));border-left:4px solid #b8241a;padding:18px 24px;max-width:min(760px,94vw);max-height:90vh;overflow:auto;color:#eee}#wrep h2{margin:2px 0 10px;font-family:Impact,'Arial Black',system-ui,sans-serif;font-weight:400;font-size:clamp(26px,4vw,44px);letter-spacing:.05em;text-transform:uppercase}#wrep table{border-collapse:collapse;width:100%;font-size:clamp(13px,1.5vw,17px)}#wrep th{font-size:11px;letter-spacing:.12em;color:#c8a890;text-align:center;padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.15)}#wrep th:first-child{text-align:left}#wrep td{text-align:center;padding:8px;border-bottom:1px solid rgba(255,255,255,.07);font-weight:800;font-size:1.15em}#wrep td:first-child{text-align:left;border-left:3px solid var(--c);font-size:1em}#wrep td small{display:block;font-weight:400;color:#aaa;font-size:12px}#wrep td.tg{font-size:12px;color:#ffd27a;text-align:left}#wrep p{margin:12px 0 0;color:#888;font-size:12px;text-align:center}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50;transition:opacity .25s}
@@ -184,6 +185,7 @@ body.touch #bRun{display:block}#bRun.on{background:rgba(240,190,70,.8)}
 <div id="downv"><b>Pingsan!</b><span id="downT"></span></div>
 <div id="tut"><div class="tth"><span id="tutN"></span><button id="tutSkip">Lewati tutorial</button></div><div class="ttb"><b id="tutI"></b><span id="tutT"></span></div><button class="btn primary" id="tutOk" style="display:none">Mengerti ✓</button></div><div id="tutA"><span id="tutAr">⬆</span> <span id="tutAt"></span></div>
 <div id="bossB"><b id="bossN"></b><div><i id="bossH"></i></div></div>
+<div id="ready"><div class="rd"><div class="dos" id="rdD"></div><h2 id="rdN"></h2><p id="rdT"></p><button class="btn primary" id="rdGo">▶ MULAI</button></div></div>
 <div id="toast"></div><div id="ban"></div><div id="fade"></div>
 <div id="mapw"><div class="mpf"><div class="mph"><div><span class="dos" style="margin:0">PETA TAKTIS // <span id="mpD"></span></span><h2>Kota Zombie</h2></div><div class="mpl" id="mpL"></div><button id="mpX">✕</button></div><div class="mpc"><canvas id="mapc"></canvas></div></div></div>
 <div id="rot"><i>📱</i><b>Putar HP ke mode mendatar</b><span class="small dim">Zombie Town dimainkan dengan HP mendatar</span></div>
@@ -658,7 +660,7 @@ function leaveBld(){const b=cur;trans(()=>{inter.visible=false;inter.clear();cur
 const toastE=$('toast');let tt=0;function toast(s,ms=1800){toastE.textContent=s;toastE.style.display='block';tt=ms/1000}
 let bt=0;function ban(s,ms=2600){const e=$('ban');e.textContent=s;e.style.opacity=1;bt=ms/1000}
 let busy=false;function trans(fn){busy=true;$('fade').style.opacity=1;setTimeout(()=>{try{fn()}catch(e){console.error(e)}$('fade').style.opacity=0;setTimeout(()=>busy=false,200)},230)}
-let paused=true,inGame=false;
+let paused=true,inGame=false,ready=false;
 function dlg(t,x,btns){paused=true;$('dT').textContent=t;$('dX').innerHTML=x;const d=$('dBt');d.innerHTML='';btns.forEach(b=>{const e=document.createElement('button');e.className='btn block'+(b.p?' primary':'');e.textContent=b.t;e.disabled=!!b.dis;e.onclick=()=>{$('dlg').classList.remove('on');paused=false;b.f&&b.f()};d.appendChild(e)});$('dlg').classList.add('on')}
 const bagN=()=>Object.values(ME.bag).reduce((a,b)=>a+b,0);
 const cap=()=>999;
@@ -719,13 +721,13 @@ function pmRender(){const T=(l,v)=>'<div>'+l+'<b>'+v+'</b></div>';
  const mx=WMAX[W.wl];$('pmDef').innerHTML='<div class="tslots">'+TSLOT.map((t,i)=>{const q=W.tur[i];return'<div>'+(q?'<b>'+TTYPE[q.t].i+'</b>'+t.n+'<i><u style="width:'+Math.round(100*q.hp/TMAX)+'%"></u></i>':'<b style="opacity:.3">＋</b>'+t.n+'<i></i>')+'</div>'}).join('')+'</div><div class="walls">'+SIDES.map(sd=>'<span>'+{n:'Utara',e:'Timur',w:'Barat',s:'Selatan'}[sd]+'</span><i><u style="width:'+Math.round(100*Math.max(0,W.wall[sd])/mx)+'%"></u></i>').join('')+'</div>';
  const L=[{n:myName(),w:ME.who,hp:ME.hp,me:1,dn:P.down}];for(const r of RP.values())L.push({n:r.name,w:r.who,hp:r.hp,dn:r.dn});
  $('pmTeam').innerHTML=L.map(q=>{const c=CHARS[q.w]||CHARS.ayah;return'<div class="tm" style="--c:'+c.col+'"><div><b>'+(q.n||c.name)+(q.me?' (kamu)':'')+'</b><small>'+c.name+' · '+c.cls+'</small></div><em>'+(q.dn?'😵 pingsan':q.hp!=null?'❤️ '+Math.ceil(q.hp)+'/'+c.hp:'')+'</em></div>'}).join('')+(MODE==='online'?'<p class="small dim" style="margin:4px 0 0">Bagikan kode <b style="letter-spacing:.15em;color:#ffd27a">'+NET.code+'</b> ke teman untuk bergabung.</p>':'');setLabels()}
-$('bMenu').onclick=()=>{pmRender();$('pmenu').classList.add('on')};
+$('bMenu').onclick=()=>{pmRender();$('pmenu').classList.add('on');paused=true};
 $('pmGfx').onclick=()=>{SET.gfx={auto:'low',low:'high',high:'auto'}[SET.gfx];autoLow=SET.gfx==='auto'?lowQ:autoLow;applySet();setLabels()};
 $('pmUi').onclick=()=>{SET.ui={s:'m',m:'l',l:'s'}[SET.ui];applySet();setLabels()};
 $('pmLefty').onclick=()=>{SET.lefty=SET.lefty?0:1;applySet();setLabels()};
 $('pmVib').onclick=()=>{SET.vib=SET.vib?0:1;applySet();setLabels();vib(40)};
 $('pmTut').onclick=()=>{$('pmenu').classList.remove('on');tutStart(true)};
-$('pmClose').onclick=()=>$('pmenu').classList.remove('on');
+$('pmClose').onclick=()=>{$('pmenu').classList.remove('on');paused=false};
 $('pmSnd').onclick=()=>{SND=!SND;LS('zt-snd',SND?'1':'0');$('pmSnd').textContent='Suara: '+(SND?'nyala':'mati')};
 $('pmHelp').onclick=()=>{$('pmenu').classList.remove('on');help()};
 $('pmExit').onclick=()=>{$('pmenu').classList.remove('on');exitGame()};
@@ -801,7 +803,7 @@ function drawMap(){const g=mapc.getContext('2d'),S=MS_,X=x=>x*S;g.save();g.filte
  const vg=g.createRadialGradient(X(MW/2),X(MH/2),X(MH*.6),X(MW/2),X(MH/2),X(MW*.6));vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=vg;g.fillRect(0,0,X(MW),X(MH));
  $('mpD').textContent='HARI '+W.day+' · '+$('hT').textContent+(isNight()?' · GELOMBANG '+(W.wave.n|0):'');
  $('mpL').innerHTML=[['#fff','Kamu'],['#4a8ad0','Teman'],['#a8e060','Zombie'],['#ff2a2a','Bos']].map(([c,t])=>'<span><i style="background:'+c+'"></i>'+t+'</span>').join('')+'<span>🔒 Terkunci</span><span>✓ Dijarah</span><span style="color:#ff6a4a">✖ Jembatan rusak</span><span>🪂 Suplai</span>'}
-let mapOn=false,mapT=0;function toggleMap(){const w=$('mapw');mapOn=w.style.display!=='flex';w.style.display=mapOn?'flex':'none';if(mapOn){drawMap();tutEv('map')}}
+let mapOn=false,mapT=0;function toggleMap(){const w=$('mapw');mapOn=w.style.display!=='flex';w.style.display=mapOn?'flex':'none';paused=mapOn;if(mapOn){drawMap();tutEv('map')}}
 $('bMap').onclick=toggleMap;$('mpX').onclick=toggleMap;$('mapw').onclick=e=>{if(e.target.id==='mapw')toggleMap()};
 
 /* ================= INPUT ================= */
@@ -1165,7 +1167,8 @@ function sleepFx(day,air){if(sleeping||!inGame)return;sleeping=true;wrepSend();c
    toast(bed?'😴 Tidur nyenyak di kamar. Nyawa penuh!':'😴 Tidur di lantai (belum ada 🛏️ kamar), nyawa pulih sebagian.',3200);if(air)setTimeout(()=>toast('🪂 Kiriman udara jatuh di '+air+'! Lihat 🗺 peta.',3800),3500)},1900)},800)}
 function step(dt){
  if(!inGame){menuStep(dt);R.render(ms,mcam);return}
- if(MODE!=='online'||NET.host){hostClock(dt);hostSim(dt)}else if(!isNight()&&NET.gotW)W.min=Math.min(18*60,W.min+dt*DSPD);
+ if(!ready){R.render(scene,cam);return}
+ if((MODE!=='online'||NET.host)&&!(MODE!=='online'&&paused)){hostClock(dt);hostSim(dt)}else if(!isNight()&&NET.gotW)W.min=Math.min(18*60,W.min+dt*DSPD);
  onClock();
  const c=CHARS[ME.who];
  P.cdM-=dt;P.cdS-=dt;if(P.reload>0)P.reload-=dt;if(P.swing>0)P.swing-=dt;if(P.aim>0)P.aim-=dt;if(P.hurtT>0){P.hurtT-=dt;if(P.hurtT<=0)$('hurt').style.opacity=0}
@@ -1366,11 +1369,15 @@ function tutStep(){if(TUTI<0)return;if(!inGame){$('tut').classList.remove('on');
  const g=S.tg(),a=$('tutA');if(!g||P.down){a.style.display='none';return}if(g.out){a.style.display='block';$('tutAr').textContent='🚪';$('tutAr').style.transform='';$('tutAt').textContent=g.n;return}
  const tx=g.x-P.x,tz=g.z-P.z,d=Math.hypot(tx,tz);a.style.display='block';$('tutAr').textContent='⬆';$('tutAr').style.transform='rotate('+Math.atan2(tx,-tz)+'rad)';$('tutAt').textContent=g.n+' · '+Math.round(d)+' m'}
 $('tutSkip').onclick=()=>tutEnd(false);$('tutOk').onclick=()=>tutEnd(true);
-function enterGame(){setTimeout(()=>{if(inGame&&W.day===1&&!isNight()&&TUTI<0)tutStart()},1800);$('menu').classList.remove('on');$('hud').classList.add('on');$('ctl').classList.add('on');setWho(ME.who);
+function fmtT(){const m=Math.floor(W.min);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function showReady(){const c=CHARS[ME.who];$('ready').style.setProperty('--c',c.col);$('rdD').innerHTML=(MODE==='online'?'DUNIA '+NET.code:'MAIN SENDIRI')+' · HARI '+W.day+' · '+fmtT()+'<i>'+(W.mode==='hard'?'HARD':'NORMAL')+'</i>';$('rdN').innerHTML='<span style="color:'+c.col+'">'+c.name+'</span> siap?';
+ $('rdT').textContent=MODE==='online'&&RP.size?'Regu sudah bermain, waktu dunia tetap berjalan bersama mereka.':'Jam dan zombie berhenti sampai kamu menekan Mulai.';$('ready').classList.add('on')}
+$('rdGo').onclick=()=>{au();$('ready').classList.remove('on');ready=true;last=performance.now();setTimeout(()=>{if(inGame&&W.day===1&&!isNight()&&TUTI<0)tutStart()},900)};
+function enterGame(){ready=false;$('menu').classList.remove('on');$('hud').classList.add('on');$('ctl').classList.add('on');setWho(ME.who);
  for(const z of[...ZS])delZ(z);lastWreck=null;applyWreck();fieldsDirty=true;lastNight=null;
  P.x=ME.x||13;P.z=ME.z||26.5;P.down=0;P.st=1;P.post=null;P.reload=0;P.jump=null;if(ME.hp<=0)ME.hp=Math.ceil(CHARS[ME.who].hp*.5);if(!ME.in&&blocked(P.x,P.z)){P.x=13;P.z=26.5}lastBuilt='';
  BLD.forEach(b=>{if(b.lock)doorMeshes[b.id].material=mt(W.open[b.id]?'#6a4a2a':'#3a2a1a')});
- inGame=true;paused=false;
+ inGame=true;paused=false;cam.position.set(P.x,15,P.z+10);cam.lookAt(P.x,0,P.z-1.2);showReady();
  if(ME.in){const b=BLD.find(q=>q.id===ME.in);ME.in=null;if(b)enterBld(b,true)}
  if(!LS('zt-help8')){LS('zt-help8','1');help()}}
 function exitGame(){if(MODE==='online'){if(NET.host&&NET.code)rpc('zt_world_save',{p_code:NET.code,p_state:W}).catch(()=>{});if(NET.ch){NET.ch.unsubscribe();SBC.removeChannel(NET.ch);NET.ch=null}for(const pid of[...RP.keys()])removeRP(pid)}
