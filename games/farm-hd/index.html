@@ -369,9 +369,9 @@ function wallTex(b){const c=document.createElement('canvas'),W2=b.w*32,H2=64;c.w
  for(let i=0;i<b.w;i++){if(i===(b.di!=null?b.di:b.w>>1))continue;g.fillStyle='#fff';g.fillRect(i*32+7,16,18,20);g.fillStyle='#7ab6e6';g.fillRect(i*32+9,18,14,16);g.fillStyle='#fff';g.fillRect(i*32+15,18,2,16)}
  const dx=(b.di!=null?b.di:b.w>>1)*32;g.fillStyle='#5b3a1d';g.fillRect(dx+4,H2-34,24,34);g.fillStyle='#3e2711';g.fillRect(dx+4,H2-34,24,2);g.fillStyle='#e6c35a';g.fillRect(dx+22,H2-16,3,3);g.fillStyle='#d9d3c3';g.fillRect(dx+2,H2-2,28,2);
  const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.magFilter=THREE.NearestFilter;return tx}
-function roofGeo(w,d,h,ov){const a=w/2+ov,z=d/2+ov,g=new THREE.BufferGeometry();const v=[];const tri=(p,q,r)=>v.push(...p,...q,...r);
+function roofGeo(w,d,h,ov){const a=w/2+ov,z=d/2+ov,g=new THREE.BufferGeometry();const v=[],uv=[];const tri=(p,q,r,gb)=>{v.push(...p,...q,...r);for(const k of[p,q,r])uv.push(gb?k[2]/1.6:k[0]/1.6,gb?k[1]/1.6:Math.hypot(k[1],z-Math.abs(k[2]))/1.6)};
  const A=[-a,0,z],B=[a,0,z],C=[-a,0,-z],D=[a,0,-z],E=[-a,h,0],F=[a,h,0];
- tri(A,B,F);tri(A,F,E);tri(D,C,E);tri(D,E,F);tri(A,E,C);tri(B,D,F);g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g}
+ tri(A,B,F);tri(A,F,E);tri(D,C,E);tri(D,E,F);tri(A,E,C,1);tri(B,D,F,1);g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g}
 // bangunan: tiap rumah punya bentuk dan ciri sendiri
 const vg=new THREE.Group(),BOX1=new THREE.BoxGeometry(1,1,1),CYLH=new THREE.CylinderGeometry(.5,.5,1,12),CONEH=new THREE.ConeGeometry(1,1,4).rotateY(Math.PI/4),SPHH=new THREE.SphereGeometry(.5,10,8),HC={},RG={};
 const hm=c=>HC[c]||(HC[c]=new THREE.MeshLambertMaterial({color:c})),roofG=(w,d,h,o)=>{const k=[w,d,h,o].join();return RG[k]||(RG[k]=roofGeo(w,d,h,o))};
@@ -380,7 +380,7 @@ blds.forEach(b=>{b.di=b.w>>1;if(b.w>=5&&['rmhBesar','rmhKecil','cotA','cotB','Ru
  const A=(w,h,dd,c,x,y,z,rx,rz,ry)=>{const m=new THREE.Mesh(BOX1,hm(c));m.scale.set(w,h,dd);m.position.set(cx+x,gy+y,cz+z);if(rx)m.rotation.x=rx;if(rz)m.rotation.z=rz;if(ry)m.rotation.y=ry;vg.add(m);return m};
  const Cy=(r,h,c,x,y,z)=>{const m=new THREE.Mesh(CYLH,hm(c));m.scale.set(r*2,h,r*2);m.position.set(cx+x,gy+y,cz+z);vg.add(m)};
  const Sp=(sx,sy,sz,c,x,y,z)=>{const m=new THREE.Mesh(SPHH,hm(c));m.scale.set(sx,sy,sz);m.position.set(cx+x,gy+y,cz+z);vg.add(m)};
- const Gb=(w,dd,h,ov,c,y,ry)=>{const m=new THREE.Mesh(roofG(w,dd,h,ov),hm(c));m.position.set(cx,gy+y,cz);if(ry)m.rotation.y=ry;vg.add(m)};
+ const Gb=(w,dd,h,ov,c,y,ry)=>{const gg=new THREE.Group();gg.position.set(cx,gy+y,cz);if(ry)gg.rotation.y=ry;const m=new THREE.Mesh(roofG(w,dd,h,ov),hm(c));gg.add(m);const zz=dd/2+ov,ln=Math.hypot(h,zz),ph=Math.atan2(h,zz),nr=Math.max(3,Math.round(ln/.42)),rc=hm('#'+new THREE.Color(c).lerp(new THREE.Color(c).getHSL({}).l>.45?new THREE.Color('#000000'):new THREE.Color('#ffffff'),.15).getHexString());for(let k=1;k<nr;k++){const f=k/nr;for(const sg of[1,-1]){const r=new THREE.Mesh(BOX1,rc);r.scale.set(w+2*ov-.04,.07,.1);r.position.set(0,h*f+.045*zz/ln,sg*zz*(1-f)+sg*.045*h/ln);r.rotation.x=sg*ph;gg.add(r)}}const rd=new THREE.Mesh(BOX1,hm('#'+new THREE.Color(c).multiplyScalar(.65).getHexString()));rd.scale.set(w+2*ov+.12,.14,.2);rd.position.set(0,h+.02,0);gg.add(rd);vg.add(gg)};
  const Hp=(c,h,ov,y,sxm)=>{const m=new THREE.Mesh(CONEH,hm(c));m.scale.set((hw+ov)/.7071*(sxm||1),h,(fz+ov)/.7071);m.position.set(cx,gy+y+h/2,cz);vg.add(m)};
  const awn=(c1,c2)=>{const n=Math.round(b.w*2);for(let i=0;i<n;i++)A(b.w/n*1.03,.07,.8,i%2?c2:c1,-hw+(i+.5)*b.w/n,wh-.5,fz+.38,.42)};
  const posts=(c,y0,h,zz)=>{const n=Math.max(2,Math.round(b.w/1.5));for(let i=0;i<=n;i++)A(.1,h,.1,c,-hw+.15+i*(b.w-.3)/n,y0+h/2,zz)};
@@ -1246,7 +1246,12 @@ for(const p of BSAND){if(BS.length<3&&!nearTree(p)&&BS.every(q=>Math.hypot(q[0]-
 while(BS.length<3)BS.push([36+BS.length*2,66+BS.length*3]);
 const SHORE=(()=>{for(const p of BSAND){const w=t[I(p[0]-1,p[1])];if((w===2||w===8)&&BS.every(q=>Math.hypot(q[0]-p[0],q[1]-p[1])>=3))return p}return[34,68]})();
 {const UC=['#e0463a','#3a8fd8','#e8c040'];BS.forEach((p,i)=>{const g=new THREE.Group(),M2=(geo,c)=>{const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:c}));return m};
- g.add(M2(new THREE.CylinderGeometry(.04,.04,2,6).translate(0,1,0),'#8a6a3a'));const cn=M2(new THREE.ConeGeometry(1.25,.55,8).translate(0,2.1,0),UC[i%3]);g.add(cn);const tw=M2(new THREE.BoxGeometry(1.1,.04,1.8).translate(.9,.04,.1),['#ffffff','#f08ab0','#7ad0e8'][i%3]);g.add(tw);g.position.set(p[0]+.5,hAt(p[0]+.5,p[1]+.5),p[1]+.5);g.rotation.y=i*.7;g.rotation.z=.07;scene.add(g)});
+ g.add(M2(new THREE.CylinderGeometry(.04,.04,2,6).translate(0,1,0),'#8a6a3a'));const cn=M2(new THREE.ConeGeometry(1.25,.55,8).translate(0,2.1,0),UC[i%3]);g.add(cn);const cc=['#ffffff','#f08ab0','#7ad0e8'][i%3],lg=new THREE.Group(),FR='#8a6a3a';
+ lg.add(M2(new THREE.BoxGeometry(.95,.07,.7).translate(0,.3,0),FR),M2(new THREE.BoxGeometry(.9,.06,.62).translate(0,.36,0),cc),M2(new THREE.BoxGeometry(.9,.06,.14).translate(0,.375,0),'#ffffff'),M2(new THREE.BoxGeometry(.9,.06,.14).translate(0,.375,.24),'#ffffff'),M2(new THREE.BoxGeometry(.9,.06,.14).translate(0,.375,-.24),'#ffffff'));
+ const bk=new THREE.Group();bk.add(M2(new THREE.BoxGeometry(.9,.07,.7).translate(.45,0,0),FR),M2(new THREE.BoxGeometry(.85,.06,.62).translate(.45,.05,0),cc),M2(new THREE.BoxGeometry(.2,.1,.5).translate(.7,.12,0),'#ffffff'));bk.position.set(.48,.34,0);bk.rotation.z=.9;lg.add(bk);
+ const ft=new THREE.Group();ft.add(M2(new THREE.BoxGeometry(.4,.07,.7).translate(-.2,0,0),FR),M2(new THREE.BoxGeometry(.36,.06,.62).translate(-.2,.05,0),cc));ft.position.set(-.48,.34,0);ft.rotation.z=-.35;lg.add(ft);
+ for(const[lx,lz]of[[-.4,-.3],[-.4,.3],[.4,-.3],[.4,.3]])lg.add(M2(new THREE.BoxGeometry(.06,.3,.06).translate(lx,.15,lz),'#5a3a1a'));
+ lg.position.set(1.0,0,.1);g.add(lg);g.position.set(p[0]+.5,hAt(p[0]+.5,p[1]+.5),p[1]+.5);g.rotation.y=i*.7;g.rotation.z=.07;scene.add(g)});
  const ball=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),new THREE.MeshLambertMaterial({color:'#e8423a'}));ball.position.set(BS[1][0]+2.2,hAt(BS[1][0]+2.2,BS[1][1]+1.5)+.22,BS[1][1]+1.5);scene.add(ball)}
 const rg=(p,r)=>[p[0]-r,p[1]-r,p[0]+r,p[1]+r];
 const HS=[[61.5,5.1],[65.2,5.1],[62.2,6.8],[65.6,6.8]];
