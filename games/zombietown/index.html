@@ -31,6 +31,23 @@ input{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,
 .ch.sel{border-color:var(--acc);background:rgba(166,224,122,.13)}
 .ch b{font-size:15px;display:block}.ch small{color:var(--dim);font-size:12px;line-height:1.3;display:block;margin-top:3px}
 .ch i{font-style:normal;display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:middle}
+#menu{background:transparent;display:none;pointer-events:none;padding:0}#menu.on{display:block}
+#menu>*{pointer-events:auto}
+#mtitle{position:absolute;left:calc(18px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));pointer-events:none}
+#mtitle h1{margin:0;font-family:Impact,'Arial Black',system-ui,sans-serif;font-size:clamp(34px,7vw,64px);letter-spacing:.04em;line-height:.95;background:linear-gradient(180deg,#ffe0a0 0%,#ff9a3a 45%,#b8241a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a0a06) drop-shadow(0 0 18px rgba(255,90,40,.45))}
+#mtitle span{display:block;color:#e8d8c0;font-size:13px;letter-spacing:.32em;text-transform:uppercase;margin-top:6px;opacity:.85}
+#chs{position:absolute;left:calc(18px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px}
+#chs .chip{border:2px solid rgba(255,255,255,.18);background:rgba(10,12,18,.7);color:#eee;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;cursor:pointer;backdrop-filter:blur(4px)}
+#chs .chip.sel{border-color:var(--c);box-shadow:0 0 14px var(--c);color:#fff}
+#mpanel{position:absolute;right:calc(14px + env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:min(370px,41vw);max-height:96vh;overflow:auto;background:linear-gradient(160deg,rgba(26,20,30,.86),rgba(10,12,18,.9));backdrop-filter:blur(10px);border:1px solid rgba(255,170,100,.28);border-radius:18px;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.cn b{font-family:Impact,'Arial Black',system-ui,sans-serif;font-size:34px;letter-spacing:.05em;display:block;line-height:1}
+.cn span{color:var(--dim);font-size:13px}
+.sb{display:grid;grid-template-columns:96px 1fr;gap:4px 8px;align-items:center;margin:10px 0 8px;font-size:12.5px}
+.sb i{display:flex;gap:3px;font-style:normal}.sb i u{flex:1;height:8px;border-radius:3px;background:rgba(255,255,255,.12)}.sb i u.on{background:var(--c)}
+.pc{font-size:13px;line-height:1.45}.pc .con{color:#ffb4a0}
+.abl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}.abl span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:3px 9px;font-size:12px}
+.mback{background:none;border:0;color:var(--dim);font-size:14px;cursor:pointer;padding:0 0 6px}
+@media(max-height:430px){.mhint{display:none}#mpanel .btn{padding:8px 10px}.abl{margin:6px 0 8px}#mpanel input{padding:8px 10px}#mtitle h1{font-size:34px}#mtitle span{font-size:10px}.cn b{font-size:26px}.sb{margin:6px 0;font-size:11.5px}#mpanel{padding:10px 12px}.pc{font-size:12px}#chs .chip{padding:4px 10px;font-size:12px}}
 .dim{color:var(--dim)}.small{font-size:13px}.err{color:var(--bad);font-size:13px;min-height:1em;margin:4px 0}
 #hud{position:fixed;left:0;right:0;top:0;z-index:10;padding:calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 6px calc(8px + env(safe-area-inset-left));display:none;pointer-events:none}
 #hud.on{display:block}
@@ -108,19 +125,24 @@ body.touch #bRun{display:block}#bRun.on{background:rgba(240,190,70,.8)}
 <div id="mapw"><canvas id="mapc"></canvas><span class="small dim">Ketuk untuk menutup</span></div>
 <div id="rot"><i>📱</i><b>Putar HP ke mode mendatar</b><span class="small dim">Zombie Town dimainkan dengan HP mendatar</span></div>
 
-<div class="screen on" id="menu"><div class="card">
- <h1 class="title">Zombie Town</h1>
- <p class="tag">Kota terbelah sungai sudah dikuasai zombie. Jelajahi kota saat siang, kumpulkan barang, dan bertahan di markas saat malam.</p>
- <div class="row" style="align-items:center"><div style="flex:1;min-width:180px"><input id="nm" maxlength="14" placeholder="Namamu"></div></div>
- <div class="chars" id="chs"></div>
- <div class="row" id="modes" style="align-items:center"><span class="small dim" style="min-width:auto">Mode dunia baru:</span><button class="btn" data-m="normal">😊 Normal</button><button class="btn" data-m="hard">💀 Hard</button></div>
- <p class="small dim" id="modeD" style="margin:2px 0 6px"></p>
- <div class="row"><button class="btn primary" id="bSolo">Main sendiri</button><button class="btn primary" id="bNew">🌐 Buat dunia online</button></div>
- <div class="row" style="margin-top:6px"><div style="flex:1;min-width:150px"><input id="jc" maxlength="8" placeholder="KODE DUNIA" style="text-transform:uppercase;text-align:center;letter-spacing:.2em"></div><button class="btn" id="bJoin">Gabung</button></div>
- <div id="lastw"></div>
- <div class="err" id="merr"></div>
- <p class="small dim" style="margin:6px 0 0;line-height:1.5">Online: dunia tersimpan di server, keluarga bisa bergabung kapan saja dengan kode dunia dari HP masing-masing. Main sendiri: tersimpan di perangkat ini.</p>
-</div></div>
+<div class="screen on" id="menu">
+ <div id="mtitle"><h1>ZOMBIE TOWN</h1><span>Bertahan bareng keluarga</span></div>
+ <div id="chs"></div>
+ <div id="mpanel">
+  <div id="mstep1"><div id="cinfo"></div>
+   <div class="row"><button class="btn primary" id="bGoSolo">▶ Main sendiri</button><button class="btn primary" id="bGoOn">🌐 Online</button></div>
+   <p class="small dim mhint" style="margin:8px 0 0;text-align:center">Ketuk karakter untuk melihat kelebihannya</p></div>
+  <div id="mstep2" style="display:none"><button class="mback" id="bBack">← Kembali</button><div class="cn" id="mst"></div>
+   <div class="row" id="modes" style="align-items:center;margin-top:8px"><button class="btn" data-m="normal">😊 Normal</button><button class="btn" data-m="hard">💀 Hard</button></div>
+   <p class="small dim" id="modeD" style="margin:4px 0 8px"></p>
+   <div id="msolo"><button class="btn primary block" id="bSolo">▶ Mulai</button><p class="small dim" style="margin:6px 0 0">Tersimpan di perangkat ini.</p></div>
+   <div id="monl"><input id="nm" maxlength="14" placeholder="Namamu (opsional)" style="margin-bottom:6px">
+    <button class="btn primary block" id="bNew">🌐 Buat dunia online</button>
+    <div class="row" style="margin-top:6px"><div style="flex:1;min-width:120px"><input id="jc" maxlength="8" placeholder="KODE DUNIA" style="text-transform:uppercase;text-align:center;letter-spacing:.2em"></div><button class="btn" id="bJoin" style="min-width:90px;flex:0">Gabung</button></div>
+    <div id="lastw"></div><p class="small dim" style="margin:6px 0 0">Keluarga bisa bergabung kapan saja dengan kode dunia. Mode hanya untuk dunia baru.</p></div>
+   <div class="err" id="merr"></div></div>
+ </div>
+</div>
 
 <div class="screen" id="pmenu"><div class="card">
  <h2>Menu</h2>
@@ -147,10 +169,14 @@ const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null
 
 /* ================= DATA ================= */
 const CHARS={
- ayah:{name:'Ayah',kind:'adult',sc:.92,spd:3.4,hp:10,mel:1.5,gun:'sling',col:'#2f6fb0',pal:{shirt:'#2f6fb0',pants:'#36405a',hair:'#2b1e16',skin:'#f0c49b'},desc:'Dewasa. Pukulan kuat, bisa mendobrak pintu terkunci.'},
- mama:{name:'Mama',kind:'adult',sc:.88,spd:3.5,hp:10,mel:1.5,gun:'sling',col:'#c2477a',pal:{shirt:'#c2477a',pants:'#3a3550',hair:'#5a2e1a',skin:'#f3cda8'},desc:'Dewasa. Pukulan kuat, bisa mendobrak pintu terkunci.'},
- benzi:{name:'Benzi',kind:'kid',sc:.74,spd:3.9,hp:7,mel:1,gun:'sling',col:'#e0861e',pal:{shirt:'#e0861e',pants:'#3b4a6a',hair:'#3b2a1e',skin:'#f0c49b'},desc:'Anak. Paling cepat, memanjat pagar & mobil. Ketapelnya membuat zombie terhuyung. 1½ jalur lubang.'},
- bara:{name:'Bara',kind:'small',sc:.6,spd:3.2,hp:5,mel:.5,gun:'sling',col:'#2f9467',pal:{shirt:'#2f9467',pants:'#4a5a8a',hair:'#1e1712',skin:'#f3cda8'},desc:'Si kecil. 3 jalur lubang, pintu kucing & gorong-gorong, jarang ketahuan. Lempar 🧨 petasan.'}
+ ayah:{name:'Bravo',real:'Ayah',role:'Penjaga pintu',kind:'adult',sc:.92,spd:3.5,hp:12,mel:1.8,gun:'sling',col:'#4a8ad0',pal:{shirt:'#2f6fb0',pants:'#36405a',hair:'#2b1e16',skin:'#f0c49b'},desc:'Dewasa terkuat. Nyawa terbanyak, pukulan terkuat, dobrak pintu 2 tendangan.',
+  st:[5,3,5,1],pros:['Nyawa terbanyak (12)','Pukulan paling kuat','Dobrak pintu hanya 2 tendangan'],cons:['Paling berisik','Tidak muat lubang anak'],abl:['🦶 Dobrak','👊 Pukulan baja','🔫 Semua senjata']},
+ mama:{name:'Echo',real:'Mama',role:'Penembak & medis',kind:'adult',sc:.88,spd:3.6,hp:10,mel:1.4,gun:'sling',col:'#e0609a',pal:{shirt:'#c2477a',pants:'#3a3550',hair:'#5a2e1a',skin:'#f3cda8'},desc:'Penembak jitu & medis. Tembakan terjauh, membangunkan teman 2× lebih cepat.',
+  st:[4,4,3,2],pros:['Tembakan paling jauh & akurat','Medis: bangunkan teman 1,5 detik','Obat lebih manjur (+8)'],cons:['Pukulan lebih lemah dari Bravo','Tidak muat lubang anak'],abl:['🎯 Bidik jitu','🩺 Medis','🦶 Dobrak']},
+ benzi:{name:'Rocket',real:'Benzi',role:'Pelari & pemanjat',kind:'kid',sc:.74,spd:3.9,hp:7,mel:1,gun:'sling',col:'#f09a2e',pal:{shirt:'#e0861e',pants:'#3b4a6a',hair:'#3b2a1e',skin:'#f0c49b'},desc:'Anak. Paling cepat, memanjat pagar & mobil. Ketapelnya membuat zombie terhuyung. 1½ jalur lubang.',
+  st:[3,5,2,3],pros:['Paling cepat','Memanjat mobil, karung pasir, tembok kayu, lompat jembatan rusak','Ketapel membuat zombie terhuyung','Perbaiki turret 2× cepat'],cons:['Nyawa sedang (7)','Hanya 1½ jalur lubang'],abl:['🧗 Panjat','🪨 Ketapel kuat','🔧 Teknisi']},
+ bara:{name:'Pocket',real:'Bara',role:'Penyusup kecil',kind:'small',sc:.6,spd:3.2,hp:5,mel:.5,gun:'sling',col:'#3fb07a',pal:{shirt:'#2f9467',pants:'#4a5a8a',hair:'#1e1712',skin:'#f3cda8'},desc:'Si kecil. 3 jalur lubang, pintu kucing & gorong-gorong, jarang ketahuan. Lempar 🧨 petasan.',
+  st:[2,2,1,5],pros:['Paling senyap, jarang ketahuan zombie','3 jalur lubang, pintu kucing, gorong-gorong','🧨 Petasan pemancing zombie','Bisa mengendalikan turret'],cons:['Nyawa paling sedikit (5)','Tidak bisa memegang senjata'],abl:['🐾 Lubang rahasia','🧨 Petasan','🐈 Pintu kucing']}
 };
 // senjata tanpa peluru: tembakan tak terbatas, isi ulang otomatis tiap 'clip' tembakan. Tingkat = makin canggih
 const GUNS={sling:{n:'Ketapel',i:'🪨',t:0,dmg:1.2,rng:7,cd:.6,noise:3,col:'#e0b070'},
@@ -519,8 +545,14 @@ function hud(){weapBtnsLazy();const c=CHARS[ME.who],h=Math.floor(W.min/60),m=Mat
  $('net').textContent=MODE==='online'?('🌐 '+NET.code+' · '+(1+RP.size)+' pemain'+(NET.host?' · tuan rumah':'')+(NET.ok?'':' · ⚠️ koneksi')):''}
 function stashHTML(){return Object.keys(ITEMS).map(k=>'<div><b>'+ITEMS[k].i+' '+(W.stash[k]|0)+'</b>'+ITEMS[k].n+'</div>').join('')}
 let pickWho=LS('zt-who')||'ayah';
-function renderChars(){$('chs').innerHTML=Object.keys(CHARS).map(k=>{const c=CHARS[k];return'<div class="ch'+(pickWho===k?' sel':'')+'" data-k="'+k+'"><b><i style="background:'+c.col+'"></i>'+c.name+'</b><small>'+c.desc+'</small></div>'}).join('');
- document.querySelectorAll('.ch').forEach(e=>e.onclick=()=>{pickWho=e.dataset.k;LS('zt-who',pickWho);renderChars()})}
+function pickChar(k){if(!CHARS[k])return;if(k!==pickWho){pickWho=k;LS('zt-who',k);beep(660,.06,'triangle',.07,880)}renderChars()}
+function renderChars(){$('chs').innerHTML=Object.keys(CHARS).map(k=>{const c=CHARS[k];return'<button class="chip'+(pickWho===k?' sel':'')+'" style="--c:'+c.col+'" data-k="'+k+'">'+c.name+'</button>'}).join('');
+ document.querySelectorAll('#chs .chip').forEach(e=>e.onclick=()=>{au();pickChar(e.dataset.k)});
+ const c=CHARS[pickWho],SL=['❤️ Nyawa','🏃 Kecepatan','👊 Kekuatan','🤫 Senyap'];
+ $('cinfo').innerHTML='<div class="cn" style="--c:'+c.col+'"><b style="color:'+c.col+'">'+c.name+'</b><span>'+c.real+' · '+c.role+'</span></div><div class="sb" style="--c:'+c.col+'">'+SL.map((l,i)=>'<span>'+l+'</span><i>'+[1,2,3,4,5].map(n=>'<u'+(n<=c.st[i]?' class="on"':'')+'></u>').join('')+'</i>').join('')+'</div><div class="pc">'+c.pros.map(p=>'<div>✅ '+p+'</div>').join('')+c.cons.map(p=>'<div class="con">⚠️ '+p+'</div>').join('')+'</div><div class="abl">'+c.abl.map(a=>'<span>'+a+'</span>').join('')+'</div>';
+ if($('mst'))$('mst').innerHTML='<b style="color:'+c.col+'">'+c.name+'</b><span>'+c.real+' · '+c.role+'</span>'}
+function mStep(m){$('mstep1').style.display=m?'none':'';$('mstep2').style.display=m?'':'none';if(m){$('msolo').style.display=m==='solo'?'':'none';$('monl').style.display=m==='on'?'':'none';$('merr').textContent=''}}
+$('bGoSolo').onclick=()=>{au();mStep('solo')};$('bGoOn').onclick=()=>{au();mStep('on')};$('bBack').onclick=()=>mStep(0);
 renderChars();$('nm').value=LS('zt-name')||'';
 function renderLast(){const c=LS('zt-last');$('lastw').innerHTML=c?'<button class="btn block" id="bLast">▶️ Lanjutkan dunia online '+c+'</button>':'';if(c)$('bLast').onclick=()=>startOnline(c,false)}
 renderLast();
@@ -742,7 +774,7 @@ function turBuildMenu(i){const own=Object.keys(TTYPE).filter(k=>W.bp[k]);dlg('�
 function bInfo(k){if(k==='tembok'){const n=(W.wl|0)+1;if(n>4)return null;return{n:'🧱 '+WNAME[n],c:WALLUP[n],d:'Semua sisi tembok halaman diperkuat & diperbaiki penuh (tahan '+WMAX[n]+').'+(n>=3?' Tidak bisa dipanjat lagi.':'')+(n===4?' Kawat melukai zombie yang mendobrak.':'')}}return BUILD[k]||null}
 function actionNow(){if(busy||paused||!inGame||P.down)return null;
  if(P.post)return{l:POSTS[P.post].tur!=null?'⬇️ Lepas turret':'⬇️ Turun dari menara',f:leavePost};
- const dm=downMate();if(dm&&W.mode==='hard')return{l:'💀 Hard: tidak bisa dibangunkan',f:()=>toast('Mode Hard: teman yang pingsan baru bangun setelah gelombang selesai.',2400)};if(dm)return{l:'🤝 Bangunkan '+(RP.get(dm).name||'teman')+' (3 detik)',f:()=>{P.cast={pid:dm,t:0};toast('Membangunkan... jangan bergerak',1400)}};
+ const dm=downMate();if(dm&&W.mode==='hard')return{l:'💀 Hard: tidak bisa dibangunkan',f:()=>toast('Mode Hard: teman yang pingsan baru bangun setelah gelombang selesai.',2400)};if(dm)return{l:'🤝 Bangunkan '+(RP.get(dm).name||'teman')+' ('+(ME.who==='mama'?'1,5':'3')+' detik)',f:()=>{P.cast={pid:dm,t:0};toast('Membangunkan... jangan bergerak',1400)}};
  if(cur){const dx=Math.floor(IW/2)+.5;if(near(dx,ID-.3,1.1))return{l:'🚪 Keluar',f:leaveBld};
   for(const c of crates)if(!W.looted[c.key]&&near(c.x,c.z,1.25))return{l:'✋ Cari di peti',f:()=>loot(c)};
   return null}
@@ -760,7 +792,7 @@ function actionNow(){if(busy||paused||!inGame||P.down)return null;
  if(ws&&W.wl<4)return{l:'🏗️ Tingkatkan tembok: '+WNAME[W.wl+1]+' ('+costTxt(WALLUP[W.wl+1])+')',f:()=>askBuild('tembok')};
  for(const b of BLD){if(near(b.dx+.5,b.dz+.4,1.2)){
   if(b.lock&&!W.open[b.id]){if(isSmall())return{l:'🐈 Merangkak lewat pintu kucing',f:()=>{SFX.crawl();P.crawl=.6;enterBld(b)}};
-   if(CHARS[ME.who].kind==='adult'){const k=KICK[b.id]|0;return{l:'🦶 Dobrak pintu ('+k+'/3) · berisik!',f:()=>kick(b)}}
+   if(CHARS[ME.who].kind==='adult'){const k=KICK[b.id]|0;return{l:'🦶 Dobrak pintu ('+k+'/'+(ME.who==='ayah'?2:3)+') · berisik!',f:()=>kick(b)}}
    return{l:'🔒 Terkunci',f:()=>{SFX.no();toast('Terkunci. Bara bisa masuk lewat pintu kucing, atau Ayah/Mama mendobraknya (berisik).',3200)}}}
   return{l:'🚪 Masuk '+b.name,f:()=>enterBld(b)}}}
  for(const c of CULV)for(const w of[1,0]){const x=w?c.xw:c.xe;if(near(x,c.z+.5,1.2)){if(isSmall())return{l:'🕳 Merangkak lewat gorong-gorong',f:()=>crossCulvert(c,!!w)};return{l:'🕳 Gorong-gorong',f:()=>{SFX.no();toast('Lubangnya terlalu sempit. Hanya Bara yang muat.',2600)}}}}
@@ -789,14 +821,14 @@ function doShoot(){if(!inGame||paused||P.down||cur||busy)return;
  if(P.post&&POSTS[P.post].tur!=null){const i=POSTS[P.post].tur,t=W.tur[i];if(!t){leavePost();return}const T=TTYPE[t.t];P.cdS=T.cd*.6;const q=nearestZV(T.rng);if(q){P.ang=Math.atan2(q.x-P.x,q.z-P.z);turFire(P.x,P.z,T,q,2,PID)}else SFX.gun();return}
  if(ME.who==='bara'&&!(P.ptCd>0)){throwPt();return}
  const gk=shotGun(),G=GUNS[gk];ME.clip=ME.clip||{};
- const g0=Object.assign({},G);if(ME.who==='bara')g0.dmg=.7;const st=ME.who==='benzi'&&gk==='sling'?.8:0;const po=P.post?POSTS[P.post]:null,g=Object.assign({},g0,{rng:g0.rng+(po?po.rng:0)});
+ const g0=Object.assign({},G);if(ME.who==='bara')g0.dmg=.7;const st=ME.who==='benzi'&&gk==='sling'?.8:0;const po=P.post?POSTS[P.post]:null,g=Object.assign({},g0,{rng:g0.rng+(po?po.rng:0)+(ME.who==='mama'?1.5:0)});
  const z=nearestZV(g.rng);P.cdS=g.cd;P.aim=.35;
  let x1=P.x+Math.sin(P.ang)*g.rng,z1=P.z+Math.cos(P.ang)*g.rng;
  if(G.clip){const c=(ME.clip[gk]==null?G.clip:ME.clip[gk])-1;ME.clip[gk]=c;if(c<=0){P.reload=G.rl;setTimeout(()=>{ME.clip[gk]=G.clip;beep(560,.07,'square',.08);weapBtns()},G.rl*1000);beep(300,.06,'square',.08)}}
  (gk==='sling'?SFX.sling:SFX.gun)();
  if(g.spread&&z){const L=ZS.filter(q=>Math.hypot(q.x-P.x,q.z-P.z)<g.rng&&los(P.x,P.z,q.x,q.z)).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z)).slice(0,g.spread);P.ang=Math.atan2(z.x-P.x,z.z-P.z);
   L.forEach(q=>{ev({t:'hit',id:q.id,d:g.dmg,fx:P.x,fz:P.z,nz:g.noise,ap:G.ap?1:0});fx({k:'shot',x0:P.x,z0:P.z,x1:q.x,z1:q.z,c:g.col,g:gk,p:PID})});weapBtns();return}
- if(z){P.ang=Math.atan2(z.x-P.x,z.z-P.z);x1=z.x;z1=z.z;const hit=Math.random()<.88;if(hit)ev({t:'hit',id:z.id,d:g.dmg,fx:P.x,fz:P.z,nz:g.noise,ap:G.ap?1:0,st});else{ev({t:'noise',x:P.x,z:P.z,r:g.noise});popAt(z.x,1.8,z.z,'meleset','#ccc')}}
+ if(z){P.ang=Math.atan2(z.x-P.x,z.z-P.z);x1=z.x;z1=z.z;const hit=Math.random()<(ME.who==='mama'?.97:.88);if(hit)ev({t:'hit',id:z.id,d:g.dmg,fx:P.x,fz:P.z,nz:g.noise,ap:G.ap?1:0,st});else{ev({t:'noise',x:P.x,z:P.z,r:g.noise});popAt(z.x,1.8,z.z,'meleset','#ccc')}}
  else{ev({t:'noise',x:P.x,z:P.z,r:g.noise});for(let k=1;k<=20;k++){const fx_=P.x+(x1-P.x)*k/20,fz_=P.z+(z1-P.z)*k/20;if(losBlock(Math.floor(fx_),Math.floor(fz_),!!P.post)&&!(Math.floor(fx_)===Math.floor(P.x)&&Math.floor(fz_)===Math.floor(P.z))){x1=fx_;z1=fz_;break}}}
  fx({k:'shot',x0:P.x,z0:P.z,x1,z1,c:g.col,g:gk,p:PID});weapBtns()}
 function throwPt(){P.ptCd=20;P.cdS=.8;P.aim=.35;const zn=nearestZ(9);let a=P.ang;if(zn)a=Math.atan2(zn.x-P.x,zn.z-P.z)+Math.PI*.5*(Math.random()<.5?1:-1);
@@ -830,7 +862,7 @@ function armoryMenu(){const ks=Object.keys(W.arms).filter(k=>W.arms[k]>0);if(ME.
   ks.map(k=>({t:ARMN(k)+' ×'+W.arms[k],f:()=>equip(k,true)})).concat(ME.mw!=='tangan'?[{t:'Lepas '+ARMN(ME.mw),f:()=>{ev({t:'arm',k:ME.mw,n:1});ME.mw='tangan';saveMe()}}]:[]).concat([{t:'Tutup'}]))}
 const KICK={};
 function kick(b){if(P.cdM>0)return;P.cdM=.7;P.swing=.3;KICK[b.id]=(KICK[b.id]|0)+1;SFX.bash();popAt(b.dx+.5,1.3,b.dz,'BRAK!','#ffd25a');ev({t:'noise',x:P.x,z:P.z,r:16});fx({k:'bash',x:b.dx+.5,z:b.dz});
- if(KICK[b.id]>=3){W.open[b.id]=1;ev({t:'open',bid:b.id});doorMeshes[b.id].material=mt('#6a4a2a');ban('🦶 Pintu didobrak!');toast('Pintu terbuka, tapi suaranya memanggil zombie di sekitar!',2800)}}
+ if(KICK[b.id]>=(ME.who==='ayah'?2:3)){W.open[b.id]=1;ev({t:'open',bid:b.id});doorMeshes[b.id].material=mt('#6a4a2a');ban('🦶 Pintu didobrak!');toast('Pintu terbuka, tapi suaranya memanggil zombie di sekitar!',2800)}}
 function climbSpot(){if(cur)return null;const cx=Math.floor(P.x),cz=Math.floor(P.z),f=[Math.sin(P.ang),Math.cos(P.ang)];let best=null,bs=-2;
  for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const x1=cx+dx,z1=cz+dz,x2=cx+2*dx,z2=cz+2*dz;if(!inb(x2,z2))continue;if(!CLIMB[I(x1,z1)]||!solid[I(x1,z1)])continue;if(solid[I(x2,z2)])continue;
   const d=Math.hypot(x1+.5-P.x,z1+.5-P.z);if(d>1.15)continue;const sc=dx*f[0]+dz*f[1];if(sc>bs){bs=sc;best={ex:x2+.5,ez:z2+.5,a:Math.atan2(dx,dz)}}}return best}
@@ -853,7 +885,7 @@ function chestMenu(){const c=CHARS[ME.who],n=bagN(),hpMax=c.hp;
 function buildList(){const ks=Object.keys(BUILD),wl=W.wl,up=wl<4?WALLUP[wl+1]:null;
  dlg('🏗️ Bangunan markas','Bangun langsung di tempatnya: ruangan rumah (tanda 🏗️), menara di pojok depan halaman, jebakan di luar celah depan, tembok dari dekat tembok. Atau dari tombol di bawah.<br><br>🧱 <b>Tembok: '+WNAME[wl]+'</b> (tingkat '+wl+'/4)'+(up?' · berikutnya '+WNAME[wl+1]+': '+costTxt(up):' · sudah maksimal')+'<br>'+ks.map(k=>{const B=BUILD[k],done=k==='jebakan'?W.traps.filter(t=>t>0).length+'/4':W.b[k]?'✅':'';return(done&&done!=='0/4'?'✅ ':'⬜ ')+'<b>'+B.n+'</b> '+(k==='jebakan'?'('+done+') ':'')+'· '+costTxt(B.c)+'<br><span class="small dim">'+B.d+'</span>'}).join('<br>'),
   (up?[{t:'Tingkatkan tembok ('+costTxt(up)+')',dis:!canPay(up),f:()=>ev({t:'build',k:'tembok'})}]:[]).concat(ks.filter(k=>k==='jebakan'?W.traps.some(t=>!(t>0)):!W.b[k]).map(k=>({t:'Bangun '+BUILD[k].n+' ('+costTxt(BUILD[k].c)+')',dis:!canPay(BUILD[k].c),f:()=>ev({t:'build',k})}))).concat([{t:'Tutup',p:1}]))}
-function useMed(){ME.hp=Math.min(CHARS[ME.who].hp,ME.hp+5);W.stash.med=Math.max(0,(W.stash.med|0)-1);if(MODE==='online'&&!NET.host)net('e',{t:'eat',k:'med'});else wDirty();SFX.morning();toast('💊 Nyawa +5',1600);saveMe()}
+function useMed(){ME.hp=Math.min(CHARS[ME.who].hp,ME.hp+(ME.who==='mama'?8:5));W.stash.med=Math.max(0,(W.stash.med|0)-1);if(MODE==='online'&&!NET.host)net('e',{t:'eat',k:'med'});else wDirty();SFX.morning();toast('💊 Nyawa +5',1600);saveMe()}
 
 /* ================= GERAK ================= */
 function blocked(x,z){const r=.28;
@@ -903,7 +935,7 @@ function sleepFx(day,air){if(sleeping||!inGame)return;sleeping=true;const f=$('f
   setTimeout(()=>{f.style.opacity=0;busy=false;sleeping=false;setTimeout(()=>f.style.transition='',800);SFX.morning();ban('☀️ Pagi! Hari '+day+' · 06:00',2800);
    toast(bed?'😴 Tidur nyenyak di kamar. Nyawa penuh!':'😴 Tidur di lantai (belum ada 🛏️ kamar), nyawa pulih sebagian.',3200);if(air)setTimeout(()=>toast('🪂 Kiriman udara jatuh di '+air+'! Lihat 🗺 peta.',3800),3500)},1900)},800)}
 function step(dt){
- if(!inGame){R.render(scene,cam);return}
+ if(!inGame){menuStep(dt);R.render(ms,mcam);return}
  if(MODE!=='online'||NET.host){hostClock(dt);hostSim(dt)}else if(!isNight())W.min=Math.min(18*60,W.min+dt*DSPD);
  onClock();
  const c=CHARS[ME.who];
@@ -937,8 +969,8 @@ function step(dt){
  {const lk=P.lock!=null?ZS.find(q=>q.id===P.lock):null;if(!lk)P.lock=null;lockRing.visible=!!lk&&!cur;if(lk)lockRing.position.set(lk.x,.06,lk.z)}
  for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.t-=dt;t.l.material.opacity=Math.max(0,t.t/.14);if(t.t<=0){outdoor.remove(t.l);t.l.geometry.dispose();tracers.splice(i,1)}}
  dropSync();applyWreck();applyBuilt();
- if(P.cast){const r=RP.get(P.cast.pid);if(!r||!r.dn||P.mv||P.down||Math.hypot(r.x-P.x,r.z-P.z)>1.9){P.cast=null;toast('Batal membangunkan.',1200)}else{P.cast.t+=dt;if(P.cast.t>=3){net('rv',{to:P.cast.pid});P.cast=null;SFX.morning();toast('🤝 Berhasil dibangunkan!',1600)}}}
- const a=P.cast?null:actionNow();const h=$('hint');if(P.cast){h.textContent='🤝 Membangunkan... '+Math.min(99,Math.floor(P.cast.t/3*100))+'%';h.classList.add('on')}else if(a){h.textContent=a.l;h.classList.add('on')}else h.classList.remove('on');$('bAct').classList.toggle('idle',!a);
+ if(P.cast){const r=RP.get(P.cast.pid);if(!r||!r.dn||P.mv||P.down||Math.hypot(r.x-P.x,r.z-P.z)>1.9){P.cast=null;toast('Batal membangunkan.',1200)}else{P.cast.t+=dt;if(P.cast.t>=(ME.who==='mama'?1.5:3)){net('rv',{to:P.cast.pid});P.cast=null;SFX.morning();toast('🤝 Berhasil dibangunkan!',1600)}}}
+ const a=P.cast?null:actionNow();const h=$('hint');if(P.cast){h.textContent='🤝 Membangunkan... '+Math.min(99,Math.floor(P.cast.t/(ME.who==='mama'?1.5:3)*100))+'%';h.classList.add('on')}else if(a){h.textContent=a.l;h.classList.add('on')}else h.classList.remove('on');$('bAct').classList.toggle('idle',!a);
  const ih=!cur&&inHouse(P.x,P.z),tx=P.x,tz=P.z,d=cur?7.5:ih?8.5:10,hgt=cur?9.5:ih?12.5:15;cam.position.lerp(new THREE.Vector3(tx,hgt,tz+d),cur?1:Math.min(1,dt*6));cam.lookAt(tx,0,tz-1.2);
  lighting();
  if(tt>0){tt-=dt;if(tt<=0)toastE.style.display='none'}if(bt>0){bt-=dt;if(bt<=0)$('ban').style.opacity=0}
@@ -957,7 +989,54 @@ function lighting(){const h=W.min/60;let k;if(h<5)k=0;else if(h<7)k=(h-5)/2;else
  hemi.intensity=.26+.54*k;hemi.color.copy(C('#4a5a8a','#d6ecff',k));sun.intensity=.05+1.55*k;sun.color.copy(C('#8090c0','#fff1d0',k));
  const dark=1-k;torch.intensity=dark*6;torch.position.set(P.x,2.2,P.z);torch.target.position.set(P.x+Math.sin(P.ang)*4,0,P.z+Math.cos(P.ang)*4);
  glow.intensity=dark*1.1;glow.position.set(P.x,1.6,P.z+.4);baseLamp.intensity=dark*(W.b.lampu?9:3.2);baseLamp.distance=W.b.lampu?26:14;baseLamp.position.y=W.b.lampu?5:3.2}
-function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1?50:38;cam.updateProjectionMatrix()}
+/* ================= LAYAR AWAL: panggung 3D ================= */
+const ms=new THREE.Scene();ms.background=new THREE.Color('#241a2c');ms.fog=new THREE.Fog('#241a2c',10,30);
+const mcam=new THREE.PerspectiveCamera(34,1,.1,90);
+ms.add(new THREE.HemisphereLight('#b0a0d8','#2a2018',.8));{const d=new THREE.DirectionalLight('#ff9a5a',1.1);d.position.set(-8,6,5);ms.add(d)}
+const mspot=new THREE.SpotLight('#fff0d0',3.2,14,.42,.55,1);mspot.position.set(0,7,4);ms.add(mspot,mspot.target);
+const mlamp=new THREE.PointLight('#ffae50',1.6,12,1.4);mlamp.position.set(-4.6,3.3,-1.2);ms.add(mlamp);
+{bx(ms,'#26262c',0,-.06,0,60,.12,40);bx(ms,'#333338',0,-.02,1.6,60,.04,4.2);for(let x=-24;x<24;x+=3)bx(ms,'#c8b060',x,.005,1.6,1.4,.01,.12);bx(ms,'#4a4a50',0,.06,-1.1,60,.14,1.2);
+ bx(ms,'#5a4a36',.6,.1,.2,6.6,.18,2);[-2.4,-.8,.8,2.4].forEach(x=>bx(ms,'#3a2e22',x+.6,.2,1.22,1.4,.04,.06));
+ [[-11,-9,5,6,'#2e2834'],[-5,-11,6,8,'#352c3a'],[2,-10,5,5,'#2a2430'],[8,-12,7,9,'#30283a'],[14,-9,5,6,'#2a2230'],[-16,-12,6,10,'#2c2632']].forEach(([x,z,w,h,c])=>{bx(ms,c,x,h/2,z,w,h,3);for(let i=0;i<4;i++)if(hs(x,i,3)>.45)bx(ms,hs(x,i,7)>.6?'#ffb860':'#3a3440',x-w/2+1+((i*1.7)%(w-1.5)),1.4+((i*2.1)%(h-2)),z+1.52,.6,.5,.02)});
+ const lp=grp(ms,-4.6,0,-1.2);pt(lp,CYL,'#222',0,1.7,0,.09,3.4,.09);bx(lp,'#222',.35,3.3,0,.8,.08,.1);sp(lp,'#ffd08a',.7,3.2,0,.16);
+ const cr=grp(ms,6.4,0,-3.2);cr.rotation.y=.5;rb(cr,'#6a2a22',0,.45,0,2,.6,1);rb(cr,'#2a2a2a',-.1,.85,0,1.1,.42,.9);[[-.6,.5],[.6,.5],[-.6,-.5],[.6,-.5]].forEach(([a,b])=>{const w=pt(cr,CYL,'#111',a,.22,b,.42,.2,.42);w.rotation.x=Math.PI/2});
+ [[-3.4,.6],[-2.9,.62],[4.4,.7],[4.9,.6]].forEach(([x,z],i)=>rb(ms,'#c8b48a',x,.18+(i%2)*.0,z,.55,.32,.85));
+ for(let i=0;i<14;i++)bx(ms,'#3a3236',-14+i*2.1,.5,-5.2,.12,1,.12);bx(ms,'#3a3236',0,.85,-5.2,30,.08,.08);bx(ms,'#3a3236',0,.45,-5.2,30,.08,.08)}
+const MCH={},MX={ayah:-1.95,mama:-.65,benzi:.65,bara:1.95},MZ=[];
+for(const k in CHARS){const c=CHARS[k],ch=buildChar(c.pal);ch.g.scale.setScalar(c.sc*1.18);ch.g.position.set(MX[k]+.6,.18,0);ch.g.userData.k=k;ms.add(ch.g);ch.ry=0;
+ if(k==='ayah'){rb(ch.ar[1],'#2a2a2a',0,-.5,.22,.1,.14,.6);rb(ch.ar[1],'#5a4a3a',0,-.58,.02,.1,.22,.12)}
+ if(k==='mama'){rb(ch.ar[1],'#30343a',0,-.5,.3,.08,.1,.85);rb(ch.ar[1],'#6a5a40',0,-.56,-.05,.09,.18,.18);rb(ch.ar[1],'#111',0,-.42,.3,.05,.07,.25)}
+ if(k==='benzi'){rb(ch.ar[1],'#8a5a2a',0,-.52,.12,.05,.22,.05);rb(ch.ar[1],'#8a5a2a',.07,-.36,.12,.04,.14,.04);rb(ch.ar[1],'#8a5a2a',-.07,-.36,.12,.04,.14,.04)}
+ if(k==='bara'){rb(ch.ar[1],'#d22',0,-.5,.08,.07,.24,.07);sp(ch.ar[1],'#ffd040',0,-.36,.08,.04)}
+ MCH[k]={ch,z:0,an:Math.random()*6}}
+for(let i=0;i<4;i++){const ch=buildChar(ZPAL[i%ZPAL.length],true);ch.g.scale.setScalar(.9);ms.add(ch.g);MZ.push({ch,x:-14+i*8,z:-7.5-(i%2)*1.4,s:.35+i*.07,an:i})}
+let mT=0;const mRay=new THREE.Raycaster(),mV2=new THREE.Vector2();
+R.domElement.addEventListener('pointerdown',e=>{if(inGame||!$('menu').classList.contains('on'))return;au();musInit();mV2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);mRay.setFromCamera(mV2,mcam);
+ const hits=mRay.intersectObjects(Object.values(MCH).map(m=>m.ch.g),true);if(hits.length){let o=hits[0].object;while(o&&!o.userData.k)o=o.parent;if(o)pickChar(o.userData.k)}});
+const mRing=new THREE.Mesh(new THREE.RingGeometry(.45,.62,32),new THREE.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.85,side:THREE.DoubleSide}));mRing.rotation.x=-Math.PI/2;ms.add(mRing);
+function menuStep(dt){mT+=dt;const asp=innerWidth/innerHeight,wide=asp>1.25,ox=wide?.6+.4*Math.tan(mcam.fov*Math.PI/360)*asp*13:.6;
+ mcam.position.set(ox+Math.sin(mT*.13)*.35,2.9+Math.sin(mT*.21)*.08,13);mcam.lookAt(ox,1,0);
+ mlamp.intensity=1.6*(Math.sin(mT*23)>-.92?1:.25)*(Math.sin(mT*1.7)>.97?.3:1);
+ for(const k in MCH){const m=MCH[k],sel=k===pickWho;m.z+=((sel?1.05:0)-m.z)*Math.min(1,dt*6);m.an+=dt*(sel?6:2.2);const g=m.ch.g;g.position.z=m.z;
+  const o={};if(k==='bara')o.crawl=sel?Math.sin(mT*.8)>.2:false;else if(sel&&k!=='benzi')o.aim=1;else if(sel)o.swing=Math.sin(mT*3)>.85?.2:0;
+  animChar(m.ch,sel?0:(k==='ayah'?.25:k==='bara'?-.3:0),!!o.crawl,m.an,dt,o);g.position.y=.18+(k==='benzi'&&sel?Math.abs(Math.sin(mT*5))*.18:Math.sin(mT*2+MX[k])*.012)}
+ const s=MCH[pickWho];mRing.position.set(s.ch.g.position.x,.2,s.ch.g.position.z);mRing.material.color.set(CHARS[pickWho].col);mRing.scale.setScalar(1+Math.sin(mT*4)*.06);mspot.target.position.set(s.ch.g.position.x,0,s.ch.g.position.z);mspot.position.set(s.ch.g.position.x+.6,7,s.ch.g.position.z+4);
+ for(const z of MZ){z.x+=z.s*dt;if(z.x>16)z.x=-16;z.an+=dt*3;animChar(z.ch,Math.PI/2,1,z.an,dt,{zom:1});z.ch.g.position.set(z.x,0,z.z)}}
+/* ================= MUSIK LATAR (dibuat langsung dengan WebAudio) ================= */
+const MUS={a:null,g:null,f:null,next:0,step:0};const mf=m=>440*Math.pow(2,(m-69)/12);
+const MCHD=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]];
+function musInit(){if(MUS.a)return;const a=au();if(!a)return;MUS.a=a;MUS.g=a.createGain();MUS.g.gain.value=0;MUS.g.connect(a.destination);MUS.f=a.createBiquadFilter();MUS.f.type='lowpass';MUS.f.frequency.value=900;MUS.f.connect(MUS.g);MUS.next=a.currentTime+.1;setInterval(musTick,90)}
+function mNote(t,m,d,type,vol,lp){const a=MUS.a,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=mf(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.25,d*.3));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(lp?MUS.f:MUS.g);o.start(t);o.stop(t+d+.05)}
+function mKick(t,v){const a=MUS.a,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(38,t+.16);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(MUS.g);o.start(t);o.stop(t+.25)}
+function musTick(){const a=MUS.a;if(!a)return;const mode=!inGame?'menu':isNight()?'wave':'day';const vol=!SND||document.hidden?0:mode==='menu'?.9:mode==='wave'?.55:.32;MUS.g.gain.setTargetAtTime(vol,a.currentTime,.4);
+ const bpm=mode==='wave'?116:mode==='menu'?80:70,st=60/bpm/2;if(MUS.next<a.currentTime-.5)MUS.next=a.currentTime+.05;
+ while(MUS.next<a.currentTime+.35){const t=MUS.next,s=MUS.step,i=s%8,bar=Math.floor(s/8),ch=MCHD[Math.floor(bar/(mode==='wave'?1:2))%4];
+  if(vol>0){if(i===0)ch.forEach(m=>mNote(t,m,st*8.4,'sawtooth',.022,1));
+   if(mode==='wave'){if(i%2===0)mNote(t,ch[0]-24,st*.9,'square',.05,1);if(i===0||i===4)mKick(t,.5);if(i%2===1)mNote(t,ch[2]+12,st*.5,'triangle',.02)}
+   else{if(i===0||i===5)mNote(t,ch[0]-24,st*3,'triangle',.09);const seq=[0,1,2,1,0,2,1,2];if(mode==='menu'||i%2===0)mNote(t,ch[seq[i]]+12,st*1.8,'triangle',.028);if(mode==='menu'&&i===0&&bar%2===0){mKick(t,.35);mKick(t+.2,.25)}}}
+  MUS.next+=st;MUS.step++}}
+document.addEventListener('pointerdown',()=>musInit());document.addEventListener('keydown',()=>musInit());
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1?50:38;cam.updateProjectionMatrix();mcam.aspect=w/h;mcam.fov=w/h<1.25?44:30;mcam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
 /* ================= SIMPAN ================= */
@@ -1044,7 +1123,7 @@ W=newWorld();ME=newMe('ayah');
 let last=performance.now();function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;try{step(dt)}catch(e){console.error(e)}requestAnimationFrame(loop)}
 cam.position.set(13,15,36);cam.lookAt(13,0,25);requestAnimationFrame(loop);
 window.__zt={get W(){return W},get ME(){return ME},P,BLD,ZS,addZ,NET,RP,enterBld,leaveBld,doAct,doShoot,actionNow,crossCulvert,takeHit,startSolo,startOnline,exitGame,
- setMin:m=>{W.min=m},ev,equip,nearestZ,bestTarget,nearestZV,killZ,enterPost,fields,get FBv(){return FB},climbSpot,drawMap,get TSLOT(){return TSLOT},morning,hostClock,get DOG(){return DOG},inHouse,inBase,blocked,get FB(){return FB},fields,bInfo};
+ setMin:m=>{W.min=m},ev,equip,nearestZ,bestTarget,nearestZV,killZ,enterPost,fields,get FBv(){return FB},climbSpot,drawMap,get MCH(){return MCH},get mcam(){return mcam},get TSLOT(){return TSLOT},morning,hostClock,get DOG(){return DOG},inHouse,inBase,blocked,get FB(){return FB},fields,bInfo};
 </script>
 </body>
 </html>
