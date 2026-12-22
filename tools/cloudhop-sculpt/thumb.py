@@ -4,7 +4,7 @@ class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
 sv=http.server.ThreadingHTTPServer(('',0),functools.partial(H,directory='/home/claude/sculpt'));threading.Thread(target=sv.serve_forever,daemon=True).start()
 import cv2,numpy as np
-V={'lion':[24,5,2.3,.74],'dragon':[26,4,2.1,.76],'whale':[38,8,2.35,.40],'wolf':[24,5,1.95,.76],'bear':[22,5,1.85,.72],'elephant':[14,5,2.2,.72],'turtle':[26,6,2.0,.55],'owl':[22,4,2.0,.74]}
+V={'lion':[24,5,2.3,.74],'dragon':[26,4,2.1,.76],'whale':[38,8,2.35,.40],'wolf':[24,5,1.95,.76],'bear':[22,5,1.85,.72],'elephant':[14,5,2.2,.72],'turtle':[22,6,1.95,.66],'owl':[22,4,2.0,.74]}
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);pg=b.new_page(viewport={'width':600,'height':600})
     pg.route('**/studio.html',lambda r:r.fulfill(body=open('studio.html').read().replace("antialias:true","antialias:true,alpha:true").replace("s.background=new THREE.Color('#a9d3e8');","").replace("s.add(f);",""),content_type='text/html'))

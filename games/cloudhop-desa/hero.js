@@ -9,7 +9,7 @@ export const HEROES=[
  {k:'wolf',n:'Snow Wolf',sc:1.34,h:.72,d:.80,sh:.6,sw:1.15,pt:.8},
  {k:'bear',n:'Polar Bear',sc:1.42,h:.80,d:1.08,sh:2.3,sw:.75,pt:.8},
  {k:'elephant',n:'Elephant',sc:1.42,h:.72,d:1.12,sh:2.8,sw:.55,pt:.6},
- {k:'turtle',n:'Turbo Turtle',sc:1.55,h:.85,d:1.3,sh:1.5,sw:.6,pt:.5},
+ {k:'turtle',n:'Turbo Turtle',sc:1.45,h:.85,d:1.3,sh:1.5,sw:.6,pt:.5},
  {k:'owl',n:'Night Owl',sc:1.30,h:1.6,d:1.5,sh:.5,sw:.5,pt:-.35}];
 const cache={};export const loadHero=k=>cache[k]??=load(k).catch(e=>{delete cache[k];throw e});
 async function load(k){const gl=await new GLTFLoader().loadAsync('hero/'+k+'.glb');let m;gl.scene.traverse(o=>{if(o.isSkinnedMesh)m=o});const b=n=>m.skeleton.bones.find(o=>o.name===n)||null,map=m.material.map;map.anisotropy=8;m.material=patch(new THREE.MeshLambertMaterial({map}),'pl');m.castShadow=m.receiveShadow=true;m.frustumCulled=false;
