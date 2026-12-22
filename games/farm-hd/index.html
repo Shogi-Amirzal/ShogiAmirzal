@@ -514,7 +514,7 @@ const stM=new THREE.InstancedMesh(new THREE.CylinderGeometry(.03,.04,.16,5),L('#
 scene.add(sprM,pkM,stM);
 const TYC=[['#5fae3f','#e8872a',[1.1,.8,1.1]],['#4f9a3f','#e0314b',[.6,.6,.6]],['#2f7a3a','#5bd06a',[1.5,1.0,1.5]],['#8fbf3a','#f0d040',[.5,1.5,.5]]],_cc=new THREE.Color();
 function refreshPlots(){FL.forEach((f,i)=>{const p=plots.get(f.k),tc=TYC[p.ty|0]||TYC[0];for(let j=0;j<3;j++)sprM.setColorAt(i*3+j,_cc.set(tc[0]));pkM.setColorAt(i,_cc.set(tc[1]));let sc=0,pk=0;if(p.st===2)sc=.4;else if(p.st===3)sc=.7+(p.g-1)*.35;else if(p.st===4){sc=1.4;pk=1}
- for(let j=0;j<3;j++){_p.set(f.x+.3+.2*j,.02,f.y+.5+((j%2)?.1:-.1));_q.identity();_s.set(1,sc,1);_m.compose(_p,_q,_s);sprM.setMatrixAt(i*3+j,_m)}
+ for(let j=0;j<3;j++){_p.set(f.x+.3+.2*j,.02,f.y+.5+((j%2)?.1:-.1));_q.identity();_s.set(1,sc,1);_m.compose(_p,_q,_s);sprM.setMatrixAt(i*3+j,sc?_m:_z)}
  if(pk){_p.set(f.x+.5,.2,f.y+.5);_s.set(tc[2][0],tc[2][1],tc[2][2]);_m.compose(_p,_q,_s);pkM.setMatrixAt(i,_m);_p.set(f.x+.5,.46,f.y+.5);_s.set(1,1,1);_m.compose(_p,_q,_s);stM.setMatrixAt(i,_m)}else{pkM.setMatrixAt(i,_z);stM.setMatrixAt(i,_z)}
  const code=p.st===0?6:(p.wet?11:5);if(t[f.k]!==code){t[f.k]=code;repaint()}});
  sprM.instanceMatrix.needsUpdate=pkM.instanceMatrix.needsUpdate=stM.instanceMatrix.needsUpdate=true;sprM.instanceColor.needsUpdate=pkM.instanceColor.needsUpdate=true}
