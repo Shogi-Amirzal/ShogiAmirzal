@@ -15,13 +15,15 @@ button{font:700 15px "Baloo 2",system-ui,sans-serif;color:#fff;border:0;cursor:p
 #fps{position:fixed;left:max(28px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 56px);font-size:11px;opacity:.75;text-shadow:0 1px 2px #0008;pointer-events:none}
 #old{position:fixed;inset:0;background:url(sekarang-l.jpg) center/cover;opacity:0;pointer-events:none;transition:opacity .35s}.old #old{opacity:1}.old #big,.old #msg,.old #tm,.old #roll,.old #side{visibility:hidden}
 @media (max-aspect-ratio:1/1){#old{background-image:url(sekarang-p.jpg)}}
+#pick{display:flex;gap:6px;pointer-events:auto}#pick button{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;overflow:hidden;background:rgba(38,26,84,.72);box-shadow:0 0 0 2px rgba(255,255,255,.35);flex:none}#pick button.on{background:#ffd166;box-shadow:0 0 0 3px #ffd166}#pick img{width:100%;height:100%;display:block;pointer-events:none}.old #pick{visibility:hidden}
+@media (min-aspect-ratio:1/1){#pick{position:fixed;left:max(14px,env(safe-area-inset-left));top:50%;transform:translateY(-44%);flex-direction:column}}@media (min-aspect-ratio:1/1) and (min-height:640px){#pick button{width:58px;height:58px}}@media (max-width:370px) and (max-aspect-ratio:1/1){#pick button{width:40px;height:40px}}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#8fc9ef;font-size:21px;font-weight:700;z-index:9;transition:opacity .6s}#load.off{opacity:0;pointer-events:none}
-@media (max-height:520px){#roll,#cmp{min-height:44px}#roll{font-size:18px}#bot{flex-direction:row;justify-content:center;gap:8px;flex-wrap:wrap;bottom:8px}#msg{position:fixed;bottom:62px;left:0;right:0;text-align:center}#side button{min-height:34px}}
+@media (max-height:520px){#pick button{width:36px;height:36px}#pick{gap:4px}#roll,#cmp{min-height:44px}#roll{font-size:18px}#bot{flex-direction:row;justify-content:center;gap:8px;flex-wrap:wrap;bottom:8px}#msg{position:fixed;bottom:62px;left:0;right:0;text-align:center}#side button{min-height:34px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body>
 <canvas id="c"></canvas><div id="old" role="img" aria-label="Tampilan desa di game yang sekarang"></div>
 <div id="top"><div id="ti"><b>Windmill Village</b><span id="sub">Contoh gaya baru</span></div><div id="side"><button id="view">🏝️ Seluruh pulau</button><button id="bQ">✨ Bagus</button></div></div>
 <div id="big"></div>
-<div id="bot"><div id="msg" aria-live="polite"></div><div id="tm"><button data-h="9.5" class="on">Pagi</button><button data-h="12.5">Siang</button><button data-h="17.5">Sore</button><button data-h="21.5">Malam</button></div><div id="act"><button id="roll" disabled>🎲 Roll Dice</button><button id="cmp">Lihat versi sekarang</button></div></div>
+<div id="bot"><div id="msg" aria-live="polite"></div><div id="pick" role="group" aria-label="Pilih hero"></div><div id="tm"><button data-h="9.5" class="on">Pagi</button><button data-h="12.5">Siang</button><button data-h="17.5">Sore</button><button data-h="21.5">Malam</button></div><div id="act"><button id="roll" disabled>🎲 Roll Dice</button><button id="cmp">Lihat versi sekarang</button></div></div>
 <div id="fps"></div><div id="load">Menyiapkan desa…</div>
 <script type="module" src="main.js"></script></body></html>
