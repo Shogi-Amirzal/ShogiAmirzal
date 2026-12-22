@@ -12,12 +12,13 @@ function noiseTex(){const N=256,a=new Uint8Array(N*N*4),g=(s,p)=>{const v=new Fl
   const X=x/N*C,Y=y/N*C,cx=X|0,cy=Y|0;let d1=9,d2=9;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const p=pt[((cy+j+C)%C)*C+(cx+i+C)%C],dx=cx+i+p[0]-X,dy=cy+j+p[1]-Y,d=Math.hypot(dx,dy);if(d<d1){d2=d1;d1=d}else if(d<d2)d2=d}a[o+1]=255*clamp(1-(d2-d1)*3.2,0,1);a[o+3]=255}
  const t=new THREE.DataTexture(a,N,N);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
 // ---- bentuk pulau ----
-export const EA=19.4,EB=14.6;const wob=t=>1+.04*Math.sin(3*t+.9)+.03*Math.sin(5*t+2.4)+.016*Math.sin(8*t+1)+.008*Math.sin(17*t);
+export const ISL=+new URLSearchParams(location.search).get('pulau')===2?2:1;
+export const EA=19.4,EB=ISL===2?16:14.6;const wob=t=>1+(ISL===2?.028:.04)*Math.sin(3*t+(ISL===2?3.4:.9))+.03*Math.sin(5*t+2.4)+.016*Math.sin(8*t+1)+.008*Math.sin(17*t);
 export const edgeP=t=>{const w=wob(t);return[Math.cos(t)*EA*w,Math.sin(t)*EB*w]};
 export const edge=(x,z)=>{const t=Math.atan2(z/EB,x/EA);return Math.hypot(x/EA,z/EB)/wob(t)};
 export const SD=(x,z)=>(1-edge(x,z))*15.5;// jarak ke garis pantai (positif = darat)
 const curve=(p,n)=>new THREE.CatmullRomCurve3(p.map(q=>new THREE.Vector3(q[0],0,q[1])),false,'centripetal').getSpacedPoints(n);
-export const PATH=curve([[-13.6,6.0],[-9.6,7.3],[-4.5,7.5],[.5,6.9],[5.5,7.5],[10.2,6.7],[13,4.1],[12.5,.7],[9.2,-1.1],[4.8,-1.1],[.4,-.5],[-4.2,-.9],[-8.8,-1.7],[-13.6,-3.3]],420);
+export const PATH=curve(ISL===2?[[13.2,7.6],[9.4,9.2],[4.5,9.3],[-.4,8.8],[-5.4,9.4],[-10,8.8],[-13,6.6],[-12.7,3.8],[-9.6,2.4],[-5,2.2],[-.2,2.7],[4.6,2.3],[9.2,2.2],[12.4,.6],[12.4,-2.4],[9.4,-4.3],[4.8,-4.5],[.2,-4.1],[-4.6,-4.5],[-9.4,-4.9],[-13.8,-6.0]]:[[-13.6,6.0],[-9.6,7.3],[-4.5,7.5],[.5,6.9],[5.5,7.5],[10.2,6.7],[13,4.1],[12.5,.7],[9.2,-1.1],[4.8,-1.1],[.4,-.5],[-4.2,-.9],[-8.8,-1.7],[-13.6,-3.3]],420);
 export const PLEN=(()=>{let s=0;for(let i=1;i<PATH.length;i++)s+=PATH[i].distanceTo(PATH[i-1]);return s})();
 export function at(s){const u=clamp(s/PLEN,0,1)*(PATH.length-1),i=Math.min(PATH.length-2,u|0),f=u-i,a=PATH[i],b=PATH[i+1],p=PATH[Math.max(0,i-1)],q=PATH[Math.min(PATH.length-1,i+2)];const tx=lerp(b.x-p.x,q.x-a.x,f),tz=lerp(b.z-p.z,q.z-a.z,f),l=Math.hypot(tx,tz);return{x:lerp(a.x,b.x,f),z:lerp(a.z,b.z,f),tx:tx/l,tz:tz/l}}
 const near=(P,x,z)=>{let b=1e9;for(const p of P){const d=(p.x-x)**2+(p.z-z)**2;if(d<b)b=d}return Math.sqrt(b)};
@@ -26,7 +27,7 @@ for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++)pd[j*NX+i]=near(PATH,GX+(i+.5)/NX*GW,G
 const smp=(A,x,z)=>{const u=clamp((x-GX)/GW*NX-.5,0,NX-1.01),v=clamp((z-GZ)/GH*NZ-.5,0,NZ-1.01),i=u|0,j=v|0,f=u-i,g=v-j,o=j*NX+i;return lerp(lerp(A[o],A[o+1],f),lerp(A[o+NX],A[o+NX+1],f),g)};
 export const pathD=(x,z)=>smp(pd,x,z);
 const LV=.46;// tinggi dataran kampung
-export function H(x,z){const s=SD(x,z);if(s<0)return -1.9*(1-Math.exp(s*.2));let h=LV*(1-Math.exp(-s*.62));const inn=sst(2.6,5.5,s)*sst(1.8,3.4,pathD(x,z));const flat=sst(6.4,7.6,Math.abs(x-.4))+sst(3.4,4.6,Math.abs(z+6.2));h+=inn*Math.min(1,flat)*(.10*Math.sin(x*.62+1)*Math.cos(z*.55)+.06*Math.sin(x*1.2+z*.9));h+=1.5*sst(-9.9,-12.6,z+.6*Math.sin(x*.5))*sst(.6,3,s);return lerp(LV,h,sst(1.7,2.9,pathD(x,z))*1)*1+(s<2.2?(h-LV)*(1-sst(1.7,2.9,pathD(x,z)))*sst(2.2,.4,s):0)}
+export function H(x,z){const s=SD(x,z);if(s<0)return -1.9*(1-Math.exp(s*.2));let h=LV*(1-Math.exp(-s*.62));const inn=sst(2.6,5.5,s)*sst(1.8,3.4,pathD(x,z));const flat=sst(6.4,7.6,Math.abs(x-.4))+sst(3.4,4.6,Math.abs(z+(ISL===2?8.4:6.2)));h+=inn*Math.min(1,flat)*(.10*Math.sin(x*.62+1)*Math.cos(z*.55)+.06*Math.sin(x*1.2+z*.9));h+=1.5*sst(ISL===2?-11.7:-9.9,ISL===2?-14:-12.6,z+.6*Math.sin(x*.5))*sst(.6,3,s);return lerp(LV,h,sst(1.7,2.9,pathD(x,z))*1)*1+(s<2.2?(h-LV)*(1-sst(1.7,2.9,pathD(x,z)))*sst(2.2,.4,s):0)}
 // ---- peta tanah: R jalan tanah, G bayangan sentuh, B paving ----
 export const SW=1232,SH=1008,PX=28;const sc=[0,1,2].map(()=>{const c=document.createElement('canvas');c.width=SW;c.height=SH;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#000';g.fillRect(0,0,SW,SH);g.scale(PX,PX);g.translate(-GX,-GZ);return g});
 export const paint=(k,f,a)=>{const g=sc[k];g.save();g.fillStyle=g.strokeStyle=`rgba(255,255,255,${a??1})`;g.lineCap=g.lineJoin='round';f(g);g.restore()};
