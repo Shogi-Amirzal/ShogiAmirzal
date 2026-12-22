@@ -12,13 +12,15 @@ function noiseTex(){const N=256,a=new Uint8Array(N*N*4),g=(s,p)=>{const v=new Fl
   const X=x/N*C,Y=y/N*C,cx=X|0,cy=Y|0;let d1=9,d2=9;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const p=pt[((cy+j+C)%C)*C+(cx+i+C)%C],dx=cx+i+p[0]-X,dy=cy+j+p[1]-Y,d=Math.hypot(dx,dy);if(d<d1){d2=d1;d1=d}else if(d<d2)d2=d}a[o+1]=255*clamp(1-(d2-d1)*3.2,0,1);a[o+3]=255}
  const t=new THREE.DataTexture(a,N,N);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
 // ---- bentuk pulau ----
-export const ISL=+new URLSearchParams(location.search).get('pulau')===2?2:1;
-export const EA=19.4,EB=ISL===2?16:14.6;const wob=t=>1+(ISL===2?.028:.04)*Math.sin(3*t+(ISL===2?3.4:.9))+.03*Math.sin(5*t+2.4)+.016*Math.sin(8*t+1)+.008*Math.sin(17*t);
+// tiap pulau = salinan modul ini sendiri (?p=2, ?p=3) dengan peta tanah sendiri; uniform cahaya dipakai bersama
+export const ISL=+new URL(import.meta.url).searchParams.get('p')||1;const BSR=ISL>1;
+export const EA=19.4,EB=BSR?16:14.6;const wob=t=>1+(BSR?.028:.04)*Math.sin(3*t+(ISL===2?3.4:ISL===3?5.2:.9))+.03*Math.sin(5*t+2.4)+.016*Math.sin(8*t+1)+.008*Math.sin(17*t);
 export const edgeP=t=>{const w=wob(t);return[Math.cos(t)*EA*w,Math.sin(t)*EB*w]};
 export const edge=(x,z)=>{const t=Math.atan2(z/EB,x/EA);return Math.hypot(x/EA,z/EB)/wob(t)};
 export const SD=(x,z)=>(1-edge(x,z))*15.5;// jarak ke garis pantai (positif = darat)
 const curve=(p,n)=>new THREE.CatmullRomCurve3(p.map(q=>new THREE.Vector3(q[0],0,q[1])),false,'centripetal').getSpacedPoints(n);
-export const PATH=curve(ISL===2?[[13.2,7.6],[9.4,9.2],[4.5,9.3],[-.4,8.8],[-5.4,9.4],[-10,8.8],[-13,6.6],[-12.7,3.8],[-9.6,2.4],[-5,2.2],[-.2,2.7],[4.6,2.3],[9.2,2.2],[12.4,.6],[12.4,-2.4],[9.4,-4.3],[4.8,-4.5],[.2,-4.1],[-4.6,-4.5],[-9.4,-4.9],[-13.8,-6.0]]:[[-13.6,6.0],[-9.6,7.3],[-4.5,7.5],[.5,6.9],[5.5,7.5],[10.2,6.7],[13,4.1],[12.5,.7],[9.2,-1.1],[4.8,-1.1],[.4,-.5],[-4.2,-.9],[-8.8,-1.7],[-13.6,-3.3]],420);
+const P2=[[13.2,7.6],[9.4,9.2],[4.5,9.3],[-.4,8.8],[-5.4,9.4],[-10,8.8],[-13,6.6],[-12.7,3.8],[-9.6,2.4],[-5,2.2],[-.2,2.7],[4.6,2.3],[9.2,2.2],[12.4,.6],[12.4,-2.4],[9.4,-4.3],[4.8,-4.5],[.2,-4.1],[-4.6,-4.5],[-9.4,-4.9],[-13.8,-6.0]];
+export const PATH=curve(BSR?(ISL===3?[...P2.slice(0,-2).map(p=>[-p[0],p[1]]),[9.4,-4.4],[13.9,-3.7]]:P2):[[-13.6,6.0],[-9.6,7.3],[-4.5,7.5],[.5,6.9],[5.5,7.5],[10.2,6.7],[13,4.1],[12.5,.7],[9.2,-1.1],[4.8,-1.1],[.4,-.5],[-4.2,-.9],[-8.8,-1.7],[-13.6,-3.3]],420);
 export const PLEN=(()=>{let s=0;for(let i=1;i<PATH.length;i++)s+=PATH[i].distanceTo(PATH[i-1]);return s})();
 export function at(s){const u=clamp(s/PLEN,0,1)*(PATH.length-1),i=Math.min(PATH.length-2,u|0),f=u-i,a=PATH[i],b=PATH[i+1],p=PATH[Math.max(0,i-1)],q=PATH[Math.min(PATH.length-1,i+2)];const tx=lerp(b.x-p.x,q.x-a.x,f),tz=lerp(b.z-p.z,q.z-a.z,f),l=Math.hypot(tx,tz);return{x:lerp(a.x,b.x,f),z:lerp(a.z,b.z,f),tx:tx/l,tz:tz/l}}
 const near=(P,x,z)=>{let b=1e9;for(const p of P){const d=(p.x-x)**2+(p.z-z)**2;if(d<b)b=d}return Math.sqrt(b)};
@@ -27,7 +29,7 @@ for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++)pd[j*NX+i]=near(PATH,GX+(i+.5)/NX*GW,G
 const smp=(A,x,z)=>{const u=clamp((x-GX)/GW*NX-.5,0,NX-1.01),v=clamp((z-GZ)/GH*NZ-.5,0,NZ-1.01),i=u|0,j=v|0,f=u-i,g=v-j,o=j*NX+i;return lerp(lerp(A[o],A[o+1],f),lerp(A[o+NX],A[o+NX+1],f),g)};
 export const pathD=(x,z)=>smp(pd,x,z);
 const LV=.46;// tinggi dataran kampung
-export function H(x,z){const s=SD(x,z);if(s<0)return -1.9*(1-Math.exp(s*.2));let h=LV*(1-Math.exp(-s*.62));const inn=sst(2.6,5.5,s)*sst(1.8,3.4,pathD(x,z));const flat=sst(6.4,7.6,Math.abs(x-.4))+sst(3.4,4.6,Math.abs(z+(ISL===2?8.4:6.2)));h+=inn*Math.min(1,flat)*(.10*Math.sin(x*.62+1)*Math.cos(z*.55)+.06*Math.sin(x*1.2+z*.9));h+=1.5*sst(ISL===2?-11.7:-9.9,ISL===2?-14:-12.6,z+.6*Math.sin(x*.5))*sst(.6,3,s);return lerp(LV,h,sst(1.7,2.9,pathD(x,z))*1)*1+(s<2.2?(h-LV)*(1-sst(1.7,2.9,pathD(x,z)))*sst(2.2,.4,s):0)}
+export function H(x,z){const s=SD(x,z);if(s<0)return -1.9*(1-Math.exp(s*.2));let h=LV*(1-Math.exp(-s*.62));const inn=sst(2.6,5.5,s)*sst(1.8,3.4,pathD(x,z));const flat=sst(6.4,7.6,Math.abs(x-.4))+sst(3.4,4.6,Math.abs(z+(BSR?8.4:6.2)));h+=inn*Math.min(1,flat)*(.10*Math.sin(x*.62+1)*Math.cos(z*.55)+.06*Math.sin(x*1.2+z*.9));h+=1.5*sst(BSR?-11.7:-9.9,BSR?-14:-12.6,z+.6*Math.sin(x*.5))*sst(.6,3,s);return lerp(LV,h,sst(1.7,2.9,pathD(x,z))*1)*1+(s<2.2?(h-LV)*(1-sst(1.7,2.9,pathD(x,z)))*sst(2.2,.4,s):0)}
 // ---- peta tanah: R jalan tanah, G bayangan sentuh, B paving ----
 export const SW=1232,SH=1008,PX=28;const sc=[0,1,2].map(()=>{const c=document.createElement('canvas');c.width=SW;c.height=SH;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#000';g.fillRect(0,0,SW,SH);g.scale(PX,PX);g.translate(-GX,-GZ);return g});
 export const paint=(k,f,a)=>{const g=sc[k];g.save();g.fillStyle=g.strokeStyle=`rgba(255,255,255,${a??1})`;g.lineCap=g.lineJoin='round';f(g);g.restore()};
@@ -42,14 +44,16 @@ const spx=(x,z,k)=>{const i=(x-GX)*PX|0,j=(z-GZ)*PX|0;return i<0||j<0||i>=SW||j>
 export const dirt=(x,z)=>Math.max(spx(x,z,0),spx(x,z,2)),shade=(x,z)=>spx(x,z,1);
 // ---- uniform bersama ----
 const C=c=>new THREE.Color(c);
-export const U={uT:{value:0},uN:{value:0},uWd:{value:1},uDir:{value:0},uEx:{value:1},uSat:{value:1.12},uTi:{value:C('#fff')},uRim:{value:C('#fff')},uFg:{value:C('#bfe6f5')},uFr:{value:new THREE.Vector2(34,120)},uSk:{value:C('#6fb4ee')},uSd:{value:new THREE.Vector3(0,1,0)},uSc:{value:C('#fff')},uPl:{value:new THREE.Vector3()},
- gA:{value:C('#58aa48')},gB:{value:C('#a2d25a')},wS:{value:C('#8fe6da')},wM:{value:C('#35b9cc')},wD:{value:C('#2f9fc6')},uLv:{value:0},uNt:{value:noiseTex()},uSp:{value:spT},uDm:{value:dmT}};
+const _nt=noiseTex(),UB=globalThis.__LU??={uT:{value:0},uN:{value:0},uWd:{value:1},uDir:{value:0},uEx:{value:1},uSat:{value:1.12},uTi:{value:C('#fff')},uRim:{value:C('#fff')},uFg:{value:C('#bfe6f5')},uFr:{value:new THREE.Vector2(34,120)},uSk:{value:C('#6fb4ee')},uSd:{value:new THREE.Vector3(0,1,0)},uSc:{value:C('#fff')},uPl:{value:new THREE.Vector3()},
+ gA:{value:C('#58aa48')},gB:{value:C('#a2d25a')},wS:{value:C('#8fe6da')},wM:{value:C('#35b9cc')},wD:{value:C('#2f9fc6')},uLv:{value:0},uNt:{value:_nt}};
+export const U={...UB,uO:{value:new THREE.Vector3()},uSp:{value:spT},uDm:{value:dmT},uDm2:{value:dmT},uO2:{value:new THREE.Vector3(9e3,0,0)}};
 const PARS=`
-uniform float uT,uN,uDir,uEx,uSat,uLv;uniform vec3 uTi,gA,gB,uRim,uFg,uSk,wS,wM,wD,uSd,uSc;uniform vec2 uFr;uniform sampler2D uNt,uSp,uDm;varying vec3 vW;varying vec3 vFx;varying float vRn;
+uniform float uT,uN,uDir,uEx,uSat,uLv;uniform vec3 uTi,gA,gB,uRim,uFg,uSk,wS,wM,wD,uSd,uSc;uniform vec2 uFr;uniform vec3 uO,uO2;uniform sampler2D uNt,uSp,uDm,uDm2;varying vec3 vW;varying vec3 vFx;varying float vRn;
 vec3 neu(vec3 c){float s=.76,d=.15,x=min(c.r,min(c.g,c.b)),o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));if(p<s)return c;float q=1.-s,np=1.-q*q/(p+q-s);c*=np/p;float g=1.-1./(d*(p-np)+1.);return mix(c,vec3(np),g);}
 vec3 grade(vec3 c){c*=uEx*uTi;float l=dot(c,vec3(.25,.65,.1));c=max(vec3(0.),mix(vec3(l),c,uSat));return neu(c);}
 vec3 spl(vec2 p){return texture2D(uSp,(p-vec2(${GX}.,${GZ}.))/vec2(${GW}.,${GH}.)).rgb;}
 vec2 dmp(vec2 p){return texture2D(uDm,(p-vec2(${GX}.,${GZ}.))/vec2(${GW}.,${GH}.)).rg;}
+vec2 dmp2(vec2 p){return texture2D(uDm2,(p-vec2(${GX}.,${GZ}.))/vec2(${GW}.,${GH}.)).rg;}
 vec3 lawn(vec2 p){float n=texture2D(uNt,p*.035).r,m=texture2D(uNt,p*.21).b;return mix(gA,gB,smoothstep(.22,.78,n*.75+m*.25))*(.86+.24*m);}
 float cloudSh(vec2 p){return 1.-.30*(1.-uN)*smoothstep(.56,.74,texture2D(uNt,p*.016+vec2(uT*.0045,uT*.002)).r);}
 `;
@@ -69,7 +73,7 @@ const KIND={
  lf:`vec3 c=diffuseColor.rgb;c*=.70+.45*vFx.x+.18*(vFx.y-.5);diffuseColor.rgb=c*cloudSh(vW.xz);`,
  tl:`float f=texture2D(uNt,vW.xz*.5).b;diffuseColor.rgb*=(.90+.18*f)*cloudSh(vW.xz);`,
  cl:``,
- wt:`vec2 D=dmp(vW.xz);float d=-D.r+max(0.,length(vW.xz/vec2(1.32,1.))-17.)*.6,dp=uLv-D.g;float t=uT;
+ wt:`vec2 D=dmp(vW.xz);float d=-D.r+max(0.,length(vW.xz/vec2(1.32,1.))-17.)*.6,hh=D.g;{vec2 q=vW.xz-uO2.xz,E=dmp2(q);float e=-E.r+max(0.,length(q/vec2(1.32,1.))-17.)*.6;d=min(d,e);if(uO2.x<8e3)hh=max(hh,E.g);}float dp=uLv-hh;float t=uT;
   vec2 w=vW.xz;float n=texture2D(uNt,w*.035+vec2(t*.006,-t*.004)).r,m=texture2D(uNt,w*.12+vec2(-t*.012,t*.016)).b,k=texture2D(uNt,w*.20+vec2(-t*.01,t*.02)).r;
   float dn=d+(n-.5)*2.2;vec3 c=mix(wS,wM,smoothstep(.0,2.6,dn));c=mix(c,wD,smoothstep(2.2,9.,dn));
   float ca=texture2D(uNt,w*.085+(m-.5)*.10+vec2(t*.010,t*.006)).g*texture2D(uNt,w*.071-(k-.5)*.12+vec2(-t*.008,t*.011)).g;c+=ca*ca*mix(.55,.09,smoothstep(0.,5.,d))*(1.-uN*.75);
@@ -80,15 +84,15 @@ const KIND={
   diffuseColor=vec4(c,clamp(max(mix(.50,.97,smoothstep(0.,2.6,dn)),fo),0.,1.)*smoothstep(-.012,.012,dp));vGl=gl*(1.-fo);
   normal=normalize(normal+vec3((k-.5)*.35,(m-.5)*.35,0.));`};
 export function patch(m,kind){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);const fx=kind==='vc'||kind==='lf'||kind==='gs';
- s.vertexShader='uniform float uT,uWd;uniform vec3 uPl;varying vec3 vW;varying vec3 vFx;varying float vRn;\n'+(fx?'attribute vec3 fx;\n':'')+s.vertexShader
+ s.vertexShader='uniform float uT,uWd;uniform vec3 uPl,uO;varying vec3 vW;varying vec3 vFx;varying float vRn;\n'+(fx?'attribute vec3 fx;\n':'')+s.vertexShader
  .replace('#include <begin_vertex>',`#include <begin_vertex>\nvec3 ob=vec3(modelMatrix[3]);vRn=.5;\n#ifdef USE_INSTANCING\nob=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;vRn=fract(sin(dot(ob.xz,vec2(12.98,78.23)))*4375.5);\n#endif\n`+(fx?`vFx=fx;`:'vFx=vec3(0.);')
   +(kind==='vc'?`if(fx.x>0.){vec3 pp=ob+position;float a=uT*1.7+pp.x*.45+pp.z*.3,g=sin(a)*.6+sin(a*2.3+1.)*.25+.25;transformed.x+=g*fx.x*uWd;transformed.z+=cos(a*.8)*fx.x*.45*uWd;}`:'')
   +(kind==='lf'?`{float a=uT*1.5+ob.x*.5+ob.z*.4,g=sin(a)*.6+sin(a*2.1+1.)*.3;float hh=position.y*position.y*.018;transformed.x+=(g*hh+sin(uT*3.1+position.y*7.+position.x*9.)*.018)*uWd;transformed.z+=(cos(a*.8)*hh*.6+cos(uT*2.7+position.x*8.)*.015)*uWd;}`:'')
   +(kind==='gs'?`{float a=uT*1.9+ob.x*.7+ob.z*.45,g=sin(a)*.55+sin(a*2.4+ob.x)*.3+.25;float q=fx.x*fx.x;transformed.x+=g*q*.13*uWd;transformed.z+=cos(a*.7)*q*.06*uWd;vec2 dv=ob.xz-uPl.xz;float r=length(dv);float ps=smoothstep(.85,.2,r)*step(abs(uPl.y-ob.y),.7);transformed.xz+=normalize(dv+1e-4)*ps*q*.22;transformed.y*=1.-.5*ps;}`:''))
- .replace('#include <project_vertex>',`#include <project_vertex>\nvec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwq=instanceMatrix*wq;\n#endif\nvW=(modelMatrix*wq).xyz;`);
+ .replace('#include <project_vertex>',`#include <project_vertex>\nvec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwq=instanceMatrix*wq;\n#endif\nvW=(modelMatrix*wq).xyz-uO;`);
  s.fragmentShader=PARS+(kind==='wt'?'float vGl=0.;\n':'')+s.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+(kind==='gs'?'normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);\n':'')+(kind==='lf'?'normal=normalize(vNormal);\n':'')+'{'+KIND[kind]+'}')
  .replace('#include <opaque_fragment>',`{float r=1.-max(0.,dot(normal,normalize(vViewPosition)));`+(kind==='vc'||kind==='tl'||kind==='pl'?`outgoingLight+=uRim*pow(r,3.2)*.38*(.35+diffuseColor.rgb);`:'')+(kind==='vc'?`outgoingLight+=vec3(1.,.60,.24)*vFx.y*uN*2.2;`:'')
-  +(kind==='lf'?`{vec3 V=normalize(cameraPosition-vW);float b=pow(max(0.,dot(-V,uSd)),2.);outgoingLight+=uSc*diffuseColor.rgb*(.10+.45*b)*vFx.x;}`:'')+(kind==='gs'?`outgoingLight+=uSc*diffuseColor.rgb*.10*vFx.x;`:'')
+  +(kind==='lf'?`{vec3 V=normalize(cameraPosition-uO-vW);float b=pow(max(0.,dot(-V,uSd)),2.);outgoingLight+=uSc*diffuseColor.rgb*(.10+.45*b)*vFx.x;}`:'')+(kind==='gs'?`outgoingLight+=uSc*diffuseColor.rgb*.10*vFx.x;`:'')
   +(kind==='wt'?`outgoingLight+=uRim*vGl*1.4;`:'')+(kind==='cl'?`{vec3 q=inverseTransformDirection(normal,viewMatrix);float k=smoothstep(-.55,.85,dot(q,uSd)*.75+q.y*.45);vec3 lo=mix(uFg,uSk,.30)*.97,hi=mix(mix(vec3(1.),uSc,.30)*1.12,vec3(.20,.27,.52),uN);outgoingLight=mix(lo,hi,k);}`:'')+`float fg=smoothstep(uFr.x,uFr.y,length(vViewPosition));outgoingLight=mix(outgoingLight,uFg,fg);}
  #include <opaque_fragment>\nif(uDir>.5)gl_FragColor.rgb=grade(gl_FragColor.rgb);`)};m.customProgramCacheKey=()=>'lf'+kind;return m}
 KIND.pl='';
