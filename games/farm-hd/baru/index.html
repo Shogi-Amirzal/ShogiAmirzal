@@ -964,6 +964,8 @@ addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;co
  if(k==='escape'||k===' '||k==='enter'){const pn=$('pn');if(pn.style.display==='flex'){e.preventDefault();if(!e.repeat)closePanel();return}
   if(dlgE.style.display==='flex'){e.preventDefault();if(e.repeat)return;const bs=[...document.querySelectorAll('#db .btn')],pick=bs.find(b=>/^(Tutup|Nanti|Bangun|Kembali|OK)/.test(b.textContent))||(bs.length===1?bs[0]:null);if(pick)pick.click();return}}
  if(k==='r'&&!paused)camYawT=0;keys[k]=1;if(k==='m')toggleMap();if(k===' '||k==='e'||k==='enter'){e.preventDefault();if(!e.repeat||mode==='race')doAct()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+/* klik kanan / pindah jendela: jangan sampai tombol jalan tersangkut */
+{const rel=()=>{for(const k in keys)keys[k]=0},inp=e=>e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName);addEventListener('contextmenu',e=>{if(inp(e))rel();else e.preventDefault()});addEventListener('blur',rel);document.addEventListener('visibilitychange',()=>{if(document.hidden)rel()})}
 actB.addEventListener('pointerdown',e=>{e.preventDefault();doAct()});
 const joy=$('joy'),kb=$('knob');let jid=null;
 function jmove(e){const r=joy.getBoundingClientRect(),cx=r.left+60,cy=r.top+60;let dx=e.clientX-cx,dy=e.clientY-cy;const l=Math.hypot(dx,dy),m=50;if(l>m){dx*=m/l;dy*=m/l}kb.style.left=(40+dx)+'px';kb.style.top=(40+dy)+'px';jx=dx/m;jy=dy/m}

@@ -249,6 +249,8 @@ if (Q.get('room')) $('cd').value = Q.get('room').slice(0, 4).toUpperCase();
 const keys = new Set(); const joy = { x: 0, y: 0, id: null };
 addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault(); if (k === ' ' || k === 'e' || k === 'enter') { if (!e.repeat) doAct(); } else if (k === 'm') { if (A.playing) openMap(); } else keys.add(k); });
 addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+/* klik kanan / pindah jendela: jangan sampai tombol jalan tersangkut */
+{const rel=()=>{keys.clear()},inp=e=>e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName);addEventListener('contextmenu',e=>{if(inp(e))rel();else e.preventDefault()});addEventListener('blur',rel);document.addEventListener('visibilitychange',()=>{if(document.hidden)rel()})}
 const jz = $('joy'), jk = jz.querySelector('i');
 function jmove(e) { const r = jz.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2); const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } joy.x = dx; joy.y = dy; jk.style.transform = 'translate(' + dx * 38 + 'px,' + dy * 38 + 'px)'; }
 jz.addEventListener('pointerdown', (e) => { joy.id = e.pointerId; jz.setPointerCapture(e.pointerId); jmove(e); });

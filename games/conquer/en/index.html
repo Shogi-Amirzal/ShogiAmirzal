@@ -5299,6 +5299,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('keyup', e => { KEYS.delete(e.code); if (e.key === 'Shift') KEYS.delete('fast'); });
 addEventListener('blur', () => KEYS.clear());
+addEventListener('contextmenu', () => KEYS.clear());
 function panKeys(now){
   const dt = Math.min(50, now - (keyT || now)); keyT = now;
   if (!KEYS.size || $('#modal').classList.contains('on')) return;
