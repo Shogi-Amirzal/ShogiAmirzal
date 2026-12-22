@@ -31,7 +31,7 @@ rep(" R.render(scene,cam);\n"," LOOK.render(cam,TG,raw,world==='kota');gySound(r
 rep("R.setSize(w,h,false);cam.aspect","LOOK.size(w,h);cam.aspect")
 rep("PV.r.render(PV.sc,PV.cam)","LOOK.portrait(PV.r,PV.sc,PV.cam)",s.count("PV.r.render(PV.sc,PV.cam)"))
 rep("if(o===inter||o===far||o.isLight)return;","if(o===inter||o.isLight||o.isSprite||o.userData.noClip)return;")
-rep("ms.forEach(m=>{if(m===tmat)return;","ms.forEach(m=>{")
+rep("ms.forEach(m=>{if(m===tmat)return;","ms.forEach(m=>{if(m===GY.VC)return;m.clipShadows=true;");rep("clipP.normal.set(0,0,-1);clipP.constant=78}","clipP.normal.set(0,0,-1);clipP.constant=76.2}")
 rep("(h>w?30:22):24","(h>w?30:21):21.5")
 rep("#c{position:fixed;inset:0;width:100%;height:100%;display:block}","#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none}")
 # kamera bebas: geser = putar & naik-turun, cubit/roda = zoom
@@ -53,7 +53,7 @@ i=s.index("const hc=camD*Math.cos(PHI)");j=s.index("cam.lookAt(TG)}",i);s=s[:i]+
 import re as _r
 s,_n=_r.subn("Shift = lari \\(bisa capek\\) · M = peta","Shift = lari · geser layar = kamera · roda = zoom · M = peta",s);assert _n>=1,_n
 # suara
-rep("requestAnimationFrame(frame);boot();","""LOOK.findLamps(outdoor);requestAnimationFrame(frame);boot();
+rep("requestAnimationFrame(frame);boot();","""LOOK.findLamps(outdoor);outdoor.children.filter(o=>o.isSprite&&o.position.z<78).forEach(o=>BEACH.add(o));requestAnimationFrame(frame);boot();
 let gyPh=0,gyT=0,gyF=null;
 function gySound(raw){if(P.mv&&!paused&&mode!=='race'){gyPh+=raw*(runOn?5.4:3.2);if(gyPh>1){gyPh=0;const k=I(P.x|0,P.z|0),c=mode==='in'?9:t[k];Snd.sfx(c===2?'wade':c===9||DKG[k]?'wood':'step',mode==='in'?.6:1)}}else gyPh=.7;
  const fs=fish?fish.st:null;if(fs!==gyF){if(fs==='wait')Snd.sfx('plop');else if(fs==='bite')Snd.sfx('bite');gyF=fs}
@@ -123,4 +123,43 @@ rep("Snd.sfx(c===2?'wade':c===9||DKG[k]?'wood':'step',mode==='in'?.6:1)}","Snd.s
 rep("LOOK.render(cam,TG,raw,world==='kota');gySound(raw);","gyRaw=raw;ORG.liveStep(raw,P.x,P.z,mode==='in');ORG.stepP(raw,cv.height,cam.fov);LOOK.render(cam,TG,raw,world==='kota');gySound(raw);")
 rep("if(fs==='wait')Snd.sfx('plop');else if(fs==='bite')","if(fs==='bite')")
 rep("window.__m={refreshPlots,","window.__m={get camK(){return[camYawT,camPitT,camZ]},setCam:(y,p,z)=>{camYawT=camYaw=y;camPitT=camPit=p;camZ=z},PF,gyAct,get gyA(){return gyA},PL,ORG,refreshPlots,")
+# ===== tahap 3: pantai & pelabuhan =====
+rep("import * as ORG from '/games/farm-hd/baru/orang.js';","import * as ORG from '/games/farm-hd/baru/orang.js';import * as PTI from '/games/farm-hd/baru/pantai.js';")
+# dermaga kapal: pasir dulu (67-69), dek 12 petak ke laut (70-81)
+rep("for(let y=67;y<=73;y++)for(let x=59;x<=60;x++)DKG[I(x,y)]=1;","for(let y=67;y<=69;y++)for(let x=59;x<=60;x++)set(x,y,3);for(let y=70;y<=81;y++)for(let x=59;x<=60;x++){if(y<78)set(x,y,9);DKG[I(x,y)]=1}for(let y=81;y<=86;y++)for(let x=54;x<=55;x++)DKG[I(x,y)]=1;")
+rep("for(let y=69;y<=73;y++)for(let x=52;x<=53;x++)t[I(x,y)]=2;","for(let y=71;y<=77;y++)for(let x=56;x<=64;x++)if(x!==59&&x!==60)t[I(x,y)]=y===71?2:8;for(let y=70;y<=81;y++){for(const x of[58,61])solid[I(x,y)]=1;solid[I(59,y)]=solid[I(60,y)]=0}solid[I(59,82)]=solid[I(60,82)]=1;for(let y=81;y<=86;y++)solid[I(53,y)]=solid[I(56,y)]=1;for(const[x,y]of PTI.SOLID)solid[I(x,y)]=1;")
+rep("?bdH(BRS[bk-1],x):DKG[k]?.1:HF.hAt(x,z)};","?bdH(BRS[bk-1],x):DKG[k]?PTI.deckH(x,z):HF.hAt(x,z)};")
+s=s.replace("['Kota Pelabuhan',22,86,125,115]","['Pantai',57,60,62,84],['Kota Pelabuhan',22,80,125,115]")
+rep("const inReg=y=>world==='kota'?y>=78:y<78;","const inReg=y=>world==='kota'?y>=84:y<82;")
+rep("P.z>=68.6&&P.z<80&&Math.abs(P.x-59.8)<2.2","P.z>=72&&P.z<83&&Math.abs(P.x-60)<1.6")
+rep("P.x=59.8;P.z=69.4","P.x=59.9;P.z=77.6");rep("P.z>=84&&P.z<=88.4&&Math.abs(P.x-55)<2.2","P.z>=80&&P.z<=88.4&&Math.abs(P.x-55)<2.2");rep("P.x=55.5;P.z=88.2","P.x=55;P.z=83.4")
+# buang aset lama
+a=s.index("{const gP=new THREE.Group(),bx=(w,h,d,x,y,z,col)");b=s.index("const obst=new Map();",a);s=s[:a]+"const BEACH=PTI.build(HF,(x,z)=>{const k=I(x|0,z|0);return t[k]===3&&!solid[k]&&!(x>35.5&&x<51.5&&z>62.5&&z<70.5)});scene.add(BEACH,BEACH.userData.kota);LOOK.lamps.push(...PTI.lamps);\n"+s[b:]
+a=s.index("{const UC=['#e0463a','#3a8fd8','#e8c040'];");b=s.index("const rg=(p,r)=>",a);s=s[:a]+s[b:]
+rep("b.dx=b.x+b.di;b.dy=","if(b.name==='Stasiun Pelabuhan')b.di=2.5;else if(b.name==='Gubuk Pantai')b.di=1.5;b.dx=b.x+b.di;b.dy=")
+rep(" const wm=hm(b.wall),mats="," if(key==='Stasiun Pelabuhan'||key==='Gubuk Pantai'){const el3=document.createElement('div');el3.className='lb';el3.textContent=b.lab||b.name;lbEl.appendChild(el3);labels.push({el:el3,pos:new THREE.Vector3(cx,key==='Gubuk Pantai'?4.6:5.4,cz)});return}\n const wm=hm(b.wall),mats=")
+# kapal layar
+a=s.index("const mkBoat=()=>{");b=s.index("const boat=mkBoat()",a);s=s[:a]+"const mkBoat=()=>{const o=PTI.mkBoat();outdoor.add(o);return o};\n"+s[b:]
+rep("BPI=[[57.6,77.9],[57.6,72.3]]","BPI=[[30,104],[50,96],[57.1,88],[57.1,77.6]]");rep("[57.6,79.6],[57.6,82.5]","[57.3,79.0],[57.3,83.4]")
+rep("bt.visible=!!st&&mode==='out';if(!st)return;","bt.visible=!!st&&mode==='out'&&(world==='kota')===!!o;if(!bt.visible)return;")
+rep("bt.position.set(pp.x,.1+Math.sin(tm+o)*.05,pp.z)","bt.userData.to=pp;if(!bt.userData.on||bt.userData.on<performance.now()-3000){bt.position.set(pp.x,0,pp.z);bt.userData.ry=pp.ry}bt.userData.on=performance.now()")
+rep("bt.scale.setScalar(1);bt.rotation.y=pp.ry});","});")
+# warga: voli, kursi pantai
+VT="[%d,%d,rg([43.5,66.5],6),{fix:%s,voli:%d}]"
+def vol(i,fx):return ",".join(VT%(q[0],q[1],fx,i) for q in((540,660),(1030,1130)))
+rep("w:[[480,1200]],r:[84,27,102,36]}","w:[[480,1200]],r:[84,27,102,36],alt:[%s]}"%vol(0,"[38.6,64.9]"))
+rep("{n:'Kid Dylan',pf:'dika',s:.7,h:['Rumah Warga',35],w:[[480,1200]],r:[84,28,104,38],alt:[[840,1020,rg(BS[1],3)]]","{n:'Kid Dylan',pf:'dika',s:.7,h:['Rumah Warga',35],w:[[480,1200]],r:[84,28,104,38],alt:[[840,1020,rg(BS[1],3)],%s]"%vol(2,"[48.4,68.1]"))
+rep("alt:[[840,1020,[50,60,58,62]]]","alt:[[840,1020,[50,60,58,62]],%s]"%vol(3,"[48.9,64.9]"))
+rep("alt:[[1170,1440,[81,25,105,39]],","alt:[%s,[1170,1440,[81,25,105,39]],"%vol(1,"[39.2,68.1]"))
+rep("{fix:[BS[0][0]+.15,BS[0][1]+1.55],pose:'lie'}","{fix:[47.5,74.75],pose:'lie',ry:.25,y:.40}")
+rep("{fix:[BS[2][0]+.2,BS[2][1]+1.2],pose:'sit'}","{fix:[52.25,74.75],pose:'sit',fa:-.3,y:.24,dud:1}")
+rep("(lie?.3:0),hAt","0,hAt");rep("+(lie?.58:0));",");")
+rep("(lie?.27:sit?","(fx&&fx.y!=null?fx.y:fx&&fx.voli!=null?(o.vy||0):sit?")
+rep("if(lie)o.fa=-Math.PI/2;","if(lie)o.fa=fx.ry||0;if(fx&&fx.dud)o.ch.po='sit';if(fx&&fx.voli!=null&&o.vp){o.ch.po=o.vp;o.ch.nr=false}")
+rep("function npcStep(dt){","const VOLI=PTI.voli(ORG,HF,Snd);outdoor.add(VOLI.ball);\nfunction npcStep(dt){{const L=[];for(const o of NP)if(o.st==='out'&&o.fixed&&o.fixed.voli!=null)L[o.fixed.voli]=o;const on=mode==='out'&&world==='island'&&L.filter(Boolean).length===4&&Math.hypot(P.x-43.5,P.z-66.5)<34;VOLI.step(dt,on?L:[],Math.hypot(P.x-43.5,P.z-66.5)<11)}")
+rep("if(fx&&!lie)o.fa=fx.fa!=null?","if(fx&&!lie&&fx.voli==null)o.fa=fx.fa!=null?")
+rep("gyRaw=raw;ORG.liveStep","""GND.farI.visible=BEACH.visible=world==='island';GND.farK.visible=world==='kota';BEACH.userData.kota.visible=world==='kota';if(mode==='out'){const T=performance.now()/1000;[boat,boatK].forEach((b,i)=>{const u=b.userData;if(!b.visible||!u.to)return;const k=1-Math.exp(-raw*1.6),dy=((u.to.ry-u.ry+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;b.position.x+=(u.to.x-b.position.x)*k;b.position.z+=(u.to.z-b.position.z)*k;u.ry+=dy*k;b.position.y=.0+.05*Math.sin(T*1.05+i);b.rotation.set(.018*Math.sin(T*.9+1),u.ry,.035*Math.sin(T*.8))});
+  if(world==='island'&&Math.hypot(P.x-PTI.FIRE[0],P.z-PTI.FIRE[1])<16&&Math.random()<raw*26)ORG.puff(PTI.FIRE[0]+ORG.rf(-.16,.16),.35,PTI.FIRE[1]+ORG.rf(-.16,.16),['#ff9a3a','#ffc24a','#ff6a2a'][Math.random()*3|0],{vy:ORG.rf(.7,1.3),vx:ORG.rf(-.1,.1),l:ORG.rf(.4,.8),s:ORG.rf(.1,.2),gr:-.18,hot:1.6,a:.9})}
+ gyRaw=raw;ORG.liveStep""")
+rep("window.__m={get camK()","window.__m={BEACH,VOLI,get camK()")
 open(D+'/index.html','w').write(s);print('ok',len(s))
