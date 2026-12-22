@@ -266,8 +266,8 @@ def lion():
     M.eye((.084,.752,.400),(.046,.056),19,3,'#ffc04a','#a8480f',look=(-.10,-.02),pup=.48,ir=.80,rim=1.06,depth=.5)
     M.chain([(.030,.806,.418),(.080,.836,.402),(.135,.828,.362)],[.011,.017,.008],Br,.008,H,4,m=1,flat=(.25,0,1),fl=.65)
     return M
-def phoenix():
-    M=Model('phoenix');A,D,Bl,G,T='#c23bb0','#6a2a9c','#ffd9a0','#ffc02e','#35d0d8';H='head'
+def owl():
+    M=Model('owl');A,D,Bl,G,T='#3d4560','#1d2236','#8a93ad','#e0a02c','#6d7ba6';H='head'
     M.bone('body',(0,.30,0));M.bone('head',(0,.56,.04),'body');M.bone('tail',(0,.28,-.14),'body')
     for n,x,y,z in(('hipFL',.1,.4,.05),('hipBL',.075,.22,.01)):M.bone(n,(x,y,z),'body');M.bone(n[:-1]+'R',(-x,y,z),'body')
     for n,x,y,z in(('footFL',.1,.35,.05),('footBL',.08,.09,.01)):M.bone(n,(x,y,z),'hip'+n[4:]);M.bone(n[:-1]+'R',(-x,y,z),'hip'+n[4:-1]+'R')
@@ -278,15 +278,16 @@ def phoenix():
     # dada berlapis bulu
     for j,(y,n,w) in enumerate([(.30,4,.105),(.37,5,.125),(.44,4,.115),(.505,3,.080)]):
         for i in range(n):
-            x=(i-(n-1)/2)/max(1,(n-1)/2)*w;z=M.snap((x,y,.30))[2];M.tuft((x*.92,y+.035,z-.025),(x*1.05,y-.065,z+.004),.042,Bl if j%2 else '#ffcd8c',bend=(0,0,.010),flat=(x*2,0,1),fl=.36,k0=.012,k=.004)
+            x=(i-(n-1)/2)/max(1,(n-1)/2)*w;z=M.snap((x,y,.30))[2];M.tuft((x*.92,y+.035,z-.025),(x*1.05,y-.065,z+.004),.042,Bl if j%2 else '#6f7894',bend=(0,0,.010),flat=(x*2,0,1),fl=.36,k0=.012,k=.004)
     # kaki emas bercakar
     M.ell((.075,.215,.0),(.066,.080,.072),D,.03,'hipBL',m=1);M.rc((.080,.17,.0),.030,(.084,.045,.010),.022,G,.012,'footBL',6,m=1)
     for t in(-1,0,1):M.rc((.084,.034,.012),.024,(.084+t*.050,.022,.085-abs(t)*.012),.018,G,.010,'footBL',6,m=1);M.rc((.084+t*.052,.020,.090-abs(t)*.012),.013,(.084+t*.062,.006,.122-abs(t)*.014),.003,'#5a3320',.003,'footBL',0,m=1)
     M.rc((.084,.030,.010),.020,(.084,.018,-.055),.010,G,.01,'footBL',6,m=1)
     # paruh melengkung
-    M.ell((0,.668,.17),(.115,.085,.10),'#ffe3b5',1,H,op=2,cs=.014);M.chain([(0,.680,.195),(0,.672,.268),(0,.625,.312)],[.050,.036,.005],G,.010,H,5,mat=6,flat=(1,0,0),fl=.85);M.rc((0,.640,.200),.032,(0,.622,.262),.012,'#e8931a',.006,H,6)
-    # jambul api
-    for x,y,z,x1,y1,z1,r in[(0,.82,.10,0,1.08,-.02,.050),(.035,.82,.08,.085,1.03,-.045,.043),(-.035,.82,.08,-.085,1.03,-.045,.043),(0,.81,.02,0,.99,-.145,.047),(.055,.79,.05,.150,.935,-.080,.038),(-.055,.79,.05,-.150,.935,-.080,.038)]:M.tuft((x,y,z),(x1,y1,z1),r,A,bone=H,bend=(x1*.12,.0,-.045),cols=gr(D,G,.30,.75),cs=.012,flat=(1,0,0),fl=.75)
+    M.ell((.080,.712,.17),(.098,.104,.10),'#7d87a4',1,H,op=2,m=1,cs=.010);M.ell((.080,.715,.19),(.074,.080,.09),'#a9b2c9',.8,H,op=2,m=1,cs=.016);M.chain([(0,.680,.195),(0,.672,.268),(0,.625,.312)],[.050,.036,.005],G,.010,H,5,mat=6,flat=(1,0,0),fl=.85);M.rc((0,.640,.200),.032,(0,.622,.262),.012,'#e8931a',.006,H,6)
+    # tanduk bulu khas burung hantu
+    for x0,x1,y1,z1,rr,c in[(.080,.165,1.040,.020,.052,A),(.095,.215,.960,-.010,.040,D),(.055,.105,.960,.050,.036,D)]:M.tuft((x0,.795,.09),(x1,y1,z1),rr,c,bone=H,m=1,bend=(.004,.005,.012),cols=gr(c,D,.3,.8),cs=.012,flat=(.2,0,1),fl=.72)
+    M.tuft((0,.80,.10),(0,.90,.10),.034,D,bone=H,bend=(0,.01,.02));M.tuft((0,.81,.03),(0,.88,-.08),.05,D,bone=H,bend=(0,.02,-.01))
     for x0,y0,z0,x1,y1,z1 in[(.13,.70,.06,.215,.665,-.05),(.125,.655,.08,.205,.585,.0),(.10,.62,.10,.155,.52,.05)]:M.tuft((x0,y0,z0),(x1,y1,z1),.045,A,bone=H,m=1,bend=(.015,.008,.012),flat=(.6,0,1),fl=.7,cols=gr(A,D),cs=.012)
     for x,y,z,x1,y1,z1,r in[(0,.66,-.04,0,.54,-.16,.06),(.07,.60,-.03,.10,.48,-.13,.055),(0,.52,-.09,0,.40,-.21,.06),(.08,.47,-.09,.10,.35,-.19,.055)]:M.tuft((x,y,z),(x1,y1,z1),r,D,m=x>0,bend=(0,.02,-.012))
     # sayap: tiga baris bulu pada lengan
@@ -294,17 +295,69 @@ def phoenix():
     M.chain([sh,el,tp],[.050,.040,.026],A,.03,'wingL',4,m=1)
     arm=lambda t:(sh+(el-sh)*t*2) if t<.5 else (el+(tp-el)*(t-.5)*2)
     for i in range(8):
-        t=i/7;p=arm(.08+.92*t);a=math.radians(-98+128*t);l=.235+.150*math.sin(math.pi*min(1,t*.62+.12));q=p+np.array([math.cos(a)*l,math.sin(a)*l,-.055-.02*t]);M.tuft(p,q,.050,A,bone='wingL',m=1,bend=(.0,.012,-.012),flat=(0,.12,1),fl=.34,cols=lambda u:hexc(D) if u<.55 else hexc(T) if u<.80 else hexc(G),cs=.006,k=.004,k0=.02,sub=5)
+        t=i/7;p=arm(.08+.92*t);a=math.radians(-98+128*t);l=.235+.150*math.sin(math.pi*min(1,t*.62+.12));q=p+np.array([math.cos(a)*l,math.sin(a)*l,-.055-.02*t]);M.tuft(p,q,.050,A,bone='wingL',m=1,bend=(.0,.012,-.012),flat=(0,.12,1),fl=.34,cols=lambda u:hexc(D) if u<.42 else hexc('#59658c') if u<.56 else hexc(D) if u<.74 else hexc(T),cs=.006,k=.004,k0=.02,sub=5)
     for i in range(7):
-        t=i/6;p=arm(.05+.88*t)+np.array([0,.004,.020]);a=math.radians(-96+112*t);l=.150;q=p+np.array([math.cos(a)*l,math.sin(a)*l,-.012]);M.tuft(p,q,.042,A,bone='wingL',m=1,bend=(0,.008,.008),flat=(0,.12,1),fl=.42,cols=gr('#e257c0','#ff9a6a',.4,.9),cs=.008,k=.004,k0=.02)
-    # ekor panjang bermata
-    for i,(x,y1,l) in enumerate([(0,.42,.62),(.075,.36,.58),(-.075,.36,.58),(.140,.27,.50),(-.140,.27,.50)]):
-        e=np.array([x*1.9,y1,-.16-l*.78]);M.chain([(x*.3,.30,-.13),(x*.9,.20,-.30),(x*1.5,.21+.3*(y1-.27),-.16-l*.52),e],[.040,.038,.036,.030],A,.012,lambda u:'tail' if u<.42 else 'tail2',5,flat=(0,1,0),fl=.55,k0=.03,mat=2,cols=gr(D,'#ff8a4a',.2,1.),cs=.010)
-        M.ell(e,(.055,.030,.062),G,.008,'tail2',2);M.ell(e,(.036,.05,.041),T,1,'tail2',0,op=2,cs=.004);M.ell(e,(.019,.05,.022),'#3a1a6a',1,'tail2',0,op=2,cs=.004);M.tuft(e+np.array([0,0,-.03]),e+np.array([x*.35,.035,-.125]),.034,G,bone='tail2',flat=(0,1,0),fl=.6,k0=.01)
-    M.ell((.088,.715,.190),(.062,.066,.05),D,.6,H,op=2,cs=.012,m=1)
-    M.eye((.084,.722,.190),(.046,.055),27,3,'#ffd84a','#ef7a10',look=(-.10,-.03),pup=.46,ir=.80,rim=1.06,depth=.5)
+        t=i/6;p=arm(.05+.88*t)+np.array([0,.004,.020]);a=math.radians(-96+112*t);l=.150;q=p+np.array([math.cos(a)*l,math.sin(a)*l,-.012]);M.tuft(p,q,.042,A,bone='wingL',m=1,bend=(0,.008,.008),flat=(0,.12,1),fl=.42,cols=gr('#4a5474','#7683a8',.45,.95),cs=.008,k=.004,k0=.02)
+    # ekor kipas pendek
+    for i in range(7):
+        t=(i-3)/3;M.tuft((t*.045,.290,-.11),(t*.165,.135+.02*abs(t),-.395+.05*abs(t)),.046,D,bone='tail',bend=(0,.0,-.01),flat=(0,1,.5),fl=.4,sub=5,k0=.03,k=.004,cs=.006,cols=lambda u:hexc(A) if u<.45 else hexc(D) if u<.62 else hexc('#59658c') if u<.76 else hexc(D))
+    # bintik terang di punggung dan sayap
+    rn=random.Random(2)
+    for _ in range(22):
+        a_=rn.uniform(-1.2,1.2);y=rn.uniform(.30,.60);p=M.snap((.3*math.sin(a_),y,-.3*math.cos(a_)));M.ell(p,(.010,.015,.010),'#8b97bd',.8,'body',op=2,cs=.004)
+    M.ell((.088,.715,.190),(.056,.062,.05),D,.55,H,op=2,cs=.012,m=1)
+    M.eye((.084,.722,.190),(.054,.060),25,3,'#ffe03a','#ff9a12',look=(-.10,-.03),pup=.44,ir=.88,rim=1.08,depth=.5)
     M.chain([(.030,.765,.222),(.080,.792,.208),(.145,.812,.150)],[.010,.017,.005],D,.010,H,4,m=1,flat=(.3,0,1),fl=.7)
     return M
-H=dict(lion=lion,phoenix=phoenix,wolf=wolf,bear=bear,elephant=elephant,unicorn=unicorn,dragon=dragon,whale=whale)
+def turtle():
+    M=Model('turtle');A,Lt,Dk,S,Sd,Cr,Rm='#7cc552','#b9e583','#3f8a3c','#a8652c','#5d3216','#ffe7ae','#e9b04a';H='head'
+    quad_bones(M,(.205,.23,.19),(.200,.22,-.21),(0,.38,.25),(0,.22,-.36),ry=.33,foot=.10)
+    # tempurung kubah + perut
+    M.ell((0,.335,-.03),(.305,.285,.355),S,.02,mat=0);M.ell((0,.235,-.03),(.285,.135,.335),Cr,.02,mat=0);M.box((0,.0,-.03),(.5,.245,.5),.02,Cr,1,op=2,mat=0,cs=.01)
+    n=44;rim=lambda a:(.312*math.sin(a),.278+.018*math.cos(a)*-1,-.03+.362*math.cos(a))
+    dome=M.arr()
+    def sn(p):
+        X=fa([p])
+        for _ in range(14):X=fa(X-grad(dome,X)*ev(dome,X)[:,None]*.9)
+        return X[0].astype(float)
+    # pola lempeng: garis segi enam di permukaan kubah
+    def pt(th,z):
+        q=max(0,1-((z+.03)/.355)**2)**.5;return np.array([.305*math.sin(th)*q,.335+.285*math.cos(th)*q,z])
+    def seam(a,b,m=1,k=9):
+        P=[sn(pt(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)) for t in np.linspace(0,1,k)]
+        for u,v in zip(P[:-1],P[1:]):M.rc(u,.0105,v,.0105,Sd,.012,'body',0,m=m,op=1);M.rc(u,.0125,v,.0125,Sd,.9,'body',0,m=m,op=2,cs=.006)
+    # lempeng terang di tengah tiap segi
+    cen=[(0,.19),(0,-.03),(0,-.25)];lat=[(.86,.13),(.90,-.03),(.86,-.19)]
+    for th,z in cen+lat:
+        p=sn(pt(th,z));M.ell(p,(.062,.062,.068),'#d08a3e',.75,'body',0,op=2,cs=.040,m=th>0);M.ell(p,(.030,.030,.034),'#efb562',.7,'body',0,op=2,cs=.026,m=th>0)
+    V=[(.30,.285),(.50,.19),(.34,.08),(.54,-.03),(.34,-.14),(.50,-.25),(.30,-.345)]
+    for a,b in zip(V[:-1],V[1:]):seam(a,b)
+    for z in(.08,-.14):seam((0,z),(.34,z),1,6)
+    for (a,z),(b,z2) in(((.50,.19),(1.40,.225)),((.54,-.03),(1.40,-.03)),((.50,-.25),(1.40,-.285))):pass
+    for (a,z),(b,z2) in(((.34,.08),(1.36,.075)),((.34,-.14),(1.36,-.135)),((.40,.235),(1.36,.225)),((.40,-.295),(1.36,-.285))):seam((a,z),(b,z2))
+    for i in range(n):a,b=i/n*2*math.pi,(i+1)/n*2*math.pi;M.rc(rim(a),.036,rim(b),.036,Rm if (i//2)%2 else '#d9983a',.014 if i==0 else .006,'body',0,cs=.004,flow=(0,1,0))
+    for i in range(6):z=.24-.105*i;M.rc((-.17,.108,z),.005,(.17,.108,z),.005,'#d9b46a',.8,'body',0,op=2,cs=.004)
+    # kaki tebal bersisik
+    for z,b,dz in((.205,'F',.06),(-.225,'B',-.045)):
+        M.chain([(.165,.245,z-dz*.6),(.225,.165,z+dz*.35),(.240,.060,z+dz*.6)],[.088,.082,.078],A,.03,lambda u,b=b:f'hip{b}L' if u<.55 else f'foot{b}L',3,m=1,mat=4)
+        M.ell((.243,.042,z+dz*.6+.020),(.084,.046,.096),A,.03,f'foot{b}L',4,m=1)
+        for t in(-1,0,1):M.ell((.243+t*.046,.026,z+dz*.6+.104-abs(t)*.018),(.022,.024,.022),Cr,.005,f'foot{b}L',0,m=1)
+        for q in((.262,.185,z+dz*.3),(.285,.120,z+dz*.5)):M.ell(q,(.026,.026,.026),Lt,.7,f'hip{b}L',-1,op=2,m=1,cs=.008)
+    M.tuft((0,.215,-.36),(0,.150,-.475),.040,A,bone='tail',bend=(0,.01,0),mat=4)
+    # leher + kepala besar
+    M.chain([(0,.330,.24),(0,.420,.330),(0,.540,.365)],[.110,.098,.100],A,.03,lambda u:'body' if u<.25 else H,4,mat=4)
+    M.ell((0,.655,.365),(.182,.165,.165),A,.045,H,4);M.ell((.085,.605,.425),(.088,.076,.085),A,.045,H,4,m=1);M.ell((0,.590,.500),(.098,.068,.066),A,.040,H,4)
+    M.ell((0,.545,.50),(.17,.062,.13),Lt,1,H,-1,op=2,cs=.014);M.ell((0,.455,.415),(.07,.10,.07),Lt,.9,H,-1,op=2,cs=.02)
+    M.ell(M.snap((.026,.622,.58)),(.0075,.0085,.008),'#2f5f2c',1,H,5,m=1,op=2,cs=.003);pr=None
+    for t in np.linspace(0,1,16):
+        p=M.snap((.098*t,.572-.012*math.sin(t*3.1)+.036*t**3,.60-.06*t*t))
+        if pr is not None:M.rc(pr,.0058,p,.0058,'#2f5f2c',1,H,5,m=1,op=2,cs=.003)
+        pr=p
+    for x,y,z,q in((0,.83,.36,.030),(.055,.80,.30,.024),(-.045,.80,.27,.026),(.10,.77,.25,.020),(-.105,.77,.29,.020),(.02,.81,.22,.022)):p=M.snap((x,y,z));M.ell(p,(q,q,q),Dk,.55,H,-1,op=2,cs=.006)
+    M.ell(M.snap((.150,.600,.47)),(.032,.022,.032),'#ff9c8a',.55,H,-1,op=2,cs=.014,m=1)
+    M.eye((.082,.680,.505),(.047,.057),20,3,'#ffc23a','#a85a12',look=(-.10,-.02),pup=.50,ir=.82,rim=1.06,depth=.5,lid='#1f3a22')
+    M.chain([M.snap(q,-.002) for q in((.034,.742,.55),(.082,.768,.53),(.140,.756,.47))],[.010,.016,.008],Dk,.008,H,4,m=1,flat=(.25,0,1),fl=.7)
+    return M
+H=dict(lion=lion,turtle=turtle,owl=owl,wolf=wolf,bear=bear,elephant=elephant,dragon=dragon,whale=whale)
 if __name__=='__main__':
     for h in sys.argv[1:] or H:build(H[h]())
