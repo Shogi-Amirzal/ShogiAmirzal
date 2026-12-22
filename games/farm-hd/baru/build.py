@@ -33,7 +33,25 @@ rep("PV.r.render(PV.sc,PV.cam)","LOOK.portrait(PV.r,PV.sc,PV.cam)",s.count("PV.r
 rep("if(o===inter||o===far||o.isLight)return;","if(o===inter||o.isLight||o.isSprite||o.userData.noClip)return;")
 rep("ms.forEach(m=>{if(m===tmat)return;","ms.forEach(m=>{")
 rep("(h>w?30:22):24","(h>w?30:21):21.5")
-rep("PHI=52*Math.PI/180","PHI=49.5*Math.PI/180")
+rep("#c{position:fixed;inset:0;width:100%;height:100%;display:block}","#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none}")
+# kamera bebas: geser = putar & naik-turun, cubit/roda = zoom
+a=s.index("{const cv=$('c');let rd=false,lx=0;");b=s.index("addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();",a)
+s=s[:a]+"""let camPitT=.70,camPit=.70,camZ=1,camLf=0;
+/* kalau rumah menutupi pemain, kamera naik sedikit sendiri */
+const camLift=(v,yaw,pit,D)=>{const S=Math.sin(yaw),C=Math.cos(yaw),nb=blds.filter(b=>Math.abs(b.x+b.w/2-v.x)<14&&Math.abs(b.y+b.h/2-v.z)<14);if(!nb.length)return 0;for(let p=pit;p<1.25;p+=.06){const cp=Math.cos(p),sp=Math.sin(p);let hit=0;for(let d=.4;d<D&&!hit;d+=.35){const x=v.x+S*cp*d,y=v.y+sp*d,z=v.z+C*cp*d;if(y>v.y+5)break;for(const b of nb){const i=Math.min(x-b.x+.45,b.x+b.w+.45-x),j=Math.min(z-b.y+.45,b.y+b.h+.45-z);if(i>0&&j>0&&y<HF.hAt(b.x+b.w/2,b.y+b.h/2)+2.7+Math.min(1.5,Math.min(i,j)*.75)){hit=1;break}}}if(!hit)return p-pit}return Math.max(0,1.25-pit)};
+const camClamp=()=>{camPitT=Math.max(.22,Math.min(1.25,camPitT));camZ=Math.max(.34,Math.min(1.4,camZ))};try{const c=JSON.parse(localStorage.getItem('lfhd2-kamera')||'null');if(c){camPitT=camPit=+c[0]||.70;camZ=+c[1]||1;camClamp()}}catch(e){}
+const camSave=()=>{try{localStorage.setItem('lfhd2-kamera',JSON.stringify([+camPitT.toFixed(3),+camZ.toFixed(3)]))}catch(e){}};
+{const cv=$('c'),pt=new Map();let pd=0,pa=0;const two=()=>{const[a,b]=[...pt.values()];return[Math.hypot(a.x-b.x,a.y-b.y),Math.atan2(b.y-a.y,b.x-a.x)]};
+ cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}pt.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pt.size===2)[pd,pa]=two()});
+ cv.addEventListener('pointermove',e=>{const p=pt.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(pt.size===1){const k=e.pointerType==='touch'?.0062:.0048;camYawT-=dx*k;camPitT+=dy*k*.8}else if(pt.size===2){const[d,a]=two();if(pd>10&&d>10)camZ*=pd/d;let r=a-pa;if(r>Math.PI)r-=2*Math.PI;if(r<-Math.PI)r+=2*Math.PI;camYawT+=r;pd=d;pa=a}camClamp()});
+ for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>{if(pt.delete(e.pointerId))camSave()});
+ cv.addEventListener('wheel',e=>{e.preventDefault();camZ*=1+Math.sign(e.deltaY)*.08;camClamp();camSave()},{passive:false})}
+"""+s[b:]
+rep("if(k==='r'&&!paused)camYawT=0;","if(k==='r'&&!paused){camYawT=0;camPitT=.70;camZ=1;camSave()}")
+rep("const yt=mode==='out'?camYawT:0;","const yt=mode==='in'?Math.max(-.7,Math.min(.7,camYawT)):camYawT;camPit+=((mode==='in'?Math.max(.55,camPitT):camPitT)-camPit)*Math.min(1,raw*9);")
+i=s.index("const hc=camD*Math.cos(PHI)");j=s.index("cam.lookAt(TG)}",i);s=s[:i]+"const zD=camD*(mode==='in'?Math.max(.45,Math.min(1.1,camZ)):camZ),up=(1-Math.min(1,camZ))*.7;v3g.set(TG.x,TG.y+up+.25,TG.z);camLf+=((mode==='out'?camLift(v3g,camYaw,camPit,zD):0)-camLf)*Math.min(1,raw*5);const pt=camPit+camLf,hc=zD*Math.cos(pt);cam.position.set(TG.x+hc*Math.sin(camYaw),Math.max(v3g.y+zD*Math.sin(pt),mode==='out'?HF.hAt(TG.x+hc*Math.sin(camYaw),TG.z+hc*Math.cos(camYaw))+.7:.7,1.1),TG.z+hc*Math.cos(camYaw));cam.lookAt(v3g);GY.U.uPl.value.set(P.x,TG.y+.6,P.z,mode==='out'?1:0)}"+s[j+len("cam.lookAt(TG)}"):]
+import re as _r
+s,_n=_r.subn("Shift = lari \\(bisa capek\\) · M = peta","Shift = lari · geser layar = kamera · roda = zoom · M = peta",s);assert _n>=1,_n
 # suara
 rep("requestAnimationFrame(frame);boot();","""LOOK.findLamps(outdoor);requestAnimationFrame(frame);boot();
 let gyPh=0,gyT=0,gyF=null;
@@ -47,7 +65,7 @@ rep("</style>","#vig{display:none}</style>")
 # ===== tahap 2: orang =====
 rep("import {Snd} from '/games/farm-hd/baru/sound.js';","import {Snd} from '/games/farm-hd/baru/sound.js';import * as ORG from '/games/farm-hd/baru/orang.js';")
 a=s.index("function buildChar(pal){const g=");b=s.index("const psh=GY.MSH(sgeo,smat)")
-s=s[:a]+"""ORG.tag(PF);const buildChar=pal=>ORG.make(pal),setOutfit=(ch,pal)=>ORG.outfit(ch,pal),mkNpc=(pal,sc)=>ORG.npc(pal,sc),npcMesh=(pal,sc)=>ORG.npc(pal,sc).g;
+s=s[:a]+"""Object.assign(PF,{remi:{...PF.dewi},lena:{...PF.flora,shirt:'#6fae8a',hat:'#d8b060'},mei:{...PF.joy,shirt:'#ff9a5a',hair:'#4a2a1a'},bud:{...PF.sam,hat:null,hair:'#5a3a22',shirt:'#c9803a'}});ORG.tag(PF);const buildChar=pal=>ORG.make(pal),setOutfit=(ch,pal)=>ORG.outfit(ch,pal),mkNpc=(pal,sc)=>ORG.npc(pal,sc),npcMesh=(pal,sc)=>ORG.npc(pal,sc).g;
 const DIRA=[Math.PI,-Math.PI/2,0,Math.PI/2];let gyRaw=.016,gyA=null;
 function animChar(ch,dir,mv,an,dt,sit,ang){const tg=ang!=null?ang:DIRA[dir];if(ch===PL)return gyPlayer(mv,an,dt,sit,tg);
  if(ch===PV.ch)return ORG.step(ch,PV.mode==='talk'?'talk':'idle',dt,0);
@@ -81,6 +99,7 @@ rep("new THREE.HemisphereLight('#ffffff','#a89878',1.1)","new THREE.HemisphereLi
 rep("const ch=buildChar(palOf(f));ch.g.scale.setScalar(.9);","const ch=buildChar(palOf(f));ch.g.scale.setScalar(1.06);ch.rider=1;")
 rep("q.rotation.x=1.15;return q","q.rotation.x=1.15;q.userData.pose='swim';return q")
 # warga
+for n,o,k in(('Artist Remi','dewi','remi'),('Merchant Lena','flora','lena'),('Tourist Mei','joy','mei'),('Porter Bud','sam','bud')):rep("{n:'%s',pf:'%s'"%(n,o),"{n:'%s',pf:'%s'"%(n,k))
 rep("o.g.rotation.x=lie?-Math.PI/2:0;o.g.rotation.y=lie?.9:0;","")
 rep("o.g.position.set(o.x,hAt(o.x,o.z)+(lie","o.g.position.set(o.x+(lie?.3:0),hAt(o.x,o.z)+(lie")
 rep("?-.72:-.3):0),o.z);","?-.72:-.3):0),o.z+(lie?.58:0));")
@@ -103,5 +122,5 @@ rep("pr=prizes[rank-1]||0;G.done[evKey(e)]=1;G.wal+=pr;","pr=prizes[rank-1]||0;G
 rep("Snd.sfx(c===2?'wade':c===9||DKG[k]?'wood':'step',mode==='in'?.6:1)}","Snd.sfx(c===2?'wade':c===9||DKG[k]?'wood':'step',mode==='in'?.6:1);if(mode==='out'&&!mounted){if(c===2)ORG.splash(P.x,HF.lvl(P.x,P.z),P.z,5,.5);else if(runOn)ORG.dust(P.x,pl.position.y,P.z,3,c===3?'#ecd3a2':c===1?'#d9b483':c===7?'#d8d0c4':'#a9c97e')}}")
 rep("LOOK.render(cam,TG,raw,world==='kota');gySound(raw);","gyRaw=raw;ORG.liveStep(raw,P.x,P.z,mode==='in');ORG.stepP(raw,cv.height,cam.fov);LOOK.render(cam,TG,raw,world==='kota');gySound(raw);")
 rep("if(fs==='wait')Snd.sfx('plop');else if(fs==='bite')","if(fs==='bite')")
-rep("window.__m={refreshPlots,","window.__m={PF,gyAct,get gyA(){return gyA},PL,ORG,refreshPlots,")
+rep("window.__m={refreshPlots,","window.__m={get camK(){return[camYawT,camPitT,camZ]},setCam:(y,p,z)=>{camYawT=camYaw=y;camPitT=camPit=p;camZ=z},PF,gyAct,get gyA(){return gyA},PL,ORG,refreshPlots,")
 open(D+'/index.html','w').write(s);print('ok',len(s))
