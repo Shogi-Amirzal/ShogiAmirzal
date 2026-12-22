@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="robots" content="noindex"><title>Contoh gaya baru: Windmill Village</title><link rel="icon" href="/games/cloudhop/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;background:#bfe3f5;font-family:"Baloo 2",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:700 15px "Baloo 2",system-ui,sans-serif;color:#fff;border:0;cursor:pointer;background:rgba(38,26,84,.72);border-radius:999px;min-height:42px;padding:0 16px}button:active{transform:scale(.96)}button:focus-visible{outline:3px solid #ffd166}
+#top{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}#top>*{pointer-events:auto}
+#ti{padding:5px 16px 6px;border-radius:20px;background:rgba(38,26,84,.72);line-height:1.15;white-space:nowrap}#ti b{display:block;font-size:18px;font-weight:800}#ti span{font-size:13px;color:#ffe2a0}
+#side{display:flex;flex-direction:column;gap:7px;align-items:flex-end}#side button{white-space:nowrap;font-size:14px;min-height:38px;padding:0 14px}
+#bot{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:9px;pointer-events:none}#bot>*{pointer-events:auto}
+#tm{display:flex;background:rgba(38,26,84,.72);border-radius:999px;padding:4px}#tm button{background:none;min-height:36px;padding:0 13px;font-size:14px}#tm button.on{background:#ffd166;color:#3b2a63}
+#act{display:flex;gap:9px;align-items:center;flex-wrap:wrap;justify-content:center}#roll{font-size:21px;font-weight:800;color:#3b2a63;background:linear-gradient(#ffe08a,#ffb51f);box-shadow:0 5px 0 #c26a10;min-height:54px;padding:0 30px}#roll:disabled{filter:saturate(.35) brightness(.9)}#cmp{min-height:54px}
+#msg{min-height:24px;font-weight:700;font-size:17px;text-shadow:0 2px 6px rgba(30,16,60,.9);pointer-events:none}
+#big{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(.5);opacity:0;font-weight:800;font-size:130px;line-height:1;color:#fff;text-shadow:0 6px 0 #e08a12,0 12px 30px rgba(40,20,80,.5);transition:.18s;pointer-events:none}#big.on{opacity:1;transform:translate(-50%,-50%) scale(1)}#big.r{transition:none}
+#fps{position:fixed;left:max(28px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 56px);font-size:11px;opacity:.75;text-shadow:0 1px 2px #0008;pointer-events:none}
+#old{position:fixed;inset:0;background:url(sekarang-l.jpg) center/cover;opacity:0;pointer-events:none;transition:opacity .35s}.old #old{opacity:1}.old #big,.old #msg,.old #tm,.old #roll,.old #side{visibility:hidden}
+@media (max-aspect-ratio:1/1){#old{background-image:url(sekarang-p.jpg)}}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#8fc9ef;font-size:21px;font-weight:700;z-index:9;transition:opacity .6s}#load.off{opacity:0;pointer-events:none}
+@media (max-height:520px){#roll,#cmp{min-height:44px}#roll{font-size:18px}#bot{flex-direction:row;justify-content:center;gap:8px;flex-wrap:wrap;bottom:8px}#msg{position:fixed;bottom:62px;left:0;right:0;text-align:center}#side button{min-height:34px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body>
+<canvas id="c"></canvas><div id="old" role="img" aria-label="Tampilan desa di game yang sekarang"></div>
+<div id="top"><div id="ti"><b>Windmill Village</b><span id="sub">Contoh gaya baru</span></div><div id="side"><button id="view">🏝️ Seluruh pulau</button><button id="bQ">✨ Bagus</button></div></div>
+<div id="big"></div>
+<div id="bot"><div id="msg" aria-live="polite"></div><div id="tm"><button data-h="9.5" class="on">Pagi</button><button data-h="12.5">Siang</button><button data-h="17.5">Sore</button><button data-h="21.5">Malam</button></div><div id="act"><button id="roll" disabled>🎲 Roll Dice</button><button id="cmp">Lihat versi sekarang</button></div></div>
+<div id="fps"></div><div id="load">Menyiapkan desa…</div>
+<script type="module" src="main.js"></script></body></html>
