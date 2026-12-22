@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="robots" content="noindex"><title>Contoh gaya baru: LIFE! Simulation</title><link rel="icon" href="/favicon.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#cfe9f7;font-family:Fredoka,system-ui,sans-serif;color:#3d2614;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ui{position:fixed;opacity:0;pointer-events:none;transition:opacity .6s 1.6s}.play .ui{opacity:1}.play .ui button,.play .ui.tap{pointer-events:auto}
+.pnl{background:#fff7e6;border:3px solid #7a4a2c;border-radius:18px;box-shadow:0 4px 0 #7a4a2c}
+#pl{left:max(12px,env(safe-area-inset-left));top:12px;display:flex;flex-direction:column;gap:8px}
+.pc{display:flex;align-items:center;gap:9px;padding:5px 14px 5px 5px;transition:transform .3s,opacity .3s;opacity:.62;transform:scale(.92);transform-origin:left center}
+.pc.now{opacity:1;transform:none}
+.pc .av{width:42px;height:42px;border-radius:50%;border:3px solid #7a4a2c;overflow:hidden;background:#ffd98a;flex:none}.pc .av img{width:100%;height:100%;display:block}
+.pc b{display:block;font-size:17px;line-height:1.05}.pc span{font-size:15px;font-weight:600;color:#8a5a33;font-variant-numeric:tabular-nums}
+.pc .mo.up{animation:up .6s}.pc .mo.dn{animation:dn .6s}@keyframes up{30%{color:#1e9e4a;transform:scale(1.25)}}@keyframes dn{30%{color:#d9363e;transform:scale(1.25)}}
+.pc .mo{display:inline-block}
+#tr{right:max(12px,env(safe-area-inset-right));top:12px;display:flex;gap:3px;padding:5px}
+#tr button{min-width:42px;height:42px;border:0;border-radius:12px;background:none;font:600 20px Fredoka,system-ui,sans-serif;cursor:pointer}#tr button:hover{background:#f6dfb4}#tr button.on{background:#ffc94d}#tr i{width:2px;height:26px;background:#e3c795;margin:8px 3px}
+#spin{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:22px;width:104px;height:104px;border-radius:50%;border:4px solid #7a4a2c;background:radial-gradient(circle at 38% 30%,#ff8a6a,#e8402f 60%);box-shadow:0 7px 0 #7a4a2c,0 14px 26px #0004;font:700 22px Fredoka,system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #7a2a1a;cursor:pointer;transition:transform .15s,filter .3s}
+#spin:active{transform:translateY(5px);box-shadow:0 2px 0 #7a4a2c}#spin:disabled{filter:grayscale(.85) brightness(.9);cursor:default}#spin.hot{animation:hot .9s ease-in-out infinite}
+@keyframes hot{50%{transform:scale(1.07)}}
+#turn{left:50%;top:18px;transform:translateX(-50%);padding:7px 20px;font-size:18px;font-weight:700;white-space:nowrap}
+#card{position:fixed;left:50%;top:50%;width:min(380px,86vw);transform:translate(-50%,-50%) scale(.6) rotateY(-80deg);opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.2,1.3,.4,1),opacity .3s;perspective:900px;text-align:center;padding:18px 20px 16px;z-index:5}
+#card.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+#card .em{font-size:58px;line-height:1;filter:drop-shadow(0 5px 4px #0003)}#card h2{font-size:25px;margin:8px 0 4px}#card p{font-size:16px;color:#6b4426;font-weight:500;line-height:1.35}
+#card .amt{font-size:30px;font-weight:700;margin:8px 0 2px}#card .amt.up{color:#1e9e4a}#card .amt.dn{color:#d9363e}
+#card button{margin-top:12px;border:3px solid #7a4a2c;background:#ffb938;color:#3d2614;font:700 19px Fredoka,system-ui,sans-serif;border-radius:16px;padding:8px 26px;box-shadow:0 4px 0 #7a4a2c;cursor:pointer}#card button:active{transform:translateY(3px);box-shadow:0 1px 0 #7a4a2c}
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 max(6vw,env(safe-area-inset-left)) 8vh;transition:opacity .7s;background:linear-gradient(#0000 35%,#2a160a99)}#intro.off{opacity:0;pointer-events:none}
+#intro h1{font-size:clamp(38px,7.4vw,92px);line-height:.95;font-weight:700;color:#fff8e6;text-shadow:0 5px 0 #7a4a2c,0 10px 30px #0006}#intro p{color:#fff3d8;font-size:clamp(15px,1.6vw,20px);margin:16px 0 20px;max-width:48ch;text-shadow:0 1px 4px #000a}
+#go{border:4px solid #7a4a2c;background:#ffb938;color:#3d2614;font:700 24px Fredoka,system-ui,sans-serif;border-radius:20px;padding:12px 38px;box-shadow:0 6px 0 #7a4a2c;cursor:pointer}#go:active{transform:translateY(4px);box-shadow:0 2px 0 #7a4a2c}#go:disabled{filter:grayscale(1)}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#cfe9f7;font-size:22px;font-weight:600;z-index:9;transition:opacity .5s}#load.off{opacity:0;pointer-events:none}
+#hint{left:50%;bottom:18px;transform:translateX(-50%);font-size:14px;font-weight:500;color:#fff;text-shadow:0 1px 3px #000a;white-space:nowrap}
+@media (max-height:520px){#spin{width:86px;height:86px;font-size:19px;right:16px;bottom:14px}#tr button{min-width:38px;height:38px;font-size:18px}.pc .av{width:36px;height:36px}.pc b{font-size:15px}.pc span{font-size:13px}#turn{font-size:15px;top:10px;padding:5px 14px}#hint{display:none}#card{padding:12px 16px}#card .em{font-size:44px}#card h2{font-size:21px}}
+@media (pointer:coarse){#hint{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body>
+<canvas id="c"></canvas><div id="load">Menyiapkan kota…</div>
+<div class="ui" id="pl"></div>
+<div class="ui pnl" id="turn">Giliran Ayah</div>
+<div class="ui pnl" id="tr"><button data-h="7" title="Pagi">🌅</button><button data-h="12.5" title="Siang">☀️</button><button data-h="17.4" title="Sore">🌇</button><button data-h="21" title="Malam">🌙</button><i></i><button id="bS" title="Suara">🔊</button></div>
+<div class="ui"><button id="spin">Putar!</button></div>
+<div class="ui" id="hint">geser untuk putar kamera · roda mouse untuk zoom</div>
+<div class="pnl" id="card"><div class="em" id="cE">🎁</div><h2 id="cT">Judul</h2><p id="cD">Isi</p><div class="amt" id="cA"></div><button id="cB">Oke!</button></div>
+<div id="intro"><h1>LIFE!,<br>gaya baru</h1><p>Contoh tampilan baru untuk LIFE! Simulation: kota diorama mainan, mobil dan karakter 3D, roda putar sungguhan. Game yang sekarang tidak tersentuh.</p><button id="go" disabled>Main</button></div>
+<script type="module" src="/games/life/contoh/main.js"></script></body></html>
