@@ -7,7 +7,7 @@ const _q0=new URLSearchParams(location.search).get('q');export const LOWQ=_q0===
 let sd=7;export const rnd=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646};
 export const rr=(a,b)=>a+(b-a)*rnd();
 // ---- garis pantai (satuan = petak game) ----
-const CP=[[-40,50],[14,58],[20,64],[26,69.6],[31,72.2],[36,72.9],[41,73.6],[46,76.2],[51,76.9],[54.6,73.6],[57,70],[60,69],[62.5,70.2],[65.5,73],[69,73.6],[73,71.4],[79,66],[86,58],[140,48]];
+const CP=[[-40,50],[14,58],[20,64],[26,69.6],[31,72.2],[36,72.9],[41,73.6],[46,76.2],[51,76.9],[54.6,74.4],[57.5,72.7],[60,72.3],[62.5,72.8],[65.5,74],[69,74],[73,71.4],[79,66],[86,58],[140,48]];
 const TG=CP.map((p,i)=>{const a=CP[Math.max(0,i-1)],b=CP[Math.min(CP.length-1,i+1)];return(b[1]-a[1])/(b[0]-a[0])});
 export function coast(x){let i=0;while(i<CP.length-2&&x>CP[i+1][0])i++;const[x0,y0]=CP[i],[x1,y1]=CP[i+1],h=x1-x0,u=clamp((x-x0)/h,0,1),u2=u*u,u3=u2*u;return y0*(2*u3-3*u2+1)+TG[i]*h*(u3-2*u2+u)+y1*(-2*u3+3*u2)+TG[i+1]*h*(u3-u2)}
 export const dst=(x,z)=>{const c=coast(x),s=(coast(x+.4)-coast(x-.4))/.8;return(c-z)/Math.sqrt(1+s*s)};
