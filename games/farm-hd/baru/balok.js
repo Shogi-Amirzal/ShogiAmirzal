@@ -7,7 +7,7 @@ const TC=new Map(),tap=(wb,db,wt,dt,h,r)=>{const k=[wb,db,wt,dt,h,r].join();let 
 // ---- wajah ----
 const S=1100,TW=1024,TH=820,Q=LOWQ?.25:.45,FM=new Map(),FG=new THREE.PlaneGeometry(TW/S,TH/S);FG.translate(0,.30,.2635);
 const hex=(c,h,s,l)=>'#'+new THREE.Color(c).offsetHSL(h,s,l).getHexString();
-function face(c,shut){const V=c.v||0,key=[c.bl?c.eye:'',c.hair,c.bl||0,c.fem||0,V,shut|0].join('|');let m=FM.get(key);if(m)return m;
+export function face(c,shut){const V=c.v||0,key=[c.bl?c.eye:'',c.hair,c.bl||0,c.fem||0,V,shut|0].join('|');let m=FM.get(key);if(m)return m;
  const cv=document.createElement('canvas');cv.width=Math.round(TW*Q);cv.height=Math.round(TH*Q);const g=cv.getContext('2d');g.scale(Q,Q);g.translate(TW/2,TH/2);g.scale(S,-S);g.lineCap='round';g.lineJoin='round';
  const ink='#2a1a1a',rr=(x,y,w,h,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,r);g.fill()},ell=(x,y,a,b,f)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,0,0,TAU);g.fill()},ln=(p,w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);p.length===4?g.lineTo(p[2],p[3]):g.quadraticCurveTo(p[2],p[3],p[4],p[5]);g.stroke()};
  const gr=c.hair&&new THREE.Color(c.hair).getHSL({}).l>.62?hex(c.hair,0,0,-.22):hex(c.hair,0,0,-.04);
