@@ -120,9 +120,10 @@ rep("G.col[f[0]]=(G.col[f[0]]||0)+1;","G.col[f[0]]=(G.col[f[0]]||0)+1;gyAct('cat
 rep("const doAct=()=>{const a=actionNow();if(a)a.f()};","const doAct=()=>{const a=actionNow();if(a){if(/Pakan|Perah|Sikat|Elus|Cukur|Ambil|pakan|telur|susu/.test(a.l))gyAct('pick');else if(mode==='in'&&/Tambang/.test(a.l))gyAct('hoe',{stone:1});a.f()}};")
 rep("pr=prizes[rank-1]||0;G.done[evKey(e)]=1;G.wal+=pr;","pr=prizes[rank-1]||0;G.done[evKey(e)]=1;G.wal+=pr;if(pr)gyAct('cheer');")
 rep("Snd.sfx(c===2?'wade':c===9||DKG[k]?'wood':'step',mode==='in'?.6:1)}","Snd.sfx(c===2?'wade':c===9||DKG[k]?'wood':'step',mode==='in'?.6:1);if(mode==='out'&&!mounted){if(c===2)ORG.splash(P.x,HF.lvl(P.x,P.z),P.z,5,.5);else if(runOn)ORG.dust(P.x,pl.position.y,P.z,3,c===3?'#ecd3a2':c===1?'#d9b483':c===7?'#d8d0c4':'#a9c97e')}}")
-rep("LOOK.render(cam,TG,raw,world==='kota');gySound(raw);","gyRaw=raw;ORG.liveStep(raw,P.x,P.z,mode==='in');ORG.stepP(raw,cv.height,cam.fov);LOOK.render(cam,TG,raw,world==='kota');gySound(raw);")
+rep("LOOK.render(cam,TG,raw,world==='kota');gySound(raw);","if(gyW<1e6&&++gyW%8===0&&!ORG.siap(R))gyW=1e6;gyRaw=raw;ORG.liveStep(raw,P.x,P.z,mode==='in');ORG.stepP(raw,cv.height,cam.fov);LOOK.render(cam,TG,raw,world==='kota');gySound(raw);")
 rep("if(fs==='wait')Snd.sfx('plop');else if(fs==='bite')","if(fs==='bite')")
 rep("window.__m={refreshPlots,","window.__m={get camK(){return[camYawT,camPitT,camZ]},setCam:(y,p,z)=>{camYawT=camYaw=y;camPitT=camPit=p;camZ=z},PF,gyAct,get gyA(){return gyA},PL,ORG,refreshPlots,")
+rep("R.localClippingEnabled=true;clipWalk(scene);","R.localClippingEnabled=true;clipWalk(scene);LOOK.siapkan(scene,cam,inter);")
 # ===== tahap 3: pantai & pelabuhan =====
 rep("import * as ORG from '/games/farm-hd/baru/orang.js';","import * as ORG from '/games/farm-hd/baru/orang.js';import * as PTI from '/games/farm-hd/baru/pantai.js';")
 # dermaga kapal: pasir dulu (67-69), dek 12 petak ke laut (70-81)
@@ -156,7 +157,7 @@ rep("{fix:[BS[2][0]+.2,BS[2][1]+1.2],pose:'sit'}","{fix:[52.25,74.75],pose:'sit'
 rep("(lie?.3:0),hAt","0,hAt");rep("+(lie?.58:0));",");")
 rep("(lie?.27:sit?","(fx&&fx.y!=null?fx.y:fx&&fx.voli!=null?(o.vy||0):sit?")
 rep("if(lie)o.fa=-Math.PI/2;","if(lie)o.fa=fx.ry||0;if(fx&&fx.dud)o.ch.po='sit';if(fx&&fx.voli!=null&&o.vp){o.ch.po=o.vp;o.ch.nr=false}")
-rep("function npcStep(dt){","const VOLI=PTI.voli(ORG,HF,Snd);outdoor.add(VOLI.ball);\nfunction npcStep(dt){{const L=[];for(const o of NP)if(o.st==='out'&&o.fixed&&o.fixed.voli!=null)L[o.fixed.voli]=o;const on=mode==='out'&&world==='island'&&L.filter(Boolean).length===4&&Math.hypot(P.x-43.5,P.z-66.5)<34;VOLI.step(dt,on?L:[],Math.hypot(P.x-43.5,P.z-66.5)<11)}")
+rep("function npcStep(dt){","let gyW=0;const VOLI=PTI.voli(ORG,HF,Snd);outdoor.add(VOLI.ball);\nfunction npcStep(dt){{const L=[];for(const o of NP)if(o.st==='out'&&o.fixed&&o.fixed.voli!=null)L[o.fixed.voli]=o;const on=mode==='out'&&world==='island'&&L.filter(Boolean).length===4&&Math.hypot(P.x-43.5,P.z-66.5)<34;VOLI.step(dt,on?L:[],Math.hypot(P.x-43.5,P.z-66.5)<11)}")
 rep("if(fx&&!lie)o.fa=fx.fa!=null?","if(fx&&!lie&&fx.voli==null)o.fa=fx.fa!=null?")
 rep("gyRaw=raw;ORG.liveStep","""GND.farI.visible=BEACH.visible=world==='island';GND.farK.visible=world==='kota';BEACH.userData.kota.visible=world==='kota';if(mode==='out'){const T=performance.now()/1000;[boat,boatK].forEach((b,i)=>{const u=b.userData;if(!b.visible||!u.to)return;const k=1-Math.exp(-raw*1.6),dy=((u.to.ry-u.ry+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;b.position.x+=(u.to.x-b.position.x)*k;b.position.z+=(u.to.z-b.position.z)*k;u.ry+=dy*k;b.position.y=.0+.05*Math.sin(T*1.05+i);b.rotation.set(.018*Math.sin(T*.9+1),u.ry,.035*Math.sin(T*.8))});
   if(world==='island'&&Math.hypot(P.x-PTI.FIRE[0],P.z-PTI.FIRE[1])<16&&Math.random()<raw*26)ORG.puff(PTI.FIRE[0]+ORG.rf(-.16,.16),.35,PTI.FIRE[1]+ORG.rf(-.16,.16),['#ff9a3a','#ffc24a','#ff6a2a'][Math.random()*3|0],{vy:ORG.rf(.7,1.3),vx:ORG.rf(-.1,.1),l:ORG.rf(.4,.8),s:ORG.rf(.1,.2),gr:-.18,hot:1.6,a:.9})}

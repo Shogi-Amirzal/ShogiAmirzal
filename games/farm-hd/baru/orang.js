@@ -1,7 +1,7 @@
 // Karakter bersendi dengan pegas: tiap pose dituju secara halus, ada ancang-ancang dan sisa gerak
 import {THREE,TAU,Bd,VC,VD,box,cyl,sph,cap,tor,lathe,lump,clamp,lerp,sst} from './lib.js';
 import {U} from './lib.js';
-import {mkChar,blink} from './balok.js';
+import {mkChar,blink,face} from './balok.js';
 const G=(p,x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
 const sm=(b,p,sh=true)=>{const m=b.mesh(VC,sh);p.add(m);return m};
 // saluran: 0 pinggulY 1 condongX 2 miringZ 3-5 badan xyz 6-8 kepala xyz 9 kiriX 10 kiriZ 11 sikuK 12 kananX 13 kananZ 14 sikuN 15 pahaK 16 lututK 17 pahaN 18 lututN 19 kembang
@@ -76,6 +76,8 @@ function spec(p){const k=KEY.get(p),c={shirt:p.shirt,pants:p.pants,hair:p.hair,s
 // karakter malas: bentuknya baru dirakit saat pertama terlihat
 export function make(pal,sc=1){const g=new THREE.Group();return{g,pal,sc,ry:0,js:''}}
 function ensure(o){const js=JSON.stringify(o.pal);if(o.K&&o.js===js)return o.K;const old=o.K;o.js=js;const K=mkChar({...spec(o.pal),sc:1});if(old){o.g.remove(old.g);old.g.traverse(m=>{if(m.isMesh&&!m.userData.keep)m.geometry.dispose()});K.ry=old.ry;K.p.set(old.p);K.t=old.t}else{K.ry=o.ry;K.new=1}o.K=K;o.g.add(K.g);o.tools=null;return K}
+// rakit warga satu per satu di awal, sebelum pertama kali terlihat
+export const siap=R=>{for(const g of live.values())if(!g.K){const K=ensure(g);for(const s of[0,1])R.initTexture(face(K.c,s).map);return true}return false};
 export const outfit=(o,pal)=>{o.pal=pal};
 export function npc(pal,sc){const o=make(pal,sc);o.g.scale.setScalar(1.04*(sc||1));o.g.userData.org=o;live.add(o);return{g:o.g,ch:o}}
 export function step(o,pose,dt,ry,opt={}){const K=ensure(o);o.man=1;const sn=K.new;K.new=0;K.mvv=opt.mv;if(opt.ph!=null)K.ph=opt.ph;else if(opt.mv)K.ph+=dt*(opt.rate||5.4);K.at=opt.at||0;anim(K,pose,Math.min(dt,.05),ry,{eyes:pose==='lie'||opt.shut?'shut':0,snap:sn});o.ry=K.ry;return K}
