@@ -4,7 +4,7 @@ const W1='#8a5a34',W2='#a87243',W3='#c28f58',DK='#5b3a22',CR='#f6ecd6',RD='#d949
 export const DECK=.2,lamps=[],PALM=[[27.5,64.5,1.05,2.4],[28.5,62.5,1.15,1.2],[53.5,68.5,1,.4],[53.5,64.5,.9,2.1],[34.5,61.5,.95,2.7],[64.5,70.5,.9,.5],[70.5,67.5,1.05,1.6]],FIRE=[28.2,68.2];
 // petak yang jadi padat: kursi, meja, istana pasir, api unggun, kelapa
 export const SOLID=[[47,74],[52,74],[50,74],[38,71],[28,68],...PALM.map(p=>[p[0]|0,p[1]|0])];
-export const AOX=[[30.8,63.6,3.3,4.8],[47.0,73.8,1,1.9],[51.8,73.6,1,1.9],[49.7,74.2,.6,.6],[37.6,71,1.2,1],[27.6,67.7,1.1,1.1],...PALM.map(p=>[p[0]-.3,p[1]-.3,.6,.6])];
+export const AOX=[[21,32,2,2],[159,33,2,1.6],[135,30,2,1.4],[24,47,.9,.9],[78,8,8,3],[30.8,63.6,3.3,4.8],[47.0,73.8,1,1.9],[51.8,73.6,1,1.9],[49.7,74.2,.6,.6],[37.6,71,1.2,1],[27.6,67.7,1.1,1.1],...PALM.map(p=>[p[0]-.3,p[1]-.3,.6,.6])];
 // bahan sendiri supaya dermaga & kapal boleh melewati batas peta pulau
 const MS=patch(new THREE.MeshLambertMaterial({vertexColors:true}),'vc'),MD=patch(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),'vc');
 export const deckH=(x,z)=>{if(z>80&&x<57)return DECK*clamp((87.1-z)/.55,0,1)+.05;const z0=x>50?70:74;return DECK*clamp((z-z0+.45)/.55,0,1)+.05};
@@ -39,6 +39,7 @@ const umb=(n,r,h,c1,c2)=>{const g=new THREE.BufferGeometry(),P=[],S=4,M=5,f=(u,a
   c.add(box(.02,.3,.62,.005),'#e8604f',0,4.0,0,{sw:p=>(.31-p.z)*.35});crate(b,.35,.47,1.35,.38,.3);barrel(b,-.42,.47,1.3,.72);for(const s of[-1,1])for(const z of[-1.2,.2,1.5])b.add(tor(.15,.06,TAU,14),'#3a3a40',s*(z>1?.86:1.05),.42,z,{ry:Math.PI/2});lantern(b,0,1.78,-1.95,.95);lamps.pop();
   boat.add(b.mesh(MS),c.mesh(MD));}const o=new THREE.Group();boat.rotation.y=Math.PI;o.add(boat);o.userData.noClip=1;o.visible=false;return o}
 
+export{lantern,rope,barrel,crate,gwall,windowAt,door,flower,W1,W2,W3,DK,CR,RD,NV,YL};
 let hgt=()=>0;
 export function build(HF,sandy){const scene=new THREE.Group(),port=new THREE.Group(),S=new Bd(),S2=new Bd(),D=new Bd();let B=S;hgt=(x,z)=>HF.at(x,z);scene.add(port);scene.userData.noClip=1;
  const M=(b,list,f,mat=MS,sh=true)=>{const m=new THREE.InstancedMesh(b.geo(),mat,list.length),q=new THREE.Quaternion(),e=new THREE.Euler();list.forEach((o,i)=>{const r=f(o,i);m.setMatrixAt(i,new THREE.Matrix4().compose(new THREE.Vector3(r[0],r[1],r[2]),q.setFromEuler(e.set(0,r[4]||0,0)),new THREE.Vector3().setScalar(r[3])))});m.castShadow=sh;m.receiveShadow=true;m.computeBoundingSphere();scene.add(m)};
