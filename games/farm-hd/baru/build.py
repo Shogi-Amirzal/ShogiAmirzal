@@ -53,7 +53,7 @@ i=s.index("const hc=camD*Math.cos(PHI)");j=s.index("cam.lookAt(TG)}",i);s=s[:i]+
 import re as _r
 s,_n=_r.subn("Shift = lari \\(bisa capek\\) · M = peta","Shift = lari · geser layar = kamera · roda = zoom · M = peta",s);assert _n>=1,_n
 # suara
-rep("requestAnimationFrame(frame);boot();","""LOOK.findLamps(outdoor);outdoor.children.filter(o=>o.isSprite&&o.position.z<78).forEach(o=>BEACH.add(o));requestAnimationFrame(frame);boot();
+rep("requestAnimationFrame(frame);boot();","""LOOK.lamps.push(...PTI.lamps);LOOK.findLamps(outdoor);outdoor.children.filter(o=>o.isSprite&&o.position.z<78).forEach(o=>BEACH.add(o));requestAnimationFrame(frame);boot();
 let gyPh=0,gyT=0,gyF=null;
 function gySound(raw){if(P.mv&&!paused&&mode!=='race'){gyPh+=raw*(runOn?5.4:3.2);if(gyPh>1){gyPh=0;const k=I(P.x|0,P.z|0),c=mode==='in'?9:t[k];Snd.sfx(c===2?'wade':c===9||DKG[k]?'wood':'step',mode==='in'?.6:1)}}else gyPh=.7;
  const fs=fish?fish.st:null;if(fs!==gyF){if(fs==='wait')Snd.sfx('plop');else if(fs==='bite')Snd.sfx('bite');gyF=fs}
@@ -125,17 +125,17 @@ rep("if(fs==='wait')Snd.sfx('plop');else if(fs==='bite')","if(fs==='bite')")
 rep("window.__m={refreshPlots,","window.__m={get camK(){return[camYawT,camPitT,camZ]},setCam:(y,p,z)=>{camYawT=camYaw=y;camPitT=camPit=p;camZ=z},PF,gyAct,get gyA(){return gyA},PL,ORG,refreshPlots,")
 rep("R.localClippingEnabled=true;clipWalk(scene);","R.localClippingEnabled=true;clipWalk(scene);LOOK.siapkan(scene,cam,inter);")
 # ===== tahap 3: pantai & pelabuhan =====
-rep("import * as ORG from '/games/farm-hd/baru/orang.js';","import * as ORG from '/games/farm-hd/baru/orang.js';import * as PTI from '/games/farm-hd/baru/pantai.js';")
+rep("import * as ORG from '/games/farm-hd/baru/orang.js';","import * as ORG from '/games/farm-hd/baru/orang.js';import * as PTI from '/games/farm-hd/baru/pantai.js';import * as KB from '/games/farm-hd/baru/kebun.js';import * as HWN from '/games/farm-hd/baru/hewan.js';")
 # dermaga kapal: pasir dulu (67-69), dek 12 petak ke laut (70-81)
 rep("for(let y=67;y<=73;y++)for(let x=59;x<=60;x++)DKG[I(x,y)]=1;","for(let y=67;y<=69;y++)for(let x=59;x<=60;x++)set(x,y,3);for(let y=70;y<=81;y++)for(let x=59;x<=60;x++){if(y<78)set(x,y,9);DKG[I(x,y)]=1}for(let y=81;y<=86;y++)for(let x=54;x<=55;x++)DKG[I(x,y)]=1;")
-rep("for(let y=69;y<=73;y++)for(let x=52;x<=53;x++)t[I(x,y)]=2;","for(let y=71;y<=77;y++)for(let x=56;x<=64;x++)if(x!==59&&x!==60)t[I(x,y)]=y===71?2:8;for(let y=70;y<=81;y++){for(const x of[58,61])solid[I(x,y)]=1;solid[I(59,y)]=solid[I(60,y)]=0}solid[I(59,82)]=solid[I(60,82)]=1;for(let y=81;y<=86;y++)solid[I(53,y)]=solid[I(56,y)]=1;for(const[x,y]of PTI.SOLID)solid[I(x,y)]=1;")
+rep("for(let y=69;y<=73;y++)for(let x=52;x<=53;x++)t[I(x,y)]=2;","for(let y=71;y<=77;y++)for(let x=56;x<=64;x++)if(x!==59&&x!==60)t[I(x,y)]=y===71?2:8;for(let y=70;y<=81;y++){for(const x of[58,61])solid[I(x,y)]=1;solid[I(59,y)]=solid[I(60,y)]=0}solid[I(59,82)]=solid[I(60,82)]=1;for(let y=81;y<=86;y++)solid[I(53,y)]=solid[I(56,y)]=1;for(const[x,y]of[...PTI.SOLID,...KB.SOLID])solid[I(x,y)]=1;")
 rep("?bdH(BRS[bk-1],x):DKG[k]?.1:HF.hAt(x,z)};","?bdH(BRS[bk-1],x):DKG[k]?PTI.deckH(x,z):HF.hAt(x,z)};")
 s=s.replace("['Kota Pelabuhan',22,86,125,115]","['Pantai',57,60,62,84],['Kota Pelabuhan',22,80,125,115]")
 rep("const inReg=y=>world==='kota'?y>=78:y<78;","const inReg=y=>world==='kota'?y>=84:y<82;")
 rep("P.z>=68.6&&P.z<80&&Math.abs(P.x-59.8)<2.2","P.z>=72&&P.z<83&&Math.abs(P.x-60)<1.6")
 rep("P.x=59.8;P.z=69.4","P.x=59.9;P.z=77.6");rep("P.z>=84&&P.z<=88.4&&Math.abs(P.x-55)<2.2","P.z>=80&&P.z<=88.4&&Math.abs(P.x-55)<2.2");rep("P.x=55.5;P.z=88.2","P.x=55;P.z=83.4")
 # buang aset lama
-a=s.index("{const gP=new THREE.Group(),bx=(w,h,d,x,y,z,col)");b=s.index("const obst=new Map();",a);s=s[:a]+"const BEACH=PTI.build(HF,(x,z)=>{const k=I(x|0,z|0);return t[k]===3&&!solid[k]&&!(x>35.5&&x<51.5&&z>62.5&&z<70.5)});scene.add(BEACH,BEACH.userData.kota);LOOK.lamps.push(...PTI.lamps);\n"+s[b:]
+a=s.index("{const gP=new THREE.Group(),bx=(w,h,d,x,y,z,col)");b=s.index("const obst=new Map();",a);s=s[:a]+"const BEACH=PTI.build(HF,(x,z)=>{const k=I(x|0,z|0);return t[k]===3&&!solid[k]&&!(x>35.5&&x<51.5&&z>62.5&&z<70.5)});scene.add(BEACH,BEACH.userData.kota);const KG=new THREE.Group();BEACH.add(KG);\n"+s[b:]
 a=s.index("{const UC=['#e0463a','#3a8fd8','#e8c040'];");b=s.index("const rg=(p,r)=>",a);s=s[:a]+s[b:]
 rep("b.dx=b.x+b.di;b.dy=","if(b.name==='Stasiun Pelabuhan')b.di=2.5;else if(b.name==='Gubuk Pantai')b.di=1.5;b.dx=b.x+b.di;b.dy=")
 rep(" const wm=hm(b.wall),mats="," if(key==='Stasiun Pelabuhan'||key==='Gubuk Pantai'){const el3=document.createElement('div');el3.className='lb';el3.textContent=b.lab||b.name;lbEl.appendChild(el3);labels.push({el:el3,pos:new THREE.Vector3(cx,key==='Gubuk Pantai'?4.6:5.4,cz)});return}\n const wm=hm(b.wall),mats=")
@@ -163,4 +163,28 @@ rep("gyRaw=raw;ORG.liveStep","""GND.farI.visible=BEACH.visible=world==='island';
   if(world==='island'&&Math.hypot(P.x-PTI.FIRE[0],P.z-PTI.FIRE[1])<16&&Math.random()<raw*26)ORG.puff(PTI.FIRE[0]+ORG.rf(-.16,.16),.35,PTI.FIRE[1]+ORG.rf(-.16,.16),['#ff9a3a','#ffc24a','#ff6a2a'][Math.random()*3|0],{vy:ORG.rf(.7,1.3),vx:ORG.rf(-.1,.1),l:ORG.rf(.4,.8),s:ORG.rf(.1,.2),gr:-.18,hot:1.6,a:.9})}
  gyRaw=raw;ORG.liveStep""")
 rep("window.__m={get camK()","window.__m={BEACH,VOLI,get camK()")
+# ===== tahap 4: kebun & peternakan =====
+rep(" if(key==='Stasiun Pelabuhan'||key==='Gubuk Pantai'){const el3="," {const kk=KB.kunci(b,key);if(kk){const y0=hAt(cx,cz),hh=KB.bangun(KG,b,kk,y0),el3=document.createElement('div');el3.className='lb';el3.textContent=b.lab||b.name;lbEl.appendChild(el3);labels.push({el:el3,pos:new THREE.Vector3(cx,y0+hh,cz)});return}}\n if(key==='Stasiun Pelabuhan'||key==='Gubuk Pantai'){const el3=")
+a=s.index("// fences\n");b=s.index("{const fo=new THREE.Group(),M=(g,c,o)=>",a);s=s[:a]+"KB.hias(KG,hAt);\n"+s[b:]
+# tanaman
+a=s.index("const sprM=GY.IMS(");b=s.index("const TYC=",a);s=s[:a]+"const TNM=KB.tanaman(KG,FL);\n"+s[b:]
+a=s.index("const TYC=");b=s.index("function refreshPlots(){",a);s=s[:a]+s[b:]
+a=s.index("function refreshPlots(){");b=s.index("const code=p.st===0?6",a);s=s[:a]+"function refreshPlots(){TNM(plots,hAt);FL.forEach(f=>{const p=plots.get(f.k);"+s[b:]
+rep("t[f.k]=code;repaint()}});\n sprM.instanceMatrix.needsUpdate=pkM.instanceMatrix.needsUpdate=stM.instanceMatrix.needsUpdate=true;sprM.instanceColor.needsUpdate=pkM.instanceColor.needsUpdate=true}","t[f.k]=code;repaint()}})}")
+# hewan
+a=s.index("function mkCow(v){");b=s.index("const HCOL=",a);s=s[:a]+"const{mkCow,mkHorse,mkChicken,mkSheep,mkGoat,mkElephant,mkGiraffe,mkCat,mkDog}=HWN;\n"+s[b:]
+a=s.index("function mkHorse(ci){");b=s.index("const dogMesh=col=>",a);s=s[:a]+s[b:]
+rep("function bake(g){","function bake(g){if(g.userData.jd)return g;");rep("function bakeVC(g,mat){","function bakeVC(g,mat){if(g.userData.jd)return g;")
+rep("if(u.h&&c.k!=='kuda')u.h.rotation.z=Math.sin(tm*1.2+c.mv)*.08+(moving?0:-.15*Math.max(0,Math.sin(tm*.5+c.ry)))}}","HWN.kepala(m,c,tm,moving,dt)}}")
+rep("if(u.h&&c.k!=='kuda')u.h.rotation.z=Math.sin(tm*1.2+c.mv)*.08}}","HWN.kepala(c.m,c,tm,moving,dt)}}")
+# kandang & kuda Rancho Elias
+a=s.index("{const g=new THREE.Group(),Mm=(geo,c)=>GY.MSH(geo,GY.LM({color:c}));\n g.add(Mm(new THREE.BoxGeometry(8,1.9,3)");b=s.index("for(let y=8;y<=10;y++)for(let x=78;x<=85;x++)sol(x,y)}",a);s=s[:a]+"{"+s[b:]
+a=s.index(" setInterval(()=>{const on=mode==='out'&&world==='island';for(const h of RH)");b=s.index("// halaman rumah warga",a);s=s[:a]+"""}
+const rhStep=dt=>{const on=mode==='out'&&world==='island'&&Math.hypot(P.x-83,P.z-15)<34;for(const h of RH){h.m.visible=on;if(!on)continue;const dx=h.tx-h.x,dz=h.tz-h.z,d=Math.hypot(dx,dz),go=d>.12;if(go){const k=Math.min(d,.7*dt);h.x+=dx/d*k;h.z+=dz/d*k;h.ph=(h.ph||0)+dt*4.6;const df=((Math.atan2(-dz,dx)-h.m.rotation.y+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;h.m.rotation.y+=df*Math.min(1,dt*5)}else{h.wt-=dt;if(h.wt<0){h.wt=2+Math.random()*5;h.tx=79.5+Math.random()*6;h.tz=14.6+Math.random()*2}}legsAnim(h.m,h.ph||0,go?.42:0);h.m.userData.t.rotation.x=Math.sin(performance.now()/330+h.x)*.25;h.m.position.set(h.x,hAt(h.x,h.z),h.z)}};
+"""+s[b:]
+rep("gyRaw=raw;ORG.liveStep","rhStep(raw);gyRaw=raw;ORG.liveStep")
+# halaman rumah warga: pagar, bunga, batu, tunggul yang dulu tidak pernah tergambar
+rep("{const B=(n,ox)=>blds.find(q=>q.name===n&&(ox===undefined||(q.ox??q.x)===ox));","{const n0=objs.length,B=(n,ox)=>blds.find(q=>q.name===n&&(ox===undefined||(q.ox??q.x)===ox));")
+rep("yard(B('Rumah Warga',64),'bunga')}","yard(B('Rumah Warga',64),'bunga');const N=objs.slice(n0);GY.flowers(KG,N.filter(o=>o.k==='flower').map((o,i)=>({...o,v:(i*.27)%1})),hAt);inst(rockGeo,rockMat,N.filter(o=>o.k==='rock'),rockFn);inst(stGeo,stMat,N.filter(o=>o.k==='stump'),stFn);KB.pagar(KG,by,hAt)}")
+rep("window.__m={BEACH,","window.__m={KB,HWN,RH,KG,BEACH,")
 open(D+'/index.html','w').write(s);print('ok',len(s))
