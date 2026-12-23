@@ -1,7 +1,7 @@
 // Pantai & pelabuhan gaya baru (dipindah dari contoh-pantai/world.js, disesuaikan dengan petak game)
 import {THREE,TAU,U,Bd,VC,VD,patch,LOWQ,box,cyl,sph,cap,tor,lathe,tube,lump,rnd,rr,clamp,lerp,sst} from './lib.js';
 const W1='#8a5a34',W2='#a87243',W3='#c28f58',DK='#5b3a22',CR='#f6ecd6',RD='#d9493c',NV='#2c5f8e',YL='#f2b83c';
-export const DECK=.2,lamps=[],PALM=[[27.5,64.5,1.05,2.4],[28.5,62.5,1.15,1.2],[53.5,68.5,1,.4],[53.5,64.5,.9,2.1],[34.5,61.5,.95,2.7],[64.5,70.5,.9,.5],[70.5,67.5,1.05,1.6]],FIRE=[28.2,68.2];
+export const MH={},DECK=.2,lamps=[],PALM=[[27.5,64.5,1.05,2.4],[28.5,62.5,1.15,1.2],[53.5,68.5,1,.4],[53.5,64.5,.9,2.1],[34.5,61.5,.95,2.7],[64.5,70.5,.9,.5],[70.5,67.5,1.05,1.6]],FIRE=[28.2,68.2];
 // petak yang jadi padat: kursi, meja, istana pasir, api unggun, kelapa
 export const SOLID=[[47,74],[52,74],[50,74],[38,71],[28,68],...PALM.map(p=>[p[0]|0,p[1]|0])];
 export const AOX=[[21,32,2,2],[159,33,2,1.6],[135,30,2,1.4],[24,47,.9,.9],[78,8,8,3],[30.8,63.6,3.3,4.8],[47.0,73.8,1,1.9],[51.8,73.6,1,1.9],[49.7,74.2,.6,.6],[37.6,71,1.2,1],[27.6,67.7,1.1,1.1],...PALM.map(p=>[p[0]-.3,p[1]-.3,.6,.6])];
@@ -63,7 +63,7 @@ export function build(HF,sandy){const scene=new THREE.Group(),port=new THREE.Gro
   // cerobong + menara lampu
   b.add(box(.52,1.3,.52,.05),'#b86a4e',-1.95,4.0,-.55);for(let i=0;i<5;i++)b.add(box(.57,.05,.57,.02),'#d9a58c',-1.95,3.55+i*.24,-.55);b.add(box(.68,.14,.68,.04),'#8f8a84',-1.95,4.68,-.55);
   b.add(cyl(.42,.5,1.5,16),'#f6f3ea',2.05,4.1,-.5).add(cyl(.475,.485,.38,16),RD,2.05,4.0,-.5).add(cyl(.62,.62,.1,16),NV,2.05,4.88,-.5).add(cyl(.32,.32,.5,12),'#fff0bd',2.05,5.16,-.5,{em:1}).add(cyl(.06,.52,.4,16),RD,2.05,5.6,-.5).add(sph(.07,8),YL,2.05,5.84,-.5);for(let i=0;i<8;i++)b.add(cyl(.02,.02,.3,5),NV,2.05+Math.cos(i*TAU/8)*.57,5.05,-.5+Math.sin(i*TAU/8)*.57);b.add(tor(.57,.022,TAU,20),NV,2.05,5.2,-.5,{rx:Math.PI/2});lamp(60+2.05,g0-.05+5.16,61.1-.5,2.2);
-  const m=b.mesh(MS);m.position.set(60,g0-.05,61.1);port.add(m);for(let i=lamps.length-3;i<lamps.length-1;i++){lamps[i].x+=60;lamps[i].y+=g0-.05;lamps[i].z+=61.1}
+  const m=MH['Stasiun Pelabuhan']=b.mesh(MS);m.position.set(60,g0-.05,61.1);port.add(m);for(let i=lamps.length-3;i<lamps.length-1;i++){lamps[i].x+=60;lamps[i].y+=g0-.05;lamps[i].z+=61.1}
   }
  // ===== Gubuk Pantai =====
  {const b=new Bd(),w=4,d=2.5,st=.62,wh=1.65;for(const x of[-1,0,1])for(const z of[-1,1])b.add(cyl(.1,.12,1.4,8),DK,x*(w/2-.1),-.05,z*(d/2-.1));for(let i=0;i<13;i++)b.add(box((w+.7)/13*.95,.1,d+1.3,.03),W2,-(w+.7)/2+(w+.7)/13*(i+.5),st,.35,{j:.14});
@@ -76,7 +76,7 @@ export function build(HF,sandy){const scene=new THREE.Group(),port=new THREE.Gro
   // papan selancar + jaring + pelampung
   for(const[x,c,c2,r]of[[2.45,'#ffcf4d','#ff7a59',.16],[2.8,'#58c7cf','#ffffff',.02]]){b.add(sph(1,18),c,x,1.0,.75,{s:[.27,1.05,.05],rz:r,rx:-.13,ry:.35,g:.95}).add(box(.07,1.8,.03,.01),c2,x+.015,1.0,.80,{rz:r,rx:-.13,ry:.35})}
   for(let i=0;i<4;i++)b.add(sph(.13,10),[RD,'#fff',YL,'#58c7cf'][i],-w/2-.12,st+1.25-i*.27,.9+(.1*(i%2)));
-  const m=b.mesh(MS);m.position.set(67,0,67.55);port.add(m);const l=lamps[lamps.length-1];l.x+=67;l.z+=67.55;}
+  const m=MH['Gubuk Pantai']=b.mesh(MS);m.position.set(67,0,67.55);port.add(m);const l=lamps[lamps.length-1];l.x+=67;l.z+=67.55;}
  // ===== dermaga =====
  const deck=(x0,x1,z0,z1)=>{const L=z1-z0,n=Math.round(L/.29);for(let i=0;i<n;i++)B.add(box(x1-x0+rr(-.02,.06),.09,L/n*.93,.025),[W3,'#b98650','#c99a63','#b27d49'][(rnd()*4)|0],(x0+x1)/2+rr(-.02,.02),DECK,z0+L/n*(i+.5),{ry:rr(-.008,.008),j:.12,g:.9});for(const x of[x0+.2,x1-.2])B.add(box(.16,.16,L,.03),DK,x,DECK-.13,(z0+z1)/2)};
  const ramp=(x0,x1,z)=>{for(let i=0;i<2;i++)B.add(box(x1-x0,.07,.3,.02),W3,(x0+x1)/2,DECK*(.28+.4*i),z-.42+i*.27,{rx:-.28,j:.1})};
