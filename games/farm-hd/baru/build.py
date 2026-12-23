@@ -38,7 +38,7 @@ rep("#c{position:fixed;inset:0;width:100%;height:100%;display:block}","#c{positi
 a=s.index("{const cv=$('c');let rd=false,lx=0;");b=s.index("addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();",a)
 s=s[:a]+"""let camPitT=.70,camPit=.70,camZ=1,camLf=0;
 /* kalau rumah menutupi pemain, kamera naik sedikit sendiri */
-const camLift=(v,yaw,pit,D)=>{const S=Math.sin(yaw),C=Math.cos(yaw),nb=blds.filter(b=>Math.abs(b.x+b.w/2-v.x)<14&&Math.abs(b.y+b.h/2-v.z)<14);if(!nb.length)return 0;for(let p=pit;p<1.25;p+=.06){const cp=Math.cos(p),sp=Math.sin(p);let hit=0;for(let d=.4;d<D&&!hit;d+=.35){const x=v.x+S*cp*d,y=v.y+sp*d,z=v.z+C*cp*d;if(y>v.y+5)break;for(const b of nb){const i=Math.min(x-b.x+.45,b.x+b.w+.45-x),j=Math.min(z-b.y+.45,b.y+b.h+.45-z);if(i>0&&j>0&&y<HF.hAt(b.x+b.w/2,b.y+b.h/2)+2.7+Math.min(1.5,Math.min(i,j)*.75)){hit=1;break}}}if(!hit)return p-pit}return Math.max(0,1.25-pit)};
+const camLift=(v,yaw,pit,D)=>{const S=Math.sin(yaw),C=Math.cos(yaw),nb=blds.filter(b=>!b.mh&&Math.abs(b.x+b.w/2-v.x)<14&&Math.abs(b.y+b.h/2-v.z)<14);if(!nb.length)return 0;for(let p=pit;p<1.25;p+=.06){const cp=Math.cos(p),sp=Math.sin(p);let hit=0;for(let d=.4;d<D&&!hit;d+=.35){const x=v.x+S*cp*d,y=v.y+sp*d,z=v.z+C*cp*d;if(y>v.y+6.5)break;for(const b of nb){const i=Math.min(x-b.x+.45,b.x+b.w+.45-x),j=Math.min(z-b.y+.45,b.y+b.h+.45-z);if(i>0&&j>0&&y<HF.hAt(b.x+b.w/2,b.y+b.h/2)+(b.hT?Math.min(b.hT,5.4)-1.5:2.7)+Math.min(1.5,Math.min(i,j)*.75)){hit=1;break}}}if(!hit)return p-pit}return Math.max(0,1.25-pit)};
 const camClamp=()=>{camPitT=Math.max(.22,Math.min(1.25,camPitT));camZ=Math.max(.34,Math.min(1.4,camZ))};try{const c=JSON.parse(localStorage.getItem('lfhd2-kamera')||'null');if(c){camPitT=camPit=+c[0]||.70;camZ=+c[1]||1;camClamp()}}catch(e){}
 const camSave=()=>{try{localStorage.setItem('lfhd2-kamera',JSON.stringify([+camPitT.toFixed(3),+camZ.toFixed(3)]))}catch(e){}};
 {const cv=$('c'),pt=new Map();let pd=0,pa=0;const two=()=>{const[a,b]=[...pt.values()];return[Math.hypot(a.x-b.x,a.y-b.y),Math.atan2(b.y-a.y,b.x-a.x)]};
@@ -187,4 +187,31 @@ rep("gyRaw=raw;ORG.liveStep","rhStep(raw);gyRaw=raw;ORG.liveStep")
 rep("{const B=(n,ox)=>blds.find(q=>q.name===n&&(ox===undefined||(q.ox??q.x)===ox));","{const n0=objs.length,B=(n,ox)=>blds.find(q=>q.name===n&&(ox===undefined||(q.ox??q.x)===ox));")
 rep("yard(B('Rumah Warga',64),'bunga')}","yard(B('Rumah Warga',64),'bunga');const N=objs.slice(n0);GY.flowers(KG,N.filter(o=>o.k==='flower').map((o,i)=>({...o,v:(i*.27)%1})),hAt);inst(rockGeo,rockMat,N.filter(o=>o.k==='rock'),rockFn);inst(stGeo,stMat,N.filter(o=>o.k==='stump'),stFn);KB.pagar(KG,by,hAt)}")
 rep("window.__m={BEACH,","window.__m={KB,HWN,RH,KG,BEACH,")
+# ===== tahap 5: alun-alun, rumah warga, jembatan, onsen, tenda =====
+rep("import * as HWN from '/games/farm-hd/baru/hewan.js';","import * as HWN from '/games/farm-hd/baru/hewan.js';import * as DS from '/games/farm-hd/baru/desa.js';")
+rep("const kk=KB.kunci(b,key);","const kk=KB.kunci(b,key)||DS.kunci(b,key);")
+def cut(x,y,new='',after=0):
+    global s
+    a=s.index(x,after);b=s.index(y,a);s=s[:a]+new+s[b:]
+cut("{const gB=new THREE.Group(),bx=(w,h,d,x,y,z,col,rz)=>","const BEACH=PTI.build(")
+cut(" // lantai melingkar bermotif"," {const st=(x,z,c1)=>")
+cut(" for(const[bx,bz,r]of[[90.5,34.5,0],[96.5,34.5,0]","// race track props","}\n")
+cut("{const wood=L('#8d5f30');","// buildings\n","DS.alun(KG,hAt);DS.lomba(KG,hAt);DS.jembatan(KG,BRS,bdH);\n")
+# tenda kurcaci
+cut(" const stripe=(a,b2)=>{"," for(let y=Math.floor(TZ-3)"," g.scale.setScalar(.7);g.position.set(TX,hAt(TX,TZ),TZ);scene.add(g);DS.tenda(KG,TX,TZ,hAt);\n")
+rep(" window.__tent=fl}","}")
+cut("const g=new THREE.Group(),Mm=(geo,c)=>GY.MSH(geo,GY.LM({color:c}));g.add(Mm(new THREE.BoxGeometry(1.0,.28,2.3)","g.position.set(x,BY,z)","const g=DS.perahu();")
+# onsen
+cut(" const rim=(x,z,w,d)=>"," for(let x=56;x<=68;x++){sol(x,1)"," DS.onsen(KG,hAt,hy);\n")
+cut(" for(const x of[60.9,63.1]){const p=Mm(","for(let y=1;y<=3;y++)for(let x=56;x<=58;x++)sol(x,y);"," ")
+cut(" const bn=new THREE.Group();bn.add(Mm(new THREE.BoxGeometry(1.7","sol(66,2);sol(67,2);"," ")
+cut("{const l=new THREE.Group();l.add(Mm(new THREE.CylinderGeometry(.06,.08,1.5","sol(Math.floor(lx),Math.floor(lz))}","{")
+# panggung
+cut("{const g=new THREE.Group(),Mm=(geo,c)=>GY.MSH(geo,GY.LM({color:c}));\n g.add(Mm(new THREE.BoxGeometry(6,.55,2.2)","for(let y=26;y<=27;y++)for(let x=90;x<=96;x++)sol(x,y)}","{")
+rep("rhStep(raw);gyRaw=raw;","rhStep(raw);if(mode==='out'&&world==='island')DS.percik(ORG,raw,P,hAt(93.5,36));DS.hantu(raw,blds,cam,P,hAt(P.x,P.z),mode==='out'&&world==='island');gyRaw=raw;")
+rep("kind==='kuda'?bake(mkHorse())","kind==='kuda'?bake(mkHorse(mine?G.horse.c|0:[0,1,2,3,0][i]))")
+rep("[...PTI.SOLID,...KB.SOLID]","[...PTI.SOLID,...KB.SOLID,...DS.SOLID]")
+rep("window.__m={KB,","window.__m={DS,KB,")
+rep("LOOK.siapkan(scene,cam,inter);","{const h=DS.hantuSiap(blds);LOOK.siapkan(scene,cam,inter);h()}")
+rep("if(b.name==='Stasiun Pelabuhan')b.di=2.5;","if(PTI.MH[b.name]){b.mh=PTI.MH[b.name];b.hT=b.name==='Gubuk Pantai'?4.1:4.7}if(b.name==='Stasiun Pelabuhan')b.di=2.5;")
 open(D+'/index.html','w').write(s);print('ok',len(s))
