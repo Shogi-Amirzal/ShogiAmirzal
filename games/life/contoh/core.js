@@ -14,13 +14,13 @@ function noiseTex(){const N=256,a=new Uint8Array(N*N*4),g=(s,p)=>{const v=new Fl
 // ---- bentuk pulau ----
 // tiap pulau = salinan modul ini sendiri (?p=2, ?p=3) dengan peta tanah sendiri; uniform cahaya dipakai bersama
 export const ISL=+new URL(import.meta.url).searchParams.get('p')||1;const BSR=ISL>1;
-export const EA=19.4,EB=BSR?16:14.6;const wob=t=>1+(BSR?.028:.04)*Math.sin(3*t+(ISL===2?3.4:ISL===3?5.2:ISL===4?1.6:.9))+.03*Math.sin(5*t+2.4)+.016*Math.sin(8*t+1)+.008*Math.sin(17*t);
+export const EA=19.4,EB=BSR?16:14.6;const wob=t=>1+(BSR?.028:.04)*Math.sin(3*t+(ISL===2?3.4:ISL===3?5.2:ISL===4?1.6:ISL===5?2.6:.9))+.03*Math.sin(5*t+2.4)+.016*Math.sin(8*t+1)+.008*Math.sin(17*t);
 export const edgeP=t=>{const w=wob(t);return[Math.cos(t)*EA*w,Math.sin(t)*EB*w]};
 export const edge=(x,z)=>{const t=Math.atan2(z/EB,x/EA);return Math.hypot(x/EA,z/EB)/wob(t)};
 export const SD=(x,z)=>(1-edge(x,z))*15.5;// jarak ke garis pantai (positif = darat)
 const curve=(p,n)=>new THREE.CatmullRomCurve3(p.map(q=>new THREE.Vector3(q[0],0,q[1])),false,'centripetal').getSpacedPoints(n);
 const P2=[[13.2,7.6],[9.4,9.2],[4.5,9.3],[-.4,8.8],[-5.4,9.4],[-10,8.8],[-13,6.6],[-12.7,3.8],[-9.6,2.4],[-5,2.2],[-.2,2.7],[4.6,2.3],[9.2,2.2],[12.4,.6],[12.4,-2.4],[9.4,-4.3],[4.8,-4.5],[.2,-4.1],[-4.6,-4.5],[-9.4,-4.9],[-13.8,-6.0]];
-export const PATH=curve(BSR?(ISL===4?[...P2].reverse():ISL===3?[...P2.slice(0,-2).map(p=>[-p[0],p[1]]),[9.4,-4.4],[13.9,-3.7]]:P2):[[-13.6,6.0],[-9.6,7.3],[-4.5,7.5],[.5,6.9],[5.5,7.5],[10.2,6.7],[13,4.1],[12.5,.7],[9.2,-1.1],[4.8,-1.1],[.4,-.5],[-4.2,-.9],[-8.8,-1.7],[-13.6,-3.3]],420);
+export const PATH=curve(BSR?(ISL===5?[[-13.6,7.4],[-9.4,8.7],[-4.5,8.9],[.5,8.3],[5.5,8.8],[10,8],[12.9,5.4],[12.4,2.1],[9,.5],[4.6,.2],[.2,.8],[-4.2,.2],[-8.2,-.6],[-10.7,-3],[-8.9,-5.7],[-5,-6.3],[-1.4,-6.1]]:ISL===4?[...P2].reverse():ISL===3?[...P2.slice(0,-2).map(p=>[-p[0],p[1]]),[9.4,-4.4],[13.9,-3.7]]:P2):[[-13.6,6.0],[-9.6,7.3],[-4.5,7.5],[.5,6.9],[5.5,7.5],[10.2,6.7],[13,4.1],[12.5,.7],[9.2,-1.1],[4.8,-1.1],[.4,-.5],[-4.2,-.9],[-8.8,-1.7],[-13.6,-3.3]],420);
 export const PLEN=(()=>{let s=0;for(let i=1;i<PATH.length;i++)s+=PATH[i].distanceTo(PATH[i-1]);return s})();
 export function at(s){const u=clamp(s/PLEN,0,1)*(PATH.length-1),i=Math.min(PATH.length-2,u|0),f=u-i,a=PATH[i],b=PATH[i+1],p=PATH[Math.max(0,i-1)],q=PATH[Math.min(PATH.length-1,i+2)];const tx=lerp(b.x-p.x,q.x-a.x,f),tz=lerp(b.z-p.z,q.z-a.z,f),l=Math.hypot(tx,tz);return{x:lerp(a.x,b.x,f),z:lerp(a.z,b.z,f),tx:tx/l,tz:tz/l}}
 const near=(P,x,z)=>{let b=1e9;for(const p of P){const d=(p.x-x)**2+(p.z-z)**2;if(d<b)b=d}return Math.sqrt(b)};
