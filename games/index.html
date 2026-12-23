@@ -11,6 +11,7 @@
 </script>
 <title>Games · Shogi Amirzal</title>
 <meta name="description" content="Small games by Shogi Amirzal to play together with friends or family, right in the browser.">
+<meta property="og:title" content="Games · Shogi Amirzal"><meta property="og:image" content="https://www.shogiamirzal.com/games/poster/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://www.shogiamirzal.com/games/">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,41 +24,40 @@
   :root[data-theme="dark"]{--paper:#15181B;--ink:#F3F1EB;--ink-soft:#A8ACB0;--line:#2B2F33;--card:#1D2125;--red:#E5414F;color-scheme:dark}
   *{box-sizing:border-box}
   body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--font-body)}
-  .wrap{max-width:860px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px max(20px,env(safe-area-inset-right,0px)) 64px max(20px,env(safe-area-inset-left,0px))}
   a{color:inherit}
   .back{font-size:14px;color:var(--ink-soft);text-decoration:none;font-weight:600}
-  h1{font:700 34px/1.1 var(--font-display);margin:14px 0 6px;letter-spacing:-.02em}
-  .sub{color:var(--ink-soft);margin:0 0 24px;max-width:52ch}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-  .game{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;text-decoration:none;transition:transform .12s,border-color .12s}
-  .game:hover{transform:translateY(-2px);border-color:var(--red)}
-  .game .ic{font-size:34px;line-height:1}
-  .game b{font:700 19px/1.2 var(--font-display)}
-  .game span{color:var(--ink-soft);font-size:14.5px}
-  .game i{font-style:normal;font-size:12.5px;font-weight:600;color:var(--red);margin-top:4px}
-  .soon{opacity:.55;pointer-events:none}
-  .game.feat{grid-column:1/-1;padding:0;overflow:hidden;gap:0}
-  @media (min-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.game.feat{grid-column:auto}}
-  @media (min-width:1100px){.wrap{max-width:1040px}}
-  .poster{aspect-ratio:640/300;max-width:100%;background:#9ED8FF;border-bottom:1px solid var(--line)}
-  .poster svg{display:block;width:100%;height:100%}
-  .gbody{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px}
-  .gbody b{font-size:22px}
-  .gbody .note{font-size:13.5px}
-  .gbody em{font-style:italic}
-  .wheel{animation:spin 6s cubic-bezier(.2,.8,.2,1) infinite}
-  @keyframes spin{0%{transform:rotate(0)}45%,100%{transform:rotate(1080deg)}}
-  .dash{animation:dash 1.2s linear infinite}
-  @keyframes dash{to{stroke-dashoffset:-22}}
-  .cloud{animation:drift 26s linear infinite}
-  .c2{animation-duration:34s}
-  @keyframes drift{from{transform:translateX(-140px)}to{transform:translateX(700px)}}
-  .ms{animation:bob 3s ease-in-out infinite}
-  .m2{animation-delay:.4s}.m3{animation-delay:.8s}.m4{animation-delay:1.2s}.m5{animation-delay:1.6s}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-  .arr path{animation:dash 1.4s linear infinite}
-  .fl{animation:bob 3s ease-in-out infinite}.f2{animation-delay:.5s}.f3{animation-delay:1s}.f4{animation-delay:1.5s}
-  @media (prefers-reduced-motion: reduce){.wheel,.dash,.cloud,.ms,.arr path,.fl{animation:none}}
+  .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 40px;margin:14px 0 24px}
+  h1{font:700 clamp(38px,6vw,60px)/1 var(--font-display);margin:0;letter-spacing:-.03em}
+  .sub{color:var(--ink-soft);margin:0;max-width:44ch}
+  .game{display:grid;grid-template-columns:minmax(0,1fr);gap:20px 40px;margin:0 0 56px}
+  .poster{display:block;overflow:hidden;border-radius:14px;aspect-ratio:16/9;background:var(--line)}
+  .poster img{display:block;width:100%;height:100%;object-fit:cover}
+  .game h2{font:700 clamp(30px,4vw,44px)/1.05 var(--font-display);letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+  .tag{font-size:19px;line-height:1.4;margin:0 0 10px;text-wrap:pretty}
+  .meta{color:var(--ink-soft);font-size:15px;margin:0 0 22px}
+  .play{display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:0 28px;border-radius:12px;background:var(--red);color:#fff;font:600 18px/1 var(--font-body);text-decoration:none;transition:filter .15s,transform .1s}
+  .play:hover{filter:brightness(1.1)}.play:active{transform:translateY(1px)}
+  :focus-visible{outline:3px solid var(--red);outline-offset:3px}
+  .more{display:grid;gap:22px 40px;border-top:1px solid var(--line);padding-top:22px}
+  .more h3{font:600 17px/1.3 var(--font-display);margin:0 0 10px}
+  .more ol{margin:0;padding-left:1.3em}.more li+li{margin-top:8px}.more p{margin:0}
+  .more ol li::marker{color:var(--red);font-weight:600}
+  .ctl{list-style:none;margin:0;padding:0}.ctl li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;color:var(--ink-soft)}
+  .keys{display:inline-flex;gap:4px}
+  kbd{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 9px;border-radius:6px;background:#fff;color:#15181B;border:1px solid #cfcabd;border-bottom-width:3px;font:600 14px/1 var(--font-body)}
+  .lang{color:var(--ink-soft);margin-top:10px!important}
+  .pick{display:none}
+  .js .game{display:none;margin:0}.js .game.on{display:grid}
+  .js .pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 24px}
+  .pick button{all:unset;box-sizing:border-box;cursor:pointer;color:var(--ink-soft);font-weight:600;font-size:14px;line-height:1.3}
+  .pick button:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:10px}
+  .pick img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:3px solid transparent;transition:border-color .15s;margin-bottom:6px}
+  .pick button:hover{color:var(--ink)}.pick [aria-pressed=true]{color:var(--ink)}.pick [aria-pressed=true] img{border-color:var(--red)}
+  @media (max-width:560px){.js .pick{grid-template-columns:repeat(2,minmax(0,1fr))}.play{width:100%;justify-content:center}}
+  @media (min-width:700px){.more{grid-template-columns:1.5fr 1fr 1fr}}
+  @media (min-width:960px){.game{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}.info{align-self:center}.more{grid-column:1/-1}}
+  @media (prefers-reduced-motion:no-preference){.game.on .poster img{animation:pan 16s ease-in-out infinite alternate}@keyframes pan{from{transform:scale(1)}to{transform:scale(1.06)}}}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -65,173 +65,76 @@
 <body>
 <div class="wrap">
   <a class="back" href="/">‹ Shogi Amirzal</a>
-  <h1>Games</h1>
-  <p class="sub">Small games I build for fun, made to be played together with friends or family. They run in the browser on a phone, tablet or laptop.</p>
-  <div class="grid">
-    <a class="game feat" href="/games/zombietown/">
-      <div class="poster" aria-hidden="true" style="background:#11151c">
-        <svg viewBox="0 0 640 300" preserveAspectRatio="xMidYMid slice">
-          <rect width="640" height="300" fill="#141c2a"/>
-          <circle cx="540" cy="70" r="34" fill="#f2ecc8"/>
-          <rect x="300" y="0" width="60" height="300" fill="#2b5c86"/>
-          <rect x="294" y="150" width="72" height="22" fill="#6a4a2a"/>
-          <rect x="0" y="160" width="300" height="140" fill="#2f4a2a"/><rect x="360" y="160" width="280" height="140" fill="#2f4a2a"/>
-          <path d="M60 200 L60 150 L150 150 L150 200Z" fill="#c8b890"/><path d="M48 152 L105 115 L162 152Z" fill="#7a3b2e"/>
-          <rect x="95" y="172" width="18" height="28" fill="#ffcc66"/>
-          <g fill="#7fb24a"><circle cx="440" cy="205" r="9"/><rect x="433" y="214" width="14" height="22" rx="4"/><circle cx="500" cy="215" r="9"/><rect x="493" y="224" width="14" height="22" rx="4"/></g>
-          <g font-family="Georgia, serif"><text x="24" y="58" font-size="40" font-weight="800" fill="#b6ea86" stroke="#0b0e13" stroke-width="2" paint-order="stroke">Zombie Town</text></g>
-        </svg>
+  <header class="top"><h1>Games</h1><p class="sub">Small games I build for fun, to play together with friends or family. They run in the browser on a phone, tablet or laptop.</p></header>
+  <nav class="pick" aria-label="Choose a game"><button type="button" data-g="zombietown"><img src="/games/poster/zombietown-800.webp" width="800" height="450" alt=""><span>Zombie Town</span></button><button type="button" data-g="farm-hd"><img src="/games/poster/farm-hd-800.webp" width="800" height="450" alt=""><span>Harvest Moon Lite</span></button><button type="button" data-g="life"><img src="/games/poster/life-800.webp" width="800" height="450" alt=""><span>LIFE! Simulation</span></button><button type="button" data-g="cloudhop"><img src="/games/poster/cloudhop-800.webp" width="800" height="450" alt=""><span>Cloud Hop!</span></button></nav>
+  <main>
+    <article class="game" id="zombietown" aria-labelledby="t-zombietown">
+      <a class="poster" href="/games/zombietown/" tabindex="-1" aria-hidden="true"><img src="/games/poster/zombietown.webp" srcset="/games/poster/zombietown-800.webp 800w, /games/poster/zombietown.webp 1600w" sizes="(min-width:960px) 720px, 100vw" width="1600" height="900" alt="" fetchpriority="high"></a>
+      <div class="info">
+        <h2 id="t-zombietown">Zombie Town</h2>
+        <p class="tag">Search the town by day. Hold the base by night.</p>
+        <p class="meta">Co-op survival · solo or online · each day lasts 2.5 minutes</p>
+        <a class="play" href="/games/zombietown/"><svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><path d="M0 0l12 7-12 7z" fill="currentColor"/></svg>Play now</a>
       </div>
-      <div class="gbody">
-        <b>Zombie Town</b>
-        <span>Last Stand: pilih 1 dari 6 karakter (tank, penembak jitu, teknisi dengan drone, pemburu senyap, scout, penyusup) dan bertahan bareng regumu dari markas di pojok kota. Siang ±2,5 menit menjelajah 4 zona yang dipisah sungai: makin jauh makin banyak zombie tapi makin bagus senjatanya (pistol, shotgun, AK-47, senapan runduk) dan cetak biru turret. Pukul 18:00 gelombang zombie aneh menyerbu; gelombang 10 Raja Zombie. Mode Normal & Hard.</span>
-        <span class="note">Main online dari HP masing-masing (bisa bergabung kapan saja dengan kode dunia) atau main sendiri. HP dimainkan mendatar, laptop pakai keyboard. Prototipe, Bahasa Indonesia.</span>
-        <i>Play now ›</i>
+      <div class="more">
+        <section><h3>How to play</h3><ol><li>Pick one of six fighters, each with a different strength.</li><li>You have 2.5 minutes of daylight: search buildings for wood, parts and weapons. Further zones are richer and deadlier.</li><li>Go home before 18:00, upgrade walls, turrets and weapons, then survive the wave. The Zombie King arrives at wave 10.</li></ol></section>
+        <section><h3>On a laptop</h3><ul class="ctl"><li><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>move</li><li><span class="keys"><kbd>Shift</kbd></span>run</li><li><span class="keys"><kbd>F</kbd></span>shoot</li><li><span class="keys"><kbd>Q</kbd></span>punch</li><li><span class="keys"><kbd>E</kbd></span>open, search, build</li><li><span class="keys"><kbd>M</kbd></span>map</li></ul></section>
+        <section><h3>On a phone</h3><p>Joystick and buttons, phone held sideways. Friends join any time with a world code.</p><p class="lang">Language: Bahasa Indonesia</p></section>
       </div>
-    </a>
-    <a class="game feat" href="/games/life/">
-      <div class="poster" aria-hidden="true">
-        <svg viewBox="0 0 640 300" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ED8FF"/><stop offset="1" stop-color="#DDF1FF"/></linearGradient>
-            <path id="road" d="M-20 262 C 90 262, 120 196, 210 196 S 330 250, 410 214 S 520 128, 660 140"/>
-          </defs>
-          <rect width="640" height="300" fill="url(#sky)"/>
-          <g class="cloud c1" fill="#fff" opacity=".9"><ellipse cx="80" cy="58" rx="34" ry="14"/><ellipse cx="104" cy="50" rx="24" ry="14"/></g>
-          <g class="cloud c2" fill="#fff" opacity=".8"><ellipse cx="300" cy="40" rx="30" ry="12"/><ellipse cx="320" cy="33" rx="20" ry="12"/></g>
-          <circle cx="560" cy="64" r="26" fill="#FFD966"/>
-          <path d="M0 210 Q 120 150 240 200 T 480 170 T 640 150 V300 H0Z" fill="#8ACF66"/>
-          <path d="M0 240 Q 160 200 320 236 T 640 210 V300 H0Z" fill="#79C257"/>
-          <use href="#road" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round"/>
-          <use href="#road" fill="none" stroke="#F39C25" stroke-width="28" stroke-linecap="round"/>
-          <use href="#road" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="10 12" class="dash"/>
-          <g font-size="26" text-anchor="middle">
-            <g class="ms m1"><circle cx="150" cy="168" r="20" fill="#fff"/><text x="150" y="177">🎒</text></g>
-            <g class="ms m2"><circle cx="262" cy="168" r="20" fill="#fff"/><text x="262" y="177">🎓</text></g>
-            <g class="ms m3"><circle cx="372" cy="194" r="20" fill="#fff"/><text x="372" y="203">💍</text></g>
-            <g class="ms m4"><circle cx="470" cy="152" r="20" fill="#fff"/><text x="470" y="161">🏠</text></g>
-            <g class="ms m5"><circle cx="590" cy="112" r="20" fill="#fff"/><text x="590" y="121">🌅</text></g>
-          </g>
-          <g class="car"><text font-size="30" text-anchor="middle" y="10" transform="scale(-1 1)">🚗</text>
-            <animateMotion dur="9s" repeatCount="indefinite" rotate="0" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#road"/></animateMotion></g>
-          <g transform="translate(78 118)">
-            <g class="wheel">
-              <circle r="52" fill="#D7263D" stroke="#fff" stroke-width="5"/>
-              <g stroke="#fff" stroke-width="3">
-                <line x1="0" y1="-50" x2="0" y2="50"/><line x1="-50" y1="0" x2="50" y2="0"/>
-                <line x1="-35" y1="-35" x2="35" y2="35"/><line x1="35" y1="-35" x2="-35" y2="35"/>
-              </g>
-              <g fill="#fff" font-size="11" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">
-                <text y="-34">1</text><text x="34" y="4">3</text><text y="42">5</text><text x="-34" y="4">8</text>
-                <text x="24" y="-21">2</text><text x="24" y="30">4</text><text x="-24" y="30">6</text><text x="-24" y="-21">10</text>
-              </g>
-              <circle r="9" fill="#fff"/>
-            </g>
-            <path d="M0 -62 L-8 -48 H8Z" fill="#15181B"/>
-          </g>
-          <g font-family="Space Grotesk, Inter, sans-serif" text-anchor="end">
-            <text x="616" y="252" font-size="40" font-weight="700" fill="#15181B" class="ttl">LIFE!</text>
-            <text x="616" y="276" font-size="15" font-weight="600" fill="#15181B" opacity=".75">Simulation</text>
-          </g>
-        </svg>
+    </article>
+    <article class="game" id="farm-hd" aria-labelledby="t-farm-hd">
+      <a class="poster" href="/games/farm-hd/" tabindex="-1" aria-hidden="true"><img src="/games/poster/farm-hd.webp" srcset="/games/poster/farm-hd-800.webp 800w, /games/poster/farm-hd.webp 1600w" sizes="(min-width:960px) 720px, 100vw" width="1600" height="900" alt="" loading="lazy"></a>
+      <div class="info">
+        <h2 id="t-farm-hd">Harvest Moon Lite</h2>
+        <p class="tag">Bring Grandpa&#x27;s old farm back to life.</p>
+        <p class="meta">Cozy farming · solo or online · play at your own pace</p>
+        <a class="play" href="/games/farm-hd/"><svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><path d="M0 0l12 7-12 7z" fill="currentColor"/></svg>Play now</a>
       </div>
-      <div class="gbody">
-        <b>LIFE! Simulation</b>
-        <span>A board game of an Indonesian life: spin the wheel and ride from primary school to university, work, marriage, a home and retirement. The happiest, most balanced life wins, not just the richest. 2–6 players take turns on one device, and the computer can join in.</span>
-        <span class="note">Inspired by <em>The Game of Life</em> on the PlayStation 1, which I loved playing as a kid.</span>
-        <i>Play now ›</i>
+      <div class="more">
+        <section><h3>How to play</h3><ol><li>Clear the weeds, plant, water every day and harvest.</li><li>Sell your crops, upgrade tools and the house, and adopt a dog.</li><li>Follow the season calendar: the dog race, the harvest contest and other events.</li></ol></section>
+        <section><h3>On a laptop</h3><ul class="ctl"><li><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>walk</li><li><span class="keys"><kbd>Shift</kbd></span>run</li><li><span class="keys"><kbd>E</kbd></span>use tool, talk, enter</li><li><span class="keys"><kbd>M</kbd></span>map</li></ul></section>
+        <section><h3>On a phone</h3><p>Joystick and one action button. Your farm saves by itself.</p><p class="lang">Language: Bahasa Indonesia</p></section>
       </div>
-    </a>
-    <a class="game feat" href="/games/conquer/">
-      <div class="poster cq" aria-hidden="true">
-        <svg viewBox="0 0 640 300" preserveAspectRatio="xMidYMid slice">
-          <rect width="640" height="300" fill="#98B6C6"/>
-          <g stroke="#1c2830" stroke-opacity=".35" stroke-width="1.5" stroke-linejoin="round">
-            <path d="M40 70 L130 40 L210 60 L240 120 L190 170 L110 160 L60 130Z" fill="#E7B25E"/>
-            <path d="M210 60 L300 50 L330 110 L280 150 L240 120Z" fill="#C9834E"/>
-            <path d="M300 50 L400 30 L460 80 L430 140 L330 110Z" fill="#8FA9C9"/>
-            <path d="M240 120 L280 150 L330 110 L430 140 L410 200 L320 220 L250 200 L190 170Z" fill="#D4CBB4"/>
-            <path d="M460 80 L560 70 L610 130 L560 180 L470 170 L430 140Z" fill="#B78BC4"/>
-            <path d="M410 200 L470 170 L560 180 L540 240 L450 260Z" fill="#7FAE6E"/>
-            <path d="M110 160 L190 170 L250 200 L220 260 L130 250 L90 200Z" fill="#D9C35E"/>
-          </g>
-          <g class="arr" fill="none" stroke="#B8322B" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 7">
-            <path d="M175 115 Q 240 70 330 95"/><path d="M520 130 Q 480 190 500 220"/>
-          </g>
-          <g font-size="22" text-anchor="middle">
-            <text x="150" y="112" class="fl">🏰</text><text x="370" y="92" class="fl f2">⚔️</text><text x="520" y="132" class="fl f3">🏰</text><text x="170" y="215" class="fl f4">🌾</text><text x="330" y="182" class="fl f2">🛡️</text>
-          </g>
-          <g font-family="Cinzel, Georgia, serif" text-anchor="end">
-            <text x="616" y="276" font-size="40" font-weight="800" fill="#1c2830" letter-spacing="2">CONQUER!</text>
-          </g>
-        </svg>
+    </article>
+    <article class="game" id="life" aria-labelledby="t-life">
+      <a class="poster" href="/games/life/" tabindex="-1" aria-hidden="true"><img src="/games/poster/life.webp" srcset="/games/poster/life-800.webp 800w, /games/poster/life.webp 1600w" sizes="(min-width:960px) 720px, 100vw" width="1600" height="900" alt="" loading="lazy"></a>
+      <div class="info">
+        <h2 id="t-life">LIFE! Simulation</h2>
+        <p class="tag">Spin the wheel and live a whole Indonesian life.</p>
+        <p class="meta">Board game · 2 to 6 players on one device · bots can join</p>
+        <a class="play" href="/games/life/"><svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><path d="M0 0l12 7-12 7z" fill="currentColor"/></svg>Play now</a>
       </div>
-      <div class="gbody">
-        <b>CONQUER!</b>
-        <span>Grow a tribe of ten people into a civilization, then conquer the world. Pick your tribe and leader, manage food, gold and armies, make allies or go to war against bots. There is also a turn-based Three Kingdoms board-game mode. Plays in Bahasa Indonesia by default; switch to English on the main menu.</span>
-        <i>Play now ›</i>
+      <div class="more">
+        <section><h3>How to play</h3><ol><li>Take turns spinning the wheel and moving along the road.</li><li>Go from primary school to university, work, marriage, a home and retirement, with choices and mini games on the way.</li><li>The happiest, most balanced life wins, not just the richest.</li></ol></section>
+        <section><h3>On a laptop</h3><ul class="ctl"><li><span class="keys"><kbd>Click</kbd></span>spin, choose, play mini games</li></ul></section>
+        <section><h3>On a phone</h3><p>Tap to spin and choose, then pass the phone to the next player.</p><p class="lang">Language: Bahasa Indonesia</p></section>
       </div>
-    </a>
-    <a class="game feat" href="/games/cloudhop/">
-      <div class="poster" aria-hidden="true" style="background:#C79BE0">
-        <svg viewBox="0 0 640 300" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <linearGradient id="chsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A55C9"/><stop offset=".55" stop-color="#A974DE"/><stop offset="1" stop-color="#FFA98F"/></linearGradient>
-            <path id="chpath" d="M150 238 C 230 250, 300 214, 360 206 S 470 180, 500 150 S 470 108, 520 92"/>
-          </defs>
-          <rect width="640" height="300" fill="url(#chsky)"/>
-          <circle cx="560" cy="250" r="60" fill="#FFD9A8" opacity=".55"/>
-          <g class="cloud c1" fill="#fff" opacity=".85"><ellipse cx="70" cy="70" rx="40" ry="15"/><ellipse cx="98" cy="60" rx="26" ry="15"/></g>
-          <g class="cloud c2" fill="#fff" opacity=".7"><ellipse cx="300" cy="44" rx="32" ry="12"/><ellipse cx="322" cy="36" rx="20" ry="12"/></g>
-          <g fill="#fff" opacity=".9"><ellipse cx="120" cy="292" rx="140" ry="26"/><ellipse cx="560" cy="296" rx="170" ry="28"/><ellipse cx="340" cy="300" rx="120" ry="20"/></g>
-          <path d="M120 236 Q 330 268 560 214 L 560 230 Q 520 286 330 292 Q 160 290 120 250Z" fill="#7D5A3C"/>
-          <path d="M120 236 Q 200 200 330 206 Q 460 150 520 74 Q 560 110 560 214 Q 330 268 120 236Z" fill="#79C257"/>
-          <path d="M470 120 L520 62 L560 130Z" fill="#F4F6FF"/><path d="M470 120 L500 100 L520 62 L505 112Z" fill="#C9C5D8"/>
-          <g fill="#3C8A48"><path d="M210 214 l10 -26 l10 26z"/><path d="M228 210 l9 -22 l9 22z"/><path d="M390 196 l10 -24 l10 24z"/><path d="M410 192 l8 -20 l8 20z"/></g>
-          <g fill="#FF5D73"><ellipse cx="300" cy="222" rx="12" ry="6"/></g><rect x="297" y="222" width="6" height="8" fill="#FFF3DC"/>
-          <use href="#chpath" fill="none" stroke="#E6D3A2" stroke-width="16" stroke-linecap="round"/>
-          <g fill="#F7ECD2" stroke="#CDB48A" stroke-width="2">
-            <ellipse cx="170" cy="240" rx="13" ry="7"/><ellipse cx="230" cy="238" rx="13" ry="7"/><ellipse cx="292" cy="224" rx="13" ry="7" fill="#FFD166"/><ellipse cx="360" cy="206" rx="13" ry="7"/>
-            <ellipse cx="430" cy="190" rx="13" ry="7" fill="#8BE6A8"/><ellipse cx="492" cy="156" rx="13" ry="7"/><ellipse cx="510" cy="96" rx="13" ry="7" fill="#FFE28A"/>
-          </g>
-          <g class="fl"><ellipse cx="430" cy="128" rx="17" ry="20" fill="#FF6B81"/><rect x="424" y="152" width="12" height="9" fill="#A9703D"/><line x1="424" y1="144" x2="426" y2="152" stroke="#fff"/><line x1="436" y1="144" x2="434" y2="152" stroke="#fff"/></g>
-          <g font-size="26" text-anchor="middle">
-            <text x="232" y="230" class="ms m1">🐱</text><text x="362" y="198" class="ms m3">🐳</text><text x="494" y="148" class="ms m5">🐲</text><text x="512" y="80" class="fl f2">🏰</text>
-          </g>
-          <g font-family="Space Grotesk, Inter, sans-serif" text-anchor="start">
-            <text x="24" y="150" font-size="44" font-weight="700" fill="#fff" class="ttl">Cloud Hop!</text>
-            <text x="26" y="176" font-size="15" font-weight="600" fill="#fff" opacity=".85">A race across floating islands</text>
-          </g>
-        </svg>
+    </article>
+    <article class="game" id="cloudhop" aria-labelledby="t-cloudhop">
+      <a class="poster" href="/games/cloudhop/" tabindex="-1" aria-hidden="true"><img src="/games/poster/cloudhop.webp" srcset="/games/poster/cloudhop-800.webp 800w, /games/poster/cloudhop.webp 1600w" sizes="(min-width:960px) 720px, 100vw" width="1600" height="900" alt="" loading="lazy"></a>
+      <div class="info">
+        <h2 id="t-cloudhop">Cloud Hop!</h2>
+        <p class="tag">Race across floating islands to the snowy peak.</p>
+        <p class="meta">Board game · 2 to 4 players · one device or online, with bots</p>
+        <a class="play" href="/games/cloudhop/"><svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><path d="M0 0l12 7-12 7z" fill="currentColor"/></svg>Play now</a>
       </div>
-      <div class="gbody">
-        <b>Cloud Hop!</b>
-        <span>A 3D board-game race across floating islands, from a windmill village through a mushroom forest and a rainbow lake up to a snowy peak. Hot-air balloons lift you forward; rapids, landslides and storms send you back. Collect cards, use each character's ability, and watch out for zone surprises. 2–4 players on one device, with optional bots.</span>
-        <span class="note">Inspired by snakes and ladders, built as a 3D miniature diorama. Plays in Bahasa Indonesia with English names.</span>
-        <i>Play now ›</i>
+      <div class="more">
+        <section><h3>How to play</h3><ol><li>Pick one of eight animals, each with its own ability.</li><li>Roll the dice and hop. Hot-air balloons lift you up; rapids, landslides and storms send you back.</li><li>Play cards at the right moment and be first to reach the peak.</li></ol></section>
+        <section><h3>On a laptop</h3><ul class="ctl"><li><span class="keys"><kbd>Space</kbd></span>roll the dice</li><li><span class="keys"><kbd>Click</kbd></span>play cards, choose</li></ul></section>
+        <section><h3>On a phone</h3><p>Tap Roll Dice and tap your cards. Share a room code to play online.</p><p class="lang">Language: Bahasa Indonesia, English names</p></section>
       </div>
-    </a>
-    <a class="game feat" href="/games/farm-hd/">
-      <div class="poster" aria-hidden="true" style="background:#2a3a1d">
-        <svg viewBox="0 0 640 300" preserveAspectRatio="xMidYMid slice">
-          <defs><linearGradient id="lfsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6aa6e8"/><stop offset="1" stop-color="#f7e6b0"/></linearGradient></defs>
-          <rect width="640" height="300" fill="url(#lfsky)"/>
-          <path d="M0 170 L120 110 L220 160 L340 100 L470 165 L640 120 L640 300 L0 300Z" fill="#7c9a8a" opacity=".7"/>
-          <path d="M0 215 Q200 185 400 215 T640 205 L640 300 L0 300Z" fill="#6aa83a"/>
-          <g fill="#6a4a2a"><rect x="120" y="232" width="70" height="40" transform="rotate(-6 155 252)"/><rect x="210" y="236" width="70" height="40" transform="rotate(-6 245 256)"/></g>
-          <g fill="#f08a24"><circle cx="150" cy="238" r="12"/><circle cx="240" cy="243" r="12"/></g>
-          <path d="M430 240 L430 205 L510 205 L510 240Z" fill="#8a5a30"/><path d="M418 207 L470 170 L522 207Z" fill="#c8392a"/>
-          <g font-family="Georgia, serif"><text x="24" y="52" font-size="34" font-weight="800" fill="#fff8de" stroke="#3a4a1a" stroke-width="2" paint-order="stroke">Harvest Moon Lite</text></g>
-        </svg>
-      </div>
-      <div class="gbody">
-        <b>Harvest Moon Lite</b>
-        <span>Game bertani santai ala Harvest Moon 2.5D yang ringan di HP. Warisan kebun Kakek: bersihkan gulma, tanam, siram, panen, masuk ke toko dan rumah, beli anjing, lalu ikut Lomba Balap Anjing dan Kontes Hasil Panen sesuai kalender musim.</span>
-        <span class="note">Main sendiri dulu (simpan otomatis di perangkat). Dimainkan lewat HP dengan joystick atau laptop dengan keyboard. Prototipe, Bahasa Indonesia.</span>
-        <i>Play now ›</i>
-      </div>
-    </a>
-  </div>
+    </article>
+  </main>
 </div>
+<script>
+(function(){
+  var ids=[].map.call(document.querySelectorAll('.pick button'),function(b){return b.dataset.g});
+  function show(id){if(ids.indexOf(id)<0)id=ids[0];
+    ids.forEach(function(k){document.getElementById(k).classList.toggle('on',k===id);document.querySelector('[data-g="'+k+'"]').setAttribute('aria-pressed',k===id)})}
+  document.querySelector('.pick').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;show(b.dataset.g);history.replaceState(null,'','#'+b.dataset.g)});
+  addEventListener('hashchange',function(){show(location.hash.slice(1))});
+  document.documentElement.classList.add('js');show(location.hash.slice(1));
+})();
+</script>
 </body>
 </html>
