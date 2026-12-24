@@ -1314,8 +1314,8 @@ function standPos(p,n){var v;if(n.group){var gp=n.group;v=new V3(gp.position.x,g
   var occ=players.filter(function(q){return q.node===n});if(occ.length>1){var i=occ.indexOf(p);if(i>=0){var a=i/occ.length*6.283+.7,r=(curMap.pawnScale>1?.44:.36)*n.scale;v.x+=Math.cos(a)*r;v.z+=Math.sin(a)*r}}return v}
 var SKEY='cloudHopSave2';
 function saveGame(){if(over||!players.length||NET.mode)return;try{localStorage.setItem(SKEY,JSON.stringify({v:1,map:curMap.id,len:boardLen,turn:turn,count:players.length,t:Date.now(),
-  layout:layoutOf(curMap),rd:RND,
-  ps:players.map(function(p){return{c:CH.indexOf(p.ch),bot:!!p.bot,n:p.node.id,h:p.hand.map(function(c){return c.id}),cd:p.cd,sk:p.skip,sh:p.shield,st:p.st,dn:p.done||0}})}))}catch(e){}}
+  layout:layoutOf(curMap),rd:RND,gd:curMap.gold?curMap.gold.get():0,
+  ps:players.map(function(p){return{c:CH.indexOf(p.ch),bot:!!p.bot,n:p.node.id,h:p.hand.map(function(c){return c.id}),cd:p.cd,sk:p.skip,sh:p.shield,st:p.st,dn:p.done||0,co:p.coin}})}))}catch(e){}}
 function loadSave(){try{var d=JSON.parse(localStorage.getItem(SKEY)||'null');return d&&d.v===1&&d.map===okMap(d.map)?d:null}catch(e){return null}}
 function clearSave(){try{localStorage.removeItem(SKEY)}catch(e){}}
 function resumeGame(d){boardLen=d.len||48;presetLayout=d.layout;if(d.map==='lembah')delete presetLayout.sc;selMap=d.map;try{startGame(d.count,d)}finally{presetLayout=null}}
@@ -1323,8 +1323,8 @@ function newStats(){return{rolls:0,six:0,steps:0,up:0,down:0,river:0,cards:0,abi
 var tutPending=false;
 function startGame(n,sv){
   PLAY.clear();podiumOn=false;document.body.classList.remove('pod');miniOn=OPT.mini!==false;count=n;players.forEach(function(p){scene.remove(p.g)});players=[];
-  useMap(selMap,true);RND=sv&&sv.rd||0;lastT=sv?sv.turn%n:0;exT=true;if(curMap.setRound)curMap.setRound(RND,true);
-  var LU=lineup(n);for(var i=0;i<n;i++){var q=sv?sv.ps[i]:null,ch=CH[q?q.c:LU[i]],p={ch:ch,g:makePawn(ch),node:q?(curMap.nodes[q.n]||curMap.start):curMap.start,so:0,sv:0,yaw:0,yawT:0,busy:false,hand:q?q.h.map(function(id){return CARDS.filter(function(c){return c.id===id})[0]}).filter(Boolean):[pickCard()],cd:q?q.cd:0,skip:q?q.sk:0,shield:q?q.sh:false,fx:{},imm:null,cardUsed:false,abilUsed:false,bot:q?q.bot:(NET.mode==='host'&&owners[i]?false:!!botSlots[i]),owner:!q&&NET.mode==='host'?(owners[i]||null):null,st:q&&q.st?q.st:newStats(),done:q&&q.dn?q.dn:0};
+  useMap(selMap,true);RND=sv&&sv.rd||0;lastT=sv?sv.turn%n:0;exT=true;if(curMap.setRound)curMap.setRound(RND,true);if(sv&&sv.gd&&curMap.gold)curMap.gold.set(sv.gd);
+  var LU=lineup(n);for(var i=0;i<n;i++){var q=sv?sv.ps[i]:null,ch=CH[q?q.c:LU[i]],p={ch:ch,g:makePawn(ch),node:q?(curMap.nodes[q.n]||curMap.start):curMap.start,so:0,sv:0,yaw:0,yawT:0,busy:false,coin:q&&q.co||0,hand:q?q.h.map(function(id){return CARDS.filter(function(c){return c.id===id})[0]}).filter(Boolean):[pickCard()],cd:q?q.cd:0,skip:q?q.sk:0,shield:q?q.sh:false,fx:{},imm:null,cardUsed:false,abilUsed:false,bot:q?q.bot:(NET.mode==='host'&&owners[i]?false:!!botSlots[i]),owner:!q&&NET.mode==='host'?(owners[i]||null):null,st:q&&q.st?q.st:newStats(),done:q&&q.dn?q.dn:0};
     p.g.scale.setScalar(curMap.pawnScale);p.g.userData.bubble.visible=p.shield;p.lz=curMap.zones?p.node.zone:undefined;players.push(p)}
   players.forEach(function(p){p.g.position.copy(standPos(p,p.node))});
   turn=sv?sv.turn%n:0;rankN=0;players.forEach(function(q){if(q.done){rankN=Math.max(rankN,q.done);medalOn(q)}});over=false;busy=false;mode='follow';setCam(camMode,true);zoomExtra=zoomExtraT=1;camZoom=1;pan.set(0,0,0);camYaw=camYawT=0;
@@ -1332,7 +1332,7 @@ function startGame(n,sv){
   $('start').style.display='none';$('end').style.display='none';$('hud').style.display='block';
   AU.init();AU.resume();AU.tenT=0;updateHud();tutPending=!sv&&!NET.mode&&(tutForce||!tutSeen());tutForce=false;if(NET.mode==='host'){FORCE_CLS=curMap.cls;NET.startHost()}beginTurn()}
 function updateHud(){
-  $('chips').innerHTML=players.map(function(p,i){var st=(p.done?MED[p.done-1]:'')+(p.shield?'🛡️':'')+(p.skip?(p.burn?'🔥':'❄️'):'');return'<div class="chip'+(i===turn&&!over?' on':'')+'" data-i="'+i+'" style="--pc:'+p.ch.col+'"><span class="em">'+p.ch.em+'</span><span class="ci"><b>'+p.ch.n+(p.bot?' 🤖':NET.mode&&p.owner===NET.me?' (kamu)':(p.owner||(NET.mode==='guest'&&!p.owner))?' 🌐':'')+'</b><span class="gm">'+(curMap.zones&&p.node.zone!==undefined?ZONES[p.node.zone].em+' ':'')+'📍'+p.node.num+' · 🃏'+p.hand.length+(st?' '+st:'')+'</span></span><span class="sm">'+p.node.num+st+'</span><i class="pg" style="width:'+Math.round(p.node.prog*100)+'%"></i></div>'}).join('');
+  $('chips').innerHTML=players.map(function(p,i){var st=(p.done?(curMap.gold&&!over?'🏁':MED[p.done-1]):'')+(p.shield?'🛡️':'')+(p.skip?(p.burn?'🔥':'❄️'):'');return'<div class="chip'+(i===turn&&!over?' on':'')+'" data-i="'+i+'" style="--pc:'+p.ch.col+'"><span class="em">'+p.ch.em+'</span><span class="ci"><b>'+p.ch.n+(p.bot?' 🤖':NET.mode&&p.owner===NET.me?' (kamu)':(p.owner||(NET.mode==='guest'&&!p.owner))?' 🌐':'')+'</b><span class="gm">'+(curMap.zones&&p.node.zone!==undefined?ZONES[p.node.zone].em+' ':'')+'📍'+p.node.num+(curMap.gold?' · 🪙'+p.coin:'')+' · 🃏'+p.hand.length+(st?' '+st:'')+'</span></span><span class="sm">'+(curMap.gold?'🪙'+p.coin:p.node.num)+st+'</span><i class="pg" style="width:'+Math.round(p.node.prog*100)+'%"></i></div>'}).join('');
   players.forEach(function(p){if(curMap.zones&&p.node.zone!==undefined){if(p.lz!==undefined&&p.lz!==p.node.zone)zoneBanner(p);p.lz=p.node.zone}});
   var lead=Math.max.apply(null,players.map(function(p){return p.node.prog}));AU.tenT=Math.max(0,Math.min(1,(lead-.62)/.3))}
 function zoneBanner(p){var Z=ZONES[p.node.zone],e=$('zone'),fw=p.node.zone>(p.lz||0);e.innerHTML=p.ch.em+(fw?' masuk ':' kembali ke ')+Z.em+' '+Z.n;e.style.borderColor=Z.bg;e.classList.remove('show');void e.offsetWidth;e.classList.add('show');if(fw)AU.arp([523,659,784,1047],.08,'triangle',.1)}
@@ -1372,7 +1372,7 @@ function askLocal(title,opts,cancel){return new Promise(function(res){
   box.style.display='flex'})}
 async function chooseNext(opts){
   if(autoPath)return opts[0];
-  if(players[turn]&&players[turn].bot){await wait(.5);return opts[Math.random()<(curMap.round?(RND%2?.2:.8):.55)?1:0]}
+  if(players[turn]&&players[turn].bot){await wait(.5);return opts[Math.random()<(opts[1].cliff?.55:curMap.round?(RND%2?.2:.8):.55)?1:0]}
   zoomExtraT=1.4;lookYT=2.4;
   var rings=opts.map(function(n){var r=mesh(new THREE.TorusGeometry(1.15,.07,8,32),std('#ffd166',{emissive:C('#ffb300'),emissiveIntensity:1.2}),0,0,0);r.rotation.x=Math.PI/2;if(n.group)r.position.copy(n.group.position).add(new V3(0,n.top+.05,0));else r.position.copy(n.pos).add(new V3(0,.08,0));r.castShadow=false;scene.add(r);return r});
   choosePulse=function(t){rings.forEach(function(r,i){r.scale.setScalar(1+.08*Math.sin(t*6+i))})};
@@ -1418,7 +1418,7 @@ async function movePlayer(p,steps){
   for(var i=0;i<steps&&!over;i++){var n=p.node;
     if(dir===1&&n===curMap.finish){if(curMap.exact)dir=-1;else break}
     var next;if(dir===1)next=n.next.length>1?await chooseNext(n.next):n.next[0];else next=n.prev;
-    if(!next)break;p.mvN=steps;p.mvI=i;await hop(p,n,next);p.node=next;p.st.steps++;updateHud();
+    if(!next)break;if(next.cliff){p.mvN=0;p.g.userData.mvT=0;await curMap.climb(p,next);break}p.mvN=steps;p.mvI=i;await hop(p,n,next);p.node=next;p.st.steps++;if(curMap.pass)curMap.pass(p);updateHud();
     if(!curMap.exact&&next===curMap.finish)break}}finally{if(p.mvN){p.mvN=0;var u=p.g.userData;u.mvT=0;u.body.rotation.set(0,0,0);p.g.position.copy(standPos(p,p.node));p.g.visible=true}}}
 function eIn(t){return t*t*(2-t)}function eOut(t){return 1-eIn(1-t)}
 async function hop(p,from,to,quick){
@@ -1461,7 +1461,7 @@ async function pushBack(tg,n){for(var i=0;i<n;i++){var pv=tg.node.prev;if(!pv)br
 async function bump(p){if(over||p.done||OPT.bump===false||p.node===curMap.start||p.node===curMap.finish)return;var V=players.filter(function(q){return q!==p&&!q.done&&q.node===p.node});
   for(var i=0;i<V.length;i++){var q=V[i],at=standPos(q,q.node).add(new V3(0,.7*curMap.pawnScale,0));p.hold=performance.now()+1500;p.yaw=p.yawT=Math.atan2(q.g.position.x-p.g.position.x,q.g.position.z-p.g.position.z);await wait(.35);p.so=-.3;p.sv=0;q.so=.3;q.sv=0;AU.hit(1);hap(50);shake(.25);emit(at,['#ffffff','#ffd166','#ff8a5c'],26,3.4,1.6,2.5,.3*curMap.pawnScale,.6);
     if(q.shield){q.shield=false;q.g.userData.bubble.visible=false;toast('🛡️ Perisai '+q.ch.n+' menahan senggolan!');AU.up();updateHud();await wait(1.1);continue}
-    var n=1+Math.floor(Math.random()*2);toast('💥 '+p.ch.n+' menyenggol '+q.ch.n+'! Mundur '+n);await wait(.75);await pushBack(q,n);await wait(.5)}}
+    var n=1+Math.floor(Math.random()*2),cu=curMap.gold?Math.min(2,q.coin):0;if(cu){q.coin-=cu;p.coin+=cu;p.st.steal=(p.st.steal||0)+cu;AU.card();updateHud()}toast('💥 '+p.ch.n+' menyenggol '+q.ch.n+(cu?' dan mencuri '+cu+' koin!':'! Mundur '+n));await wait(.75);await pushBack(q,n);await wait(.5)}}
 var autoPath=false,miniOn=true;
 async function playMini(){await wait(.35);toast('🎮 Mini game!');await wait(.9);var r=await PLAY.mini(window.__mg);if(!r)return;var w=players[r.w];if(!w||w.done)return;updateHud();if(r.prize==='card')await drawCard(w);else{autoPath=true;try{await movePlayer(w,2)}finally{autoPath=false}if(!over)await land(w,3)}}
 
@@ -1469,9 +1469,9 @@ async function playMini(){await wait(.35);toast('🎮 Mini game!');await wait(.9
 function showLink(L,sec){L.shU=T+sec;if(curMap.links.indexOf(L)>=0)NET.ui1('link',[L.from.id,sec])}
 /* ketuk petak untuk melihat tujuannya */
 function tapTile(x,y){if(mode!=='follow'||over||!curMap||!players.length)return;var c=useOrtho?ocam:camera,v=new V3(),b=null,bd=Math.max(26,Math.min(46,VW*.05));curMap.nodes.forEach(function(n){v.copy(n.pos);if(n.group)v.copy(n.group.position);v.project(c);if(v.z>1)return;var d=Math.hypot((v.x*.5+.5)*VW-x,(.5-v.y*.5)*VH-y);if(d<bd){bd=d;b=n}});if(!b)return;
-  var L=b.link,t=L?KIND[L.kind].em+' '+L.name+(L.type==='ladder'?': naik ke petak ':': turun ke petak ')+L.to.num:b.type==='card'?'🃏 Petak kartu':b.type==='game'?'🎮 Mini game':'';if(!t)return;if(L)L.shU=T+3.5;AU.click();$('toast').textContent=t;var e=$('toast');e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
+  var L=b.link,t=b.chest?'💰 Peti harta: 3 koin':b.cliff?'🧗 Panjat tebing: dadu 4-6 naik, 1-3 merosot':b.gold>0?'🪙 Koin emas':L?KIND[L.kind].em+' '+L.name+(L.type==='ladder'?': naik ke petak ':': turun ke petak ')+L.to.num:b.type==='card'?'🃏 Petak kartu':b.type==='game'?'🎮 Mini game':'';if(!t)return;if(L)L.shU=T+3.5;AU.click();$('toast').textContent=t;var e=$('toast');e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
 async function land(p,depth){
-  var n=p.node;if(n===curMap.finish)return win(p);
+  var n=p.node;if(curMap.pass)curMap.pass(p);if(n===curMap.finish)return win(p);
   if(n.type==='card'&&depth<4)await drawCard(p);
   if(n.type==='game'&&depth<3){if(players.filter(function(q){return!q.done}).length>1)await playMini();else await drawCard(p);return}
   var L=n.link;
@@ -1587,13 +1587,13 @@ async function botTurn(p){
 var tutForce=false;
 function tutSeen(){try{return localStorage.getItem('pulauAwanTut')==='1'}catch(e){return true}}
 function runTutorial(){return new Promise(function(res){
-  var S=[[null,'Selamat datang di Cloud Hop! ☁️ Tujuanmu: jadi yang pertama sampai di petak terakhir.'],
+  var S=[[null,'Selamat datang di Cloud Hop! ☁️ Tujuanmu: '+(curMap.gold?'kumpulkan koin sambil menuju petak terakhir.':'jadi yang pertama sampai di petak terakhir.')],
     ['#chips','Ini para pemain. Yang bersinar kuning sedang giliran. Ketuk karakter untuk melihat ability dan kartunya.'],
     ['#roll','Tekan tombol ini untuk melempar dadu. Dapat angka 6? Lempar lagi!'],
     ['#hand .cd:not(.ab)','Ini kartu di tanganmu. Pakai maksimal 1 kartu sebelum melempar. Kartu baru didapat di petak 🃏. Di petak 🎮, semua pemain adu mini game!'],
     ['#hand .ab','Ini ability khusus karaktermu. Setelah dipakai, tunggu beberapa giliran (⏳) sebelum bisa dipakai lagi.'],
     [null,'Di papan: petak hijau ↑ membawamu maju. Petak merah ↓ membuatmu mundur. Tiap zona juga punya kejadian kejutan!'],
-    [curMap.round?'#msg':'.none9',curMap.id==='lava'?'Awas, lava naik setiap ronde! Kalau petakmu tertutup lava, kamu melompat ke petak aman dan kehilangan 1 giliran. Kabar lava selalu ada di sini.':'Air laut pasang dan surut tiap 2 ronde. Saat surut, jalan pasir terbuka jadi jalan pintas. Saat pasang, yang masih di pasir hanyut balik!'],
+    [curMap.round?'#msg':'.none9',curMap.id==='lava'?'Awas, lava naik setiap ronde! Kalau petakmu tertutup lava, kamu melompat ke petak aman dan kehilangan 1 giliran. Kabar lava selalu ada di sini.':'Kumpulkan koin emas, yang terbanyak menang! Air laut pasang dan surut tiap 2 ronde. Saat surut, jalan pasir terbuka jadi jalan pintas. Saat pasang, yang masih di pasir hanyut balik!'],
     ['#cam','Atur kamera di sini: 🎯 Fokus pion (ikuti yang jalan), 🗺️ Peta penuh (terkunci), atau ✋ Bebas.'],
     ['#zbar','Zoom dengan tombol ini, cubit dua jari, atau scroll. Geser layar untuk melihat bagian papan lain.'],
     ['#help','Lupa aturan? Buka panduan di sini kapan saja. Selamat bermain! 🎉']].filter(function(x){var el=x[0]&&document.querySelector(x[0]);return !x[0]||(el&&el.offsetParent!==null)});
@@ -1615,24 +1615,24 @@ function restYaw(p,i){var c=useOrtho?ocam:camera,g=p.g.position,cy=useOrtho?0:Ma
 function wipe(){var e=$('wipe');e.classList.remove('on');void e.offsetWidth;e.classList.add('on');NET.ui1('wipe',[])}
 function podiumMode(){podiumOn=true;document.body.classList.add('pod');mode='podium';camPos.set(0,PLAY.PY+6,18);camLook.set(0,PLAY.PY+1,0);podT=0}
 var podT=0;
-function medalOn(p){if(p.medal)return;var c=document.createElement('canvas');c.width=c.height=128;var x=c.getContext('2d');x.font='100px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(MED[p.done-1]||'🏅',64,70);
+function medalOn(p){if(p.medal||(curMap&&curMap.gold&&!over))return;var c=document.createElement('canvas');c.width=c.height=128;var x=c.getContext('2d');x.font='100px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(MED[p.done-1]||'🏅',64,70);
   var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));sp.renderOrder=10;sp.scale.set(.75,.75,1);sp.position.y=tall(p)+.75;sp.visible=!podiumOn;p.g.add(sp);p.medal=sp}
 function faceCam(p,dt){var c=useOrtho?ocam:camera,g=p.g;p.yaw=p.yawT=turnTo(g.rotation.y,Math.atan2(c.position.x-g.position.x,c.position.z-g.position.z),1-Math.exp(-dt*6));g.rotation.y=p.yaw}
 async function win(p){
-  var left=players.filter(function(q){return!q.done&&q!==p});p.done=++rankN;p.st.rank=p.done;
-  if(left.length>=2){AU.win();medalOn(p);updateHud();toast(MED[p.done-1]+' '+p.ch.n+' juara '+p.done+'! Permainan lanjut sampai semua finish');
+  var left=players.filter(function(q){return!q.done&&q!==p});p.done=++rankN;p.st.rank=p.done;var G=curMap.gold,BN=[5,3,1,0][p.done-1]||0;if(G){p.coin+=BN;AU.card()}
+  if(left.length>=2){AU.win();medalOn(p);updateHud();toast(G?'🏁 '+p.ch.n+' sampai ke-'+p.done+'! Bonus '+BN+' koin':MED[p.done-1]+' '+p.ch.n+' juara '+p.done+'! Permainan lanjut sampai semua finish');
     var fp0=curMap.finish.pos.clone();run(function(dt,el){if(el<2.6&&Math.random()<.8)emit(new V3(fp0.x+(Math.random()-.5)*4,fp0.y+3.5,fp0.z+(Math.random()-.5)*4),['#ff5d73','#ffd166','#5ee7ff','#a3e635','#ff8fd0','#ffffff'],3,1.4,-.4,2,.22,2.6,.4);return el>2.8});
     p.busy=true;p.g.userData.cheer=true;await run(function(dt,el){var s0=standPos(p,curMap.finish),k=p.g.userData.sk?0:Math.abs(Math.sin(el*5));p.g.position.set(s0.x,s0.y+k*.8*(1-el/2.6),s0.z);faceCam(p,dt);if(el>2.6){p.busy=false;p.g.userData.cheer=false;return true}return false});
     await wait(.4);saveGame();return}
-  left.forEach(function(q){q.done=++rankN;q.st.rank=q.done});var champ=players.filter(function(q){return q.done===1})[0]||p;p=champ;players.forEach(medalOn);
+  left.forEach(function(q){q.done=++rankN;q.st.rank=q.done});if(G){updateHud();toast('🪙 Semua sampai! Saatnya hitung koin…');await wait(1.6);players.slice().sort(function(a,b){return b.coin-a.coin||a.done-b.done}).forEach(function(q,i){q.fin=i+1});players.forEach(function(q){q.done=q.fin;q.st.rank=q.fin});over=true}var champ=players.filter(function(q){return q.done===1})[0]||p;p=champ;players.forEach(medalOn);
   clearSave();over=true;mode='win';AU.tenT=1;AU.win();$('roll').disabled=true;$('msg').textContent='';$('hand').innerHTML='';updateHud();
   var fp=curMap.finish.group?curMap.finish.group.position.clone():curMap.finish.pos.clone();
   run(function(dt,el){if(el<5){emit(new V3(fp.x+(Math.random()-.5)*5,fp.y+4,fp.z+(Math.random()-.5)*5),['#ff5d73','#ffd166','#5ee7ff','#a3e635','#ff8fd0','#ffffff'],4,1.6,-.5,2.2,.24,3.4,.4)}return el>5.5});
-  p.busy=true;p.g.userData.cheer=true;var hold=true;AU.voice(p.ch.k,'win');run(function(dt,el){if(!hold)return true;var s=standPos(p,curMap.finish),k=p.g.userData.sk?0:Math.abs(Math.sin(el*5));p.g.position.set(s.x,s.y+k*.9,s.z);faceCam(p,dt);return false});
-  toast('🏆 Semua sudah sampai!');await wait(1.9);wipe();await wait(.34);hold=false;
+  p.busy=true;p.g.userData.cheer=true;var hold=true;AU.voice(p.ch.k,'win');run(function(dt,el){if(!hold)return true;var s=standPos(p,G?p.node:curMap.finish),k=p.g.userData.sk?0:Math.abs(Math.sin(el*5));p.g.position.set(s.x,s.y+k*.9,s.z);faceCam(p,dt);return false});
+  toast(G?'🏆 '+p.ch.n+' menang dengan '+p.coin+' koin!':'🏆 Semua sudah sampai!');await wait(1.9);wipe();await wait(.34);hold=false;
   var ord=players.map(function(q,i){return i}).sort(function(a,b){return players[a].done-players[b].done});NET.ui1('podium',[ord]);PLAY.podium(ord,true);AU.voice(p.ch.k,'win');await wait(3.1);shotData=null;shotReq=true;await wait(.15);var photo=await makePhoto(p);await wait(1.7);
   var rk=players.slice().sort(function(a,b){return(a.done||9)-(b.done||9)||b.node.prog-a.node.prog});
-  $('endp').innerHTML='<h1 style="font-size:clamp(32px,8vw,50px)">'+p.ch.em+' '+p.ch.n+' juara!</h1><p class="sub">Peringkat akhir semua pemain</p>'+(photo?'<img class="photo" src="'+photo+'" alt="Foto kemenangan"><button class="dl guide" id="savePhoto" style="display:none">💾 Simpan foto kemenangan</button>':'')+awardsHtml()+'<ul class="rank">'+rk.map(function(x,i){var t=x.st;return'<li><span>'+['🥇','🥈','🥉','4️⃣'][i]+'</span><span style="font-size:26px">'+x.ch.em+'</span><span style="flex:1;text-align:left">'+x.ch.n+(x.bot?' 🤖':'')+'<br><span class="stat">🎲'+t.rolls+' · ⬆️'+t.up+' · ⬇️'+t.down+' · 🃏'+t.cards+' · ✨'+t.ev+'</span></span><span>📍'+x.node.num+'</span></li>'}).join('')+'</ul><button class="go" id="again">🔁 Play Again</button><p class="note"><a href="#" id="menu" style="color:#ffd166">Main Menu</a></p>';
+  $('endp').innerHTML='<h1 style="font-size:clamp(32px,8vw,50px)">'+p.ch.em+' '+p.ch.n+' juara!</h1><p class="sub">'+(G?'Menang dengan koin terbanyak 🪙':'Peringkat akhir semua pemain')+'</p>'+(photo?'<img class="photo" src="'+photo+'" alt="Foto kemenangan"><button class="dl guide" id="savePhoto" style="display:none">💾 Simpan foto kemenangan</button>':'')+awardsHtml()+'<ul class="rank">'+rk.map(function(x,i){var t=x.st;return'<li><span>'+['🥇','🥈','🥉','4️⃣'][i]+'</span><span style="font-size:26px">'+x.ch.em+'</span><span style="flex:1;text-align:left">'+x.ch.n+(x.bot?' 🤖':'')+'<br><span class="stat">🎲'+t.rolls+' · ⬆️'+t.up+' · ⬇️'+t.down+' · 🃏'+t.cards+' · ✨'+t.ev+'</span></span><span>'+(G?'🪙 '+x.coin:'📍'+x.node.num)+'</span></li>'}).join('')+'</ul><button class="go" id="again">🔁 Play Again</button><p class="note"><a href="#" id="menu" style="color:#ffd166">Main Menu</a></p>';
   $('end').style.display='flex';$('again').onclick=function(){AU.click();launch(function(){startGame(count)})};if(NET.mode==='host'){NET.send('end',{html:$('endp').innerHTML});NET.started=false;FORCE_CLS=null}drawStart();
   if(photo&&!(window.claude&&claude.use)){var b0=$('savePhoto');if(b0){b0.style.display='inline-block';b0.onclick=function(){var a=document.createElement('a');a.href=photo;a.download='cloud-hop-win.jpg';document.body.appendChild(a);a.click();a.remove()}}}
   if(photo&&window.claude&&claude.use){claude.use('downloads').then(function(dl){var b=$('savePhoto');if(!dl||!b)return;b.style.display='inline-block';
@@ -1641,7 +1641,7 @@ async function win(p){
   $('menu').onclick=function(e){e.preventDefault();showMenu()}}
 
 var shotReq=false,shotData=null;
-function awardsHtml(){var A=[['up','🎈','Ladder King','kali naik'],['river','🌊','River Regular','kali hanyut'],['down','💥','Unluckiest','kali turun'],['cards','🃏','Card Master','kartu dipakai'],['six','🎲','Lucky Hand','kali dapat 6'],['ev','✨','Surprise Hunter','kejadian zona'],['abil','⚡','Ability Pro','kali ability']],out=[],used={};
+function awardsHtml(){var A=(curMap&&curMap.gold?[['steal','🏴‍☠️','Coin Thief','koin dicuri']]:[]).concat([['up','🎈','Ladder King','kali naik'],['river','🌊','River Regular','kali hanyut'],['down','💥','Unluckiest','kali turun'],['cards','🃏','Card Master','kartu dipakai'],['six','🎲','Lucky Hand','kali dapat 6'],['ev','✨','Surprise Hunter','kejadian zona'],['abil','⚡','Ability Pro','kali ability']]),out=[],used={};
   A.forEach(function(a){if(out.length>=4)return;var best=null;players.forEach(function(p){if(p.st[a[0]]>0&&(!best||p.st[a[0]]>best.st[a[0]]))best=p});if(best&&!(a[0]==='down'&&used.river)){used[a[0]]=1;out.push('<div><b>'+a[1]+' '+a[2]+'</b>'+best.ch.em+' '+best.ch.n+' · '+best.st[a[0]]+' '+a[3]+'</div>')}});
   return out.length?'<div class="awards">'+out.join('')+'</div>':''}
 function makePhoto(p){return new Promise(function(res){var t0=performance.now();(function chk(){if(shotData||performance.now()-t0>1500){var d=shotData;shotData=null;if(!d)return res(null);var img=new Image();img.onload=function(){try{var iw=img.width,ih=img.height,sw=Math.min(iw,ih*1.5),sh=Math.min(ih,iw*1.02),w=Math.min(1200,Math.round(sw)),h=Math.round(sh*w/sw),c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.drawImage(img,(iw-sw)/2,(ih-sh)*.5,sw,sh,0,0,w,h);
@@ -1735,7 +1735,7 @@ var NET={mode:null,code:'',ch:null,client:null,me:Math.random().toString(36).sli
   /* ----- host game ----- */
   layout:function(){return layoutOf(curMap)},
   startHost:function(){this.started=true;this.send('start',{map:curMap.id,len:boardLen,cls:curMap.cls,mini:miniOn?1:0,layout:this.layout(),turn:turn,ps:players.map(function(p){return{c:CH.indexOf(p.ch),o:p.owner||null,b:!!p.bot}})});this.lastSt='';this.lastTf=''},
-  snap:function(){return JSON.stringify({rd:RND,turn:turn,phase:phase,busy:busy,over:over,msg:$('msg').innerHTML,dn:Math.round(DN.c*1000)/1000,ps:players.map(function(p){return[p.node.id,p.hand.map(function(c){return c.id}),p.cd,p.skip,p.shield?1:0,p.done||0,p.cardUsed?1:0,p.abilUsed?1:0,p.bot?1:0,p.owner||0,p.st]})})},
+  snap:function(){return JSON.stringify({rd:RND,gd:curMap.gold?curMap.gold.get():0,turn:turn,phase:phase,busy:busy,over:over,msg:$('msg').innerHTML,dn:Math.round(DN.c*1000)/1000,ps:players.map(function(p){return[p.node.id,p.hand.map(function(c){return c.id}),p.cd,p.skip,p.shield?1:0,p.done||0,p.cardUsed?1:0,p.abilUsed?1:0,p.bot?1:0,p.owner||0,p.st,p.coin]})})},
   tf:function(){var r=function(v){return Math.round(v*1000)/1000};var a=players.map(function(p){var g=p.g,b=g.userData.body;return[r(g.position.x),r(g.position.y),r(g.position.z),r(g.rotation.y),r(g.rotation.x),r(g.rotation.z),g.visible?1:0,r(b.rotation.x),r(b.rotation.z),r(p.so),r(g.userData.mv||0),g.userData.hop?1:0,r(g.userData.pu||0),g.userData.pf||0,g.userData.cheer?1:g.userData.ride?4:g.userData.cr?5:g.userData.sadT>0?3:g.userData.rdyT>0?2:0]});
     a.push(dRoot.visible?[1,r(dRoot.scale.x),r(dice.position.x),r(dice.position.y),r(dice.position.z),r(dice.quaternion.x),r(dice.quaternion.y),r(dice.quaternion.z),r(dice.quaternion.w),dice.visible?1:0]:[0]);return JSON.stringify(a)},
   tick:function(dt){if(!this.ch)return;
@@ -1749,12 +1749,12 @@ var NET={mode:null,code:'',ch:null,client:null,me:Math.random().toString(36).sli
   /* ----- guest ----- */
   startGuest:function(d){closeHome();PLAY.clear();podiumOn=false;document.body.classList.remove('pod');miniOn=d.mini!==0;selMap=d.map;boardLen=d.len||48;FORCE_CLS=d.cls||null;presetLayout=d.layout;RND=0;try{useMap(selMap,true)}finally{presetLayout=null}
     players.forEach(function(p){scene.remove(p.g)});players=[];count=d.ps.length;
-    d.ps.forEach(function(q){var ch=CH[q.c],p={ch:ch,g:makePawn(ch),node:curMap.start,so:0,sv:0,yaw:0,yawT:0,busy:true,hand:[],cd:0,skip:0,shield:false,fx:{},imm:null,cardUsed:false,abilUsed:false,bot:q.b,owner:q.o,st:newStats(),done:0};p.g.scale.setScalar(curMap.pawnScale);p.g.userData.bubble.visible=false;p.lz=curMap.zones?0:undefined;players.push(p)});
+    d.ps.forEach(function(q){var ch=CH[q.c],p={ch:ch,g:makePawn(ch),node:curMap.start,so:0,sv:0,yaw:0,yawT:0,busy:true,hand:[],cd:0,skip:0,shield:false,fx:{},imm:null,cardUsed:false,abilUsed:false,bot:q.b,owner:q.o,st:newStats(),done:0,coin:0};p.g.scale.setScalar(curMap.pawnScale);p.g.userData.bubble.visible=false;p.lz=curMap.zones?0:undefined;players.push(p)});
     players.forEach(function(p){p.g.position.copy(standPos(p,p.node))});turn=d.turn||0;over=false;busy=true;phase='pre';mode='follow';rankN=0;setCam(camMode,true);zoomExtra=zoomExtraT=1;camZoom=1;pan.set(0,0,0);camYaw=camYawT=0;camPos.set(0,30,40);camLook.copy(curMap.center);
     $('start').style.display='none';$('end').style.display='none';$('setSheet').classList.remove('open');$('netSheet').classList.remove('open');$('hud').style.display='block';AU.init();AU.resume();this.tgt=null;this.started=true;updateHud();renderHand();this.rollBtn()},
-  applySt:function(s){var d=JSON.parse(s);turn=d.turn;phase=d.phase;this.hostBusy=d.busy;over=d.over;$('msg').innerHTML=d.msg;if(d.dn!=null)DN.c=d.dn;if(d.rd!=null&&d.rd!==RND){var r0=RND;RND=d.rd;if(curMap.setRound)curMap.setRound(RND,Math.abs(RND-r0)>1)}
+  applySt:function(s){var d=JSON.parse(s);turn=d.turn;phase=d.phase;this.hostBusy=d.busy;over=d.over;$('msg').innerHTML=d.msg;if(d.dn!=null)DN.c=d.dn;if(d.gd&&curMap.gold)curMap.gold.set(d.gd);if(d.rd!=null&&d.rd!==RND){var r0=RND;RND=d.rd;if(curMap.setRound)curMap.setRound(RND,Math.abs(RND-r0)>1)}
     d.ps.forEach(function(q,i){var p=players[i];if(!p)return;p.node=curMap.nodes[q[0]]||p.node;p.hand=q[1].map(function(id){return CARDS.filter(function(c){return c.id===id})[0]}).filter(Boolean);p.cd=q[2];p.skip=q[3];p.shield=!!q[4];p.g.userData.bubble.visible=p.shield;
-      if(q[5]&&!p.done){p.done=q[5];medalOn(p)}p.done=q[5];p.cardUsed=!!q[6];p.abilUsed=!!q[7];p.bot=!!q[8];p.owner=q[9]||null;p.st=q[10]||p.st});
+      if(q[5]&&!p.done){p.done=q[5];medalOn(p)}p.done=q[5];p.cardUsed=!!q[6];p.abilUsed=!!q[7];p.bot=!!q[8];p.owner=q[9]||null;p.st=q[10]||p.st;p.coin=q[11]||0;if(p.done)medalOn(p)});
     var tp=players[turn];if(tp&&curMap.zones)AU.setZone(tp.node.zone);updateHud();renderHand();this.rollBtn()},
   rollBtn:function(){var p=players[turn],mine=p&&p.owner===this.me,b=$('roll');if(!p)return;b.disabled=!(mine&&phase==='pre'&&!this.hostBusy&&!over);b.textContent=mine?'🎲 Roll Dice':(p.bot?'🤖 Bot\'s turn':'⏳ Giliran '+p.ch.n)},
   applyTf:function(dt){var a=this.tgt,k=Math.min(1,dt*16);players.forEach(function(p,i){var q=a[i];if(!q)return;var g=p.g,ud=g.userData;
@@ -1806,7 +1806,7 @@ function showMenu(){$('end').style.display='none';$('hud').style.display='none';
 function launch(fn){if(launch.on)return;launch.on=true;$('prep').classList.add('on');AU.init();AU.resume();if(NEWB&&!VIL.ready&&!launch.w){launch.w=1;VIL.load().catch(function(){}).then(function(){launch.on=false;launch(fn)});return}setTimeout(function(){closeHome();setTimeout(function(){try{fn()}finally{launch.on=false;setTimeout(function(){$('prep').classList.remove('on')},350)}},30)},60)}
 
 /* ---------- start screen ---------- */
-var MAPS=[{id:'lembah',n:'🏞️ Cloud Valley',d:'Klasik. 4 dunia, finish harus angka pas'},{id:'bajak',n:'🏴‍☠️ Pirate Bay',d:'Pasang surut: jalan pintas muncul dan tenggelam'},{id:'lava',n:'🌋 Lava Island',d:'Kabur ke puncak, lava naik mengejarmu!'}].filter(function(m){return okMap(m.id)===m.id});
+var MAPS=[{id:'lembah',n:'🏞️ Cloud Valley',d:'Klasik. 4 dunia, finish harus angka pas'},{id:'bajak',n:'🏴‍☠️ Pirate Bay',d:'Berburu koin saat laut pasang surut. Koin terbanyak menang!'},{id:'lava',n:'🌋 Lava Island',d:'Kabur dari lava! Berani panjat tebing?'}].filter(function(m){return okMap(m.id)===m.id});
 var actSlot=0;
 function nextFree(cur,dir){var n=CH.length;for(var k=1;k<=n;k++){var c=(cur+dir*k+n*3)%n;if(CH[c].k==='robot')continue;if(picks.indexOf(c)<0||picks.indexOf(c)===actSlot)return c}return cur}
 function fillPicks(){picks=picks.slice(0,count);var pool=CH.map(function(c,i){return i}).filter(function(i){return CH[i].k!=='robot'&&picks.indexOf(i)<0});shuffle(pool);while(picks.length<count)picks.push(pool.shift())}
@@ -1857,8 +1857,8 @@ function row(em,t,d){return'<div class="row"><span class="em">'+em+'</span><div>
 function openInfo(h){$('infop').innerHTML='<button class="close" id="infoX" aria-label="Tutup">✕</button>'+h;$('info').style.display='flex';$('infoX').onclick=function(){$('info').style.display='none'}}
 $('info').onclick=function(e){if(e.target.id==='info')$('info').style.display='none'};
 function guideHtml(){var id=okMap(curMap&&players.length&&mode!=='intro'?curMap.id:selMap),Z=ZSET[id],EV=ZEVS[id],MN=MAPS.filter(function(m){return m.id===id})[0].n,LK={lembah:['balon','angin','sungai','longsor','badai'],bajak:['meriam','lumba','gurita','pusar'],lava:['geyser','ptero','batu','bom']}[id],LD={balon:'Naik maju ke petak tujuan',angin:'Terbang maju ke petak tujuan',sungai:'Hanyut mundur mengikuti arus',longsor:'Meluncur mundur',badai:'Tersambar dan terlempar mundur'};
-  var h='<h2>📖 Panduan Cloud Hop!</h2><p style="margin:0;font-size:14px;opacity:.88;line-height:1.35">Lempar dadu dan jadilah yang pertama sampai di petak terakhir. '+(id==='lava'?'Di peta ini angka dadu tidak harus pas untuk finish.':'Angka dadu harus pas untuk finish; kelebihan langkah memantul mundur.')+' Dapat 6 = lempar lagi. Sebelum melempar, kamu boleh memakai 1 kartu dan ability karakter (kalau sudah siap).</p>';
-  h+='<h3>Peta: '+MN+'</h3>'+(id==='bajak'?row('🏝️','Air surut','Jalan pasir muncul: jalan pintas dengan peti harta (kartu) di tengahnya')+row('🌊','Air pasang','Setiap 2 ronde air naik dan jalan pasir tenggelam. Yang masih di sana hanyut balik. Tide Rider malah berenang maju!'):id==='lava'?row('🌋','Lava naik','Mulai ronde ke-3 lava naik dari pantai setiap ronde. Kalau petakmu tertutup lava, kamu melompat ke petak aman di atasnya dan istirahat 1 giliran')+row('🛡️','Selamat dari lava','Perisai menahan panas, dan naga kebal lava'):row('⚡','Jalur pintas','Lebih dekat, tapi ada badai di tengahnya'));
+  var h='<h2>📖 Panduan Cloud Hop!</h2><p style="margin:0;font-size:14px;opacity:.88;line-height:1.35">'+(id==='bajak'?'Lempar dadu, kumpulkan koin emas, dan sampai di petak terakhir. Koin terbanyak menang! ':'Lempar dadu dan jadilah yang pertama sampai di petak terakhir. ')+(id==='lava'?'Di peta ini angka dadu tidak harus pas untuk finish.':'Angka dadu harus pas untuk finish; kelebihan langkah memantul mundur.')+' Dapat 6 = lempar lagi. Sebelum melempar, kamu boleh memakai 1 kartu dan ability karakter (kalau sudah siap).</p>';
+  h+='<h3>Peta: '+MN+'</h3>'+(id==='bajak'?row('🪙','Koin emas','Lewati petak berkoin untuk mengambilnya. Setelah semua sampai, koin terbanyak menang')+row('🏁','Bonus sampai','Pertama +5 koin, kedua +3, ketiga +1')+row('💥','Curi koin','Senggol lawan untuk mencuri sampai 2 koinnya')+row('🏝️','Air surut','Jalan pasir muncul: jalan pintas dengan peti harta berisi 3 koin')+row('🌊','Air pasang','Setiap 2 ronde air naik dan jalan pasir tenggelam. Ombak membawa koin baru, tapi yang masih di pasir hanyut balik. Tide Rider malah berenang maju!'):id==='lava'?row('🌋','Lava naik','Mulai ronde ke-3 lava naik dari pantai setiap ronde. Kalau petakmu tertutup lava, kamu melompat ke petak aman di atasnya dan istirahat 1 giliran')+row('🧗','Panjat tebing','Jalan pintas berisiko: dadu 4-6 naik ke atas, dadu 1-3 merosot 3 petak. Perisai mencegah merosot')+row('🛡️','Selamat dari lava','Perisai menahan panas, dan naga kebal lava'):row('⚡','Jalur pintas','Lebih dekat, tapi ada badai di tengahnya'));
   var r=[0,0,0,0].map(function(){return[]});if(curMap&&curMap.id===id&&curMap.zones)curMap.nodes.forEach(function(n){if(!n.shortcut)r[n.zone].push(n.num)});h+='<h3>Zona</h3>'+Z.map(function(z,i){return row(z.em,z.n,r[i].length?'Petak '+r[i][0]+'–'+r[i][r[i].length-1]:'')}).join('');
   h+='<h3>Petak</h3>'+row('🃏','Petak kartu','Mendarat di sini = ambil 1 kartu (maksimal 3 di tangan)')+(miniOn&&OPT.mini!==false?row('🎮','Petak mini game','Semua pemain adu cepat 5 detik. Pemenang dapat kartu atau maju 2 petak'):'')+row('💥','Senggol','Berhenti di petak yang ada lawannya? Dia mundur 1–2 petak. Perisai bisa menahan')+LK.map(function(k){return row(KIND[k].em,KIND[k].nm,KIND[k].d||LD[k])}).join('')+'<p style="font-size:12.5px;opacity:.75;margin:4px 0">Ketuk petak hijau atau merah untuk melihat jalur dan tujuannya.</p>';
   h+='<h3>Kejadian zona (kadang muncul di petak biasa)</h3>'+EV.map(function(e,i){return e.map(function(v){return row(v.em,Z[i].em+' '+v.n,v.d)}).join('')}).join('');
@@ -1875,7 +1875,7 @@ $('mute').onclick=function(){AU.init();AU.setMute(!AU.muted);$('mute').textConte
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&AU.ctx){AU.resume()}});
 
 /* ---------- efek ability, suara hero, podium, mini game (play.js) ---------- */
-var MAP2=CHMaps({THREE:THREE,C:C,VIL:VIL,mesh:mesh,std:std,scene:scene,emit:emit,run:run,wait:wait,follow:follow,arcCurve:arcCurve,easeIO:easeIO,easeO:easeO,AU:AU,toast:toast,shake:shake,hap:hap,move:moveTo,mkNode:mkNode,genLinks:genLinks,KIND:KIND,padTexN:padTexN,badgeTex:badgeTex,signTex:signTex,rr2:rr2,taken:taken,sphG:sphG,cylG:cylG,white:white,mobile:mobile,areaAsp:areaAsp,cls:aspCls,
+var MAP2=CHMaps({THREE:THREE,C:C,VIL:VIL,mesh:mesh,std:std,scene:scene,emit:emit,run:run,wait:wait,follow:follow,arcCurve:arcCurve,easeIO:easeIO,easeO:easeO,AU:AU,toast:toast,shake:shake,hap:hap,move:moveTo,hop:hop,roll:rollDice,bigNum:bigNum,stand:standPos,hud:updateHud,back:pushBack,mkNode:mkNode,genLinks:genLinks,KIND:KIND,padTexN:padTexN,badgeTex:badgeTex,signTex:signTex,rr2:rr2,taken:taken,sphG:sphG,cylG:cylG,white:white,mobile:mobile,areaAsp:areaAsp,cls:aspCls,
   zs:function(id){return ZSET[id]},preset:function(){return presetLayout},len:function(){return boardLen},mini:function(){return miniOn},xmas:function(){return XMAS},players:function(){return players},map:function(){return curMap},gy:function(){return curMap.gy||function(){return 0}}});
 var PLAY=CHPlay({THREE:THREE,scene:scene,emit:emit,mesh:mesh,std:std,C:C,run:run,wait:wait,AU:AU,NET:NET,$:$,sphG:sphG,sphS:sphS,cylG:cylG,cloud:cloud,shake:shake,zoom:function(z){zoomExtraT=z},podiumOn:podiumMode,players:function(){return players},map:function(){return curMap},cam:function(){return useOrtho?ocam:camera},lite:function(){return mobile}});
 /* ---------- resize / loop ---------- */
