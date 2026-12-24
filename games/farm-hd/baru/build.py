@@ -240,7 +240,7 @@ rep("if(b.name==='Rumah Kakek'){const lv=houseLv(),old=roomCache[key];if(old&&ol
  "if(b.name==='Rumah Kakek'){const lv=houseLv(),old=roomCache[key];if(old&&old.lv!==lv){inter.remove(old.group);old.group.traverse(m=>m.geometry&&m.geometry.dispose());delete roomCache[key]}}")
 rep("function buildRoom(b){const key=b.name==='Rumah Warga'?b.name+b.x:b.name;","function buildRoom(b){const key=(b.name==='Rumah Warga'?b.name+b.x:b.name)+(b.lt===2?'#2':'');")
 rep("const D=(ROOMS[b.name]&&","const DR=RU.denah(b,houseLv(),VIL,KID),D=DR?DR:(ROOMS[b.name]&&")
-rep("if(it.k!=='rug')for(let j=0;j<ih;j++)","if(it.k!=='rug'&&it.k!=='mainan'&&!it.ns&&!it.tp)for(let j=0;j<ih;j++)")
+rep("if(it.k!=='rug')for(let j=0;j<ih;j++)","if(it.k!=='rug'&&it.k!=='mainan'&&it.k!=='catlukis'&&!it.ns&&!it.tp)for(let j=0;j<ih;j++)")
 rep("lv:b.name==='Rumah Kakek'?houseLv():0};","lv:b.name==='Rumah Kakek'?houseLv():0,b,dn:D.dn,tg:D.it.some(i=>i.k==='tangga'||i.k==='turun'),lt:D.dn?D.lt||1:0,dd:D.pt&&RU.kotak(D),eb:D.pt&&RU.batasPetak(D)};")
 rep("const itemAt=(r,x,z)=>r.items.find(it=>x>=it.x","const itemAt=(r,x,z)=>(r.dn&&r.items.find(it=>it.m&&it.m.visible&&Math.hypot(it.m.position.x-x,it.m.position.z-z)<.8))||r.items.find(it=>!it.ns&&x>=it.x")
 rep("const hit=(x,z)=>blockedAny","const hit=(x,z)=>mode==='in'&&cur.dd&&RU.kena(cur.dd,x,z)||blockedAny")
@@ -276,7 +276,7 @@ rep("#pv{display:none;","""#dlg .btn.tt{background:#5d4a38}#dlg .btn.off{backgro
 @media(max-height:480px){#dlg.talk .box{max-height:62vh}#dlg.talk .box b{padding:7px 16px 0;font-size:18px;grid-template-columns:auto auto 1fr}#dlg.talk .box b small{grid-column:auto;font-size:12px}#dlg.talk .box p{font-size:17px;padding:4px 16px 6px;min-height:0}.kata{min-height:2.6em}#dlg.talk #db{padding:2px 14px 10px}#dlg.talk #db .btn{min-height:44px;padding:8px}#dlg.talk.pvon #pv{height:38vh;width:20vw}.kb #dlg.talk .box::after{display:none}}
 .ngobrol #labels{opacity:0}#labels{transition:opacity .2s}
 #pv{display:none;""")
-rep("const z=mode==='in'?cur.name:zoneAt(","const z=mode==='in'?(cur.b&&cur.b.lab||cur.name)+(cur.lt===2?' · Lantai 2':''):zoneAt(")
+rep("const z=mode==='in'?cur.name:zoneAt(","const z=mode==='in'?(cur.b&&(cur.b.lab||(cur.b.ox??cur.b.x)===70&&'Rumah Elias')||cur.name)+(cur.lt===2?' · Lantai 2':''):zoneAt(")
 rep("LOOK.siapkan(scene,cam,inter);","LOOK.tenang=!!RU.palet;LOOK.siapkan(scene,cam,inter);")
 rep(" // clock\n"," naikLangkah(raw);if(mode==='in'&&!busy&&!paused&&cur.tg){if(cur.lt===2?ay<-.3&&P.z<1.35&&P.x>5&&P.x<6.95:ax<-.3&&P.z<1.02&&P.x<3.55)tangga(cur.lt===2?1:2)}\n // clock\n")
 rep("hAt(P.x,P.z):0)+standY","hAt(P.x,P.z):RU.tanggaY(cur,P.x,P.z))+standY")
