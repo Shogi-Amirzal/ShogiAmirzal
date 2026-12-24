@@ -10,11 +10,11 @@ const ATAS=(o)=>({h:10,bal:2,lt:2,...o,pt:[[5,0,5,4],[5,5.3,5,7],[7,0,7,4],[7,5.
 const D_={
  K1:{w:12,h:9,pt:[[6,0,6,4],[0,4,4.2,4],[5.55,4,6,4],[8.7,4,12,4]],zn:[[6,0,6,4,...UB]],it:[kasur(0,0),p('cal',2,0,1,1,{id:'cal',lab:'Lihat kalender'}),p('wardrobe',3,0,1,1,{id:'ward',lab:'Ganti baju'}),kasur(4,0),p('rug',2,2,2,1),
   p('stove',6,0),p('dapur',7,0,3),p('photo',10,0,1,1,{id:'photo',lab:'Lihat foto'}),p('jam',11,0),p('table',8,2,2,2),tv(1,4),p('rug',1,5,2,1),p('sofa',1,6,2),p('plant',0,4),p('lampu',3,4),p('chest',11,4,1,1,{id:'chest',lab:'Periksa'}),p('mejatulis',9,4,2),p('rug',8,5,3,2),p('plant',11,7,1,1,{c:FC})]},
- K2:{w:12,h:9,pt:[[7,0,7,4],[8.7,4,12,4]],zn:[[7,0,5,4,...UB]],it:[naik(0,0),p('photo',3,0,1,1,{id:'photo',lab:'Lihat foto'}),tv(4,0),p('shelf',6,0),p('rug',4,1,2,2),p('sofa',4,3,2),p('lampu',3,3),p('stove',7,0),p('dapur',8,0,3),p('kulkas',11,0),p('table',8,2,2,2),
+ K2:{w:12,h:9,pt:[[7,0,7,4],[8.7,4,12,4]],zn:[[7,0,5,4,...UB]],it:[naik(0,0),p('photo',3,0,1,1,{id:'photo',lab:'Lihat foto',tp:1}),tv(4,0),p('shelf',6,0),p('rug',4,1,2,2),p('sofa',4,3,2),p('lampu',3,3),p('stove',7,0),p('dapur',8,0,3),p('kulkas',11,0),p('table',8,2,2,2),
   p('goyang',0,5),p('lampu',0,3),p('rug',1,5,2,2),p('chest',11,4,1,1,{id:'chest',lab:'Periksa'}),p('mejatulis',9,4,2),p('globe',11,6),p('plant',0,7,1,1,{c:FC}),p('plant',11,7)]},
  K3:ATAS({w:12,zn:[[7,0,5,7,'#dfe9d2','#c3d8ba'],[0,7.1,12,2,...DK2]],it:[turun(5,0),kasur(0,0),p('lampu',2,0),p('wardrobe',3,0,1,1,{id:'ward',lab:'Ganti baju'}),p('cal',4,0,1,1,{id:'cal',lab:'Lihat kalender'}),p('rug',1,3,3,2),p('mejatulis',0,5,2),p('plant',4,6,1,1,{c:FC}),
   p('lampu',7,0),kasur(8,0,1),p('rakmain',9,0,2),kasur(11,0,1),p('mainan',8,3,3,2),p('kudaan',11,5),p('plant',7,6),p('santai',1,7),p('kursi',2,7,1,1,{meja:1}),p('santai',3,7),p('plant',0,8,1,1,{c:FC}),p('plant',11,8,1,1,{c:FC}),p('jemur',8,7,2)]}),
- G1:{w:13,h:9,pt:[[7,0,7,4],[8.7,4,13,4],[9,4,9,4.9],[9,6.3,9,8]],zn:[[7,0,6,4,...UB],[9,4,4,4,'#e9d3dc','#d9b9c8']],it:[naik(0,0),p('jam',3,0),tv(4,0),p('shelf',6,0),p('rug',4,1,2,2),p('sofa',4,3,2),p('lampu',3,3),p('stove',7,0),p('dapur',8,0,3),p('kulkas',11,0),p('plant',12,0,1,1,{c:FC}),p('table',9,2,2,2),
+ G1:{w:13,h:9,pt:[[7,0,7,4],[8.7,4,13,4],[9,4,9,4.9],[9,6.3,9,8]],zn:[[7,0,6,4,...UB],[9,4,4,4,'#e9d3dc','#d9b9c8']],it:[naik(0,0),p('jam',0,3),tv(4,0),p('shelf',6,0),p('rug',4,1,2,2),p('sofa',4,3,2),p('lampu',3,3),p('stove',7,0),p('dapur',8,0,3),p('kulkas',11,0),p('plant',12,0,1,1,{c:FC}),p('table',9,2,2,2),
   p('kursi',1,4),p('mejatulis',0,5,2),p('globe',0,7),p('plant',3,7,1,1,{c:FC}),p('bed',11,4,2,2),p('goyang',9,7),p('rajut',10,7),p('plant',12,7)]},
  G2:ATAS({w:13,zn:[[7,0,6,7,'#d8e6f2','#bcd2e6'],[0,7.1,13,2,...DK2]],it:[turun(5,0),p('lampu',0,0),p('bed',1,0,2,2),p('wardrobe',3,0),p('cermin',4,0),p('rug',1,3,3,2),p('kursi',1,4),p('mejatulis',0,5,2),p('plant',4,6,1,1,{c:FC}),
   p('lampu',7,0),p('bed',8,0,1,2),p('rakmain',9,0,3),p('bed',12,0,1,2),p('mainan',8,3,3,2),p('kudaan',12,4),p('mejatulis',11,6,2),p('santai',1,7),p('kursi',2,7,1,1,{meja:1}),p('santai',3,7),p('plant',0,8,1,1,{c:FC}),p('plant',12,8,1,1,{c:FC}),p('plant',7,8,1,1,{c:['#c070e0','#ffffff']}),p('jemur',9,7,2)]})};
@@ -23,9 +23,9 @@ const S=(a,b,lt,c,q,ry,ps,ak,y=0)=>({a,b,lt,c,q,ry,ps,ak,y}),MJ={A:[[9,1],[9.54,
 export const JADWAL={
  'Mayor Doug':[mk(0,400,'A','kopi'),S(1080,1110,1,[1,4],[1.5,4.5],0,'sit','kerja'),mk(1110,1155,'A'),S(1155,1215,1,[4,3],[4.5,3.52],PI,'sit','tv'),S(1215,1440,2,[5,8],[5.6,8.45],0,'idle','balkon'),S(0,1440,1,[1,4],[1.5,4.5],0,'sit','kerja')],
  'Teacher Mary':[S(0,450,1,[7,1],[7.5,1.28],PI,'masak','masak'),S(1050,1110,1,[7,1],[7.5,1.28],PI,'masak','masak'),mk(1110,1155,'B'),S(1155,1215,1,[5,3],[5.5,3.52],PI,'sit','tv'),S(1215,1440,2,[1,4],[1.5,4.5],0,'sit','baca'),S(0,1440,1,[8,1],[8.6,1.28],PI,'masak','masak')],
- 'Grandma Ivy':[S(0,1110,1,[9,6],[9.5,7.5],0,'sit','rajut'),mk(1110,1155,'C'),S(1155,1210,1,[9,6],[9.5,7.5],0,'sit','rajut'),S(1210,1440,1,[11,6],[11.62,5.85],0,'tidur','tidur',.45),S(0,1440,1,[9,6],[9.5,7.5],0,'sit','rajut')],
- 'Kid Dylan':[S(0,405,2,[8,2],[8.5,1.72],0,'tidur','tidur',.45),{...mk(405,480,'A','sarapan'),y:.3},S(1200,1236,2,[8,4],[8.9,3.9],1.2,'sitg','main'),S(1236,1440,2,[8,2],[8.5,1.72],0,'tidur','tidur',.45),S(0,1440,2,[8,4],[8.9,3.9],1.2,'sitg','main')],
- 'Kid Lucy':[S(0,408,2,[12,2],[12.5,1.7],0,'tidur','tidur',.45),{...mk(408,480,'B','sarapan'),y:.32},S(1200,1240,2,[10,4],[10.2,4.1],-1.2,'sitg','main'),S(1240,1440,2,[12,2],[12.5,1.7],0,'tidur','tidur',.45),S(0,1440,2,[10,4],[10.2,4.1],-1.2,'sitg','main')]};
+ 'Grandma Ivy':[S(0,1110,1,[9,6],[9.5,7.5],0,'sit','rajut'),mk(1110,1155,'C'),S(1155,1210,1,[9,6],[9.5,7.5],0,'sit','rajut'),S(1210,1440,1,[11,6],[11.62,5.85],0,'tidur','tidur',.4),S(0,1440,1,[9,6],[9.5,7.5],0,'sit','rajut')],
+ 'Kid Dylan':[S(0,405,2,[8,2],[8.5,1.72],0,'tidur','tidur',.4),{...mk(405,480,'A','sarapan'),y:.3},S(1200,1236,2,[8,4],[8.9,3.9],1.2,'sitg','main'),S(1236,1440,2,[8,2],[8.5,1.72],0,'tidur','tidur',.4),S(0,1440,2,[8,4],[8.9,3.9],1.2,'sitg','main')],
+ 'Kid Lucy':[S(0,408,2,[12,2],[12.5,1.7],0,'tidur','tidur',.4),{...mk(408,480,'B','sarapan'),y:.32},S(1200,1240,2,[10,4],[10.2,4.1],-1.2,'sitg','main'),S(1240,1440,2,[12,2],[12.5,1.7],0,'tidur','tidur',.4),S(0,1440,2,[10,4],[10.2,4.1],-1.2,'sitg','main')]};
 export const saat=(n,m)=>JADWAL[n]&&JADWAL[n].find(s=>m>=s.a&&m<s.b);
 export const UCAP={kopi:['Kopi dulu sebelum ke balai desa.','Pagi! Duduklah, masih ada roti hangat.'],kerja:['Surat desa menumpuk. Sebentar, ya.','Aku sedang menyusun jadwal acara musim ini.'],makan:['Pas sekali, kami sedang makan malam. Mau ikut?','Masakan rumah memang paling enak.'],tv:['Ssst, acaranya lagi seru!','Duduk sini, kita nonton bareng.'],balkon:['Dari sini seluruh desa kelihatan. Tenang sekali.'],
  masak:['Supnya sebentar lagi matang. Wangi, kan?','Labu dari kebunmu enak sekali untuk sup.'],baca:['Aku menyiapkan pelajaran untuk besok.'],rajut:['Nenek sedang merajut syal. Duduk, Nak.','Dulu Nenek dan kakekmu sering mengobrol sampai malam.'],tidur:['Zzz... Zzz...'],sarapan:['Aku habiskan susunya dulu, baru main!'],main:['Lihat, menaraku paling tinggi!','Ayo main sama-sama!']};
@@ -40,7 +40,7 @@ const TVM=new THREE.MeshBasicMaterial({color:'#7fd0f0'}),cA=new THREE.Color(),TC
 export const layar=t=>{const k=t*.7|0;TVM.color.set(TC[k%5]).lerp(cA.set(TC[(k*3+1)%5]),.25+.25*Math.sin(t*5)*Math.sin(t*2.3))};
 // ---- gambar ----
 export function gambar(q,D,tm){const rel='#'+new THREE.Color(tm.wn).lerp(new THREE.Color('#a87a4e'),.38).getHexString();
- for(const[x,z,w,h,c1,c2]of D.zn||[]){if(c2)for(let i=0;i<w*2;i++)for(let j=0;j<h*2;j++)q.add(box(.485,.03,.485,.01),(i+j)&1?c1:c2,x+i/2+.25,-.002,z+j/2+.25,{j:.03,g:1});else for(let i=0;i<w*3;i++)q.add(box(.31,.03,h,.01),shade(c1,(i%3-1)*.05),x+i/3+.166,-.002,z+h/2,{j:.05,g:1})}
+ for(let[x,z,w,h,c1,c2]of D.zn||[]){if(q.pq){if(c2)[c1,c2]=c2==='#dcb98c'?q.pq.ub:[q.pq.fl[0],q.pq.fl[0]];else c1=q.pq.fl[1]}if(c2)for(let i=0;i<w*2;i++)for(let j=0;j<h*2;j++)q.add(box(.485,.03,.485,.01),(i+j)&1?c1:c2,x+i/2+.25,-.002,z+j/2+.25,{j:.03,g:1});else for(let i=0;i<w*3;i++)q.add(box(.31,.03,h,.01),shade(c1,(i%3-1)*.05),x+i/3+.166,-.002,z+h/2,{j:.05,g:1})}
  for(const[a,b,c,d]of D.pt||[]){const V=a===c,L=V?d-b:c-a,cx=(a+c)/2,cz=(b+d)/2,H=V?.98:.84,s=(w,h,t,r)=>V?box(t,h,w,r):box(w,h,t,r);q.add(s(L,H,.16,.025),tm.wl,cx,H/2,cz,{g:.93}).add(s(L,.4,.2,.02),tm.wn,cx,.22,cz,{g:.92}).add(s(L+.02,.05,.23,.015),rel,cx,.44,cz).add(s(L+.06,.08,.27,.025),rel,cx,H+.02,cz);for(const e of[-1,1])q.add(box(.22,H+.16,.22,.03),rel,cx+(V?0:e*(L/2-.08)),(H+.16)/2,cz+(V?e*(L/2-.08):0))}
  if(D.lt===2)balkon(q,D,tm,rel)}
 function balkon(q,D,tm,rel){const w=D.w,z0=D.h-D.bal-1,z1=D.h-.86;// pagar balkon
@@ -80,3 +80,8 @@ export function perabot(q,it,cx,cz,ac){const x=it.x,y=it.y,w=it.w||1,h=it.h||1;s
  default:console.warn('perabot tak dikenal',it.k)}}
 export const DESA=new THREE.MeshBasicMaterial({vertexColors:true}),warnaDesa=(c,n)=>DESA.color.copy(c).lerp(cA.set('#8296d8'),n*.55);
 export function akhiri(g,q){if(q.ds)g.add(new THREE.Mesh(q.ds.geo(),DESA));for(const[x,y,z]of q.tv||[]){const m=new THREE.Mesh(new THREE.PlaneGeometry(.82,.52),TVM);m.position.set(x,y,z);g.add(m);q.lp.push({x,y:.9,z:z+.6,s:.5})}}
+
+// tinggi pijakan tangga di titik x,z (dipakai pemain, warga, dan pemain lain)
+export const tanggaY=(r,x,z)=>{if(!r||!r.tg||z>=1.02)return 0;if(r.lt===2)return x>5&&x<7.2?-Math.max(0,x-5.45)*1.35:0;return x<3.05?Math.min(2.2,.12+(3.05-x)*.72):0};
+// jalur di tangga, dari lantai ke ujung gelap
+export const JT={1:[[3.45,.5],[2.9,.5],[.45,.5]],2:[[5.4,1.45],[5.4,.52],[6.75,.52]]};
