@@ -20,7 +20,7 @@ a=s.index("const tcv=[0,1].map");b=s.index("// instancing\n");s=s[:a]+"const GND
 rep("phT+=raw;if(phT>.6){phT=0;ph^=1;tmat.map=tex[ph];tmat.needsUpdate=true}","")
 a=s.index("clipSet();if(dirty[ph])");b=s.index("}",s.index("dirty[ph]=false",a))+1;s=s[:a]+"clipSet();"+s[b:]
 # pohon, rumput, bunga
-a=s.index("inst(new THREE.CylinderGeometry(.12,.18,1.1,6)");b=s.index("// rocks / stumps");s=s[:a]+"GY.trees(scene,trees,hAt);GY.grass(scene);\n"+s[b:]
+a=s.index("inst(new THREE.CylinderGeometry(.12,.18,1.1,6)");b=s.index("// rocks / stumps");s=s[:a]+"GY.trees(scene,trees,hAt);const RMP=GY.grass(scene);\n"+s[b:]
 rep("const tufts=[];by('tuft').forEach(o=>{for(let i=0;i<3;i++)tufts.push({o,i})});","const tufts=[];")
 a=s.index("inst(new THREE.IcosahedronGeometry(.11,0).translate(0,.28,0)");b=s.index("// fences");s=s[:a]+"GY.flowers(scene,by('flower'),hAt);\n"+s[b:]
 rep("transparent:true,depthWrite:false});\nconst sgeo","transparent:true,depthWrite:false,visible:false});\nconst sgeo")
@@ -214,4 +214,25 @@ rep("[...PTI.SOLID,...KB.SOLID]","[...PTI.SOLID,...KB.SOLID,...DS.SOLID]")
 rep("window.__m={KB,","window.__m={DS,KB,")
 rep("LOOK.siapkan(scene,cam,inter);","{const h=DS.hantuSiap(blds);LOOK.siapkan(scene,cam,inter);h()}")
 rep("if(b.name==='Stasiun Pelabuhan')b.di=2.5;","if(PTI.MH[b.name]){b.mh=PTI.MH[b.name];b.hT=b.name==='Gubuk Pantai'?4.1:4.7}if(b.name==='Stasiun Pelabuhan')b.di=2.5;")
+rep("for(let y=26;y<=27;y++)for(let x=90;x<=96;x++)sol(x,y)","")
+# ===== tahap 6: Kota Pelabuhan =====
+rep("import * as DS from '/games/farm-hd/baru/desa.js';","import * as DS from '/games/farm-hd/baru/desa.js';import * as KT from '/games/farm-hd/baru/kota.js';")
+rep("const kk=KB.kunci(b,key)||DS.kunci(b,key);","const kk=KB.kunci(b,key)||DS.kunci(b,key)||KT.kunci(b);")
+rep("KB.bangun(KG,b,kk,y0)","KB.bangun(b.y>=78?KTG:KG,b,kk,y0)")
+rep("const KG=new THREE.Group();BEACH.add(KG);","const KG=new THREE.Group();BEACH.add(KG);const KTG=new THREE.Group();scene.add(KTG);")
+rep("BEACH.userData.kota.visible=world==='kota';","BEACH.userData.kota.visible=KTG.visible=world==='kota';")
+rep("resv(28,86,102,116);","for(let y=93;y<=105;y++)for(let x=34;x<=81;x++){const k=I(x,y);if(t[k]===0&&(y<=102||y===105&&x<72)&&!(y===93&&x>80))t[k]=7}for(let y=88;y<=92;y++)for(let x=42;x<=74;x++)if(t[I(x,y)]===0)t[I(x,y)]=7;resv(28,86,102,116);")
+cut("{const fo=new THREE.Group(),M=(g,c,o)=>GY.MSH(","// race track props","KT.kota(KTG,hAt);\n")
+rep("[...PTI.SOLID,...KB.SOLID,...DS.SOLID]","[...PTI.SOLID,...KB.SOLID,...DS.SOLID,...KT.SOLID]")
+rep("mode==='out'&&world==='island');gyRaw=raw;","mode==='out');if(mode==='out'&&world==='kota')KT.percik(ORG,raw,P,hAt(55,96));gyRaw=raw;")
+rep("window.__m={DS,","window.__m={DS,KTG,")
+rep("R.localClippingEnabled=true;","R.localClippingEnabled=true;R.domElement.addEventListener('webglcontextrestored',()=>location.reload());")
+# ===== performa: 
+rep("inst(rockGeo,rockMat,by('rock'),rockFn);inst(stGeo,stMat,by('stump'),stFn);","for(const m of[inst(rockGeo,rockMat,by('rock'),rockFn),inst(stGeo,stMat,by('stump'),stFn)])if(m)GY.saring(m);")
+rep(" inst(sg,sm,SL,o=>"," const mSL=inst(sg,sm,SL,o=>")
+rep("ry:o.v*6,c:scl[(o.v*5)|0]}})","ry:o.v*6,c:scl[(o.v*5)|0]}});if(mSL)GY.saring(mSL)")
+rep("LOOK.siapkan(scene,cam,inter);h()","LOOK.rumput=RMP;LOOK.siapkan(scene,cam,inter);h()")
+# langkah waktu dihaluskan supaya gerak rata walau fps naik-turun =====
+rep("const raw=Math.min(.05,(nw-last)/1000);last=nw;","const rw=Math.min(.05,(nw-last)/1000);last=nw;rwE+=rw;rwS+=(rw-rwS)*(Math.abs(rw-rwS)>.022?.6:.12);const raw=Math.max(.001,Math.min(.055,rwS+(rwE-rwS)*.08));rwE-=raw;if(Math.abs(rwE)>.08)rwE=0;")
+rep("function frame(nw){","let rwS=.0167,rwE=0;function frame(nw){")
 open(D+'/index.html','w').write(s);print('ok',len(s))
