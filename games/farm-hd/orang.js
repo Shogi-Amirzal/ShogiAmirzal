@@ -59,7 +59,7 @@ function mkCrab(){const g=new THREE.Group(),b=new Bd().bare();b.add(sph(1,12),'#
 // ==== penghubung ke game ====
 const KEY=new WeakMap(),STY={sari:'tail',ayu:'bob',rini:'bun',dewi:'bob',lastri:'bun',ijah:'bun',mary:'bob',lucy:'pig',lena:'tail',mei:'bob',cathy:'tail',mia:'bob',joy:'long',violet:'long',gita:'tail',flora:'long',tina:'pig'},SK=new Set(['dewi','lastri','ijah','mary','lucy','joy','violet','lena','mei']),
  HT={joko:'straw',karto:'straw',chuck:'straw',maxm:'straw',gita:'straw',udin:'cap',anto:'cap',ned:'cap',sam:'sailor',walt:'cap',tommy:'cap',dedi:'fedora',elias:'fedora',finn:'bucket',zed:'bucket',lena:'straw'},
- HC={'#e6c35a':'straw','#d4a82a':'straw','#f4f4f8':'sailor','#4a3a2a':'fedora'},live=new Set();
+ HC={'#c8352f':'kerucut','#e6c35a':'straw','#d4a82a':'straw','#f4f4f8':'sailor','#4a3a2a':'fedora'},live=new Set();
 export const tag=PF=>{for(const k in PF)KEY.set(PF[k],k)};
 // badan: sebagian warga gemuk, pendek, atau tinggi
 const BODY={hasan:{fat:1.26},dedi:{fat:1.34,ht:.9},rini:{fat:1.24,ht:.93},maxm:{fat:1.32},bud:{fat:1.24,ht:.88},bima:{fat:1.14,ht:1.09},karto:{ht:1.13},anto:{ht:1.1},zed:{ht:1.13},lastri:{ht:.88},ijah:{ht:.85}},
@@ -73,7 +73,7 @@ function spec(p){const k=KEY.get(p),c={shirt:p.shirt,pants:p.pants,hair:p.hair,s
  Object.assign(c,BODY[k]||{});if(BL[k]){Object.assign(c,BL[k],{bl:1,ht:1.05,bare:1,long:1,slv:0,skin:BL[k].skin||'#ffdcbf'});c.sty=BL[k].sty;return c}
  if(p.hat){c.hat=k?HT[k]||'cap':HC[p.hat]||'cap';c.hc=p.hat==='#e6c35a'?'#f0cc6a':p.hat;if(k==='udin'||k==='anto'||k==='ned'){c.logo='#f2c14e';c.badge=1}if(k==='gita')c.rib='#6a8a3a';if(k==='chuck')c.rib='#4a5a7a';if(k==='finn')c.hb='#f0c23c'}
  if(!k){c.bib=p.pants;c.slv='#ffffff'}else{c.sty=STY[k];if(SK.has(k)){c.skirt=p.pants;c.bare=1;c.boot='#5a3a2e'}if(k==='dedi')c.tie='#f2c14e';if(k==='lucy')c.skirt=p.shirt}
- for(const a of p.acc||[]){const[n,v]=a.split(':');if(n==='wide')c.hat='straw';else if(n==='chef'||n==='beret'){c.hat=n;c.hc='#c0508a'}else if(n==='bandana'){if(!c.hat){c.hat='band';c.hc=v}else c.scarf=v}else if(n==='robe')c.robe='#2c2c36';else if(n!=='cross')c[n]=v||1}
+ for(const a of p.acc||[]){const[n,v]=a.split(':');if(n==='wide')c.hat='straw';else if(n==='chef'||n==='beret'){c.hat=n;c.hc='#c0508a'}else if(n==='bandana'){if(!c.hat){c.hat='band';c.hc=v}else c.scarf=v}else if(n==='kerucut'){c.hat=n;c.hc=v}else if(n==='robe')c.robe='#2c2c36';else if(n!=='cross')c[n]=v||1}
  return c}
 // karakter malas: bentuknya baru dirakit saat pertama terlihat
 export function make(pal,sc=1){const g=new THREE.Group();return{g,pal,sc,ry:0,js:''}}
