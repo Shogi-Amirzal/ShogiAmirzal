@@ -36,7 +36,7 @@ export function heights(W,H,t,RV,el){const w=W*Q,h=H*Q,wat=new Float32Array(w*h)
   A[o]=D>0?Lv+(B-Lv)*(1-Math.exp(-D*k)):Lv-lerp(1.7,1.0,R)*(1-Math.exp(D*lerp(.16,.75,R)));A[o+1]=Lv;A[o+2]=D;A[o+3]=G2(sm,x,z)}
  const half=new Uint16Array(w*h*4);for(let i=0;i<half.length;i++)half[i]=THREE.DataUtils.toHalfFloat(A[i]);const tx=new THREE.DataTexture(half,w,h,THREE.RGBAFormat,THREE.HalfFloatType);tx.magFilter=tx.minFilter=THREE.LinearFilter;tx.needsUpdate=true;U.uHt.value=tx;
  const samp=(x,z,c)=>{x=clamp(x*Q-.5,0,w-1.001);z=clamp(z*Q-.5,0,h-1.001);const a=x|0,b=z|0,u=x-a,v=z-b,o=(b*w+a)*4+c,p=w*4;return(A[o]*(1-u)+A[o+4]*u)*(1-v)+(A[o+p]*(1-u)+A[o+p+4]*u)*v};
- return{at:(x,z)=>samp(x,z,0),lvl:(x,z)=>samp(x,z,1),d:(x,z)=>samp(x,z,2),sea:(x,z)=>samp(x,z,3),hAt:(x,z)=>{const y=samp(x,z,0);return samp(x,z,2)<0?Math.max(y,samp(x,z,1)-.26):y},rv,isW,blur}}
+ return{at:(x,z)=>samp(x,z,0),lvl:(x,z)=>samp(x,z,1),d:(x,z)=>samp(x,z,2),d0:(x,z)=>{x=clamp(x*Q-.5,0,w-1.001);z=clamp(z*Q-.5,0,h-1.001);const a=x|0,b=z|0,u=x-a,v=z-b,o=b*w+a;return lerp(lerp(d[o],d[o+1],u),lerp(d[o+w],d[o+w+1],u),v)},sea:(x,z)=>samp(x,z,3),hAt:(x,z)=>{const y=samp(x,z,0);return samp(x,z,2)<0?Math.max(y,samp(x,z,1)-.26):y},rv,isW,blur}}
 // ---- lukisan tanah ----
 export function ground(scene,W,H,t,HF,blds,objs,solid){const P=LOWQ?6:8,w=W*P,h=H*P,I=(x,y)=>y*W+x,ch=(fn,r,n)=>{const A=new Float32Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++)A[j*w+i]=fn(t[I((i/P)|0,(j/P)|0)],(i/P)|0,(j/P)|0);return r?HF.blur(A,w,h,r,n):A};
  const nbG=(x,y)=>{for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0]]){const X=clamp(x+a,0,W-1),Y=clamp(y+b,0,H-1),c=t[I(X,Y)];if(c===0||c===6||c===13)return 1}return 0};
