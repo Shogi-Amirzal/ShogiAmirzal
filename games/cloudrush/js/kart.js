@@ -1,7 +1,7 @@
 // Kart tiap hero + pembalapnya
 import {THREE,TAU,clamp,lerp,LOWQ,patch,KP,U,Bd,box,cyl,sph,cap,tor,lathe,tube} from './engine.js';
 import {GLTFLoader} from '../vendor/three160/jsm/GLTFLoader.js';
-import {bajaj,matic} from './racers.js';
+import {bajaj,matic} from './racers.js';import {person,preload} from './people.js';
 const PI=Math.PI,cone=(r,h,n=12)=>cyl(0,r,h,n);
 /* s kecepatan, a tarikan, h kendali (1..5); t: gaya badan 0 ramping, 1 kekar, 2 bulat */
 export const CH=[
@@ -65,14 +65,16 @@ const fireG=new THREE.ConeGeometry(.17,1.5,12,6,true).rotateX(-PI/2).translate(0
 const bubM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:U.uT,n:U.uNt},vertexShader:'varying vec3 N,V,p;void main(){p=position;N=normalMatrix*normal;vec4 m=modelViewMatrix*vec4(position,1.);V=-m.xyz;gl_Position=projectionMatrix*m;}',fragmentShader:'varying vec3 N,V,p;uniform float t;uniform sampler2D n;void main(){float f=1.-abs(dot(normalize(N),normalize(V)));float k=texture2D(n,p.xy*.12+t*.05).g;vec3 c=mix(vec3(.25,.75,1.),vec3(.8,1.,1.),f)*1.6;gl_FragColor=vec4(c,pow(f,2.2)*.95+k*k*.35);}'});
 const bubG=new THREE.SphereGeometry(2.15,28,20);
 /* kendaraan baru: satu grup, pengemudi dengan kepala terpisah */
-function makeRide(scene,h){const root=new THREE.Group(),tilt=new THREE.Group(),body=new THREE.Group(),hull=new THREE.Group();scene.add(root);root.add(tilt);tilt.add(body);body.add(hull);const q=h.mk(loft),sc=q.sc;hull.scale.setScalar(1);const inn=new THREE.Group();inn.scale.setScalar(sc);inn.add(q.G);hull.add(inn);
+function makeRide(scene,h,hi){const root=new THREE.Group(),tilt=new THREE.Group(),body=new THREE.Group(),hull=new THREE.Group();scene.add(root);root.add(tilt);tilt.add(body);body.add(hull);const q=h.mk(loft),sc=q.sc;hull.scale.setScalar(1);const inn=new THREE.Group();inn.scale.setScalar(sc);inn.add(q.G);hull.add(inn);
  const wheels=[];for(const[x,z,s,w0]of q.wheels){const w=new THREE.Group(),sp=new THREE.Mesh(wheelG(true),KP),r=.47*s*sc;sp.castShadow=true;w.position.set(x*sc,r,z*sc);w.scale.set(s*sc*w0,s*sc,s*sc);w.add(sp);body.add(w);wheels.push({w,sp,f:z>0,r,y:r})}
  const fl=[];for(const[x,y,z,s]of q.fire){const o=new THREE.Mesh(fireG,fireM);o.visible=false;o.renderOrder=5;const g=new THREE.Group();g.position.set(x*sc,y*sc,z*sc);g.scale.setScalar(s);g.add(o);hull.add(g);fl.push(o)}
  const bub=new THREE.Mesh(bubG,bubM);bub.position.y=.95;bub.visible=false;bub.renderOrder=5;root.add(bub);
- const V={root,tilt,body,hull,wheels,fl,bub,rig:null,h,hero:q.D,ready:Promise.resolve(),st:0,by:0,bv:0};
+ const V={root,tilt,body,hull,wheels,fl,bub,rig:null,h,hero:q.D,ready:person(q.who,q.H,q.D,q.iris,!hi).catch(e=>console.warn('pembalap',q.who,e)),st:0,by:0,bv:0};
  V.pose=(ps,T,dt,steer)=>{const f=1-Math.exp(-dt*8);V.st+=(steer-V.st)*f;const D=q.D,H=q.H,win=ps==='win'||ps==='cheer',sad=ps==='sad';/* badan condong, kepala menoleh ke arah belok, anggukan mesin */D.rotation.set((sad?-.22:.05)+Math.sin(T*2.1)*.015,-V.st*.10,V.st*(.10+q.lean*.35)+(win?Math.sin(T*7)*.10:0));D.position.y=(V.dy??=D.position.y)+(win?Math.abs(Math.sin(T*7))*.07:Math.sin(T*23)*.004);H.rotation.set((sad?Math.sin(T*22)*.12+.15:-.02)+Math.sin(T*1.7)*.03,-V.st*.42+(sad?Math.sin(T*17)*.4:0),V.st*.12+(win?Math.sin(T*7+.6)*.14:0));if(q.lean>.1)inn.rotation.z=V.st*q.lean;q.tick&&q.tick(T,V.st)};
  V.free=()=>{V.dead=true;scene.remove(root)};return V}
-export function makeKart(scene,i){const h=CH[i];if(h.mk)return makeRide(scene,h);const root=new THREE.Group(),tilt=new THREE.Group(),body=new THREE.Group(),hull=new THREE.Group();scene.add(root);root.add(tilt);tilt.add(body);body.add(hull);
+/* hi: mesh halus untuk pemain sendiri dan menu; lawan memakai mesh ringan */
+export const loadPeople=()=>{const w=['jaja','mimin'];return preload(w,1).then(()=>LOWQ||preload(w,0))};
+export function makeKart(scene,i,hi=true){const h=CH[i];if(h.mk)return makeRide(scene,h,hi&&!LOWQ);const root=new THREE.Group(),tilt=new THREE.Group(),body=new THREE.Group(),hull=new THREE.Group();scene.add(root);root.add(tilt);tilt.add(body);body.add(hull);
  const m=new THREE.Mesh(bodyG(i),KP);m.castShadow=m.receiveShadow=true;hull.add(m);const gold=h.k==='lion'||h.k==='dragon'||h.k==='turtle',wheels=[];
  for(const[x,z,s]of[[-1.0,1.06,.92],[1.0,1.06,.92],[-1.04,-.95,1.12],[1.04,-.95,1.12]]){const w=new THREE.Group(),sp=new THREE.Mesh(wheelG(gold),KP);sp.castShadow=true;w.position.set(x,.47*s,z);w.scale.set(s*(z<0?1.12:1),s,s);w.add(sp);body.add(w);wheels.push({w,sp,f:z>0,r:.47*s,y:.47*s})}
  const seat=new THREE.Group();seat.position.set(0,.62+h.y,-.22);hull.add(seat);

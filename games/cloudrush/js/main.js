@@ -1,7 +1,7 @@
 // Cloud Rush! layar, alur permainan, kamera, HUD
 import {THREE,U,KP,clamp,lerp,sst,LOWQ,TAU} from './engine.js';
 import {MAPS,Track,angDiff} from './track.js';
-import * as G from './gfx.js';import {buildWorld,setSky,TH} from './world.js';import {makeKart,poseDriver,CH,needHero} from './kart.js';
+import * as G from './gfx.js';import {buildWorld,setSky,TH} from './world.js';import {makeKart,poseDriver,CH,needHero,loadPeople} from './kart.js';
 import * as P from './fx.js';import * as A from './audio.js';import {NET} from './net.js';
 import {R,IN,LAPS,NR,ITEMS,setup,clearRace,drive,remote,show,tickItems,tickWorld,placeItems,ranking,useItem,event,mine,pack,boost,finish,buzz} from './race.js';
 const $=i=>document.getElementById(i),{cam,scene,FX}=G,sfx=A.sfx;
@@ -110,4 +110,4 @@ const vD=new THREE.Vector3();function clearView(){const m=R.me;if(!m)return;cam.
 function loop(){requestAnimationFrame(loop);const n=performance.now(),raw=Math.min(.1,(n-last)/1000);last=n;if(!sim||document.hidden||window.__man)return;step(raw);G.draw();if(R.st==='race'||!R.on)G.auto(raw)}
 window.__CR={R,NET,IN,step,draw:G.draw,G,get W(){return W},solo,home,loadMap,results,A,MAPS,CH};
 const q=new URLSearchParams(location.search);
-(async()=>{await Promise.race([document.fonts?.load('800 100px "Baloo 2"').catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);await loadMap(clamp(+(q.get('m')??selM)|0,0,2),true);await Promise.race([SV.ready,new Promise(r=>setTimeout(r,6000))]);$('load').classList.remove('on');A.song('menu');window.__ok=1;loop();for(const c of CH)await needHero(c.f).catch(()=>{});})().catch(e=>{console.error(e);$('ldS').textContent='Gagal memuat. Coba muat ulang halaman ini.'});
+(async()=>{await Promise.race([document.fonts?.load('800 100px "Baloo 2"').catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);await loadMap(clamp(+(q.get('m')??selM)|0,0,2),true);await Promise.race([SV.ready,new Promise(r=>setTimeout(r,6000))]);$('load').classList.remove('on');A.song('menu');window.__ok=1;loop();await loadPeople().catch(()=>{});for(const c of CH.filter(c=>!c.mk))await needHero(c.f).catch(()=>{});})().catch(e=>{console.error(e);$('ldS').textContent='Gagal memuat. Coba muat ulang halaman ini.'});
