@@ -1,5 +1,5 @@
 // Karakter bersendi dengan pegas: tiap pose dituju secara halus, ada ancang-ancang dan sisa gerak
-import {THREE,TAU,Bd,VC,VD,box,cyl,sph,cap,tor,lathe,lump,clamp,lerp,sst} from './lib.js';
+import {THREE,LOWQ,TAU,Bd,VC,VD,box,cyl,sph,cap,tor,lathe,lump,clamp,lerp,sst} from './lib.js';
 import {U} from './lib.js';
 import {mkChar,blink,face} from './balok.js';
 const G=(p,x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
@@ -82,7 +82,7 @@ export const outfit=(o,pal)=>{o.pal=pal};
 export function npc(pal,sc){const o=make(pal,sc);o.g.scale.setScalar(1.04*(sc||1));o.g.userData.org=o;live.add(o);return{g:o.g,ch:o}}
 export function step(o,pose,dt,ry,opt={}){const K=ensure(o);o.man=1;const sn=K.new;K.new=0;K.mvv=opt.mv;if(opt.ph!=null)K.ph=opt.ph;else if(opt.mv)K.ph+=dt*(opt.rate||5.4);K.at=opt.at||0;anim(K,pose,Math.min(dt,.05),ry,{eyes:pose==='lie'||opt.shut?'shut':0,snap:sn});o.ry=K.ry;return K}
 // warga di dalam ruangan & perenang
-export function liveStep(dt,px,pz,indoor){for(const o of live){if(o.man===2)continue;const g=o.g;if(!g.parent){if(o.K&&o.seen)live.delete(o);continue}if(o.man&&!o.own)continue;let v=g.visible,q=g.parent;while(v&&q){v=q.visible;q=q.parent}if(!v)continue;o.own=1;o.seen=1;let ry=g.userData.ry||0,ps=g.userData.pose||'idle';if(ps==='idle'&&indoor){const dx=px-g.position.x,dz=pz-g.position.z,d=Math.hypot(dx,dz);if(d<2.4)ry=Math.atan2(dx,dz);if(d<1.7)ps='talk'}step(o,ps,dt,ry)}}
+export function liveStep(dt,px,pz,indoor){for(const o of live){if(o.man===2)continue;const g=o.g;if(!g.parent){if(o.K&&o.seen)live.delete(o);continue}if(o.man&&!o.own)continue;let v=g.visible,q=g.parent;while(v&&q){v=q.visible;q=q.parent}if(!v)continue;o.own=1;o.seen=1;{const f=Math.hypot(px-g.position.x,pz-g.position.z)<(LOWQ?8:13);if(o.cs!==f){o.cs=f;g.traverse(m=>{if(m.isMesh){m.userData.cs??=m.castShadow;m.castShadow=f&&m.userData.cs}})}}let ry=g.userData.ry||0,ps=g.userData.pose||'idle';if(ps==='idle'&&indoor){const dx=px-g.position.x,dz=pz-g.position.z,d=Math.hypot(dx,dz);if(d<2.4)ry=Math.atan2(dx,dz);if(d<1.7)ps='talk'}step(o,ps,dt,ry)}}
 // ---- partikel ----
 const PN=260;let pts=null,PT,pi=0,pg,pm;const pp=new Float32Array(PN*3),pc=new Float32Array(PN*4),ps=new Float32Array(PN),cc=new THREE.Color();
 export function initP(scene){PT=Array.from({length:PN},()=>({l:0}));pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));pg.setAttribute('color',new THREE.BufferAttribute(pc,4));pg.setAttribute('size',new THREE.BufferAttribute(ps,1));pm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{h:{value:700}},vertexShader:'attribute vec4 color;attribute float size;varying vec4 c;uniform float h;void main(){c=color;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=size*h/-m.z;}',fragmentShader:'varying vec4 c;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(c.rgb,c.a*smoothstep(.5,.34,d));\n#include <colorspace_fragment>\n}'});pts=new THREE.Points(pg,pm);pts.frustumCulled=false;pts.renderOrder=4;pts.userData.noClip=1;scene.add(pts)}

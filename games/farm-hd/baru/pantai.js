@@ -1,5 +1,5 @@
 // Pantai & pelabuhan gaya baru (dipindah dari contoh-pantai/world.js, disesuaikan dengan petak game)
-import {THREE,TAU,U,Bd,VC,VD,patch,LOWQ,box,cyl,sph,cap,tor,lathe,tube,lump,rnd,rr,clamp,lerp,sst} from './lib.js';
+import {THREE,TAU,U,Bd,VC,VD,patch,LOWQ,box,cyl,sph,cap,tor,lathe,tube,lump,rnd,rr,clamp,lerp,sst,pasangJ} from './lib.js';
 const W1='#8a5a34',W2='#a87243',W3='#c28f58',DK='#5b3a22',CR='#f6ecd6',RD='#d9493c',NV='#2c5f8e',YL='#f2b83c';
 export const MH={},DECK=.2,lamps=[],PALM=[[27.5,64.5,1.05,2.4],[28.5,62.5,1.15,1.2],[53.5,68.5,1,.4],[53.5,64.5,.9,2.1],[34.5,61.5,.95,2.7],[64.5,70.5,.9,.5],[70.5,67.5,1.05,1.6]],FIRE=[28.2,68.2];
 // petak yang jadi padat: kursi, meja, istana pasir, api unggun, kelapa
@@ -42,7 +42,7 @@ const umb=(n,r,h,c1,c2)=>{const g=new THREE.BufferGeometry(),P=[],S=4,M=5,f=(u,a
 export{lantern,rope,barrel,crate,gwall,windowAt,door,flower,W1,W2,W3,DK,CR,RD,NV,YL};
 let hgt=()=>0;
 export function build(HF,sandy){const scene=new THREE.Group(),port=new THREE.Group(),S=new Bd(),S2=new Bd(),D=new Bd();let B=S;hgt=(x,z)=>HF.at(x,z);scene.add(port);scene.userData.noClip=1;
- const M=(b,list,f,mat=MS,sh=true)=>{const m=new THREE.InstancedMesh(b.geo(),mat,list.length),q=new THREE.Quaternion(),e=new THREE.Euler();list.forEach((o,i)=>{const r=f(o,i);m.setMatrixAt(i,new THREE.Matrix4().compose(new THREE.Vector3(r[0],r[1],r[2]),q.setFromEuler(e.set(0,r[4]||0,0)),new THREE.Vector3().setScalar(r[3])))});m.castShadow=sh;m.receiveShadow=true;m.computeBoundingSphere();scene.add(m)};
+ const M=(b,list,f,mat=MS,sh=true)=>{const m=new THREE.InstancedMesh(b.jenjang(),mat,list.length),q=new THREE.Quaternion(),e=new THREE.Euler();list.forEach((o,i)=>{const r=f(o,i);m.setMatrixAt(i,new THREE.Matrix4().compose(new THREE.Vector3(r[0],r[1],r[2]),q.setFromEuler(e.set(0,r[4]||0,0)),new THREE.Vector3().setScalar(r[3])))});m.castShadow=sh;m.receiveShadow=true;m.computeBoundingSphere();pasangJ(m);scene.add(m)};
  // ===== Stasiun Pelabuhan =====
  {const b=new Bd(),w=6,d=3.0,wh=2.35,g0=.05;b.add(box(w+.5,.55,d+.5,.08),'#a9a39a',0,.0,0);for(let i=0;i<26;i++){const u=rnd()*TAU;b.add(lump(.2,1,.12,i),['#bdb7ad','#9a948b','#aca59a'][i%3],-3.2+i*.256,.03,d/2+.23,{s:[.8,.85,.35]})}
   const nb=9;for(let i=0;i<nb;i++){const y=.28+wh/nb*(i+.5),c=i%2?'#eaf1f4':'#dfe9ee';b.add(box(w,wh/nb*.98,.12,.03),c,0,y,d/2-.06,{g:.9,j:.03}).add(box(w,wh/nb*.98,.12,.03),c,0,y,-d/2+.06).add(box(.12,wh/nb*.98,d,.03),c,w/2-.06,y,0,{g:.9,j:.03}).add(box(.12,wh/nb*.98,d,.03),c,-w/2+.06,y,0,{g:.9,j:.03})}
