@@ -1,0 +1,19 @@
+// Kartu kejadian tambahan: [judul, cerita, uang (ribu), bintang]
+const K1={pay:[['Upah menyapu halaman','Daunnya dikumpulkan, lalu jatuh lagi semuanya.',5],['Celengan ayam pecah','Isinya kebanyakan koin seratusan, tapi lumayan.',6]],
+ good:[['Menang lomba mewarnai','Mataharinya kamu buat ungu. Jurinya suka.',6,1],['Jadi pemimpin upacara','Suaramu terdengar sampai warung seberang.',3,2]],
+ bad:[['Topi hilang saat upacara','Ketemunya di kepala teman sebangku.',-2],['Sandal putus di sawah','Pulang dengan satu kaki beralas.',-3]],
+ evt:[['Mandi di kali','Airnya dingin, ketawanya kencang.',0,1],['Dapat kucing tersesat','Pemiliknya senang sekali, kamu dikasih permen.',2,1],['Main petak umpet','Kamu sembunyi terlalu pintar, semua sudah pulang.',0,1]]};
+const K2=[{good:[['Juara cerdas cermat','Bel ditekan sebelum soal selesai dibaca.',7,1]],bad:[['Pulsa habis','Padahal baru mau balas pesan penting.',-3]],evt:[['Kemah pramuka','Tenda miring, tapi tidak roboh.',0,2],['Belajar gitar','Baru hafal satu lagu, diputar terus seharian.',0,1]],pay:[['Bantu jaga warung','Upahnya uang jajan, bonusnya kerupuk.',7]]},
+ {good:[['Mural sekolah jadi','Temboknya sekarang jadi tempat foto favorit.',8,2]],bad:[['Kunci motor hilang','Ternyata masih tergantung di motornya.',-5]],evt:[['Nonton konser dari pohon','Suaranya jelas, pemandangannya daun.',0,2],['Latihan paskibra','Kulit gosong, barisan lurus.',0,2]],pay:[['Les privat anak tetangga','Muridnya satu, pertanyaannya seratus.',9]]},
+ {good:[['Menang lomba esai','Ditulis semalam, dipikirkan sebulan.',11,1]],bad:[['Laptop mati saat revisi','Untung sebagian tersimpan. Sebagian.',-7]],evt:[['Naik gunung bareng','Kopi di puncak rasanya beda.',-2,3],['Masak bareng satu kos','Nasinya lembek, suasananya hangat.',0,2]],pay:[['Jualan risol di kampus','Habis sebelum jam sembilan.',10]]}];
+const K3={good:[['Klien besar tanda tangan','Rapatnya tiga jam, tanda tangannya tiga detik.',16,1],['Ide kamu dipakai','Bos bilang itu ide bersama. Bonusnya tetap masuk.',12,2],['Dapat THR','Belum sempat dilihat, sudah ada rencananya.',17]],
+ bad:[['Salah kirim pesan ke bos','Isinya keluhan tentang bos.',-6],['Ban motor kena paku','Paku yang sama, lubang yang berbeda.',-7],['Kos naik harga','Alasannya: dinding baru dicat.',-10]],
+ evt:[['Futsal malam Jumat','Besoknya satu kantor jalan pelan-pelan.',0,2],['Donor darah kantor','Dapat susu, biskuit, dan rasa bangga.',0,3],['Kursus memasak','Telur ceplokmu sekarang bulat sempurna.',-4,3],['Barang lama laku dijual','Ternyata dicari kolektor.',11]]};
+const K4={good:[['Lele panen raya','Satu gang makan pecel lele tiga hari.',12,1],['Anak juara kelas','Yang sekolah anaknya, yang pamer orang tuanya.',5,3],['Dapat hadiah jalan sehat','Nomor undiannya hampir dibuang.',15]],
+ bad:[['Pompa air rusak','Mandi numpang tetangga dulu.',-9],['Tikus di dapur','Kucing sebelah menolak bekerja sama.',-7],['Atap kena layangan','Layangannya utuh, gentengnya tidak.',-8]],
+ evt:[['Piknik ke pantai','Pasirnya ikut pulang sampai seminggu.',-5,4],['Nonton layar tancap','Tikar digelar, filmnya diputar dua kali.',0,3],['Tanam pohon bareng RT','Lubangnya kamu yang gali, namanya nama kamu.',0,3],['Bazar sekolah','Kuemu habis duluan.',7,2]]};
+const K5={good:[['Batik tulis laku','Dikerjakan sebulan, terjual semenit.',12,2],['Ikan koi menang lomba','Pialanya lebih besar dari ikannya.',10,2]],
+ bad:[['Kelupaan mematikan kran','Halaman jadi kolam sebentar.',-5],['Sepeda minta servis','Bunyinya sudah seperti gamelan.',-6]],
+ evt:[['Mengajar anak kampung','Yang diajari sepuluh, yang tertawa sebelas.',0,5],['Keroncong di balai warga','Kamu diminta nyanyi, lalu diminta nyanyi lagi.',0,4],['Jalan pagi keliling desa','Berangkat sendiri, pulang satu rombongan.',0,4],['Menulis surat untuk cucu','Tulisannya miring, isinya lurus ke hati.',0,5]]};
+export const tambah=(D,L)=>{for(const k in L)D[k]=[...(D[k]||[]),...L[k]]};
+export const KARTU={K1,K2,K3,K4,K5};
