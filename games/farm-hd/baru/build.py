@@ -235,6 +235,48 @@ cut(" const fl=GY.MSH(new THREE.PlaneGeometry(w,h)"," const dx=w>>1;"," const RQ
 cut("bx(g,dx,.45,.2,D.wl"," for(let i=0;i<w;i++)sol[(h-1)*w+i]=1;","\n")
 rep("it.name=it.npc}else buildItem(g,it);items.push(it)});","it.name=it.npc}else if(it.k==='ore')RU.batu(g,it);else RU.benda(RQ,it);items.push(it)});RU.selesai(g,RQ);")
 rep("LOOK.in(cur&&cur.cave,P)","LOOK.in(cur&&cur.cave,P,cur&&cur.group.userData.lp,RU.waktu(G.min/60,wxOf(G.day)>0&&wxOf(G.day)<3))")
+# ===== rumah bersekat & bertingkat =====
+rep("if(b.name==='Rumah Kakek'){const lv=houseLv(),old=roomCache[key];if(old&&old.lv!==lv){inter.remove(old.group);delete roomCache[key]}const D0=ROOMS[key];D0.it=D0.it.filter(i=>!i.x2);if(lv>=1)D0.it.push({k:'bed',x:4,y:1,w:2,h:2,id:'bed',lab:'Tidur',x2:1});if(lv>=2)D0.it.push({k:'bed',x:1,y:5,w:2,h:2,id:'bed',lab:'Tidur',x2:1})}",
+ "if(b.name==='Rumah Kakek'){const lv=houseLv(),old=roomCache[key];if(old&&old.lv!==lv){inter.remove(old.group);old.group.traverse(m=>m.geometry&&m.geometry.dispose());delete roomCache[key]}}")
+rep("function buildRoom(b){const key=b.name==='Rumah Warga'?b.name+b.x:b.name;","function buildRoom(b){const key=(b.name==='Rumah Warga'?b.name+b.x:b.name)+(b.lt===2?'#2':'');")
+rep("const D=(ROOMS[b.name]&&","const DR=RU.denah(b,houseLv(),VIL,KID),D=DR?DR:(ROOMS[b.name]&&")
+rep("if(it.k!=='rug')for(let j=0;j<ih;j++)","if(it.k!=='rug'&&it.k!=='mainan'&&!it.ns)for(let j=0;j<ih;j++)")
+rep("lv:b.name==='Rumah Kakek'?houseLv():0};","lv:b.name==='Rumah Kakek'?houseLv():0,b,dn:D.dn,lt:D.dn?D.lt||1:0,dd:D.pt&&RU.kotak(D),eb:D.pt&&RU.batasPetak(D)};")
+rep("const itemAt=(r,x,z)=>r.items.find(it=>x>=it.x","const itemAt=(r,x,z)=>(r.dn&&r.items.find(it=>it.m&&it.m.visible&&Math.hypot(it.m.position.x-x,it.m.position.z-z)<.8))||r.items.find(it=>!it.ns&&x>=it.x")
+rep("const hit=(x,z)=>blockedAny","const hit=(x,z)=>mode==='in'&&cur.dd&&RU.kena(cur.dd,x,z)||blockedAny")
+rep("function exitRoom(){if(","function exitRoom(){if(cur&&cur.lt===2)tangga(1);else if(")
+rep("else if(mode==='in'&&!busy&&ay>.3&&","else if(mode==='in'&&!busy&&cur.lt!==2&&ay>.3&&")
+rep("const oreText=()=>",open(D+'/npc_denah.js').read()+"const oreText=()=>")
+rep("Dd=Math.min(36,Math.max((w+1.5)/(2*.3057*a),(h+3)/(2*.3057)*.72))}","Dd=Math.min(36,Math.max((w+1.5)/(2*.3057*a),(h+3)/(2*.3057)*.72));const zk=Math.max(0,Math.min(1,(1-camZ)*1.8));if(cur.dn||zk){const k=Math.max(zk,cur.dn?.22:0);tx2+=(P.x-tx2)*k;tz2+=(P.z-tz2)*k}if(cur.lt===2){const u=Math.max(0,Math.min(1,(P.z-6.2)/1.3));tz2+=u*2.7;Dd+=u*1.5}if(TK){tx2=(P.x+TK.x)/2;tz2=(P.z+TK.z)/2+.75;Dd=Math.min(Dd*.72,10.5)}}")
+rep("Dd=cam.userData.D}","Dd=cam.userData.D;if(TK){tx2=(P.x+TK.x)/2;tz2=(P.z+TK.z)/2+.9;Dd=Math.min(Dd*.72,Dd-3)}}")
+rep("function closeDlg(){","function closeDlg(){fokusLepas();KBR.i=-1;")
+rep("function dlg(title,text,btns){paused=true;","function dlg(title,text,btns){paused=true;clearInterval(ktT);ktT=0;$('dx').onclick=null;")
+rep("e.className='btn';e.textContent=o.t;const pm","e.className='btn'+(o.off?' off':'')+(/^(Tutup|Nanti|Kembali|Batal)/.test(o.t)?' tt':'');e.textContent=o.t;const pm")
+rep("dlgE._pvf=0},0);PV.first=[em,pm[1]]}}}","dlgE._pvf=0},0);PV.first=[em,pm[1]]}}if(pm&&!o.pv)e.addEventListener('pilih',()=>pvEmoji(pvEm(pm[1])||ICN(pm[1])||'📦',pm[1]));}")
+rep("pvEmoji(PV.first[0],PV.first[1])}}PV.first=null}","pvEmoji(PV.first[0],PV.first[1])}}PV.first=null;pilBuka(title)}")
+rep("dlgE.classList.add('pvon','talk');","dlgE.classList.add('pvon','talk');pilBuka(name+'#t');")
+rep(":camYawT;camPit+=",":camYawT)+(TK?TK.yw:0);camPit+=")
+rep("{const yt=mode==='in'?","{const yt=(mode==='in'?")
+cut("function talk(it){","const DOGN=",open(D+'/ngobrol.js').read())
+cut(" if(k==='escape'||k===' '||k==='enter'){const pn="," if(k==='r'&&!paused)"," if($('pn').style.display==='flex'){if(tombolPanel(e,k))return}else if(dlgE.style.display==='flex'&&tombolDlg(e,k))return;\n")
+rep("f:()=>d.act?dlg(d.n,'Ada yang bisa dibantu?',[{t:d.act==='elias'?'🐎 Minta anak kuda':'🛒 Belanja',f:()=>HD[d.act]({})},{t:'💬 Ngobrol / beri hadiah',f:()=>talk({npcName:d.n})},{t:'Tutup'}]):talk({npcName:d.n})","f:()=>talk({npcName:d.n})")
+rep("(d.act?'Belanja / ngobrol: ':'Ngobrol: ')","(d.act&&d.act!=='elias'?'🛒💬 ':'💬 ')")
+rep("btns.push({t:'Kembali',f:()=>talk({npcName:n})});dlg('Hadiah untuk '+n,","btns.push({t:'Kembali',stay:1,f:()=>talk({npcName:n,lanjut:1})});dlg('Hadiah untuk '+n,")
+rep("closeDlg();talk({npcName:n})}}));","closeDlg();ngo.n=n;ngo.i=0;ngo.L=[FAV[n]===g[0]?'Wah, ini kesukaanku! Terima kasih banyak!':'Untukku? Terima kasih, ya!'];talk({npcName:n,lanjut:1})}}));")
+rep("DS.hantu(raw,blds,cam,P","fokusLangkah(raw);DS.hantu(raw,blds,cam,P")
+rep("mode==='out');if(mode==='out'&&world==='kota')KT.percik","mode==='out');if(KAKB.visible!==(houseLv()>=2))KAKB.visible=!KAKB.visible;if(mode==='out'&&world==='kota')KT.percik")
+rep("const KTG=new THREE.Group();scene.add(KTG);","const KTG=new THREE.Group();scene.add(KTG);const KAKB=new THREE.Group();KAKB.visible=false;KG.add(KAKB);{const b=blds.find(q=>q.name==='Rumah Kakek');KB.balkon(KAKB,b,hAt(b.x+b.w/2,b.y+b.h/2),(b.w>>1)+.5-b.w/2)}")
+rep("window.__m={DS,","window.__m={hit,talk,KAKB,get TK(){return TK},tangga,DS,")
+rep("#pv{display:none;","""#dlg .btn.tt{background:#5d4a38}#dlg .btn.off{background:#40362c;color:#b9a98f}
+#dlg .btn{border:2px solid transparent;transition:transform .1s}.kb #dlg .btn.pil{border-color:#ffd98a;box-shadow:0 0 0 3px #ffd98a55;transform:scale(1.015)}
+#dlg.talk{background:linear-gradient(transparent 55%,rgba(0,0,0,.28))}#dlg.talk .box b{display:grid;grid-template-columns:auto auto 1fr;align-items:center;column-gap:12px}#dlg.talk .box b small{grid-column:1/-1;font-size:13px;font-weight:600;color:#cdb893}
+.hati{font-size:19px;letter-spacing:2px;line-height:1;white-space:nowrap}.hati i{font-style:normal;position:relative;color:rgba(255,255,255,.2);display:inline-block}.hati i i{position:absolute;left:0;top:0;overflow:hidden;color:#ff6f8e;white-space:nowrap}
+.kata{min-height:2.7em;cursor:pointer}#dlg.talk #db .btn{flex:1 1 110px}.kb #dlg.talk .box::after{content:'◀ ▶ atau Tab: pilih  ·  Enter: OK  ·  Esc: tutup';font-size:11.5px;color:#a8977c;padding:0 18px 9px;margin-top:-6px}
+#dlg:not(.shop):not(.talk) .box{height:auto;max-height:88vh}#dlg:not(.shop):not(.talk) .box #db{flex:0 1 auto}
+@media(max-height:480px){#dlg.talk .box{max-height:62vh}#dlg.talk .box b{padding:7px 16px 0;font-size:18px;grid-template-columns:auto auto 1fr}#dlg.talk .box b small{grid-column:auto;font-size:12px}#dlg.talk .box p{font-size:17px;padding:4px 16px 6px;min-height:0}.kata{min-height:2.6em}#dlg.talk #db{padding:2px 14px 10px}#dlg.talk #db .btn{min-height:44px;padding:8px}#dlg.talk.pvon #pv{height:38vh;width:20vw}.kb #dlg.talk .box::after{display:none}}
+.ngobrol #labels{opacity:0}#labels{transition:opacity .2s}
+#pv{display:none;""")
+rep("const z=mode==='in'?cur.name:zoneAt(","const z=mode==='in'?(cur.b&&cur.b.lab||cur.name)+(cur.lt===2?' · Lantai 2':''):zoneAt(")
 # ===== performa: 
 rep("inst(rockGeo,rockMat,by('rock'),rockFn);inst(stGeo,stMat,by('stump'),stFn);","for(const m of[inst(rockGeo,rockMat,by('rock'),rockFn),inst(stGeo,stMat,by('stump'),stFn)])if(m)GY.saring(m);")
 rep(" inst(sg,sm,SL,o=>"," const mSL=inst(sg,sm,SL,o=>")

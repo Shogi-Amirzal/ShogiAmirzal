@@ -125,3 +125,11 @@ export function tanaman(g,FL){const daun=(b,x,y,z,w,l,rz,ry,c)=>b.add(box(l,.035
  return(plots,hAt)=>{const n=T.map(()=>[0,0,0]);for(const f of FL){const P=plots.get(f.k);if(!P||P.st<2)continue;const ty=P.ty|0,k=P.st===2?0:P.st===3?1:2,m=(ms[ty]||ms[0])[k],v=Math.abs(Math.sin(f.x*12.9+f.y*78.2)),z=(k===1?.68+.24*Math.min(2,Math.max(0,(P.g|0)-1)):1)*(.92+v*.16);m.setMatrixAt(n[ty][k]++,M4.compose(p.set(f.x+.5+(v-.5)*.08,hAt(f.x+.5,f.y+.5)+.01,f.y+.5),q.setFromEuler(e.set(0,(v*9|0)*PI/4+v*.4,0)),s.set(z,z,z)))}
   ms.forEach((a,i)=>a.forEach((m,k)=>{m.count=n[i][k];m.visible=m.count>0;m.instanceMatrix.needsUpdate=true}))}}
 export{JENIS,ROOF,turn,shade,pelana,papan,isi,alas,sudut,cerobong,teras,pot,sak};
+
+// balkon lantai dua Rumah Kakek (tampil setelah rumah level 3)
+export function balkon(g,b,y,dx){const q=B(),d=2.85,z=-b.h/2+.05+d,Y=2.42,z1=z+1.12;q.add(box(3.0,.14,1.3,.03),W3,dx,Y,z+.52).add(box(3.1,.1,.12,.03),W1,dx,Y-.02,z1+.04);for(let i=0;i<9;i++)q.add(box(.31,.03,1.24,.01),i&1?'#d9a868':'#cf9c5c',dx-1.32+i*.33,Y+.075,z+.52);
+ for(const s of[-1,1]){q.add(box(.14,Y-.1,.14,.03),W1,dx+s*1.38,Y/2,z1-.02).add(box(.1,.7,.1,.02),W1,dx+s*1.2,Y-.3,z1-.02,{rz:s*.75}).add(box(.07,.07,1.1,.02),'#ffffff',dx+s*1.44,Y+.68,z+.54).add(box(.05,.05,1.1,.02),'#ffffff',dx+s*1.44,Y+.2,z+.54);for(let k=0;k<4;k++)q.add(cyl(.025,.025,.55,6),'#ffffff',dx+s*1.44,Y+.42,z+.12+k*.28);q.add(box(.13,.86,.13,.03),'#ffffff',dx+s*1.44,Y+.42,z1).add(sph(.075,8),YL,dx+s*1.44,Y+.9,z1)}
+ q.add(box(2.9,.08,.1,.02),'#ffffff',dx,Y+.68,z1).add(box(2.9,.05,.07,.02),'#ffffff',dx,Y+.2,z1);for(let i=0;i<11;i++)q.add(cyl(.025,.025,.55,6),'#ffffff',dx-1.2+i*.24,Y+.42,z1);
+ for(const s of[-1,1]){q.add(box(.5,.2,.2,.04),W2,dx+s*.8,Y+.5,z1+.13);for(let i=0;i<4;i++)q.add(lump(1,0,.15,i),'#5fa53e',dx+s*.8-.17+i*.115,Y+.62,z1+.13,{s:[.08,.07,.08]}).add(sph(.045,7),FC[i%3],dx+s*.8-.17+i*.115,Y+.69,z1+.17)}
+ q.add(box(.84,1.02,.1,.03),CR,dx,Y+.58,z-.24+.0).add(box(.66,.86,.08,.02),'#7fb3cf',dx,Y+.55,z-.2,{em:1}).add(box(.05,.86,.1,.01),CR,dx,Y+.55,z-.19).add(box(.66,.05,.1,.01),CR,dx,Y+.62,z-.19);
+ const m=q.mesh(VC);m.position.set(b.x+b.w/2,y,b.y+b.h/2);g.add(m)}

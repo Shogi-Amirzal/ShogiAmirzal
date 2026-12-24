@@ -1,0 +1,13 @@
+// ---- rumah bersekat: warga berkegiatan sesuai jam, pindah lantai lewat tangga ----
+function denahN(dt,r,baru){const lt=r.lt||1,sel=(x,z)=>[Math.max(0,Math.min(r.w-1,Math.floor(x))),Math.max(0,Math.min(r.h-2,Math.floor(z)))],TG=lt===2?[5,1]:[2,1],PT=[r.dx,r.h-2];let antre=0,nonton=0;
+ for(const it of r.items){if(!it.m)continue;const m=it.m,U=m.userData,out=npcOut(it.name),S=out?null:RU.saat(it.name,G.min),T=S&&S.lt===lt?S:null;
+  const duduk=s=>{m.visible=true;m.position.set(s.q[0],s.y,s.q[1]);U.ry=s.ry;U.pose=s.ps;U.mv=0;m.rotation.x=s.ps==='tidur'?-Math.PI/2:0;it.rs='in';it.ak=s.ak};
+  if(baru||it.rs===undefined){it.S=S;it.ot=out;it.pa=null;it.tn=0;if(T)duduk(T);else{it.rs='out';m.visible=false}}
+  else if(it.S!==S||it.ot!==out){const ada=it.rs!=='out',lama=it.S;it.S=S;const dari=it.ot;it.ot=out;
+   if(T||ada){let a;if(!ada){const g=dari&&lt===1?PT:TG;m.position.set(g[0]+.5,0,g[1]+.5+(g===PT?.6:0));a=g;it.tn=.2+antre++*.9}else{a=it.rs==='in'&&lama?lama.c:sel(m.position.x,m.position.z);it.tn=0}
+    const b=T?T.c:out&&lt===1?PT:TG,pa=a[0]===b[0]&&a[1]===b[1]?[]:jalurR(r,a[0],a[1],b[0],b[1]);it.pa=pa||[];if(ada&&it.rs==='in')it.pa.unshift([a[0]+.5,a[1]+.5]);it.rs='jalan';it.ak=null;m.position.y=0;m.rotation.x=0}}
+  if(it.rs==='jalan'){if(it.tn>0){it.tn-=dt;m.visible=false}else{m.visible=true;const a=it.pa[0];if(a){const dx=a[0]-m.position.x,dz=a[1]-m.position.z,d=Math.hypot(dx,dz),s=1.6*dt;if(d<=s){m.position.x=a[0];m.position.z=a[1];it.pa.shift()}else{m.position.x+=dx/d*s;m.position.z+=dz/d*s;U.ry=Math.atan2(dx,dz)}U.pose='walk';U.mv=1}else if(T)duduk(T);else{it.rs='out';m.visible=false}}}
+  if(it.rs==='in'&&it.ak==='tv')nonton=1}
+ RU.layar(performance.now()/1000)}
+function tangga(n){if(!cur||!cur.lt)return;const b=cur.b;trans(()=>{cur.group.visible=false;cur=buildRoom(n===2?Object.assign(Object.create(b),{lt:2}):b);cur.b=b;cur.group.visible=true;P.x=n===2?6:2.5;P.z=1.55;P.dir=2;P.fa=0;P.fd=2;snapCam=true;unstick()})}
+Object.assign(HD,{naik:()=>tangga(2),turun:()=>tangga(1),tv:()=>{const c=cal(G.day+1),w=WXI[wxOf(G.day+1)],ev=evToday(),be=EV.filter(e=>e.s===c.s&&e.dom===c.dom),ul=bdToday(),ub=Object.keys(BD).filter(n=>BD[n][0]===c.s&&BD[n][1]===c.dom);dlg('📺 Berita Pulau Lentera',['Cuaca besok: '+w[1]+' '+w[0],...ev.map(e=>e.ic+' Hari ini: '+e.name+' di '+e.pn+', '+hhmm(e.from)+' sampai '+hhmm(e.to)),...be.map(e=>e.ic+' Besok: '+e.name+' di '+e.pn),...(ul.length?['🎂 Ulang tahun hari ini: '+ul.join(', ')]:[]),...(ub.length?['🎂 Ulang tahun besok: '+ub.join(', ')]:[]),...(ev.length+be.length?[]:['Belum ada acara hari ini dan besok.'])].join('\n'),[{t:'Tutup'}])}});
