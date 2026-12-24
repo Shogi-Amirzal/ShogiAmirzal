@@ -19,7 +19,7 @@ var FX={
    setTimeout(function(){AU.noise(.16,.28,2600+i*500,700)},160+i*140)})(i)}
   emit(new V3(P.x,h,P.z),['#ffd166','#fff3b0','#ff9a3c'],30,3.2,1.2,2,.22*s,.8);return wait(.95)},
  /* Dragon King: semburan api panjang ke sasaran */
- dragon:function(p,tg,s){var q=tg[0],A=p.g.position.clone(),B=(q||p).g.position.clone(),L=A.distanceTo(B)||1,dir=B.clone().sub(A).normalize();p.yaw=p.yawT=Math.atan2(dir.x,dir.z);A.addScaledVector(dir,.55*s);A.y+=.95*s;B.y+=.5*s;
+ dragon:function(p,tg,s){var q=tg[0],A=p.g.position.clone(),B=(q||p).g.position.clone(),L=A.distanceTo(B)||1,dir=B.clone().sub(A).normalize();p.hold=performance.now()+2300;p.yaw=p.yawT=Math.atan2(dir.x,dir.z);A.addScaledVector(dir,.55*s);A.y+=.95*s;B.y+=.5*s;
   return wait(.35).then(function(){AU.noise(1.1,.5,300,1700);AU.tone(90,1,'sawtooth',.12,0,0,55);var hit=false,N=E.lite()?5:9;
    return run(function(dt,el){var pr=Math.min(1,el/.35),n=Math.min(N,Math.ceil(dt*60*N/2));for(var i=0;i<n;i++){var u=Math.random()*pr,sp=.06+u*.42*s,x=new V3(A.x+(B.x-A.x)*u+(Math.random()-.5)*sp,A.y+(B.y-A.y)*u+Math.sin(Math.PI*u)*.25*Math.min(3,L)*.4+(Math.random()-.5)*sp,A.z+(B.z-A.z)*u+(Math.random()-.5)*sp);
      emit(x,u<.35?['#fff6c8','#ffd84d','#ffb52e']:['#ffb52e','#ff7a1f','#ff3d1f'],1,.35,.25,-.6,(.24+u*.5)*s,.34)}
@@ -131,7 +131,7 @@ function open(cfg){var me=ver=ver+1,ps=E.players();S={id:me,g:cfg.g,pl:cfg.pl,pr
 addEventListener('keydown',function(e){if(!S||e.repeat)return;var k=e.key===' '?0:KEYS.indexOf(e.key.toUpperCase());if(e.key===' ')e.preventDefault();if(e.key===' '&&S.mine.length!==1)return;if(k>=0&&S.mine[k]!==undefined)press(S.mine[k])});
 /* posisi panah Bullseye, -1..1 */
 function needle(i,t){var k=S.pl.indexOf(i);return Math.sin(t*S.sp+k*1.3+.8)}
-function press(i){var e=S.el[i];e.d.classList.add('dn');setTimeout(function(){e.d.classList.remove('dn')},90);
+function press(i){if(!S||!S.el[i])return;var e=S.el[i];e.d.classList.add('dn');setTimeout(function(){e.d.classList.remove('dn')},90);
  if(S.g==='react'){if(S.v[i]!==null)return;if(S.ph==='wait'){S.v[i]=9999;show(i);AU.tone(150,.3,'square',.09);tell(i,true)}else if(S.ph==='play'){S.v[i]=Math.max(60,Math.round(performance.now()-S.go));show(i);AU.tone(880,.12,'sine',.14);tell(i,true)}return}
  if(S.ph!=='play')return;if(S.g==='tap'){S.v[i]++;show(i);AU.tone(420+S.v[i]*9,.06,'triangle',.1);tell(i)}
  else if(S.v[i]===null){S.v[i]=Math.round(Math.abs(needle(i,S.t))*1000)/1000;S.at2=S.at2||{};S.at2[i]=needle(i,S.t);show(i);AU.tone(S.v[i]<.12?1047:520,.16,'triangle',.14);tell(i,true)}}

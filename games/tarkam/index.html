@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tarkam Street</title>
+<meta name="description" content="Tarkam Street: 4-a-side kampung street football in 3D. Nutmegs, bicycle kicks, special shots, goal replays and an 8-team cup. Play on a phone or laptop.">
+<meta property="og:title" content="Tarkam Street">
+<meta property="og:description" content="4-a-side kampung street football, right in the browser.">
+<meta property="og:image" content="https://www.shogiamirzal.com/games/tarkam/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://www.shogiamirzal.com/games/tarkam/">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<base href="/games/tarkam/">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Baloo+2:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div id="load"><div class="logo"><span>TARKAM</span><b>STREET</b></div><p id="loadT">Menggelar lapangan…</p><i><s id="loadB"></s></i></div>
+<canvas id="cv"></canvas>
+<div id="lines"></div><div id="flash"></div>
+
+<div id="menu" class="scr hid">
+  <div class="logo"><span>TARKAM</span><b>STREET</b></div>
+  <div id="tags"></div>
+  <div id="team">
+    <button class="arr" id="prevT" aria-label="Tim sebelumnya">‹</button>
+    <div class="cloth"><h2 id="tName"></h2><p id="tDesc"></p><div id="tBars"></div></div>
+    <button class="arr" id="nextT" aria-label="Tim berikutnya">›</button>
+  </div>
+  <nav>
+    <button class="big red" id="start">MAIN</button>
+    <button class="big green" id="cup">TARKAM CUP</button>
+    <button class="big blue" id="online">ONLINE BERDUA</button>
+    <div class="opts">
+      <button class="opt" id="oMode"></button><button class="opt" id="oLevel"></button>
+      <button class="opt" id="oSecs"></button><button class="opt" id="oTime"></button>
+      <button class="opt" id="oGfx"></button><button class="opt" id="oHelp">Cara main</button>
+    </div>
+  <a class="home" href="/games/">‹ Game lainnya</a></nav>
+</div>
+
+<div id="help" class="scr dim hid"><div class="cloth card">
+  <h2>Cara main</h2>
+  <div class="tbl"><table>
+    <tr><th></th><th>HP</th><th>Pemain 1</th><th>Pemain 2</th></tr>
+    <tr><td>Gerak, lari</td><td>Stik kiri, dorong penuh = lari</td><td><kbd>WASD</kbd> <kbd>Shift</kbd></td><td><kbd>Panah</kbd> <kbd>Shift kanan</kbd></td></tr>
+    <tr><td>Oper, tahan = umpan lambung</td><td>OPER</td><td><kbd>J</kbd></td><td><kbd>,</kbd></td></tr>
+    <tr><td>Tembak, tahan = lebih keras</td><td>TEMBAK</td><td><kbd>K</kbd></td><td><kbd>.</kbd></td></tr>
+    <tr><td>Trik</td><td>TRIK</td><td><kbd>L</kbd></td><td><kbd>/</kbd></td></tr>
+    <tr><td>Jurus, saat meter penuh</td><td>JURUS</td><td><kbd>I</kbd></td><td><kbd>Enter</kbd></td></tr>
+  </table></div>
+  <ul>
+    <li><b>Trik ikut arah stik:</b> maju ke lawan = kolong atau topi terbang, samping = gocek, mundur = tarik, diam = putar.</li>
+    <li><b>Salto:</b> tahan OPER untuk umpan lambung, lalu tekan TEMBAK sebelum bola turun.</li>
+    <li><b>Bertahan:</b> TEMBAK jadi tekel, TRIK jadi rebut, OPER jadi ganti pemain.</li>
+    <li>Bola tidak pernah keluar. Pantulkan ke ban dan papan.</li>
+  </ul>
+  <button class="big red" id="closeHelp">Oke</button>
+</div></div>
+
+<div id="bracket" class="scr dim hid"><div class="cloth card">
+  <h2 id="brT">Tarkam Cup</h2><div id="br"></div><div class="row"><button class="big green" id="brGo"></button><button class="opt" id="brX">Menu</button></div>
+</div></div>
+
+<div id="lobby" class="scr dim hid"><div class="cloth card">
+  <h2 id="lbT">Main online</h2><p id="lbNote" class="hid" role="status"></p>
+  <div id="lb-start"><p>Dua orang, masing-masing di HP atau laptop sendiri.</p><button class="big red" id="lbMake">BUAT ROOM</button><div class="row"><input id="lbIn" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KODE" aria-label="Kode room"><button class="big blue" id="lbJoin">GABUNG</button></div></div>
+  <div id="lb-host"><p>Kirim kode ini ke temanmu, lalu tunggu di sini.</p><b id="lbCode"></b><button class="big green" id="lbShare">KIRIM UNDANGAN</button></div>
+  <div id="lb-join"><p>Mencari room <b id="lbFind"></b>…</p></div>
+  <div id="lb-room"><div class="duel"><div><small>Kamu</small><span id="lbMe"></span><div class="row"><button class="arr" id="lbP" aria-label="Tim sebelumnya">‹</button><button class="arr" id="lbN" aria-label="Tim berikutnya">›</button></div></div><strong>VS</strong><div><small>Teman</small><span id="lbYou"></span></div></div>
+    <div class="row" id="lbSet"><button class="opt" id="lbSecs"></button><button class="opt" id="lbTime"></button></div><button class="big red" id="lbGo">MULAI</button><p id="lbWait"></p><small id="lbPing"></small></div>
+  <button class="opt" id="lbX">Kembali</button>
+</div></div>
+<div id="wait" class="hid"><p id="waitT"></p></div>
+
+<div id="hud" class="hid">
+  <div id="board"><span id="n0"></span><b id="s0">0</b><em id="clock">0:00</em><b id="s1">0</b><span id="n1"></span></div>
+  <div class="mt m0"><i id="m0"></i><span>JURUS</span></div><div class="mt m1"><i id="m1"></i><span>JURUS</span></div>
+  <div id="corner"><button id="mute" aria-label="Suara"></button><button id="pauseB" aria-label="Jeda">❚❚</button></div>
+  <div id="ptag0" class="ptag"></div><div id="ptag1" class="ptag b"></div>
+  <div id="pow"><i></i></div><div id="hint"></div>
+  <div id="touch"><div id="zone"><div id="stick"><i></i></div></div>
+    <button data-k="jurus" class="tb jurus">JURUS</button><button data-k="trick" class="tb trik">TRIK</button><button data-k="pass" class="tb oper">OPER</button><button data-k="shoot" class="tb tembak">TEMBAK</button></div>
+</div>
+<div id="say"><b></b><span></span></div>
+<div id="vs" class="hid"><div class="l"><h2></h2><p></p></div><strong>VS</strong><div class="r"><h2></h2><p></p></div></div>
+<div id="rep" class="hid"><span>TAYANGAN ULANG</span><small>ketuk untuk lewati</small></div>
+
+<div id="pause" class="scr dim hid"><div class="cloth card small"><h2>Istirahat</h2><button class="big red" id="resume">Lanjut</button><button class="opt" id="pHelp">Cara main</button><button class="opt" id="quit">Keluar ke menu</button></div></div>
+<div id="end" class="scr hid"><div class="cloth card"><h2 id="eT"></h2><div id="eS"></div><div id="eX"></div><div class="row"><button class="big red" id="again"></button><button class="opt" id="toMenu">Menu</button></div></div></div>
+<div id="rot"><b>↻</b>Putar HP ke posisi mendatar</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="/games/tarkam/js/game.js"></script>
+</body>
+</html>
