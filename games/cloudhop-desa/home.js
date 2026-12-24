@@ -31,7 +31,7 @@ const flyers=[...Array(9)].map((_,i)=>{const bird=i>5,m=new THREE.MeshLambertMat
 // ---- data ----
 const AB={lion:['Swift Claw','🐾','Lempar 2x, ambil yang terbaik'],dragon:['Fire Breath','🔥','Lawan terdekat di depan mundur 2'],whale:['Tide Rider','🌊','Kebal sungai dan badai giliran ini'],wolf:['Wolf Sprint','💨','+3 pada lemparan ini'],bear:['Ice Armor','🧊','Dapat perisai: tolak 1 rintangan mundur'],elephant:['Stampede','🐾','Semua lawan di 4 petak depanmu mundur 1'],turtle:['Shell Guard','🐢','+1 langkah dan kebal semua petak turun giliran ini'],owl:['Night Vision','🌙','Lempar 2x, pilih sendiri angkanya']};
 // opsi model yang sedang dipilih; "Lama" = yang sekarang tayang di game
-const OP={wolf:[['wolf_d','D · Alpha'],['wolf_e','E · Snow'],['wolf_f','F · Night'],['wolf_c','C · Ranger']],elephant:[['elephant_a','A · Classic'],['elephant_b','B · Royal'],['elephant_c','C · Mammoth'],['elephant','Lama']],whale:[['whale_a','A · Elder'],['whale_b','B · Captain'],['whale_c','C · Sage'],['whale','Lama']],turtle:[['turtle_a','A · Classic'],['turtle_b','B · Forest'],['turtle_c','C · Spike'],['turtle','Lama']],dragon:[['dragon_a','A · King'],['dragon_b','B · Frost'],['dragon_c','C · Shadow'],['dragon','Lama']]};
+const OP={bear:[['bear_a','A · Ice Fang'],['bear_b','B · Grizzly'],['bear_c','C · Ice Armor'],['bear_d','D · Black']]};
 const HS=HB.map(h=>({...h,file:OP[h.k]?(OP[h.k].some(o=>o[0]===Q.get(h.k))?Q.get(h.k):h.f):h.f}));
 let T=0;const jobs=[],run=(d,f)=>new Promise(r=>jobs.push({t:0,d,f,r})),wait=d=>run(d,()=>{});function stepJ(dt){for(let i=jobs.length-1;i>=0;i--){const j=jobs[i];j.t+=dt;const u=Math.min(1,j.t/j.d);j.f(u,dt);if(u>=1){jobs.splice(i,1);j.r()}}}
 // ---- tempat berdiri: 0 = depan ----

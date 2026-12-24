@@ -50,7 +50,7 @@ def wolf3(name,A,D,Lt,ir,ey=(.047,.052),brow=.3,mz=1.,ears=1.,hs=1.06,rl=1.,leg=
         for s in((1,-1) if x else (1,)):lock(M,[(s*x,y,z),(s*(x+x1)/2,(y+y1)/2+.035,(z+z1)/2-.01),(s*x1,y1,z1)],ww,gr3(D,D,tp),'body',tip=.005,k=.014)
     return M
 def wolf_d():return wolf3('wolf_d','#8b95a8','#454d61','#f2f4f8',('#ffc845','#d97a10'),brow=.42,rl=1.1,seed=5)
-def wolf_e():return wolf3('wolf_e','#e9eef8','#b9c7e2','#ffffff',('#7fdcff','#2a7fd0'),ey=(.052,.060),brow=.22,rl=1.22,ears=.92,mz=.75,hs=1.12,tips='#93a9d6',seed=8)
+def wolf_e():return wolf3('wolf_e','#eef1f7','#9aa3b4','#ffffff',('#7fdcff','#2a7fd0'),ey=(.052,.060),brow=.22,rl=1.22,ears=.92,mz=.75,hs=1.12,tips='#747d90',seed=8)
 def wolf_f():return wolf3('wolf_f','#3a3d4c','#1b1d28','#8d93a6',('#ff5a4a','#b01e22'),ey=(.047,.044),brow=.62,rl=1.15,ears=1.05,mz=1.25,leg=1.08,fang=1,scar=1,seed=3)
 # ============ GAJAH ============
 def ele(name,A,Dk,Lt,Pk,mode):
