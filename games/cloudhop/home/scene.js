@@ -1,5 +1,5 @@
 // Contoh halaman utama Cloud Hop: dunia desa sebagai latar, 8 hero berkumpul, yang dipilih maju ke depan
-import {THREE,TAU,U,Post,sky,sunDir,LOWQ,clamp,lerp,sst,H,edge,POND,WL,watD,pathD,patch} from './core.js';
+import {Bd,box,cyl,lathe,THREE,TAU,U,Post,sky,sunDir,LOWQ,clamp,lerp,sst,H,edge,POND,WL,watD,pathD,patch} from './core.js';
 import {buildWorld,TILES,BRIDGE,lamps,smokes,spin,sheep,ducks} from './world.js';
 import {HEROES as HB,loadHero,poseHero} from './hero.js';
 const Q=new URLSearchParams(location.search),TEST=Q.has('test');
@@ -31,9 +31,14 @@ const flyers=[...Array(9)].map((_,i)=>{const bird=i>5,m=new THREE.MeshLambertMat
 const HS=HB.map(h=>({...h,file:h.f}));let hr=9.2,xmas=Q.has('xmas');
 let T=0;const jobs=[],run=(d,f)=>new Promise(r=>jobs.push({t:0,d,f,r})),wait=d=>run(d,()=>{});function stepJ(dt){for(let i=jobs.length-1;i>=0;i--){const j=jobs[i];j.t+=dt;const u=Math.min(1,j.t/j.d);j.f(u,dt);if(u>=1){jobs.splice(i,1);j.r()}}}
 // ---- tempat berdiri: 0 = depan ----
-const F0=[-7.0,8.5],/* 1..8 = tempat tetap tiap hero: yang kecil di depan, yang besar di belakang */SP=[[0,.55],[-3.15,-2.75],[-1.75,-3.5],[3.85,-3.7],[-3.35,-.75],[2.85,-1.25],[1.75,-3.5],[-1.75,-.30],[1.75,-.20]];
+const F0=[-7.0,8.5],PTR=innerWidth<innerHeight;
+/* tempat tiap hero [x, z, tinggi]: 0 = depan (yang dipilih), 1..8 = singa, naga, paus, serigala, beruang, mammoth, kura-kura, burung hantu.
+   Barisan belakang berdiri di atas tumpuan batu supaya tidak saling menutupi. */
+const SP=PTR?[[0,.55,0],[1.95,-1.7,.85],[-2.6,-3.7,1.85],[-.85,-3.9,2.0],[-1.95,-1.7,.85],[2.6,-3.7,1.85],[.95,-3.9,2.0],[-1.75,-.15,0],[1.7,-.15,0]]
+ :[[0,.55,0],[3.05,-.55,0],[-2.95,-2.9,1.25],[-1.05,-3.1,1.5],[-3.2,-.55,0],[3.15,-2.9,1.25],[1.15,-3.1,1.4],[-1.7,-.35,0],[1.6,-.35,0]];
 const gy=(x,z)=>{const t=TILES.find(t=>Math.hypot(x-t.x,z-t.z)<.85);return t?t.y+.113:Math.max(0,H(x,z))};
-const spot=i=>{const x=F0[0]+SP[i][0],z=F0[1]+SP[i][1];return[x,gy(x,z),z]};
+const spot=i=>{const x=F0[0]+SP[i][0],z=F0[1]+SP[i][1];return[x,SP[i][2]?SP[i][2]+.16:gy(x,z),z]};
+{const b=new Bd(),S4=['#b9ab98','#a89a88','#c9bca8','#9c9184'];SP.forEach((q,i)=>{if(!q[2])return;const x=F0[0]+q[0],z=F0[1]+q[1],y0=H(x,z)-.2,h=q[2]-y0,n=Math.round(h/.27);b.add(cyl(.8,.9,h,24),'#8f8475',x,y0+h/2,z);for(let r=0;r<n;r++)for(let k=0;k<11;k++){const a=(k+r%2*.5)/11*TAU+i,R=.86-r*.012;b.add(box(.46,h/n*.9,.16,.05),S4[(k*7+r*3+i)%4],x+Math.sin(a)*R,y0+(r+.5)*h/n,z+Math.cos(a)*R,{ry:a,j:.16})}b.add(lathe([[0,-.12],[.9,-.12],[.95,.02],[.91,.1],[.84,.14],[0,.14]],32),'#f3e6c8',x,q[2],z,{g:.8})});scene.add(b.mesh())}
 const A=[];// aktor
 function place(a,i){[a.x,a.y,a.z]=spot(i);a.s=i;a.ry=a.want=face(i)}const face=i=>i?.12-SP[i][0]*.16:.34;
 async function make(h){const L=await loadHero(h.file);L.g.traverse(o=>{if(o.isMesh)o.castShadow=true});const a={h,hm:HS.indexOf(h)+1,L,pose:'idle',u:0,k:1,ph:Math.random()*20,x:0,y:0,z:0,ry:0,want:0,s:0};scene.add(L.g);return a}
@@ -47,9 +52,9 @@ async function choose(k,quiet){want=k;const i=HS.findIndex(h=>h.k===k);if(i<0||b
  busy=true;try{if(f){hopTo(f,f.hm);await wait(.10)}await hopTo(a,0);a.pose='cheer';spark(a.x,a.y+1.2,a.z,20)}finally{busy=false}fin(a);if(want!==k)choose(want)}
 // ---- kamera: hero digeser ke kanan di layar lebar, ke atas di HP ----
 /* band: ruang kosong utk hero di layar HP (px dari atas), dikirim halaman utama */
-let band=null,DP=12.9;function frame(w,h){const pt=w/h<1;cam.fov=pt?40:27;cam.aspect=w/h;if(pt){const[a,b]=band||[h*.17,h*.53],t=Math.max(.2,(b-a)/h);DP=clamp(2.75/(.728*t),10.5,19);cam.setViewOffset(w,h,0,h/2-(a+b)/2-h*.012,w,h)}else cam.setViewOffset(w,h,-w*.175,h*(h<520?.14:.075),w,h);cam.updateProjectionMatrix()}
+let band=null,DP=12.9;function frame(w,h){const pt=w/h<1;cam.fov=pt?40:27;cam.aspect=w/h;if(pt){const[a,b]=band||[h*.17,h*.53],t=Math.max(.2,(b-a)/h);DP=clamp(4.55/(.728*t),13,23);cam.setViewOffset(w,h,0,h/2-(a+b)/2-h*.012,w,h)}else cam.setViewOffset(w,h,-w*.175,h*(h<520?.14:.075),w,h);cam.updateProjectionMatrix()}
 const TG=new THREE.Vector3();let mx=0,my=0,cx=0,cy=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
-function camera(dt){cx+=(mx-cx)*Math.min(1,dt*2.5);cy+=(my-cy)*Math.min(1,dt*2.5);const pt=cam.aspect<1,D=pt?DP:11.3,yw=CY-cx*.14+Math.sin(T*.13)*.03,p=.115+cy*.04;TG.set(F0[0]+.05,pt?1.25:1.35,F0[1]-.4);cam.position.set(TG.x+Math.sin(yw)*Math.cos(p)*D,TG.y+Math.sin(p)*D,TG.z+Math.cos(yw)*Math.cos(p)*D);cam.lookAt(TG);dome.position.copy(cam.position);sun.target.position.set(F0[0]+3,0,F0[1]-4);sun.position.copy(sun.target.position).addScaledVector(sunDir,36)}let CY=+(Q.get('cy')||.06);
+function camera(dt){cx+=(mx-cx)*Math.min(1,dt*2.5);cy+=(my-cy)*Math.min(1,dt*2.5);const pt=cam.aspect<1,D=pt?DP:12.5,yw=CY-cx*.14+Math.sin(T*.13)*.03,p=.115+cy*.04;TG.set(F0[0]+.05,pt?2.02:1.6,F0[1]-.4);cam.position.set(TG.x+Math.sin(yw)*Math.cos(p)*D,TG.y+Math.sin(p)*D,TG.z+Math.cos(yw)*Math.cos(p)*D);cam.lookAt(TG);dome.position.copy(cam.position);sun.target.position.set(F0[0]+3,0,F0[1]-4);sun.position.copy(sun.target.position).addScaledVector(sunDir,36)}let CY=+(Q.get('cy')||.06);
 let sm=0,ev=2;const P={x:F0[0],y:0,z:F0[1]};
 function tick(dt){T+=dt;U.uT.value=T;
  sky(hr,sun,hemi);const n=U.uN.value;U.uWd.value=.75+.35*Math.sin(T*.23)+.2*Math.sin(T*.61);spin.forEach(s=>s.rotation.z=-T*.62);stepJ(dt);
