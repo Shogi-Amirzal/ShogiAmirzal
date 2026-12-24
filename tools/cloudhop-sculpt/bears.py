@@ -85,12 +85,13 @@ def bear3(name,A,D,Lt,Mz,ir,mode,brow=.45,roar=0,tp=None,seed=4,claw='#23232e',m
             for dz,l in((-.05,.10),(.045,.13)):M.rc((q*.270,.610,.145+dz),.028,(q*.345,.610+l,.135+dz*1.3),.003,G,.003,b,6)
             M.ell((q*.352,.520,.165),(.022,.030,.030),G,.003,b,0,cs=.002)
         # helm dahi
-        ring=lambda a,dy=0.,g=0.:np.array(((.163+g)*math.sin(a),.905+dy-.016*(1-math.cos(a)),.290+(.160+g)*math.cos(a)))
-        for dy,rr,c in((0,.021,S1),(.022,.010,S3),(-.021,.010,S3)):
-            for a in np.linspace(-1.5,1.44,50):M.rc(ring(a,dy,.004),rr,ring(a+.06,dy,.004),rr,c,.004,H,0,cs=.002)
-        for a,l,r_ in((0,.070,.022),) if lite else ((0,.150,.026),(.42,.095,.023),(.82,.075,.021),(1.2,.055,.019)):
-            for q in((1,-1) if a else (1,)):p=ring(q*a,.010);M.rc(p,r_,p+np.array((q*math.sin(a)*l*.30,l,math.cos(a)*l*.10)),.003,G if a==0 else S3,.004,H,6 if a==0 else 0)
-        p=ring(0,-.002,.020);M.ell(p,(.028,.032,.018),S3,.004,H,0,cs=.002);M.ell(p+np.array((0,0,.012)),(.018,.022,.015),G,.003,H,0,cs=.002)
+        if not lite:
+            ring=lambda a,dy=0.,g=0.:np.array(((.163+g)*math.sin(a),.905+dy-.016*(1-math.cos(a)),.290+(.160+g)*math.cos(a)))
+            for dy,rr,c in((0,.021,S1),(.022,.010,S3),(-.021,.010,S3)):
+                for a in np.linspace(-1.5,1.44,50):M.rc(ring(a,dy,.004),rr,ring(a+.06,dy,.004),rr,c,.004,H,0,cs=.002)
+            for a,l,r_ in((0,.070,.022),) if lite else ((0,.150,.026),(.42,.095,.023),(.82,.075,.021),(1.2,.055,.019)):
+                for q in((1,-1) if a else (1,)):p=ring(q*a,.010);M.rc(p,r_,p+np.array((q*math.sin(a)*l*.30,l,math.cos(a)*l*.10)),.003,G if a==0 else S3,.004,H,6 if a==0 else 0)
+            p=ring(0,-.002,.020);M.ell(p,(.028,.032,.018),S3,.004,H,0,cs=.002);M.ell(p+np.array((0,0,.012)),(.018,.022,.015),G,.003,H,0,cs=.002)
     if mode=='moon':
         P1=M.arr();pr=None
         for t in np.linspace(-1,1,29):

@@ -31,7 +31,7 @@ const flyers=[...Array(9)].map((_,i)=>{const bird=i>5,m=new THREE.MeshLambertMat
 // ---- data ----
 const AB={lion:['Swift Claw','🐾','Lempar 2x, ambil yang terbaik'],dragon:['Fire Breath','🔥','Lawan terdekat di depan mundur 2'],whale:['Tide Rider','🌊','Kebal sungai dan badai giliran ini'],wolf:['Wolf Sprint','💨','+3 pada lemparan ini'],bear:['Ice Armor','🧊','Dapat perisai: tolak 1 rintangan mundur'],elephant:['Stampede','🐾','Semua lawan di 4 petak depanmu mundur 1'],turtle:['Shell Guard','🐢','+1 langkah dan kebal semua petak turun giliran ini'],owl:['Night Vision','🌙','Lempar 2x, pilih sendiri angkanya']};
 // opsi model yang sedang dipilih; "Lama" = yang sekarang tayang di game
-const OP={lion:[['lion_d','A · King'],['lion_e','B · Roar'],['lion_f','C · Royal'],['lion_a','Lama']]};
+const OP={lion:[['lion_g','A · Royal'],['lion_h','B · Natural'],['lion_i','C · Crown']]};
 const HS=HB.map(h=>({...h,file:OP[h.k]?(OP[h.k].some(o=>o[0]===Q.get(h.k))?Q.get(h.k):h.f):h.f}));
 let T=0;const jobs=[],run=(d,f)=>new Promise(r=>jobs.push({t:0,d,f,r})),wait=d=>run(d,()=>{});function stepJ(dt){for(let i=jobs.length-1;i>=0;i--){const j=jobs[i];j.t+=dt;const u=Math.min(1,j.t/j.d);j.f(u,dt);if(u>=1){jobs.splice(i,1);j.r()}}}
 // ---- tempat berdiri: 0 = depan ----

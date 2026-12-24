@@ -13,8 +13,8 @@ def mane(M,rn,rows,cy=.68,r=.42,k=.007,bone='head',cz=0.):
                 for u,h in((.33,.05),(.68,.45),(1.,1.)):
                     x=p+d_*l*u+np.array((0,-g*l*.22*u*u,0));y,n2=surf(P0,x);dd=np.dot(x-y,n2);out.append(y+n2*(max(dd,0)*.55+lift*h))
                 lock(M,out,w*rn.uniform(.92,1.08),col,bone,tip=.003,k=k,cs=.024,flat=tuple(nn),fl=.72,k0=.02,prof=(.75,1,.82))
-def lion3(name,style,brow=.6,roar=0,ir=('#ffc43a','#c25a08'),seed=5,wear='crown',scar=0):
-    A,Cr,O,R,Br=A_,Cr_,O_,R_,Br_;M=Model(name);H='head';N='#2a1512';rn=random.Random(seed);M.tris=21000;M.lidcol=A
+def lion3(name,style,brow=.6,roar=0,ir=('#ffc43a','#c25a08'),seed=5,wear='crown',scar=0,noble=0):
+    A,Cr,O,R,Br=A_,Cr_,O_,R_,Br_;M=Model(name);H='head';N='#4a2019' if noble else '#2a1512';rn=random.Random(seed);M.tris=21000;M.lidcol=A
     quad_bones(M,(.135,.32,.15),(.128,.30,-.24),(0,.57,.18),(0,.42,-.38),foot=.12)
     # badan berotot: dada dalam, pinggang ramping, paha kuat
     M.ell((0,.420,.09),(.205,.205,.195),A,.03);M.rc((0,.405,.05),.170,(0,.385,-.24),.135,A,.07);M.ell((0,.295,.02),(.11,.07,.25),Cr,.8,op=2,cs=.04);M.rc((0,.48,.14),.165,(0,.65,.20),.145,A,.06);M.ell((.130,.430,.130),(.095,.140,.115),A,.05,'hipFL',m=1)
@@ -23,7 +23,7 @@ def lion3(name,style,brow=.6,roar=0,ir=('#ffc43a','#c25a08'),seed=5,wear='crown'
     for x,z,b,r in((.150,.195,'F',.090),(.146,-.215,'B',.086)):
         M.ell((x,.050,z+.010),(r,.052,r*1.16),A,.03,f'foot{b}L',m=1)
         for i in range(4):
-            t=(i-1.5)/1.5;tx=x+t*.058;tz=z+.088-abs(t)*.020;M.ell((tx,.040,tz),(.027,.034,.038),A,.010,f'foot{b}L',m=1);M.chain([(tx,.040,tz+.026),(tx,.034,tz+.046),(tx,.012,tz+.060)],[.0105,.0085,.002],'#3a2a26',.004,f'foot{b}L',4,m=1,mat=0)
+            t=(i-1.5)/1.5;tx=x+t*.058;tz=z+.088-abs(t)*.020;M.ell((tx,.040,tz),(.027,.034,.038),A,.010,f'foot{b}L',m=1);noble or M.chain([(tx,.040,tz+.026),(tx,.034,tz+.046),(tx,.012,tz+.060)],[.0105,.0085,.002],'#3a2a26',.004,f'foot{b}L',4,m=1,mat=0)
     M.chain([(0,.43,-.36),(0,.41,-.48),(0,.47,-.59),(0,.60,-.63)],[.044,.029,.025,.025],A,.03,'tail',5)
     for i in range(7):
         a=i/7*6.2832;c,s=math.cos(a),math.sin(a);lock(M,[(.012*c,.585+.01*s,-.625),(.055*c,.655,-.625+.050*s),(.060*c,.735,-.605+.055*s),(.020*c,.845+.02*s,-.560)],.040,gr3(R,'#b04a1a',O),'tail',tip=.003,k=.009,cs=.02)
@@ -32,6 +32,7 @@ def lion3(name,style,brow=.6,roar=0,ir=('#ffc43a','#c25a08'),seed=5,wear='crown'
     M.ell((0,.765,.255),(.180,.160,.165),A,.05,H);M.ell((.105,.700,.315),(.092,.080,.095),A,.045,H,m=1);M.ell((.080,.840,.345),(.070,.038,.055),A,.035,H,m=1)
     M.chain([(0,.835,.375),(0,.790,.445),(0,.760,.505)],[.066,.064,.060],A,.045,H,4,flat=(0,1,.3),fl=.9)
     M.ell((0,.660,.50),(.17,.062,.13),Cr,1,H,op=2,cs=.022);M.ell((.050,.692,.492),(.070,.054,.066),Cr,.022,H,m=1)
+    if noble:M.ell((.122,.690,.300),(.100,.092,.105),A,.05,H,m=1);M.ell((.056,.688,.492),(.074,.056,.064),Cr,.022,H,m=1);M.rc((0,.632,.36),.092,(0,.622,.455),.062,Cr,.03,H);M.ell((.105,.655,.40),(.06,.05,.08),Cr,.55,H,op=2,cs=.03,m=1)
     M.ell((0,.762,.552),(.058,.030,.030),N,.010,H,5);M.ell((0,.740,.558),(.032,.026,.022),N,.010,H,5);M.ell((-.018,.780,.570),(.018,.007,.010),'#a87a6c',.8,H,5,op=2,cs=.004)
     for s in(1,-1):M.ell((s*.030,.750,.578),(.013,.009,.010),'#050202',1,H,5,op=2,cs=.003)
     dy=-.055*roar
@@ -43,20 +44,25 @@ def lion3(name,style,brow=.6,roar=0,ir=('#ffc43a','#c25a08'),seed=5,wear='crown'
         ch=.565+dy
     else:
         M.rc((0,.625,.40),.070,(0,.615,.485),.048,Cr,.014,H);M.rc((0,.728,.566),.0055,(0,.672,.560),.0055,N,1,H,5,op=2,cs=.003);pr=None
-        for t in np.linspace(0,1,24):
-            p=np.array(M.snap((.108*t**.85,.668-.030*math.sin(t*3.0)+.006*t,.60-.17*t**1.6)))
+        for t in np.linspace(0,.84 if noble else 1,24):
+            p=np.array(M.snap((.108*t**.85,.668-.030*math.sin(t*3.0)+.006*t if not noble else .668-.052*math.sin(t*2.9)+.078*t**2.,.60-.17*t**1.6)))
             if pr is not None:M.rc(pr,.0062,p,.0062,N,1,H,5,m=1,op=2,cs=.003)
             pr=p
-        p=np.array(M.snap((.052,.640,.56)));M.rc(p-np.array((0,-.004,.006)),.0115,p+np.array((0,-.034,.003)),.002,'#fff8e6',.003,H,0,m=1);ch=.580
+        ch=.575
+        if not noble:p=np.array(M.snap((.052,.640,.56)));M.rc(p-np.array((0,-.004,.006)),.0115,p+np.array((0,-.034,.003)),.002,'#fff8e6',.003,H,0,m=1);ch=.580
     for x,y in((.074,.702),(.092,.684),(.070,.680),(.098,.706)):M.ell(M.snap((x,y,.56)),(.0062,)*3,'#8a4a26',.9,H,5,op=2,m=1,cs=.002)
-    for k in range(3):
+    for k in range(0 if noble else 3):
         P=[np.array(M.snap((s_*(.030+.020*t),.800+.020*k+.016*t,.50-.03*k))) for s_ in(1,) for t in np.linspace(0,1,6)]
         for a_,b_ in zip(P[:-1],P[1:]):M.rc(a_,.0048,b_,.0034,'#b8702a',.6,H,-1,op=2,m=1,cs=.004)
     # janggut
-    for x,l,z in((0,.135,.455),(.030,.115,.445),(.058,.090,.420)):
-        for q in((1,-1) if x else (1,)):lock(M,[(q*x,ch+.012,z),(q*x*1.05,ch-l*.40,z+.030),(q*x*.95,ch-l,z+.020)],.036,gr3(Cr,'#f6cf8c',O),tip=.003,k=.010,cs=.02)
+    for x,l,z in ((0,.120,.375),(.050,.125,.360),(.100,.130,.315)) if noble else ((0,.135,.455),(.030,.115,.445),(.058,.090,.420)):
+        for q in((1,-1) if x else (1,)):lock(M,[(q*x,ch+.012,z),(q*x*1.05,ch-l*.40,z+.030),(q*x*.95,ch-l,z+.020)],.052 if noble else .036,gr3('#c8641e','#ea9434','#ffc86a') if noble else gr3(Cr,'#f6cf8c',O),tip=.003,k=.010,cs=.02)
     # mata + alis berat
-    M.ell((.092,.770,.40),(.060,.026,.06),Cr,.7,H,op=2,cs=.014,m=1);M.eye((.088,.802,.402),(.043,.040),20,2,ir[0],ir[1],look=(-.10,-.05),pup=.40,ir=.82,rim=1.16,depth=.52);M.chain([(.030,.832-.016*brow,.448),(.086,.858+.004*brow,.432),(.150,.872+.032*brow,.352)],[.015,.022,.010],Br,.014,H,5,m=1,flat=(.3,0,1),fl=.8)
+    M.ell((.092,.770,.40),(.060,.026,.06),Cr,.7,H,op=2,cs=.014,m=1)
+    if noble:
+        M.ell((.092,.862,.39),(.056,.026,.06),Cr,.6,H,op=2,cs=.014,m=1);M.eye((.092,.803,.400),(.049,.053),20,3,'#e0983a','#7a3c12',look=(-.09,-.01),pup=.50,ir=.84,rim=1.07,depth=.52,lid='#4a2414')
+        M.chain([(.038,.866+.012*brow,.436),(.090,.886+.006*brow,.418),(.150,.868,.352)],[.011,.0165,.008],'#8a4520',.012,H,5,m=1,flat=(.3,0,1),fl=.75)
+    else:M.eye((.088,.802,.402),(.043,.040),20,2,ir[0],ir[1],look=(-.10,-.05),pup=.40,ir=.82,rim=1.16,depth=.52);M.chain([(.030,.832-.016*brow,.448),(.086,.858+.004*brow,.432),(.150,.872+.032*brow,.352)],[.015,.022,.010],Br,.014,H,5,m=1,flat=(.3,0,1),fl=.8)
     if scar:
         for dx,l in((0,1.),(.024,.7)):
             P=[M.snap((-(.112+dx+.016*t),.905-.215*l*t-.03*(1-l),.46-.05*t)) for t in np.linspace(0,1,9)]
@@ -91,6 +97,9 @@ def lion3(name,style,brow=.6,roar=0,ir=('#ffc43a','#c25a08'),seed=5,wear='crown'
     return M
 def lion_d():return lion3('lion_d','layer',brow=.6,seed=5,wear='crown')
 def lion_e():return lion3('lion_e','wild',brow=.9,roar=1,seed=8,wear=None,scar=1)
+def lion_g():return lion3('lion_g','flow',brow=.1,seed=12,wear='band',noble=1)
+def lion_h():return lion3('lion_h','flow',brow=.1,seed=21,wear=None,noble=1)
+def lion_i():return lion3('lion_i','layer',brow=.1,seed=5,wear='crown',noble=1)
 def lion_f():return lion3('lion_f','flow',brow=.5,seed=12,wear='band')
 if __name__=='__main__':
     import sys
