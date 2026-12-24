@@ -928,10 +928,10 @@ function buildLembah(){
     n.pg=pg;n.bob=bob;g.add(pg)});
   feats.push(function(T,dt){nodes.forEach(function(n){if(n.bounce>0){n.bounce=Math.max(0,n.bounce-dt*2.2);var b=n.bounce,w=Math.sin((1-b)*Math.PI*3);n.bob.position.y=-w*b*.1;n.bob.scale.set(1+w*b*.05,1,1+w*b*.05)}})});
   /* --- link visuals --- */
-  var dotM={ladder:new THREE.MeshBasicMaterial({color:C('#7dffb0'),toneMapped:false}),snake:new THREE.MeshBasicMaterial({color:C('#ff6b81'),toneMapped:false})},newBal=[],balCols=['#ff6b81','#ffb347','#5ee7ff','#b79bff','#7dffb0'],rainAt=[];
+  var dotM={ladder:new THREE.MeshBasicMaterial({color:C('#ffe14d'),toneMapped:false,depthTest:false,transparent:true}),snake:new THREE.MeshBasicMaterial({color:C('#ff3d5e'),toneMapped:false,depthTest:false,transparent:true})},newBal=[],balCols=['#ff6b81','#ffb347','#5ee7ff','#b79bff','#7dffb0'],rainAt=[];
   var chevG=new THREE.ConeGeometry(1,1.6,4);chevG.rotateX(Math.PI/2);
-  function chevrons(c3,type,yo,L){var Lc=c3.getLength(),cnt=Math.max(5,Math.round(Lc/.9)),im=new THREE.InstancedMesh(chevG,dotM[type],cnt),pp=new V3(),tt=new V3();im.frustumCulled=false;im.visible=false;g.add(im);
-    feats.push(function(T){im.visible=(L.shU||0)>T;if(!im.visible)return;for(var t=0;t<cnt;t++){var u=((t+T*.45*(3/Lc+.25))/cnt)%1;u=(t/cnt+T*.9/Lc)%1;c3.getPointAt(u,pp);c3.getTangentAt(u,tt);dm.position.set(pp.x,pp.y+(yo||0),pp.z);dm.lookAt(pp.x+tt.x,pp.y+(yo||0)+tt.y,pp.z+tt.z);var sc=.11*Math.sin(Math.PI*u)+.03;dm.scale.set(sc,sc*.5,sc);dm.updateMatrix();im.setMatrixAt(t,dm.matrix)}im.instanceMatrix.needsUpdate=true})}
+  function chevrons(c3,type,yo,L){var Lc=c3.getLength(),cnt=Math.max(5,Math.round(Lc/.9)),im=new THREE.InstancedMesh(chevG,dotM[type],cnt),pp=new V3(),tt=new V3();im.frustumCulled=false;im.visible=false;im.renderOrder=8;g.add(im);
+    feats.push(function(T){im.visible=(L.shU||0)>T;if(!im.visible)return;for(var t=0;t<cnt;t++){var u=((t+T*.45*(3/Lc+.25))/cnt)%1;u=(t/cnt+T*.9/Lc)%1;c3.getPointAt(u,pp);c3.getTangentAt(u,tt);dm.position.set(pp.x,pp.y+(yo||0),pp.z);dm.lookAt(pp.x+tt.x,pp.y+(yo||0)+tt.y,pp.z+tt.z);var sc=.17*Math.sin(Math.PI*u)+.11;dm.scale.set(sc,sc*.5,sc);dm.updateMatrix();im.setMatrixAt(t,dm.matrix)}im.instanceMatrix.needsUpdate=true})}
   function arcDots(L){var A=L.from.pos.clone().add(new V3(0,.5,0)),B=L.to.pos.clone().add(new V3(0,.5,0)),M=A.clone().lerp(B,.5);M.y+=2.2+A.distanceTo(B)*.2;chevrons(new THREE.QuadraticBezierCurve3(A,M,B),L.type,0,L)}
   links.forEach(function(L,li){var a=L.from,A=a.pg;
     if(L.kind==='balon'&&NV&&a.zone===0){arcDots(L);newBal.push([a,li])}
