@@ -240,6 +240,10 @@ rep("inst(rockGeo,rockMat,by('rock'),rockFn);inst(stGeo,stMat,by('stump'),stFn);
 rep(" inst(sg,sm,SL,o=>"," const mSL=inst(sg,sm,SL,o=>")
 rep("ry:o.v*6,c:scl[(o.v*5)|0]}})","ry:o.v*6,c:scl[(o.v*5)|0]}});if(mSL)GY.saring(mSL)")
 rep("LOOK.siapkan(scene,cam,inter);h()","LOOK.rumput=RMP;LOOK.siapkan(scene,cam,inter);h()")
+# ===== warga jalan lewat pintu =====
+rep("const npcOut=n=>NP.some(o=>o.d.n===n&&o.st==='out');",open(D+'/npc_ruang.js').read())
+cut("function npcStep(dt){","  o.mv=mv;o.an+=dt*9*mv;",open(D+'/npc_inline.js').read())
+rep("if(mode==='in'&&cur)for(const it of cur.items)if(it.m)it.m.visible=!npcOut(it.name);","")
 # langkah waktu dihaluskan supaya gerak rata walau fps naik-turun =====
 rep("const raw=Math.min(.05,(nw-last)/1000);last=nw;","const rw=Math.min(.05,(nw-last)/1000);last=nw;rwE+=rw;rwS+=(rw-rwS)*(Math.abs(rw-rwS)>.022?.6:.12);const raw=Math.max(.001,Math.min(.055,rwS+(rwE-rwS)*.08));rwE-=raw;if(Math.abs(rwE)>.08)rwE=0;")
 rep("function frame(nw){","let rwS=.0167,rwE=0;function frame(nw){")
