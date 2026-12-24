@@ -13,7 +13,7 @@ export function createMatch(defs,o){
   const R=o.rng||Math.random,rand=(a,b)=>a+R()*(b-a),lv=LEVELS[o.level],humans=o.humans;
   const P=[];defs.forEach((td,t)=>td.players.forEach((d,i)=>P.push({d,team:t,i,keeper:i===3,x:0,z:0,vx:0,vz:0,a:0,act:null,cd:0,stam:1,boost:0,think:0,buf:null,hold:0,tx:0,tz:0,seen:0,run:false,bank:0,cmd:[0,0,false]})));
   const B={x:0,y:BR,z:0,vx:0,vy:0,vz:0,curl:0,owner:null,last:null,target:null,fire:0,age:9,mag:null,kind:'',ph:0,assist:null};
-  const M={players:P,ball:B,score:[0,0],meter:[0,0],combo:[0,0],time:o.seconds,golden:false,state:'kickoff',st:1.2,ev:[],sel:humans.map(()=>null),charge:humans.map(()=>-1),scorer:null,kick:0,T:0,next:humans.map(()=>null),
+  const M={humans,players:P,ball:B,score:[0,0],meter:[0,0],combo:[0,0],time:o.seconds,golden:false,state:'kickoff',st:1.2,ev:[],sel:humans.map(()=>null),charge:humans.map(()=>-1),scorer:null,kick:0,T:0,next:humans.map(()=>null),
     stats:[0,1].map(()=>({shots:0,tricks:0,tackles:0,saves:0,own:0,passes:0}))};
   const ev=(t,q={})=>M.ev.push({t,...q}),side=t=>t?-1:1,gx=t=>side(t)*HL,foes=t=>P.filter(p=>p.team!==t),mates=p=>P.filter(q=>q.team===p.team&&q!==p);
   const isH=t=>humans.includes(t),L=t=>isH(t)?LEVELS[1]:lv;

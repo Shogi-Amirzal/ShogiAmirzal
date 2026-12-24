@@ -35,6 +35,7 @@
   <nav>
     <button class="big red" id="start">MAIN</button>
     <button class="big green" id="cup">TARKAM CUP</button>
+    <button class="big blue" id="online">ONLINE BERDUA</button>
     <div class="opts">
       <button class="opt" id="oMode"></button><button class="opt" id="oLevel"></button>
       <button class="opt" id="oSecs"></button><button class="opt" id="oTime"></button>
@@ -65,6 +66,17 @@
 <div id="bracket" class="scr dim hid"><div class="cloth card">
   <h2 id="brT">Tarkam Cup</h2><div id="br"></div><div class="row"><button class="big green" id="brGo"></button><button class="opt" id="brX">Menu</button></div>
 </div></div>
+
+<div id="lobby" class="scr dim hid"><div class="cloth card">
+  <h2 id="lbT">Main online</h2><p id="lbNote" class="hid" role="status"></p>
+  <div id="lb-start"><p>Dua orang, masing-masing di HP atau laptop sendiri.</p><button class="big red" id="lbMake">BUAT ROOM</button><div class="row"><input id="lbIn" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KODE" aria-label="Kode room"><button class="big blue" id="lbJoin">GABUNG</button></div></div>
+  <div id="lb-host"><p>Kirim kode ini ke temanmu, lalu tunggu di sini.</p><b id="lbCode"></b><button class="big green" id="lbShare">KIRIM UNDANGAN</button></div>
+  <div id="lb-join"><p>Mencari room <b id="lbFind"></b>…</p></div>
+  <div id="lb-room"><div class="duel"><div><small>Kamu</small><span id="lbMe"></span><div class="row"><button class="arr" id="lbP" aria-label="Tim sebelumnya">‹</button><button class="arr" id="lbN" aria-label="Tim berikutnya">›</button></div></div><strong>VS</strong><div><small>Teman</small><span id="lbYou"></span></div></div>
+    <div class="row" id="lbSet"><button class="opt" id="lbSecs"></button><button class="opt" id="lbTime"></button></div><button class="big red" id="lbGo">MULAI</button><p id="lbWait"></p><small id="lbPing"></small></div>
+  <button class="opt" id="lbX">Kembali</button>
+</div></div>
+<div id="wait" class="hid"><p id="waitT"></p></div>
 
 <div id="hud" class="hid">
   <div id="board"><span id="n0"></span><b id="s0">0</b><em id="clock">0:00</em><b id="s1">0</b><span id="n1"></span></div>
