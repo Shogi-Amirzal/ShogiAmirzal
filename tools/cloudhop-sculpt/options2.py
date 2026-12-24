@@ -12,8 +12,38 @@ def smile(M,w,y,z,up=.036,dip=.022,r=.0048,col='#262633',n=34,bone='head',tilt=0
         except Exception:continue
         if pr is not None:M.rc(pr,r,p,r,col,1,bone,5,op=2,cs=.003)
         pr=p
+# helai yang menempel: tiap titik diproyeksikan ke permukaan, jadi jatuh mengikuti badan
+def hug(M,P0,p,d,L,w,cols,bone,lift=.012,n=5,fl=.62,tip=.004,k=.010,side=0.,k0=.02,down=0.):
+    p=np.array(p,float);d=np.array(d,float);d/=np.linalg.norm(d);q,nn=surf(P0,p);out=[q-nn*w*.45];st=L/(n-1);nm=nn
+    for i in range(1,n):
+        d=d-nn*np.dot(d,nn)+np.array((0,-down*.25,0));d/=np.linalg.norm(d);sd=np.cross(nn,d)*side*math.sin(i/(n-1)*4.5)
+        q,nn=surf(P0,q+(d+sd)*st);out.append(q+nn*(lift*(i/(n-1))**1.3-w*.12*(1-i/(n-1))))
+    lock(M,out,w,cols,bone,tip=tip,k=k,cs=.018,flat=tuple(nm),fl=fl,k0=k0,prof=(.75,1,.88,.50))
+def around(P0,phi,y,cz=.02,r=.30):return surf(P0,(r*math.sin(phi),y,cz+r*math.cos(phi)))[0]
+def coat(M,style,rn,front,back,cz=.02,y0=.0,f0=50,wide=1.,bh=.62,rows=None):
+    # front/back: warna helai depan dan belakang; style: flow | shingle | sleek
+    R=rows or {'flow':[(.500,.17,.058,9),(.600,.21,.062,9),(.715,.24,.062,8)],'shingle':[(.475,.115,.052,11),(.540,.12,.052,11),(.605,.12,.052,10),(.670,.12,.050,10),(.735,.12,.046,9)],'sleek':[(.505,.13,.050,11)]}[style]
+    P0=M.arr()
+    for j,(y,L,w,m) in enumerate(R):
+        for i in range(m):
+            ph=math.radians(f0+(180-f0)*(i+.5*(j%2)+rn.uniform(-.12,.12))/(m-.5))
+            for q in(1,-1):
+                if q<0 and ph>math.radians(176):continue
+                yy=y+y0+rn.uniform(-.012,.012);p=around(P0,q*ph,yy,cz);b_=sst(math.radians(85),math.radians(130),ph)
+                d=(q*math.sin(ph)*.10,-1,-.30-.55*b_);hug(M,P0,p,d,L*rn.uniform(.88,1.12),w*wide*rn.uniform(.9,1.1),back if ph>math.radians(105) else front,'head' if yy>bh and ph<math.radians(115) else 'body',side=rn.uniform(-.25,.25) if style=='flow' else 0,lift=.050 if style=='flow' else .042,n=6 if style=='flow' else 5,down=.5 if style=='flow' else 0,k=.006,fl=.72,k0=.014)
+# jubah bulu: akar di punggung dan bahu, ujung ke belakang bawah, tiap baris menutupi akar baris berikutnya
+def cape(M,rn,rows,cy,col,r=.32,bone='body',k=.011):
+    P0=M.arr()
+    for j,(z0,L,w,m,hi,lift) in enumerate(rows):
+        for i in range(m+1):
+            th=math.radians(hi)*(i+.5*(j%2))/m
+            for q in((1,-1) if th>.01 else (1,)):
+                t_=th+rn.uniform(-.05,.05)*(th>.01);S,C_=math.sin(t_),math.cos(t_);p,nn=surf(P0,(q*r*S,cy+r*C_,z0));d=np.array((q*S*.12,-.30-.85*S,-1.+.45*S));d/=np.linalg.norm(d);l=L*rn.uniform(.9,1.1);out=[p-nn*w*.95]
+                for u,h in((.33,.02),(.68,.42),(1.,1.)):
+                    x,n2=surf(P0,p+d*l*u);out.append(x+n2*lift*h)
+                lock(M,out,w*rn.uniform(.93,1.07),col(S),bone,tip=.003,k=k,cs=.024,flat=tuple(nn),fl=.70,k0=.02,prof=(.7,1,.80))
 # ============ SERIGALA (surai helai seperti singa) ============
-def wolf3(name,A,D,Lt,ir,ey=(.047,.052),brow=.3,mz=1.,ears=1.,hs=1.06,rl=1.,leg=1.,fang=0,tips=None,scar=0,seed=5):
+def wolf3(name,A,D,Lt,ir,ey=(.047,.052),brow=.3,mz=1.,ears=1.,hs=1.06,rl=1.,leg=1.,fang=0,tips=None,scar=0,seed=5,fur=None,fc=None):
     M=Model(name);H='head';quad_bones(M,(.11,.32,.16),(.11,.31,-.22),(0,.56,.19),(0,.42,-.31));M.tris=20000;M.lidcol=A;w=leg;rn=random.Random(seed);tp=tips or D
     M.ell((0,.400,.12),(.165,.185,.175),A,.03);M.rc((0,.395,.08),.150,(0,.385,-.19),.128,A,.06);M.ell((0,.27,.02),(.10,.075,.26),Lt,1,op=2,cs=.035);M.rc((0,.45,.16),.140,(0,.62,.20),.130,A,.05);M.ell((0,.55,-.10),(.075,.08,.26),D,.85,op=2,cs=.05)
     M.chain([(.11,.38,.15),(.118,.22,.158),(.118,.075,.170)],[.092*w,.060*w,.052*w],A,.045,lambda u:'hipFL' if u<.6 else 'footFL',4,m=1)
@@ -31,26 +61,38 @@ def wolf3(name,A,D,Lt,ir,ey=(.047,.052),brow=.3,mz=1.,ears=1.,hs=1.06,rl=1.,leg=
     if fang:M.rc((.040,.640,zN-.002),.010,(.042,.606,zN+.002),.0015,'#ffffff',.003,H,0,m=1)
     e=ears;M.rc((.110,.850,.165),.088*e,(.150,.990+.045*e,.145),.016,A,.026,H,m=1,flat=(.25,0,1),fl=.6);M.rc((.116,.862,.222),.050*e,(.147,.955+.04*e,.190),.009,'#6d5560',.012,H,5,m=1,op=1,flat=(.25,0,1),fl=.55);M.rc((.116,.862,.216),.058*e,(.147,.962+.04*e,.188),.014,'#8a6a74',1,H,0,m=1,op=2,flat=(.25,0,1),fl=.62,cs=.010);M.ell((.150,1.02,.145),(.05,.045,.05),D,.9,H,m=1,op=2,cs=.03)
     # surai pipi dan leher berlapis
-    M.ell((0,.68,.04),(.195,.190,.125),A,.04,H,2);M.ell((0,.625,-.055),(.185,.170,.165),D,.05,'body',2);M.ell((0,.55,-.17),(.135,.115,.15),D,.06,'body',2)
-    for n,r0,z0,L,g,bk,ww,c in((13,.120,-.06,.24,.80,1.1,.064,gr3(D,D,tp)),(16,.140,.03,.235,.78,1.0,.056,gr3(A,A,D)),(14,.155,.125,.185,.85,.55,.046,gr3(A,Lt,Lt))):
+    M.ell((0,.68,.04),(.195,.190,.125),A,.04,H,2);M.ell((0,.625,-.055),(.185,.170,.165),A if fur else D,.05,'body',2);M.ell((0,.55,-.17),(.135,.115,.15),A if fur else D,.06,'body',2)
+    for n,r0,z0,L,g,bk,ww,c in() if fur else ((13,.120,-.06,.24,.80,1.1,.064,gr3(D,D,tp)),(16,.140,.03,.235,.78,1.0,.056,gr3(A,A,D)),(14,.155,.125,.185,.85,.55,.046,gr3(A,Lt,Lt))):
         for i in range(n):
             a=(i+.5*(n%2)+rn.uniform(-.15,.15))/n*6.2832
             if math.cos(a)>(.12 if z0<0 else .62 if z0<.1 else .30):continue
             P_=strand(rn,a,r0,z0,.70,L*rl*rn.uniform(.88,1.1),g,bk,.14,6,rn.uniform(0,6.28));lock(M,P_,ww*rn.uniform(.9,1.08),c,k=.013,cs=.024,tip=.004,fl=.8,flat=(math.sin(a)*.6,math.cos(a)*.6,.8))
-    for x,y,z,x1,y1,z1,ww in((0,.780,-.07,0,.700,-.295,.070),(.085,.765,-.05,.115,.690,-.270,.066),(.150,.725,-.03,.215,.640,-.225,.062),(.05,.690,-.17,.065,.565,-.370,.066),(.130,.660,-.13,.185,.530,-.320,.062),(0,.600,-.25,0,.470,-.430,.060),(.085,.570,-.23,.125,.440,-.375,.056)):
+    for x,y,z,x1,y1,z1,ww in() if fur else ((0,.780,-.07,0,.700,-.295,.070),(.085,.765,-.05,.115,.690,-.270,.066),(.150,.725,-.03,.215,.640,-.225,.062),(.05,.690,-.17,.065,.565,-.370,.066),(.130,.660,-.13,.185,.530,-.320,.062),(0,.600,-.25,0,.470,-.430,.060),(.085,.570,-.23,.125,.440,-.375,.056)):
         for q in((1,-1) if x else (1,)):lock(M,[(q*x,y,z),(q*(x*.6+x1*.4),(y+y1)/2+.052,(z+z1)/2-.025),(q*x1,y1,z1)],ww,gr3(D,D,tp),'body',tip=.005,k=.012,cs=.024,flat=(q*x*2,.7,-1),fl=.8)
     for x,y1,z1 in((0,.985,.225),(.05,.960,.200),(-.05,.965,.190)):lock(M,[(x,.880,.245),(x*1.1,.925,.250),(x*1.4,y1,z1-.03)],.040,D,tip=.004,k=.014)
     M.eye((.082,.768,.350),ey,20,2,ir[0],ir[1],look=(-.12,-.03),pup=.40,ir=.80,rim=1.10,depth=.48);y=ey[1];M.chain([(.024,.772+y*(1.02-brow*.9),.392),(.080,.774+y*(1.30-brow*.35),.376),(.142,.774+y*(1.25+brow*.4),.318)],[.012,.020,.009],D,.014,H,5,m=1,flat=(.3,0,1),fl=.75)
     if scar:M.rc((-.100,.862,.40),.0065,(-.114,.690,.43),.004,'#ffd0c6',.95,H,0,op=2,cs=.003)
     M.scale(i0,(0,.62,.18),hs)
+    if fur:
+        M.ell((0,.615,.045),(.200,.200,.185),A,.06,'body',2);M.ell((0,.50,.02),(.178,.150,.235),A,.06,'body',2);[M.ell((0,.68-.05*t,-.10-.05*t),(.10+.05*t,.13+.05*t,.13+.06*t),D,.34,op=2,cs=.05) for t in(0,.5,1,1.5)]
+        dk,ww_='#6f788a' if fc is None else fc[0],'#b9c0ce' if fc is None else fc[1];cc=lambda S:gr3(dk,D,ww_) if S<.72 else gr3(D,A,Lt) if S<.90 else gr3(ww_,A,Lt)
+        if fur=='flow':cape(M,rn,((.085,.27,.066,4,88,.090),(-.030,.27,.068,4,86,.095),(-.145,.24,.062,4,80,.085),(-.235,.18,.050,2,52,.060)),.50,cc,k=.007)
+        if fur=='shingle':cape(M,rn,((.085,.17,.052,5,90,.085),(.000,.17,.054,5,90,.090),(-.085,.17,.052,5,88,.088),(-.170,.16,.048,4,78,.080),(-.245,.13,.040,3,62,.065)),.50,cc,k=.006)
+        if fur=='sleek':[M.ell((0,.72-.10*t,-.02-.18*t),(.10+.02*t,.10,.15),D,.45,op=2,cs=.05,mat=-1) for t in(0,.5,1,1.4)]
+        for q in(1,-1):
+            for P_,w_,c in([([(.160,.735,.200),(.205,.700,.170),(.232,.655,.130)],.044,gr3(A,A,D)),([(.155,.690,.225),(.200,.645,.200),(.222,.590,.165)],.042,gr3(A,Lt,Lt))] if fur=='sleek' else [([(.160,.76,.20),(.215,.715,.17),(.262,.650,.125)],.044,gr3(A,A,D)),([(.160,.715,.215),(.212,.660,.195),(.250,.585,.155)],.046,gr3(A,A,D)),([(.150,.670,.235),(.200,.605,.225),(.228,.525,.195)],.046,gr3(A,Lt,Lt)),([(.135,.640,.265),(.172,.570,.268),(.190,.485,.245)],.044,gr3(Lt,Lt,Lt))] if fur=='shingle' else (([(.165,.775,.150),(.222,.715,.135),(.248,.625,.120),(.240,.535,.105)],.056,gr3(A,A,D)),([(.150,.735,.215),(.205,.675,.215),(.228,.590,.205),(.215,.495,.190)],.058,gr3(A,Lt,Lt)),([(.135,.685,.265),(.175,.625,.280),(.190,.545,.275),(.172,.455,.262)],.054,gr3(Lt,Lt,Lt)))):lock(M,[(q*x,y,z) for x,y,z in P_],w_,c,H,tip=.004,k=.010,cs=.024,flat=(q*1,.2,.5),fl=.75,k0=.028)
     # dada + punggung
     for x,y,z,x1,y1,z1,ww in((0,.58,.24,0,.290,.345,.070),(.07,.58,.21,.105,.320,.310,.068),(.14,.58,.14,.200,.370,.225,.066),(.035,.46,.27,.050,.225,.315,.054),(.10,.45,.22,.130,.245,.255,.050)):
         for s in((1,-1) if x else (1,)):lock(M,[(s*x,y,z),(s*(x+.015),y-.035,z+.050),(s*(x*.35+x1*.65),(y+y1)/2-.02,z1+.012),(s*x1,y1,z1)],ww*(.8+.2*rl),gr3(Lt,Lt,Lt) if x<.12 else gr3(A,Lt,Lt),'body',tip=.005,k=.013,flat=(s*x*2,.2,1),fl=.8)
-    for x,y,z,x1,y1,z1,ww in((0,.70,.02,0,.560,-.18,.080),(.09,.66,.03,.150,.500,-.12,.074),(0,.55,-.08,0,.490,-.30,.062),(.07,.53,-.06,.120,.430,-.24,.060)):
+    for x,y,z,x1,y1,z1,ww in() if fur else ((0,.70,.02,0,.560,-.18,.080),(.09,.66,.03,.150,.500,-.12,.074),(0,.55,-.08,0,.490,-.30,.062),(.07,.53,-.06,.120,.430,-.24,.060)):
         for s in((1,-1) if x else (1,)):lock(M,[(s*x,y,z),(s*(x+x1)/2,(y+y1)/2+.035,(z+z1)/2-.01),(s*x1,y1,z1)],ww,gr3(D,D,tp),'body',tip=.005,k=.014)
     return M
 def wolf_d():return wolf3('wolf_d','#8b95a8','#454d61','#f2f4f8',('#ffc845','#d97a10'),brow=.42,rl=1.1,seed=5)
 def wolf_e():return wolf3('wolf_e','#eef1f7','#9aa3b4','#ffffff',('#7fdcff','#2a7fd0'),ey=(.052,.060),brow=.22,rl=1.22,ears=.92,mz=.75,hs=1.12,tips='#747d90',seed=8)
+def snow(n,fur,seed):return wolf3(n,'#eef1f7','#9aa3b4','#ffffff',('#7fdcff','#2a7fd0'),ey=(.052,.060),brow=.22,rl=1.22,ears=.92,mz=.75,hs=1.12,tips='#747d90',seed=seed,fur=fur)
+def wolf_g():return snow('wolf_g','flow',8)
+def wolf_h():return snow('wolf_h','shingle',9)
+def wolf_i():return snow('wolf_i','sleek',10)
 def wolf_f():return wolf3('wolf_f','#3a3d4c','#1b1d28','#8d93a6',('#ff5a4a','#b01e22'),ey=(.047,.044),brow=.62,rl=1.15,ears=1.05,mz=1.25,leg=1.08,fang=1,scar=1,seed=3)
 # ============ GAJAH ============
 def ele(name,A,Dk,Lt,Pk,mode):
@@ -326,7 +368,7 @@ def drag(name,A,Dk,Bl,Bl2,Hn,m1,m2,ir,style,kw=1.12,mass=1.):
 def dragon_a():return drag('dragon_a','#c5302c','#5f1220','#ffd486','#f2b65c','#efdcb4','#ff9a3c','#7e1626',('#ffe14a','#f08a12'),'king',1.18,1.10)
 def dragon_b():return drag('dragon_b','#58a9de','#2a5a9e','#f4fbff','#cfe8f8','#dff7ff','#d8f3ff','#3f7fcc',('#fff2a0','#e8a81c'),'frost',1.12,1.0)
 def dragon_c():return drag('dragon_c','#463a70','#1f183a','#cbb8f5','#a892dc','#f0e6ff','#ff5fc8','#3a2380',('#ff7ae0','#b01e8a'),'shadow',1.2,.95)
-O2={f.__name__:f for f in(wolf_d,wolf_e,wolf_f,elephant_a,elephant_b,elephant_c,bear_new,whale_a,whale_b,whale_c,turtle_a,turtle_b,turtle_c,dragon_a,dragon_b,dragon_c)}
+O2={f.__name__:f for f in(wolf_g,wolf_h,wolf_i,wolf_d,wolf_e,wolf_f,elephant_a,elephant_b,elephant_c,bear_new,whale_a,whale_b,whale_c,turtle_a,turtle_b,turtle_c,dragon_a,dragon_b,dragon_c)}
 if __name__=='__main__':
     import sys
     for k in sys.argv[1:] or O2:build(O2[k]())

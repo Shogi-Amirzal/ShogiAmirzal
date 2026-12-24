@@ -6,8 +6,8 @@ export const HEROES=[
  {k:'lion',f:'lion_a',n:'Brave Lion',sc:1.30,h:1,d:1,sh:1,sw:1,pt:1},
  {k:'dragon',f:'dragon_a',n:'Dragon King',sc:1.74,h:1.55,d:1.5,sh:.9,sw:.5,pt:-.35},
  {k:'whale',f:'whale_b',n:'Captain Whale',sc:1.84,h:1.35,d:1.25,sh:1,sw:0,pt:2.1},
- {k:'wolf',f:'wolf_e',n:'Snow Wolf',sc:1.27,h:.72,d:.80,sh:.6,sw:1.15,pt:.8},
- {k:'bear',f:'bear_a',n:'Bear',sc:1.66,h:.80,d:1.08,sh:2.3,sw:.75,pt:.8},
+ {k:'wolf',f:'wolf_g',n:'Snow Wolf',sc:1.27,h:.72,d:.80,sh:.6,sw:1.15,pt:.8},
+ {k:'bear',f:'bear_e',n:'Bear',sc:1.66,h:.80,d:1.08,sh:2.3,sw:.75,pt:.8},
  {k:'elephant',f:'elephant_c',n:'Mammoth',sc:1.76,h:.72,d:1.12,sh:2.8,sw:.55,pt:.6},
  {k:'turtle',f:'turtle_a',n:'Turbo Turtle',sc:1.30,h:.85,d:1.3,sh:1.5,sw:.6,pt:.5},
  {k:'owl',f:'owl_b',n:'Night Owl',sc:1.10,h:1.6,d:1.5,sh:.5,sw:.5,pt:-.35}];
