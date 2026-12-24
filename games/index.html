@@ -49,7 +49,7 @@
   .lang{color:var(--ink-soft);margin-top:10px!important}
   .pick{display:none}
   .js .game{display:none;margin:0}.js .game.on{display:grid}
-  .js .pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 24px}
+  .js .pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 24px}
   .pick button{all:unset;box-sizing:border-box;cursor:pointer;color:var(--ink-soft);font-weight:600;font-size:14px;line-height:1.3}
   .pick button:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:10px}
   .pick img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:3px solid transparent;transition:border-color .15s;margin-bottom:6px}
@@ -66,7 +66,7 @@
 <div class="wrap">
   <a class="back" href="/">‹ Shogi Amirzal</a>
   <header class="top"><h1>Games</h1><p class="sub">Small games I build for fun, to play together with friends or family. They run in the browser on a phone, tablet or laptop.</p></header>
-  <nav class="pick" aria-label="Choose a game"><button type="button" data-g="zombietown"><img src="/games/poster/zombietown-800.webp" width="800" height="450" alt=""><span>Zombie Town</span></button><button type="button" data-g="farm-hd"><img src="/games/poster/farm-hd-800.webp" width="800" height="450" alt=""><span>Harvest Town</span></button><button type="button" data-g="life"><img src="/games/poster/life-800.webp" width="800" height="450" alt=""><span>LIFE! Simulation</span></button><button type="button" data-g="cloudhop"><img src="/games/poster/cloudhop-800.webp" width="800" height="450" alt=""><span>Cloud Hop!</span></button></nav>
+  <nav class="pick" aria-label="Choose a game"><button type="button" data-g="zombietown"><img src="/games/poster/zombietown-800.webp" width="800" height="450" alt=""><span>Zombie Town</span></button><button type="button" data-g="farm-hd"><img src="/games/poster/farm-hd-800.webp" width="800" height="450" alt=""><span>Harvest Town</span></button><button type="button" data-g="life"><img src="/games/poster/life-800.webp" width="800" height="450" alt=""><span>LIFE! Simulation</span></button><button type="button" data-g="cloudrush"><img src="/games/poster/cloudrush-800.webp" width="800" height="450" alt=""><span>Cloud Rush!</span></button><button type="button" data-g="cloudhop"><img src="/games/poster/cloudhop-800.webp" width="800" height="450" alt=""><span>Cloud Hop!</span></button></nav>
   <main>
     <article class="game" id="zombietown" aria-labelledby="t-zombietown">
       <a class="poster" href="/games/zombietown/" tabindex="-1" aria-hidden="true"><img src="/games/poster/zombietown.webp" srcset="/games/poster/zombietown-800.webp 800w, /games/poster/zombietown.webp 1600w" sizes="(min-width:960px) 720px, 100vw" width="1600" height="900" alt="" fetchpriority="high"></a>
@@ -108,6 +108,20 @@
         <section><h3>How to play</h3><ol><li>Take turns spinning the wheel and moving along the road.</li><li>Go from primary school to university, work, marriage, a home and retirement, with choices and mini games on the way.</li><li>The happiest, most balanced life wins, not just the richest.</li></ol></section>
         <section><h3>On a laptop</h3><ul class="ctl"><li><span class="keys"><kbd>Click</kbd></span>spin, choose, play mini games</li></ul></section>
         <section><h3>On a phone</h3><p>Tap to spin and choose, then pass the phone to the next player.</p><p class="lang">Language: Bahasa Indonesia</p></section>
+      </div>
+    </article>
+    <article class="game" id="cloudrush" aria-labelledby="t-cloudrush">
+      <a class="poster" href="/games/cloudrush/" tabindex="-1" aria-hidden="true"><img src="/games/poster/cloudrush.webp" srcset="/games/poster/cloudrush-800.webp 800w, /games/poster/cloudrush.webp 1600w" sizes="(min-width:960px) 720px, 100vw" width="1600" height="900" alt="" loading="lazy"></a>
+      <div class="info">
+        <h2 id="t-cloudrush">Cloud Rush!</h2>
+        <p class="tag">Kart racing across floating islands with the Cloud Hop! heroes.</p>
+        <p class="meta">Kart racing · 1 to 4 players online, with bots</p>
+        <a class="play" href="/games/cloudrush/"><svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><path d="M0 0l12 7-12 7z" fill="currentColor"/></svg>Play now</a>
+      </div>
+      <div class="more">
+        <section><h3>How to play</h3><ol><li>Pick one of eight animals.</li><li>Hold drift while turning, release for a turbo. Grab boxes for items.</li><li>Finish three laps first.</li></ol></section>
+        <section><h3>On a laptop</h3><ul class="ctl"><li><span class="keys"><kbd>←</kbd><kbd>→</kbd></span>steer</li><li><span class="keys"><kbd>Space</kbd></span>drift</li><li><span class="keys"><kbd>X</kbd></span>use item</li></ul></section>
+        <section><h3>On a phone</h3><p>Turn it sideways. The kart drives itself; you steer, drift and throw items. Share a room code to race online.</p><p class="lang">Language: Bahasa Indonesia, English names</p></section>
       </div>
     </article>
     <article class="game" id="cloudhop" aria-labelledby="t-cloudhop">
