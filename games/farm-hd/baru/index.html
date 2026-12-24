@@ -106,7 +106,7 @@ html,body{margin:0;height:100%;background:#8fc7ee;overflow:hidden;font-family:sy
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import * as GY from '/games/farm-hd/baru/gaya.js';import {Snd} from '/games/farm-hd/baru/sound.js';import * as ORG from '/games/farm-hd/baru/orang.js';import * as PTI from '/games/farm-hd/baru/pantai.js';import * as KB from '/games/farm-hd/baru/kebun.js';import * as HWN from '/games/farm-hd/baru/hewan.js';import * as DS from '/games/farm-hd/baru/desa.js';import * as KT from '/games/farm-hd/baru/kota.js';
+import * as GY from '/games/farm-hd/baru/gaya.js';import {Snd} from '/games/farm-hd/baru/sound.js';import * as ORG from '/games/farm-hd/baru/orang.js';import * as PTI from '/games/farm-hd/baru/pantai.js';import * as KB from '/games/farm-hd/baru/kebun.js';import * as HWN from '/games/farm-hd/baru/hewan.js';import * as DS from '/games/farm-hd/baru/desa.js';import * as KT from '/games/farm-hd/baru/kota.js';import * as RU from '/games/farm-hd/baru/ruang.js';
 const W=176,H=116,T=16;
 const VCM=GY.LM({vertexColors:true},'chr'),VCD=GY.LM({vertexColors:true,side:THREE.DoubleSide});
 const hs=(x,y,s=0)=>{let h=Math.imul(x+1,73856093)^Math.imul(y+1,19349663)^Math.imul(s+1,83492791);h^=h>>>13;h=Math.imul(h,0x5bd1e995);h^=h>>>15;return (h>>>0)/4294967296};
@@ -639,6 +639,7 @@ const ROOMS={
  'Stasiun Pelabuhan':{w:9,h:6,fl:'#b0a48a',wl:'#d6dde4',it:[{k:'counter',x:4,y:1,w:3,h:1,id:'talk',lab:'Ngobrol',npcName:'Harbor Master Dan'},{npc:'Harbor Master Dan',x:5,y:0,pal:'udin',id:'talk',lab:'Ngobrol'},{k:'board',x:1,y:0,id:'jadwal',lab:'Jadwal kapal'},{k:'bed',x:7,y:3,w:2,h:2},{k:'table',x:1,y:3,w:2,h:2}]},
  'Gubuk Pantai':{w:6,h:5,fl:'#c9b184',wl:'#e0d1ab',it:[{npc:'Dock Worker Walt',x:4,y:1,pal:'walt',id:'talk',lab:'Ngobrol'},{k:'hay',x:1,y:1},{k:'table',x:1,y:2,w:2,h:1}]}
 };
+RU.tambah(ROOMS);
 function floorTex(c,w,h){const cs=document.createElement('canvas');cs.width=cs.height=32;const g=cs.getContext('2d');g.fillStyle=c;g.fillRect(0,0,32,32);g.fillStyle='rgba(0,0,0,.13)';for(let i=0;i<32;i+=8)g.fillRect(0,i,32,1);g.fillRect(8,0,1,8);g.fillRect(22,8,1,8);g.fillRect(4,16,1,8);g.fillRect(18,24,1,8);const tx=new THREE.CanvasTexture(cs);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(w,h);tx.magFilter=THREE.NearestFilter;tx.colorSpace=THREE.SRGBColorSpace;return tx}
 function buildItem(g,it){const x=it.x,y=it.y,w=it.w||1,h=it.h||1,cx=x+w/2,cz=y+h/2;
  switch(it.k){
@@ -666,15 +667,14 @@ function houseRoom(b){const mem=VIL.filter(v=>v.h[0]===b.name&&v.h[1]===(b.ox??b
  else{if(w>=7)it.push({k:'bed',x:5,y:0,w:2,h:2});mem.forEach((m,i)=>it.push({npc:m.n,x:w>=7?3+i:4,y:1+i*(w>=7?0:1),pal:m.pf,id:'talk',lab:'Ngobrol',npcName:m.n,sc:KID[m.n]}))}
  return{w,h,fl:big?'#b98a55':'#c4996a',wl:big?'#ecdcbc':'#e4d5b5',it}}
 function buildRoom(b){const key=b.name==='Rumah Warga'?b.name+b.x:b.name;if(b.name==='Rumah Kakek'){const lv=houseLv(),old=roomCache[key];if(old&&old.lv!==lv){inter.remove(old.group);delete roomCache[key]}const D0=ROOMS[key];D0.it=D0.it.filter(i=>!i.x2);if(lv>=1)D0.it.push({k:'bed',x:4,y:1,w:2,h:2,id:'bed',lab:'Tidur',x2:1});if(lv>=2)D0.it.push({k:'bed',x:1,y:5,w:2,h:2,id:'bed',lab:'Tidur',x2:1})}
- if(roomCache[key])return roomCache[key];const D=(ROOMS[b.name]&&b.name!=='Rumah Warga')?ROOMS[b.name]:houseRoom(b),w=D.w,h=D.h,g=new THREE.Group(),sol=new Uint8Array(w*h),items=[];
- const fl=GY.MSH(new THREE.PlaneGeometry(w,h).rotateX(-Math.PI/2),GY.LM({map:floorTex(D.fl,w,h)}));fl.position.set(w/2,0,h/2);g.add(fl);
- bx(g,w+.6,2.6,.3,D.wl,w/2,1.3,-.15);bx(g,w+.6,.18,.34,'#7a5228',w/2,.09,-.13);bx(g,.3,1.3,h+.3,D.wl,-.15,.65,h/2);bx(g,.3,1.3,h+.3,D.wl,w+.15,.65,h/2);
- const dx=w>>1;bx(g,dx,.45,.2,D.wl,dx/2,.22,h-.1);bx(g,w-dx-1,.45,.2,D.wl,dx+1+(w-dx-1)/2,.22,h-.1);bx(g,.9,.03,.9,'#8a2f2f',dx+.5,.02,h-.5);
+ if(roomCache[key])return roomCache[key];const D=(ROOMS[b.name]&&b.name!=='Rumah Warga')?ROOMS[b.name]:RU.warga(houseRoom(b),b),w=D.w,h=D.h,g=new THREE.Group(),sol=new Uint8Array(w*h),items=[];
+ const RQ=RU.mulai(g,b,D);
+ const dx=w>>1;
  for(let i=0;i<w;i++)sol[(h-1)*w+i]=1;
  for(let i=0;i<6;i++){const wx=(i+.5)*w/6;if(i%2===0&&b.name!=='Gubuk Pantai'){}}
  D.it.forEach(it=>{const iw=it.w||1,ih=it.h||1;it=Object.assign({},it);if(it.npc==='?'){const ow=VIL.find(v=>v.h[0]==='Rumah Warga'&&v.h[1]===(b.ox??b.x));it.npc=ow?ow.n:((b.ox??b.x)<50?'Grandma Lily':'Mayor Doug');it.pal=ow?ow.pf:((b.ox??b.x)<50?'lastri':'dedi')}if(it.npcName==='?')it.npcName=it.npc;
   if(it.k!=='rug'&&it.k!=='cal'&&it.k!=='photo'&&it.k!=='board'&&it.k!=='sign'||true){if(it.k!=='rug')for(let j=0;j<ih;j++)for(let i=0;i<iw;i++)sol[(it.y+j)*w+it.x+i]=1}
-  if(it.npc){const m=npcMesh(typeof it.pal==='string'?PF[it.pal]:PALS[it.pal||0],it.sc);m.position.set(it.x+.5,0,it.y+.7);g.add(m);it.m=m;it.name=it.npc}else buildItem(g,it);items.push(it)});
+  if(it.npc){const m=npcMesh(typeof it.pal==='string'?PF[it.pal]:PALS[it.pal||0],it.sc);m.position.set(it.x+.5,0,it.y+.7);g.add(m);it.m=m;it.name=it.npc}else if(it.k==='ore')RU.batu(g,it);else RU.benda(RQ,it);items.push(it)});RU.selesai(g,RQ);
  // lamp light
  const room={group:g,w,h,sol,items,dx,name:b.name,key,cave:D.cave,f:D.f,lv:b.name==='Rumah Kakek'?houseLv():0};g.visible=false;inter.add(g);roomCache[key]=room;return room}
 const itemAt=(r,x,z)=>r.items.find(it=>x>=it.x&&x<it.x+(it.w||1)&&z>=it.y&&z<it.y+(it.h||1)&&it.id&&!(it.npc&&npcOut(it.name)));
@@ -822,7 +822,7 @@ function leaveRoom(){trans(()=>{mode='out';outdoor.visible=true;inter.visible=fa
 // ===== lighting =====
 const lerpC=(a,b,k)=>new THREE.Color(a).lerp(new THREE.Color(b),k);
 function lighting(h){LOOK.out(h,cal(G.day).s,wxOf(G.day),TG,.016)}
-function indoorLight(){LOOK.in(cur&&cur.cave,P)}
+function indoorLight(){LOOK.in(cur&&cur.cave,P,cur&&cur.group.userData.lp,RU.waktu(G.min/60,wxOf(G.day)>0&&wxOf(G.day)<3))}
 // ===== input =====
 let camPitT=.70,camPit=.70,camZ=1,camLf=0;
 /* kalau rumah menutupi pemain, kamera naik sedikit sendiri */

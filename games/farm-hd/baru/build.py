@@ -227,6 +227,14 @@ rep("[...PTI.SOLID,...KB.SOLID,...DS.SOLID]","[...PTI.SOLID,...KB.SOLID,...DS.SO
 rep("mode==='out'&&world==='island');gyRaw=raw;","mode==='out');if(mode==='out'&&world==='kota')KT.percik(ORG,raw,P,hAt(55,96));gyRaw=raw;")
 rep("window.__m={DS,","window.__m={DS,KTG,")
 rep("R.localClippingEnabled=true;","R.localClippingEnabled=true;R.domElement.addEventListener('webglcontextrestored',()=>location.reload());")
+# ===== tahap 7: bagian dalam =====
+rep("import * as KT from '/games/farm-hd/baru/kota.js';","import * as KT from '/games/farm-hd/baru/kota.js';import * as RU from '/games/farm-hd/baru/ruang.js';")
+rep("function floorTex(c,w,h){","RU.tambah(ROOMS);\nfunction floorTex(c,w,h){")
+rep("ROOMS[b.name]:houseRoom(b),w=D.w","ROOMS[b.name]:RU.warga(houseRoom(b),b),w=D.w")
+cut(" const fl=GY.MSH(new THREE.PlaneGeometry(w,h)"," const dx=w>>1;"," const RQ=RU.mulai(g,b,D);\n")
+cut("bx(g,dx,.45,.2,D.wl"," for(let i=0;i<w;i++)sol[(h-1)*w+i]=1;","\n")
+rep("it.name=it.npc}else buildItem(g,it);items.push(it)});","it.name=it.npc}else if(it.k==='ore')RU.batu(g,it);else RU.benda(RQ,it);items.push(it)});RU.selesai(g,RQ);")
+rep("LOOK.in(cur&&cur.cave,P)","LOOK.in(cur&&cur.cave,P,cur&&cur.group.userData.lp,RU.waktu(G.min/60,wxOf(G.day)>0&&wxOf(G.day)<3))")
 # ===== performa: 
 rep("inst(rockGeo,rockMat,by('rock'),rockFn);inst(stGeo,stMat,by('stump'),stFn);","for(const m of[inst(rockGeo,rockMat,by('rock'),rockFn),inst(stGeo,stMat,by('stump'),stFn)])if(m)GY.saring(m);")
 rep(" inst(sg,sm,SL,o=>"," const mSL=inst(sg,sm,SL,o=>")
