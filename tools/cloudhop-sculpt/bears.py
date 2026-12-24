@@ -1,6 +1,6 @@
 from options2 import *
 # ============ BERUANG SANGAR: bahu berpunuk, moncong panjang, mata kecil di bawah alis tebal, cakar panjang ============
-def bear3(name,A,D,Lt,Mz,ir,mode,brow=.45,roar=0,tp=None,seed=4,claw='#23232e',mass=1.,inner='#6b5560',fur=None,arm=('#5d7898','#36496a','#a9c4dc','#8fe6ff'),moon='#ffcf57',ice=('#c9f2ff','#5fb6ea')):
+def bear3(name,A,D,Lt,Mz,ir,mode,brow=.45,roar=0,tp=None,seed=4,claw='#23232e',mass=1.,inner='#6b5560',fur=None,arm=('#5d7898','#36496a','#a9c4dc','#8fe6ff'),moon='#ffcf57',lite=0,ice=('#c9f2ff','#5fb6ea')):
     M=Model(name);H='head';N='#1d1d27';M.tris=20000;M.lidcol=A;rn=random.Random(seed);tp=tp or D;w=mass
     quad_bones(M,(.180,.33,.17),(.170,.29,-.24),(0,.57,.22),(0,.40,-.46),foot=.12)
     # badan: dada besar, punuk bahu, pinggul lebih rendah
@@ -79,15 +79,16 @@ def bear3(name,A,D,Lt,Mz,ir,mode,brow=.45,roar=0,tp=None,seed=4,claw='#23232e',m
         # pelindung bahu berlapis
         for q in(1,-1):
             b='hipF'+('L' if q>0 else 'R')
-            for k,(x,y,z,rx,ry,rz) in enumerate(((.255,.430,.155,.118,.060,.150),(.262,.500,.150,.118,.066,.152),(.235,.575,.145,.120,.074,.150))):
-                M.ell((q*x,y,z),(rx,ry,rz),S1 if k!=1 else S2,.004,b,0,rot=(0,0,-q*24),cs=.003);M.ell((q*(x+.012),y-.042,z),(rx*.98,.018,rz*1.02),S3,.003,b,0,rot=(0,0,-q*24),cs=.003)
+            for k,(x,y,z,rx,ry,rz) in enumerate(((.250,.520,.150,.122,.066,.146),) if lite else ((.255,.430,.155,.118,.060,.150),(.262,.500,.150,.118,.066,.152),(.235,.575,.145,.120,.074,.150))):
+                M.ell((q*x,y,z),(rx,ry,rz),S1 if k!=1 else S2,.004,b,0,rot=(0,0,-q*24),cs=.003);M.ell((q*(x+(.018 if lite else .012)),y-(.046 if lite else .042),z),(rx*(.93 if lite else .98),.018,rz*(.95 if lite else 1.02)),S3,.003,b,0,rot=(0,0,-q*24),cs=.003)
+            if lite:continue
             for dz,l in((-.05,.10),(.045,.13)):M.rc((q*.270,.610,.145+dz),.028,(q*.345,.610+l,.135+dz*1.3),.003,G,.003,b,6)
             M.ell((q*.352,.520,.165),(.022,.030,.030),G,.003,b,0,cs=.002)
         # helm dahi
         ring=lambda a,dy=0.,g=0.:np.array(((.163+g)*math.sin(a),.905+dy-.016*(1-math.cos(a)),.290+(.160+g)*math.cos(a)))
         for dy,rr,c in((0,.021,S1),(.022,.010,S3),(-.021,.010,S3)):
             for a in np.linspace(-1.5,1.44,50):M.rc(ring(a,dy,.004),rr,ring(a+.06,dy,.004),rr,c,.004,H,0,cs=.002)
-        for a,l,r_ in((0,.150,.026),(.42,.095,.023),(.82,.075,.021),(1.2,.055,.019)):
+        for a,l,r_ in((0,.070,.022),) if lite else ((0,.150,.026),(.42,.095,.023),(.82,.075,.021),(1.2,.055,.019)):
             for q in((1,-1) if a else (1,)):p=ring(q*a,.010);M.rc(p,r_,p+np.array((q*math.sin(a)*l*.30,l,math.cos(a)*l*.10)),.003,G if a==0 else S3,.004,H,6 if a==0 else 0)
         p=ring(0,-.002,.020);M.ell(p,(.028,.032,.018),S3,.004,H,0,cs=.002);M.ell(p+np.array((0,0,.012)),(.018,.022,.015),G,.003,H,0,cs=.002)
     if mode=='moon':
@@ -102,7 +103,7 @@ def bear_b():return bear3('bear_b','#7a4a2a','#432614','#a87344','#c79a68',('#ff
 def bear_c():return bear3('bear_c','#e6ecf6','#8d9cb8','#fbfdff','#d3dcea',('#8ff0ff','#1a86c0'),'armor',brow=.6,roar=0,tp='#a9b8d2',seed=9)
 def bear_d():return bear3('bear_d','#4a4c5a','#262831','#666979','#b08d68',('#ffd24a','#e0760e'),'moon',brow=.85,roar=1,tp='#797d92',seed=3,claw='#d9d3c4',mass=.97,inner='#1a1a22',fur=1)
 def bear_e():return bear3('bear_e','#434650','#23252c','#626875','#9298a5',('#8ff2ff','#1f9fd8'),'shadow',brow=.85,roar=1,tp='#7f8a9e',seed=5,claw='#cfe6f2',inner='#1a1c28',fur=1,ice=('#b5f4ff','#2f9fe0'))
-def bear_f():return bear3('bear_f','#434140','#242221','#605c5a','#b08a66',('#ff8a4a','#d8260f'),'armor',brow=.8,roar=1,tp='#7b7470',seed=9,claw='#e6d3a8',inner='#1c1716',fur=1,arm=('#a87a2c','#3a2a20','#f0c65e','#ff5a3c'))
+def bear_f():return bear3('bear_f','#434140','#242221','#605c5a','#b08a66',('#ff8a4a','#d8260f'),'armor',brow=.8,roar=1,tp='#7b7470',seed=9,claw='#e6d3a8',inner='#1c1716',fur=1,lite=1,arm=('#6e5228','#3a2a20','#c9993c','#e8503a'))
 def bear_g():return bear3('bear_g','#4a4d5b','#8e96a8','#6a6e7f','#a3a6b2',('#ffd24a','#e0760e'),'moon',brow=.7,roar=0,tp='#c6ccd8',seed=3,claw='#e8e4da',mass=1.05,inner='#1a1a22',fur=1,moon='#eef1f7')
 B3={f.__name__:f for f in(bear_a,bear_b,bear_c,bear_d,bear_e,bear_f,bear_g)}
 if __name__=='__main__':
