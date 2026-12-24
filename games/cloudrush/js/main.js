@@ -104,7 +104,9 @@ const cdn=t=>{const e=$('cd');e.textContent=t;e.style.color=t==='GO!'?'#7dff6a':
 export function step(dt){T+=dt;U.uT.value=T;U.uWd.value=.8+.35*Math.sin(T*.23)+.2*Math.sin(T*.61);if(!W)return;if(!paused&&R.on){const n=Math.max(1,Math.ceil(dt/.017));for(let i=0;i<n;i++)sub(dt/n)}
  if(R.on&&R.me){for(const k of R.K)show(k,paused?0:dt,Math.hypot(k.x-cam.position.x,k.z-cam.position.z)<60);if(!paused&&R.st==='race'&&!R.me.fin)A.engine(Math.abs(R.me.v),true,R.me.dr?R.me.lv+1:0,R.me.bo>0,R.me.air);else if(R.st==='count')A.engine(3+(IN.d?14:0)+Math.sin(T*9)*2,true,0,0,0)}
  else if(SV){SV.pop=Math.max(0,(SV.pop||0)-dt*2.2);SV.root.scale.setScalar(1+.12*Math.sin(SV.pop*PI_*2)*SV.pop);SV.root.rotation.y=SV.p.h+Math.sin(T*.4)*.1;poseDriver(SV,(T%9)<2.2?'cheer':'ride',T,dt,Math.sin(T*.8)*.5);for(const w of SV.wheels)if(w.f)w.w.rotation.y=-Math.sin(T*.8)*.3}
- if(!paused){tickItems(T,dt);P.stepFx(dt)}FX.flash=Math.max(0,FX.flash-dt*2.2);W.tick(T,paused?0:dt,cam);camera(dt);if(R.on)hud(dt);A.music()}
+ if(!paused){tickItems(T,dt);P.stepFx(dt)}FX.flash=Math.max(0,FX.flash-dt*2.2);W.tick(T,paused?0:dt,cam);camera(dt);if(R.on)clearView();if(R.on)hud(dt);A.music()}
+// kart lawan yang berada di antara kamera dan pemain disembunyikan supaya pandangan tidak tertutup
+const vD=new THREE.Vector3();function clearView(){const m=R.me;if(!m)return;cam.getWorldDirection(vD);const c=cam.position,f=k=>(k.x-c.x)*vD.x+(k.y+.8-c.y)*vD.y+(k.z-c.z)*vD.z,me=f(m);for(const k of R.K){if(k===m)continue;const d=f(k);k.V.root.visible=!(d<me-1.9&&d>-3);if(k.V.bub.visible&&d<me+1.5)k.V.bub.visible=false}}
 function loop(){requestAnimationFrame(loop);const n=performance.now(),raw=Math.min(.1,(n-last)/1000);last=n;if(!sim||document.hidden||window.__man)return;step(raw);G.draw();if(R.st==='race'||!R.on)G.auto(raw)}
 window.__CR={R,NET,IN,step,draw:G.draw,G,get W(){return W},solo,home,loadMap,results,A,MAPS,CH};
 const q=new URLSearchParams(location.search);
