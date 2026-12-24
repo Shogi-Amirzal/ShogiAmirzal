@@ -2,6 +2,7 @@
 import {THREE,TAU,LOWQ,Bd,VC,box,cyl,sph,tor,lathe,lump,rnd,rr} from './lib.js';
 import {barrel,crate,rope,W1,W2,W3,DK,CR,YL} from './pantai.js';
 import {turn,shade,pot,sak} from './kebun.js';
+import * as DN from './denah.js';export {denah,kotak,kena,batasPetak,layar,saat,UCAP} from './denah.js';
 const PI=Math.PI,FC=['#ff7fa0','#ffd34f','#ffffff'],P=(a,k=.08)=>[a,shade(a,-k),shade(a,k),shade(a,-k/2)],pick=a=>a[(rnd()*a.length)|0];
 const geser=(b,i,x,y,z)=>{const m=new THREE.Matrix4().makeTranslation(x,y,z);for(;i<b.a.length;i++)b.a[i].m.premultiply(m)};
 // tema: fl lantai [jenis,warna], wl dinding, wn panel bawah, ac aksen, rak isi rak
@@ -36,9 +37,9 @@ const T={
 const temaBiasa={fl:['kayu','#b98350'],wl:'#f0e0bc',wn:'#a87444',ac:'#4f8f5c',rak:'buku'};
 const tema=(b,D)=>D.cave?{gua:1,fl:['gua',['#a3958a','#8f8c9c','#828aa6'][D.f-1]],wl:['#9a8d84','#8a889a','#7a82a0'][D.f-1],ac:'#8ad0f0'}:{...temaBiasa,...(b.name==='Rumah Warga'?T['w'+(b.ox??b.x)]:T[b.name])};
 // ---- kulit ruangan ----
-const TINGGI=new Set(['shelf','wardrobe','cal','photo','board','sign','stove','perapian','oven','orgel','altar','kaca','tungku','peta','alatdinding','rakbaju','cermin','jam','sekat','lukisan']);
+const TINGGI=new Set(['shelf','wardrobe','cal','photo','board','sign','stove','perapian','oven','orgel','altar','kaca','tungku','peta','alatdinding','rakbaju','cermin','jam','sekat','lukisan','tangga','tv','kulkas']);
 const HARI=new THREE.MeshBasicMaterial({vertexColors:true}),SINAR=new THREE.MeshBasicMaterial({color:'#ffe2a0',transparent:true,opacity:.14,depthWrite:false,blending:THREE.AdditiveBlending});
-export function mulai(g,b,D){const q=new Bd().bare(),tm=tema(b,D),w=D.w,h=D.h,dx=w>>1;q.kc=new Bd();q.sn=[];q.lp=[];q.tm=tm;q.D=D;const[jn,c1,c2]=tm.fl;
+export function mulai(g,b,D){const q=new Bd().bare(),tm=tema(b,D),w=D.w,L2=D.lt===2,h=L2?D.h-.8:D.h,hs=L2?D.h-D.bal-1:h,dx=w>>1;q.kc=new Bd();q.sn=[];q.lp=[];q.tm=tm;q.D=D;const[jn,c1,c2]=tm.fl;
  q.add(box(w+.6,.12,h+.6,.02),shade(c1,-.25),w/2,-.075,h/2,{g:1});
  if(jn==='kayu'){const C=P(c1,.05);for(let z=0,r=0;z<h-.01;z+=.25,r++){let x=r%2?-1.1:0;while(x<w){const l=1.6+((r*7)%5)*.25,a=Math.max(0,x),e=Math.min(w,x+l);if(e-a>.08)q.add(box(e-a-.018,.05,.232,.012),pick(C),(a+e)/2,-.02,z+.125,{j:.07,g:1});x+=l}}}
  else if(jn==='ubin'){for(let z=0;z<h*2;z++)for(let x=0;x<w*2;x++)q.add(box(.485,.05,.485,.012),(x+z)&1?c1:c2,x/2+.25,-.02,z/2+.25,{j:.03,g:1})}
@@ -49,15 +50,17 @@ export function mulai(g,b,D){const q=new Bd().bare(),tm=tema(b,D),w=D.w,h=D.h,dx
   // dinding belakang: plester + panel kayu + lis
   q.add(box(w+.6,2.75,.26,.03),wl,w/2,1.37,-.17,{g:.93});if(pap)for(let i=0;i<w*2.5;i++)q.add(box(.385,2.6,.05,.015),pick(P(wl,.05)),(i+.5)*.4,1.35,-.035,{j:.05,g:.95});
   if(!pap){const n=Math.round(w/.5);for(let i=0;i<n;i++)q.add(box(w/n-.03,.82,.05,.02),wn,w/n*(i+.5),.47,-.03,{j:.05,g:.9})}q.add(box(w+.06,.1,.1,.025),rel,w/2,pap?1.3:.92,-.0).add(box(w+.06,.14,.09,.025),rel,w/2,.07,-.005).add(box(w+.7,.16,.4,.04),rel,w/2,2.78,-.13);
-  for(const s of[0,1]){const x=s?w+.15:-.15;q.add(box(.26,1.28,h+.3,.03),wl,x,.64,h/2-.0,{g:.93}).add(box(.36,.1,h+.42,.03),rel,x,1.3,h/2).add(box(.05,.46,h,.015),wn,x+(s?-.14:.14),.25,h/2,{g:.92}).add(box(.07,.07,h,.02),rel,x+(s?-.14:.14),.5,h/2)}
+  for(const s of[0,1]){const x=s?w+.15:-.15;q.add(box(.26,1.28,hs+.3,.03),wl,x,.64,hs/2-.0,{g:.93}).add(box(.36,.1,hs+.42,.03),rel,x,1.3,hs/2).add(box(.05,.46,hs,.015),wn,x+(s?-.14:.14),.25,hs/2,{g:.92}).add(box(.07,.07,hs,.02),rel,x+(s?-.14:.14),.5,hs/2)}
+  if(!L2){
   for(const[a,e]of[[-.3,dx],[dx+1,w+.3]])q.add(box(e-a,.42,.2,.03),wl,(a+e)/2,.2,h-.02).add(box(e-a+.04,.08,.28,.025),rel,(a+e)/2,.43,h-.02);
   q.add(box(.94,.03,.62,.01),tm.ac,dx+.5,.022,h-.62).add(box(.78,.035,.46,.01),shade(tm.ac,.14),dx+.5,.023,h-.62);
+  }
   // jendela di celah kosong
   const isi=new Array(w).fill(0);for(const it of D.it)if((TINGGI.has(it.k)&&it.y===0))for(let i=0;i<(it.w||1);i++)isi[it.x+i]=1;const ada=[];for(let x=0;x+1<w;x++)if(!isi[x]&&!isi[x+1]&&!(ada.length&&x-ada[ada.length-1]<3)){ada.push(x)}
   for(const x0 of ada){const x=x0+1;if(b.name==='Gereja')continue;jendela(q,x,1.72,b.name==='Kandang'||b.name==='Lumbung'||b.name==='Gudang'?0:tm.ac)}
   // lampu dinding & gantung
   for(const x of[.28,w-.28]){q.add(box(.1,.3,.06,.02),DK,x,1.95,.0).add(box(.06,.06,.22,.015),DK,x,1.98,.1).add(cyl(.10,.07,.2,8),'#ffe3a0',x,2.06,.2,{em:1}).add(cyl(.03,.12,.08,8),DK,x,2.2,.2);q.lp.push({x,y:1.95,z:.45})}}
- return q}
+ if(D.dn)DN.gambar(q,D,tm);return q}
 function jendela(q,x,y,k,W=1.15,H=1.0){q.add(box(W+.2,H+.2,.08,.03),CR,x,y,-.01).add(box(W+.32,.09,.24,.03),CR,x,y-H/2-.1,.06);q.kc.add(box(W,H,.05,.004),'#bfe8ff',x,y,.03,{g:1.0}).add(lump(1,1,.1,x*3|0),'#7fbf66',x-.2,y-H/2+.02,.05,{s:[.3,.2,.012]}).add(lump(1,1,.1,x*5|0),'#69ad58',x+.25,y-H/2,.055,{s:[.28,.26,.012]});for(const e of[-1,1])q.add(box(.05,.34,.06,.01),CR,x+e*(W/2),y-.3,.05);q.add(box(.05,H,.05,.01),CR,x,y,.075).add(box(W,.05,.05,.01),CR,x,y+.08,.075);
  if(k){q.add(cyl(.025,.025,W+.7,6),W1,x,y+H/2+.18,.13,{rz:PI/2});for(const e of[-1,1]){q.add(sph(.05,8),YL,x+e*(W/2+.36),y+H/2+.18,.13);for(let i=0;i<4;i++)q.add(box(.13,H+.12,.07,.03),i&1?k:shade(k,.1),x+e*(W/2+.27-i*.105),y+.05,.12+(i&1)*.025,{g:.86});q.add(box(.42,.07,.09,.02),YL,x+e*(W/2+.12),y-.12,.14)}for(let i=0;i<8;i++)q.add(box((W+.6)/8,.2+(i&1)*.05,.05,.02),i&1?k:shade(k,.1),x-(W+.6)/2+(W+.6)/8*(i+.5),y+H/2+.07,.17)}
  q.sn.push(x)}
@@ -143,15 +146,15 @@ export function benda(q,it){const x=it.x,y=it.y,w=it.w||1,h=it.h||1,cx=x+w/2,cz=
  case'rajut':q.add(cyl(.28,.22,.26,14),W3,cx,.14,cz);for(let i=0;i<4;i++)q.add(sph(.11,10),['#f07a9a','#7ab8e0','#ffd34f','#b48cf0'][i],cx+Math.cos(i*1.57)*.12,.3,cz+Math.sin(i*1.57)*.12);q.add(cyl(.012,.012,.5,4),YL,cx+.05,.45,cz,{rz:.5});break;
  case'goyang':q.add(box(.6,.08,.56,.03),W3,cx,.42,cz).add(box(.6,.75,.08,.03),W3,cx,.82,cz-.27,{rx:-.15}).add(box(.5,.09,.46,.04),ac,cx,.48,cz);for(const s of[-1,1])q.add(box(.06,.06,.9,.02),W1,cx+s*.26,.05,cz).add(box(.05,.36,.05,.01),W1,cx+s*.26,.23,cz+.2).add(box(.05,.36,.05,.01),W1,cx+s*.26,.23,cz-.2).add(box(.07,.05,.5,.02),W1,cx+s*.31,.66,cz);break;
  case'jam':q.add(box(.6,1.9,.4,.05),W2,cx,.97,y+.24).add(box(.7,.14,.5,.04),W1,cx,1.98,y+.25).add(cyl(.21,.21,.05,20),'#fff8e6',cx,1.62,y+.45,{rx:PI/2}).add(box(.025,.15,.02,.004),DK,cx,1.67,y+.485).add(box(.11,.025,.02,.004),DK,cx+.05,1.62,y+.485).add(box(.34,.8,.04,.01),'#3a2a22',cx,.86,y+.45).add(cyl(.02,.02,.5,6),YL,cx,.95,y+.48).add(cyl(.09,.09,.03,14),YL,cx,.68,y+.48,{rx:PI/2});break;
- case'kasur':break;
+ default:DN.perabot(q,it,cx,cz,ac);
  }}
 // ---- batu tambang ----
 export function batu(g,it){const q=new Bd().bare(),cx=it.x+.5,cz=it.y+.5,k=it.slot||0,C=P('#8b857e',.08);q.add(lump(1,LOWQ?1:2,.2,k),pick(C),0,.26,0,{s:[.42,.34,.36],ry:k,g:.7}).add(lump(1,1,.2,k+2),pick(C),.24,.15,.16,{s:[.2,.18,.18]}).add(lump(1,1,.2,k+4),pick(C),-.26,.12,.14,{s:[.16,.14,.15]});for(let i=0;i<3;i++)q.add(box(.2,.02,.02,.004),'#4a4642',rr(-.15,.15),.34+rnd()*.1,.27,{rz:rr(-1,1)});const m=q.mesh(VC),s=new THREE.Group();s.position.set(cx,0,cz);s.add(m);g.add(s);it.grp=s;it.rock={material:null};it.fl=[]}
 // ---- rampungkan ----
-export function selesai(g,q){const m=q.mesh(VC);g.add(m);if(q.kc.a.length){const k=new THREE.Mesh(q.kc.geo(),HARI);g.add(k)}
+export function selesai(g,q){DN.akhiri(g,q);const m=q.mesh(VC);g.add(m);if(q.kc.a.length){const k=new THREE.Mesh(q.kc.geo(),HARI);g.add(k)}
  if(q.sn.length){const V=[];for(const x of q.sn){const a=[x-.5,.03,.55],b=[x+.5,.03,.55],c=[x+1.35,.03,2.6],d=[x+.2,.03,2.6];V.push(...a,...c,...b,...a,...d,...c)}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(V,3));const s=new THREE.Mesh(G,SINAR);s.renderOrder=3;g.add(s)}g.userData.lp=q.lp}
 const cH=new THREE.Color(),K0=[[0,'#1c2a52'],[4.8,'#22305e'],[6.2,'#f0b8a0'],[8,'#ffffff'],[16,'#fff6e0'],[17.6,'#ffc890'],[18.8,'#8a6a9a'],[20,'#26305c'],[24,'#1c2a52']],c1=new THREE.Color();
-export function waktu(h,basah){let i=0;while(i<K0.length-2&&h>=K0[i+1][0])i++;const a=K0[i],b=K0[i+1],u=Math.min(1,(h-a[0])/(b[0]-a[0]));HARI.color.copy(cH.set(a[1])).lerp(c1.set(b[1]),u);if(basah)HARI.color.multiplyScalar(.72);const s=Math.max(0,Math.min(1,(h-6.5)/1.5,(18-h)/1.5));SINAR.opacity=basah?.02:.15*s;return 1-Math.max(0,Math.min(1,(h-5.2)/1.6,(19.2-h)/1.6))}
+export function waktu(h,basah){let i=0;while(i<K0.length-2&&h>=K0[i+1][0])i++;const a=K0[i],b=K0[i+1],u=Math.min(1,(h-a[0])/(b[0]-a[0]));HARI.color.copy(cH.set(a[1])).lerp(c1.set(b[1]),u);if(basah)HARI.color.multiplyScalar(.72);const s=Math.max(0,Math.min(1,(h-6.5)/1.5,(18-h)/1.5));SINAR.opacity=basah?.02:.15*s;const mlm=1-Math.max(0,Math.min(1,(h-5.2)/1.6,(19.2-h)/1.6));DN.warnaDesa(HARI.color,mlm);return mlm}
 // ---- perabot tambahan per ruangan (petaknya ikut padat) ----
 const p=(k,x,y,w=1,h=1,o={})=>({k,x,y,w,h,...o});
 const X={

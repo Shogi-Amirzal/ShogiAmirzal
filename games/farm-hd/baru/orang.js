@@ -20,6 +20,8 @@ export const POSE={
  ride(p,k){const s=k.mvv?Math.sin(k.ph*1.2):Math.sin(k.t*2)*.15;p[0]=-.2+Math.abs(s)*.07;p[1]=.06+(k.mvv?.1:0);p[15]=-1.05;p[17]=-1.05;p[16]=1.2;p[18]=1.2;p[9]=-.95+s*.1;p[12]=-.95+s*.1;p[11]=-.55;p[14]=-.55;p[10]=.18;p[13]=-.18},
  swim(p,k){const a=k.t*7;p[9]=-1.6-Math.sin(a)*1.5;p[12]=-1.6+Math.sin(a)*1.5;p[11]=-.3;p[14]=-.3;p[15]=Math.sin(a*2)*.35;p[17]=-Math.sin(a*2)*.35;p[16]=.2;p[18]=.2;p[6]=-.75;p[4]=Math.sin(a)*.25},
  talk(p,k){const t=k.t;POSE.idle(p,k);p[7]=Math.sin(t*1.1)*.1;p[6]=Math.sin(t*3.1)*.05;const a=.5+.5*Math.sin(t*1.7+k.ph0),b=.5+.5*Math.sin(t*1.3+2);p[12]=-.35-.65*a;p[14]=-1.0-.4*a+Math.sin(t*5)*.1;p[13]=.12;p[9]=-.2-.4*b;p[11]=-.7*b-.3},
+ tidur(p,k){const b=Math.sin(k.t*1.5);p[3]=b*.03;p[9]=.05;p[12]=.05;p[10]=-.2;p[13]=.2;p[11]=-.15;p[14]=-.15;p[7]=.12},
+ masak(p,k){const t=k.t;POSE.idle(p,k);p[1]=.07;p[6]=.3;p[12]=-1.05+Math.sin(t*4.2)*.12;p[13]=.02+Math.cos(t*4.2)*.16;p[14]=-.75;p[9]=-.55;p[11]=-1.0;p[7]=Math.sin(t*.5)*.18},
  hips(p,k){POSE.idle(p,k);p[9]=.18;p[12]=.18;p[10]=-.72;p[13]=.72;p[11]=-1.55;p[14]=-1.55;p[1]=-.04},
  pick(p,k){p[0]=-.3;p[1]=.62;p[3]=.2;p[15]=-1.2;p[17]=-.85;p[16]=1.55;p[18]=1.35;p[9]=-1.05;p[12]=-1.05;p[11]=-.25;p[14]=-.25;p[10]=.25;p[13]=-.25;p[6]=-.15},
  sow(p,k){const s=Math.sin(k.at*9);p[1]=.22;p[0]=-.1;p[15]=-.5;p[17]=-.15;p[16]=.6;p[18]=.35;p[9]=-.8;p[11]=-1.2;p[10]=.35;p[12]=-.9+s*.45;p[14]=-.6;p[13]=.1+s*.3;p[6]=.2},
@@ -80,7 +82,7 @@ function ensure(o){const js=JSON.stringify(o.pal);if(o.K&&o.js===js)return o.K;c
 export const siap=R=>{for(const g of live.values())if(!g.K){const K=ensure(g);for(const s of[0,1])R.initTexture(face(K.c,s).map);return true}return false};
 export const outfit=(o,pal)=>{o.pal=pal};
 export function npc(pal,sc){const o=make(pal,sc);o.g.scale.setScalar(1.04*(sc||1));o.g.userData.org=o;live.add(o);return{g:o.g,ch:o}}
-export function step(o,pose,dt,ry,opt={}){const K=ensure(o);o.man=1;const sn=K.new;K.new=0;K.mvv=opt.mv;if(opt.ph!=null)K.ph=opt.ph;else if(opt.mv)K.ph+=dt*(opt.rate||5.4);K.at=opt.at||0;anim(K,pose,Math.min(dt,.05),ry,{eyes:pose==='lie'||opt.shut?'shut':0,snap:sn});o.ry=K.ry;return K}
+export function step(o,pose,dt,ry,opt={}){const K=ensure(o);o.man=1;const sn=K.new;K.new=0;K.mvv=opt.mv;if(opt.ph!=null)K.ph=opt.ph;else if(opt.mv)K.ph+=dt*(opt.rate||5.4);K.at=opt.at||0;anim(K,pose,Math.min(dt,.05),ry,{eyes:pose==='lie'||pose==='tidur'||opt.shut?'shut':0,snap:sn});o.ry=K.ry;return K}
 // warga di dalam ruangan & perenang
 export function liveStep(dt,px,pz,indoor){for(const o of live){if(o.man===2)continue;const g=o.g;if(!g.parent){if(o.K&&o.seen)live.delete(o);continue}if(o.man&&!o.own)continue;let v=g.visible,q=g.parent;while(v&&q){v=q.visible;q=q.parent}if(!v)continue;o.own=1;o.seen=1;{const f=Math.hypot(px-g.position.x,pz-g.position.z)<(LOWQ?8:13);if(o.cs!==f){o.cs=f;g.traverse(m=>{if(m.isMesh){m.userData.cs??=m.castShadow;m.castShadow=f&&m.userData.cs}})}}let ry=g.userData.ry||0,ps=g.userData.pose||'idle';if(ps==='idle'&&indoor){const dx=px-g.position.x,dz=pz-g.position.z,d=Math.hypot(dx,dz);if(d<2.4)ry=Math.atan2(dx,dz);if(d<1.7)ps='talk'}step(o,ps,dt,ry,{mv:g.userData.mv||0})}}
 // ---- partikel ----
