@@ -43,11 +43,12 @@ def lion3(name,style,brow=.6,roar=0,ir=('#ffc43a','#c25a08'),seed=5,wear='crown'
         for x in(.012,.032):M.rc((x,.660,.540),.008,(x,.645,.542),.004,'#fff8e6',.003,H,0,m=1)
         ch=.565+dy
     else:
-        M.rc((0,.625,.40),.070,(0,.615,.485),.048,Cr,.014,H);M.rc((0,.728,.566),.0055,(0,.672,.560),.0055,N,1,H,5,op=2,cs=.003);pr=None
+        M.rc((0,.625,.40),.070,(0,.615,.485),.048,Cr,.014,H);M.rc((0,.728,.566),.0055,(0,.672,.560),.0055,N,1,H,5,op=2,cs=.003);pr=None;jp=[]
         for t in np.linspace(0,.84 if noble else 1,24):
             p=np.array(M.snap((.108*t**.85,.668-.030*math.sin(t*3.0)+.006*t if not noble else .668-.052*math.sin(t*2.9)+.078*t**2.,.60-.17*t**1.6)))
             if pr is not None:M.rc(pr,.0062,p,.0062,N,1,H,5,m=1,op=2,cs=.003)
-            pr=p
+            pr=p;jp.append(p)
+        jp[0][0]=0;jawset(M,jp)
         ch=.575
         if not noble:p=np.array(M.snap((.052,.640,.56)));M.rc(p-np.array((0,-.004,.006)),.0115,p+np.array((0,-.034,.003)),.002,'#fff8e6',.003,H,0,m=1);ch=.580
     for x,y in((.074,.702),(.092,.684),(.070,.680),(.098,.706)):M.ell(M.snap((x,y,.56)),(.0062,)*3,'#8a4a26',.9,H,5,op=2,m=1,cs=.002)

@@ -8,12 +8,13 @@ var LEG=['FL','FR','BL','BR'];
 /* watak: f kecepatan napas dan ayunan, a besar gerak, tw kibasan ekor */
 var ME={lion:{f:.9,a:1,tw:.9},wolf:{f:1.25,a:1,tw:1.3},bear:{f:.75,a:1.25,tw:.5},elephant:{f:.7,a:1.1,tw:1},turtle:{f:.85,a:.9,tw:.8},dragon:{f:1,a:1,tw:1},owl:{f:.9,a:1,tw:.6},whale:{f:.9,a:1,tw:1}};
 var FW=[-.30,.72]; /* sayap naga saat berdiri: turun dan terlipat */
+var JAW={lion:.50,wolf:.44,bear:.46,dragon:.46}; /* bukaan rahang paling lebar */
 var DUR={lion:2.2,wolf:2.4,bear:2.5,elephant:2.2,turtle:2.3,owl:2.4,dragon:2.0,whale:1.9};
 function make(TH,k,b){var R={TH:TH,k:k,b:b,S:{},rw:{},rl:{},t:0,c:0,pose:'',blT:rf(1,4),bl:9,look:[0,0,0],lk:[0,0,0],lkT:rf(.5,2),act:-1,actT:rf(2.5,6),seed:Math.random()*30};
  Object.keys(b).forEach(function(n){var o=b[n];if(!o)return;R.rl[n]=o.position.clone();var v=o.position.clone(),p=o.parent;while(p&&p.isBone){v.add(p.position);p=p.parent}R.rw[n]=v});
  R.q=[0,1,2,3,4,5,6].map(function(){return new TH.Quaternion()});R.v=[0,1,2,3,4,5].map(function(){return new TH.Vector3()});R.e=new TH.Euler();return R}
 function pose(R,ps,u,fl,T,dt){var b=R.b,K=R.k,me=ME[K]||ME.lion,S=R.S,P={},i;dt=Math.min(dt,.05);R.t+=dt;if(ps!==R.pose){R.c=0;R.prev=R.pose;R.pose=ps;if(ps==='land')R.hit=1}R.c+=dt;var c=R.c,t=(T+R.seed)*me.f,A=me.a,quad=K==='lion'||K==='wolf'||K==='bear'||K==='elephant',fly=K==='dragon'||K==='owl',air=ps==='air',idle=ps==='idle',win=ps==='win',sad=ps==='sad',hov=fly&&R.fly&&!air&&ps!=='crouch'&&ps!=='land'&&ps!=='ride',first=fl&1,last=fl&2;
- var bx=0,by=0,bz=0,bp=0,bw=0,br=0,cp=0,cy=0,cr=0,hp=0,hy=0,hr=0,tl=0,ty=0,t2p=0,t2y=0,off=[[0,0,0],[0,0,0],[0,0,0],[0,0,0]],fp=[0,0,0,0],awF=0,awB=0,x=0,y=0,z=0,lid=0,winkR=0,piv=0,spin=0,ret=0,arm=0,armZ=0,W=7,Z=.62;
+ var bx=0,by=0,bz=0,bp=0,bw=0,br=0,cp=0,cy=0,cr=0,hp=0,hy=0,hr=0,tl=0,ty=0,t2p=0,t2y=0,off=[[0,0,0],[0,0,0],[0,0,0],[0,0,0]],fp=[0,0,0,0],awF=0,awB=0,x=0,y=0,z=0,jw=0,lid=0,winkR=0,piv=0,spin=0,ret=0,arm=0,armZ=0,W=7,Z=.62;
  // ---- dasar: napas, geser berat badan, lirikan ----
  var br1=s(t*2.1),sw=s(t*.62);
  if(idle||ps==='ride'){W=6.5;by+=.007*br1*A;cp+=-.018*br1;bx+=.014*sw*A;br+=-.028*sw*A;cr+=.022*sw;cy+=.05*s(t*.62-.7);
@@ -62,6 +63,7 @@ function pose(R,ps,u,fl,T,dt){var b=R.b,K=R.k,me=ME[K]||ME.lion,S=R.S,P={},i;dt=
   else if(K==='wolf'){by-=.03*y;hy*=.5}
   else if(K==='bear'){bp-=.14*y;hp+=.1*y;by-=.02*y}
   else if(fly){R.ws=.8*x;arm=.5*y;cp+=.06*y}}
+ if(ps==='cheer'){if(K==='lion')jw=y*(.85+.15*s(c*31));else if(K==='wolf')jw=y*.62;else if(K==='bear')jw=y*(.62+.38*s(c*5.5));else if(K==='dragon')jw=.18*x+y*(.9+.1*s(c*40))}else if(win)jw=.30+.30*Math.max(0,s(c*10));else if(ps==='sad')jw=.5*bump(0,.07,.22,.45,c);else if(air&&K==='dragon')jw=.25;
  // ---- naga dan burung hantu siaga di udara ----
  if(hov){awB=1;by+=(K==='owl'?.30:.26)+.045*s(t*2.3)-(sad?.10:0);bp+=.16+.03*s(t*1.1);hp-=.14;var dg=.5+.5*s(t*2.3-.8);off[2]=[0,.03+.02*dg,-.07];off[3]=[0,.02+.02*(1-dg),-.05];fp[2]=.75;fp[3]=.65;tl-=.15;ty+=.15*s(t*1.4);arm-=.15}
  // ---- paus berenang di udara ----
@@ -82,6 +84,7 @@ function pose(R,ps,u,fl,T,dt){var b=R.b,K=R.k,me=ME[K]||ME.lion,S=R.S,P={},i;dt=
  q[1].copy(q[0]);v[3].copy(v[0]);if(b.chest){E.set(cp,cy,cr,'YXZ');b.chest.quaternion.setFromEuler(E);v[3].copy(rl.chest).applyQuaternion(q[0]).add(v[0]);q[1].multiply(b.chest.quaternion)}
  // kepala menahan arah pandang walau badan menunduk
  E.set(hp-(b.chest?cp*.7:0),hy,hr,'YXZ');if(b.head){b.head.quaternion.setFromEuler(E);b.head.scale.setScalar(1)}
+ if(b.jaw)b.jaw.rotation.x=Math.max(0,sp('jw',jw*(JAW[K]||.4),ps==='idle'?9:18,.8));
  if(b.tail){E.set(tl,ty,0,'YXZ');b.tail.quaternion.setFromEuler(E)}if(b.tail2){E.set(t2p,t2y,0,'YXZ');b.tail2.quaternion.setFromEuler(E)}
  for(i=0;i<4;i++){var h=b['hip'+LEG[i]],f=b['foot'+LEG[i]];if(!h)continue;var fr=i<2,ox=sp('ox'+i,off[i][0]*(i===1||i===3?1:1)),oy=sp('oy'+i,off[i][1]),oz=sp('oz'+i,off[i][2]),ft=sp('ft'+i,fp[i]);
   if(K==='whale'){continue}

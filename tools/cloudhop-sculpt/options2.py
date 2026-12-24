@@ -6,12 +6,13 @@ def surf(P,p,off=0.):
     for _ in range(16):X=fa(X-grad(P,X)*(ev(P,X)-off)[:,None]*.9)
     return X[0].astype(float),grad(P,X)[0].astype(float)
 def smile(M,w,y,z,up=.036,dip=.022,r=.0048,col='#262633',n=34,bone='head',tilt=0.):
-    pr=None
+    pr=None;out=[]
     for t in np.linspace(-1,1,n):
         try:p=np.array(zs(M,w*t,y-dip*math.sin(abs(t)*math.pi*.6)+up*abs(t)**2.4+tilt*max(0,t)))
         except Exception:continue
         if pr is not None:M.rc(pr,r,p,r,col,1,bone,5,op=2,cs=.003)
-        pr=p
+        pr=p;out.append(p)
+    c=[q for q in out if q[0]>=-1e-6];c[0][0]=0;return c
 # helai yang menempel: tiap titik diproyeksikan ke permukaan, jadi jatuh mengikuti badan
 def hug(M,P0,p,d,L,w,cols,bone,lift=.012,n=5,fl=.62,tip=.004,k=.010,side=0.,k0=.02,down=0.):
     p=np.array(p,float);d=np.array(d,float);d/=np.linalg.norm(d);q,nn=surf(P0,p);out=[q-nn*w*.45];st=L/(n-1);nm=nn
@@ -57,7 +58,7 @@ def wolf3(name,A,D,Lt,ir,ey=(.047,.052),brow=.3,mz=1.,ears=1.,hs=1.06,rl=1.,leg=
     # kepala: tengkorak lebar, moncong tebal, dahi menurun halus
     M.ell((0,.745,.205),(.182,.158,.172),A,.05,H);M.ell((.088,.690,.255),(.100,.086,.110),A,.05,H,m=1);M.chain([(0,.735,.31),(0,.705,.40),(0,.690,.455+.05*mz)],[.092,.074,.058],A,.055,H,4,flat=(0,1,0),fl=.95)
     M.ell((0,.628,.38),(.170,.082,.26),Lt,1,H,op=2,cs=.018);M.ell((.112,.690,.36),(.070,.058,.10),Lt,1,H,op=2,cs=.022,m=1);M.ell((.074,.815,.35),(.030,.022,.08),Lt,.95,H,op=2,cs=.012,m=1,rot=(0,0,14));M.ell((0,.885,.24),(.055,.12,.22),D,.8,H,op=2,cs=.045)
-    zN=.455+.05*mz;M.ell((.034,.668,zN-.005),(.046,.038,.046),Lt,.022,H,m=1);M.rc((0,.622,.34),.060,(0,.618,zN-.035),.036,Lt,.014,H);M.ell((0,.722,zN+.048),(.040,.030,.028),'#20202b',.010,H,5);M.ell((-.012,.738,zN+.064),(.013,.006,.008),'#8f93a8',.8,H,5,op=2,cs=.003);M.rc((0,.70,zN+.06),.0045,(0,.670,zN+.055),.0045,'#20202b',1,H,5,op=2,cs=.0025);smile(M,.086,.648,0,up=.030,dip=.020)
+    zN=.455+.05*mz;M.ell((.034,.668,zN-.005),(.046,.038,.046),Lt,.022,H,m=1);M.rc((0,.622,.34),.060,(0,.618,zN-.035),.036,Lt,.014,H);M.ell((0,.722,zN+.048),(.040,.030,.028),'#20202b',.010,H,5);M.ell((-.012,.738,zN+.064),(.013,.006,.008),'#8f93a8',.8,H,5,op=2,cs=.003);M.rc((0,.70,zN+.06),.0045,(0,.670,zN+.055),.0045,'#20202b',1,H,5,op=2,cs=.0025);jawset(M,smile(M,.086,.648,0,up=.030,dip=.020))
     if fang:M.rc((.040,.640,zN-.002),.010,(.042,.606,zN+.002),.0015,'#ffffff',.003,H,0,m=1)
     e=ears;M.rc((.110,.850,.165),.088*e,(.150,.990+.045*e,.145),.016,A,.026,H,m=1,flat=(.25,0,1),fl=.6);M.rc((.116,.862,.222),.050*e,(.147,.955+.04*e,.190),.009,'#6d5560',.012,H,5,m=1,op=1,flat=(.25,0,1),fl=.55);M.rc((.116,.862,.216),.058*e,(.147,.962+.04*e,.188),.014,'#8a6a74',1,H,0,m=1,op=2,flat=(.25,0,1),fl=.62,cs=.010);M.ell((.150,1.02,.145),(.05,.045,.05),D,.9,H,m=1,op=2,cs=.03)
     # surai pipi dan leher berlapis
@@ -333,8 +334,8 @@ def drag(name,A,Dk,Bl,Bl2,Hn,m1,m2,ir,style,kw=1.12,mass=1.):
     M.ell((0,.765+o,.105),(.156,.126,.152),A,.05,H,3);M.ell((.085,.715+o,.145),(.080,.075,.092),A,.05,H,3,m=1);M.chain([(0,.750+o,.21),(0,.738+o,.31+sn*.6),(0,.728+o,.370+sn)],[.098,.081,.070],A,.05,H,4,flat=(0,1,0),fl=.82,mat=3)
     M.ell((.040,.765+o,.396+sn),(.030,.027,.035),A,.018,H,3,m=1);M.ell((.046,.775+o,.424+sn),(.011,.009,.014),'#2a1016',.004,H,5,m=1,op=1);M.ell((.046,.775+o,.422+sn),(.015,.013,.018),'#3a161c',1,H,5,m=1,op=2)
     M.chain([(0,.665+o,.17),(0,.653+o,.28+sn*.5),(0,.658+o,.345+sn)],[.080,.062,.050],Bl,.010,H,4,flat=(0,1,0),fl=.72,mat=0);M.ell((0,.690+o,.32+sn),(.068,.010,.10),'#5a1626',1,H,5,op=2,cs=.004)
-    for x,z,l in[(.044,.418,.038),(.066,.374,.028),(.074,.326,.022)]:M.rc((x,.698+o,z+sn),.0112,(x*1.02,.698+o-l,z+sn+.002),.002,'#fffaf0',.003,H,0,m=1)
-    M.rc((.030,.680+o,.394+sn),.0085,(.030,.706+o,.396+sn),.002,'#fffaf0',.003,H,0,m=1)
+    jawset(M,[(0 if a<.01 else (q:=M.snap((.10*math.sin(a),.690+o,.27+sn*.5+(.17+sn*.5)*math.cos(a))))[0],.690+o,(M.snap((0,.690+o,.46+sn))[2] if a<.01 else q[2])) for a in np.linspace(0,1.75,24)]);M.bone('tU',(0,.70+o,.35),'head');M.bone('tD',(0,.69+o,.35),'head')
+    for x,z,l in[(.044,.418,.038),(.066,.374,.028),(.074,.326,.022)]:M.rc((x,.698+o,z+sn),.0112,(x*1.02,.698+o-l,z+sn+.002),.002,'#fffaf0',.003,'tU',0,m=1)
     if style=='king':
         # tanduk domba besar melingkar + janggut duri + dahi berpelat
         hc=lambda u:hexc('#6b4a30')*(1-sst(.0,.25,u))+hexc(Hn)*sst(.0,.25,u)

@@ -31,12 +31,13 @@ def bear3(name,A,D,Lt,Mz,ir,mode,brow=.45,roar=0,tp=None,seed=4,claw='#23232e',m
         for x in(.012,.033):M.rc((x,.686,.652),.0085,(x,.668,.654),.004,'#fff8e6',.003,H,0,m=1)
     else:
         M.rc((0,.640,.42),.080,(0,.638,.575),.052,A,.014,H);M.ell((0,.622,.58),(.08,.04,.09),Mz,.9,H,op=2,cs=.025)
-        M.rc((0,.728,.688),.0048,(0,.672,.672),.0048,N,1,H,5,op=2,cs=.003);pr=None
+        M.rc((0,.728,.688),.0048,(0,.672,.672),.0048,N,1,H,5,op=2,cs=.003);pr=None;jp=[];M.bone('tU',(0,.70,.45),'head');M.bone('tD',(0,.66,.45),'head')
         for t in np.linspace(0,1,22):
             p=np.array(M.snap((.100*t**.8,.668-.012*math.sin(t*3.1),.665-.225*t**1.5)))
             if pr is not None:M.rc(pr,.0062,p,.0062,N,1,H,5,m=1,op=2,cs=.003)
-            pr=p
-        for x,y,l in((.056,.664,-.044),(.040,.654,.036)):p=np.array(M.snap((x,y,.64)));M.rc(p-np.array((0,0,.006)),.0125,p+np.array((0,l,.004)),.002,'#fff8e6',.003,H,0,m=1)
+            pr=p;jp.append(p)
+        jp[0][0]=0;jawset(M,jp)
+        for x,y,l in((.056,.664,-.044),):p=np.array(M.snap((x,y,.64)));M.rc(p-np.array((0,0,.006)),.0125,p+np.array((0,l,.004)),.002,'#fff8e6',.003,'tU' if l<0 else 'tD',0,m=1)
     # kerut hidung
     for k in range(3):
         P=[np.array(M.snap((.045*t,.830+.012*k-.014*t*t,.585-.045*k))) for t in np.linspace(-1,1,9)]
@@ -104,7 +105,7 @@ def bear_b():return bear3('bear_b','#7a4a2a','#432614','#a87344','#c79a68',('#ff
 def bear_c():return bear3('bear_c','#e6ecf6','#8d9cb8','#fbfdff','#d3dcea',('#8ff0ff','#1a86c0'),'armor',brow=.6,roar=0,tp='#a9b8d2',seed=9)
 def bear_d():return bear3('bear_d','#4a4c5a','#262831','#666979','#b08d68',('#ffd24a','#e0760e'),'moon',brow=.85,roar=1,tp='#797d92',seed=3,claw='#d9d3c4',mass=.97,inner='#1a1a22',fur=1)
 def bear_e():return bear3('bear_e','#434650','#23252c','#626875','#9298a5',('#8ff2ff','#1f9fd8'),'shadow',brow=.85,roar=1,tp='#7f8a9e',seed=5,claw='#cfe6f2',inner='#1a1c28',fur=1,ice=('#b5f4ff','#2f9fe0'))
-def bear_f():return bear3('bear_f','#434140','#242221','#605c5a','#b08a66',('#ff8a4a','#d8260f'),'armor',brow=.8,roar=1,tp='#7b7470',seed=9,claw='#e6d3a8',inner='#1c1716',fur=1,lite=1,arm=('#6e5228','#3a2a20','#c9993c','#e8503a'))
+def bear_f():return bear3('bear_f','#434140','#242221','#605c5a','#b08a66',('#ff8a4a','#d8260f'),'armor',brow=.8,roar=0,tp='#7b7470',seed=9,claw='#e6d3a8',inner='#1c1716',fur=1,lite=1,arm=('#6e5228','#3a2a20','#c9993c','#e8503a'))
 def bear_g():return bear3('bear_g','#4a4d5b','#8e96a8','#6a6e7f','#a3a6b2',('#ffd24a','#e0760e'),'moon',brow=.7,roar=0,tp='#c6ccd8',seed=3,claw='#e8e4da',mass=1.05,inner='#1a1a22',fur=1,moon='#eef1f7')
 B3={f.__name__:f for f in(bear_a,bear_b,bear_c,bear_d,bear_e,bear_f,bear_g)}
 if __name__=='__main__':

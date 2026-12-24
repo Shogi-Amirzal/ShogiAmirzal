@@ -58,6 +58,7 @@ class Model:
             elif t==3:q[3:6]*=k
             else:q[3:6]*=k;q[6]*=k
             v[33:36]=c+(v[33:36]-c)*k;v[36]*=k
+        if getattr(s,'jaw',None) is not None:s.jaw=c+(np.array(s.jaw)-c)*k
         for E in s.eyes[e0:]:E['c']=c+(E['c']-c)*k;E['r']=E['r']*k
     def snap(s,p,off=0.):
         P=s.arr();X=fa([p])
@@ -93,7 +94,54 @@ def rigup(M):
     M.auto_tail='tail2' not in M.bone_i
     if M.auto_tail:M.bone('tail2',M.bones[M.bone_i['tail']][1],'tail')
     for i,E in enumerate(M.eyes[:2]):M.bone('lid'+'LR'[i],E['c']-E['R'][:,2]*E['r'][2]*.35,'head')
+    if getattr(M,'jaw',None) is not None:M.bone('jaw',(0,M.jaw[-1][1]+.004,M.jaw[-1][2]-.035),'head')
     M.lidc=hexc(getattr(M,'lidcol',None) or LIDC.get(base,'#888888'))
+def jawset(M,pts):
+    # pts: garis mulut dari tengah ke sudut (sisi kanan, x>=0)
+    M.jaw=np.array(pts,float)
+def jawcut(M,V,N,T,W,raw):
+    # potong kulit persis di garis mulut, beri bobot rahang, dan isi rongga mulut
+    J=M.jaw;zc=J[-1][2];B=M.bone_i;h,j=B['head'],B['jaw'];an=lambda x,z:np.arctan2(np.abs(x),np.maximum(1e-4,z-zc+.012))
+    ja=an(J[:,0],J[:,2]);o=np.argsort(ja);Y=lambda P:np.interp(an(P[:,0],P[:,2]),ja[o],J[o,1]-{'lion':.012,'wolf':.012}.get(M.name.split('_')[0],.001)*sst(0,.35,np.linspace(1,0,len(J)))[o])
+    f=V[:,1]-Y(V)
+    for t,v in(('tU',.03),('tD',-.03)):
+        if t in B:m=raw[:,B[t]]>.33;f[m]=v;W[:,h]+=W[:,B[t]];W[:,B[t]]=0
+    f=np.where(np.abs(f)<1e-5,1e-5,f);act=(V[T][:,:,2].min(1)>zc-.004)&(W[T][:,:,h].min(1)>.3);s=f[T]>0;cr=act&(s.any(1))&(~s.all(1))
+    VV,NN_,WW_,fl=[V],[N],[W],[f];nn=len(V);keep=T[~cr];new=[];cache={}
+    def cutv(a,b,up):
+        nonlocal nn
+        k=(min(a,b),max(a,b),up)
+        if k in cache:return cache[k]
+        t=f[a]/(f[a]-f[b]);VV.append((V[a]+(V[b]-V[a])*t)[None]);q=N[a]+(N[b]-N[a])*t;NN_.append((q/max(1e-6,np.linalg.norm(q)))[None]);WW_.append((W[a]+(W[b]-W[a])*t)[None]);fl.append(np.array([1e-4 if up else -1e-4]));cache[k]=nn;nn+=1;return nn-1
+    for tri in T[cr]:
+        for r in range(3):
+            a,b,c=tri[r],tri[(r+1)%3],tri[(r+2)%3]
+            if (f[a]>0)!=(f[b]>0) and (f[a]>0)!=(f[c]>0):break
+        u=f[a]>0;ab,ac=cutv(a,b,u),cutv(a,c,u);new.append((a,ab,ac));ab,ac=cutv(a,b,not u),cutv(a,c,not u);new+=[(ab,b,c),(ab,c,ac)]
+    V,N,W,f=np.vstack(VV),np.vstack(NN_),np.vstack(WW_),np.concatenate(fl);T=np.vstack([keep,np.array(new,np.int32)]) if new else T
+    ramp=lambda P:sst(zc,zc+.05,P[:,2])
+    # vertex bawah yang masih dipakai segitiga atas (di luar daerah potong) tetap ikut kepala
+    w=np.where(f<0,ramp(V)*sst(.24,.14,-f),0)*W[:,h];W=W.copy();W[:,j]+=w;W[:,h]-=w
+    # rongga: langit-langit (kepala) dan dasar + lidah (rahang)
+    out=[];n=len(J);m=11;tt=np.linspace(0,1,18);C_=np.stack([np.interp(tt,np.linspace(0,1,n),J[:,i]) for i in range(3)],1);C_[:,0]*=.985
+    # tepi rongga diambil dari potongan sebenarnya, bukan dari garis cat
+    if new:
+        Cv=V[len(VV[0]):][f[len(VV[0]):]<0];ca=an(Cv[:,0],Cv[:,2]);sa=an(C_[:,0],C_[:,2]);sa=np.interp(np.linspace(0,1,len(sa)),[0,1],[0,sa.max()]);R_=[]
+        for a_ in sa:
+            g=np.exp(-((ca-a_)/.07)**2)+1e-9;R_.append([(np.abs(Cv[:,0])*g).sum()/g.sum(),(Cv[:,1]*g).sum()/g.sum(),(Cv[:,2]*g).sum()/g.sum()])
+        R_=np.array(R_);R_[0,0]=0;C_=R_*np.array([.97,1,1])-np.array([0,.001,.004])
+    dep=.42*C_[:,0].max();xm=C_[:,0].max()
+    for sd in(1,-1):
+        X=[];
+        for c in C_:
+            for u in np.linspace(-1,1,m):tp=sst(.15*xm,.75*xm,c[0]);X.append((c[0]*u,c[1]+(dep*(1-u*u)*tp if sd>0 else tp*(-.35*dep*(1-u**4)+1.15*dep*sst(.80,.30,abs(u)))),c[2]-.003))
+        X=np.array(X);I=np.arange(len(X)).reshape(len(C_),m);a,b,c,d=I[:-1,:-1].ravel(),I[1:,:-1].ravel(),I[1:,1:].ravel(),I[:-1,1:].ravel();t=np.vstack([np.stack([a,b,c],1),np.stack([a,c,d],1)]).astype(np.int32)
+        fn=np.cross(X[t[:,1]]-X[t[:,0]],X[t[:,2]]-X[t[:,0]]).sum(0)
+        if fn[1]*(-sd)<0:t=t[:,[0,2,1]]
+        w=np.zeros((len(X),W.shape[1]));w[:,h]=1
+        if sd<0:q=ramp(X);w[:,j]=q;w[:,h]=1-q
+        out.append((X,np.tile(np.array([[0,-sd*1.,.35]])/1.06,(len(X),1)),t,w,np.full(len(X),200 if sd>0 else 201),X+np.array([0,12.+sd,0])))
+    return V,N,T,W,out
 def reweight(M,V,T,W):
     B=M.bone_i
     if 'chest' in B:
@@ -123,8 +171,9 @@ def build(M,res=.0062,tris=15000,TS=1024,q=90,eyeS=2.6,verbose=1):
     vn=np.zeros_like(V)
     for i in range(3):np.add.at(vn,T[:,i],fn)
     vn/=np.maximum(1e-9,np.linalg.norm(vn,axis=1,keepdims=True));z_=np.linalg.norm(vn,axis=1)<.5;vn[z_]=grad(P,V[z_],.006) if z_.any() else 0;g=grad(P,V,.004);g[V[:,1]<.004]=vn[V[:,1]<.004];bad=(g*vn).sum(1)<.35;NN=np.where(bad[:,None],vn,g*.75+vn*.25);NN/=np.maximum(1e-9,np.linalg.norm(NN,axis=1,keepdims=True))
-    nb=len(M.bones);W=np.zeros((len(V),nb),F);L.weights.argtypes=[C.c_void_p,C.c_int,C.c_void_p,C.c_int,C.c_int,C.c_float,C.c_void_p];L.weights(ptr(P),len(P),ptr(fa(V)),len(V),nb,getattr(M,'soft',.022),ptr(W));W=reweight(M,V,T,W)
-    parts=[(V,NN,T,W,np.zeros(len(V),int),V)]
+    nb=len(M.bones);W=np.zeros((len(V),nb),F);L.weights.argtypes=[C.c_void_p,C.c_int,C.c_void_p,C.c_int,C.c_int,C.c_float,C.c_void_p];L.weights(ptr(P),len(P),ptr(fa(V)),len(V),nb,getattr(M,'soft',.022),ptr(W));raw=W/np.maximum(1e-6,W.sum(1,keepdims=True));W=reweight(M,V,T,W);cav=[]
+    if getattr(M,'jaw',None) is not None:V,NN,T,W,cav=jawcut(M,V,NN,T,W,raw)
+    parts=[(V,NN,T,W,np.zeros(len(V),int),V)]+cav
     # mata: tudung elipsoid
     for i,E in enumerate(M.eyes):
         nr,na=9,28;vv=[[0,0,1.]];
@@ -176,6 +225,12 @@ def build(M,res=.0062,tris=15000,TS=1024,q=90,eyeS=2.6,verbose=1):
         def mx(a,b2,t):return a+(b2-a)*np.clip(t,0,1)[:,None]
         c=mx(w,ir,(E['ir']-r)/aa*.5+.5);pr=np.hypot(x*(1+E['slit']*1.6),y*(1-E['slit']*.35));c=mx(c,np.array([.05,.03,.06]),(E['pup']-pr)/aa*.5+.5)
         hx=-.24;c=mx(c,np.array([1,1,1.]),(.19-np.hypot(x-hx,y-.27))/aa*.5+.5);c=mx(c,np.array([1,1,1.]),(.085-np.hypot(x-.24,y+.26))/aa*.5+.5);c=mx(c,E['lid'],sst(.83,.90,np.hypot(l[:,0],l[:,1])));img[j]=c
+    if cav:
+        zc=M.jaw[-1][2];zf=M.jaw[0][2];xm=M.jaw[:,0].max()
+        for kk in(200,201):
+            j=np.where(oK==kk+1)[0];x=np.abs(oP[j][:,0])/xm;zz=(oP[j][:,2]-zc)/(zf-zc);c=np.tile(hexc('#4a1019'),(len(j),1))*(.55+.75*np.clip(zz,0,1))[:,None]
+            if kk==201:t=sst(.66,.52,np.hypot(x,np.maximum(0,zz-.45)*1.25))*(1-.35*sst(.05,.0,x));c=c+(hexc('#e0707a')-c)*t[:,None]
+            img[j]=c
     for i,E in enumerate(M.eyes[:2]):
         j=np.where(oK==51+i)[0];rl=E['r']*np.array([1.17,1.17,1.0])+np.array([0,0,.012]);l=((oP[j]-E['c'])@E['R'])/rl;x,y=l[:,0],l[:,1];c=M.lidc*(.86+.18*sst(-.8,.8,y))[:,None];d=np.abs(y-(.24-.62*x*x));t=np.clip((.085-d)/.05*.5+.5,0,1)*(np.abs(x)<.80);img[j]=c+(np.array([.13,.08,.12])-c)*t[:,None]
     for i,(f,nu,nv,col,b_,mir,th) in enumerate(M.mem):
