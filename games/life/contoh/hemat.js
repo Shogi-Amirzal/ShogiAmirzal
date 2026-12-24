@@ -1,0 +1,21 @@
+// Penghemat kerja GPU: memecah mesh besar per petak area (yang di luar kamera dilewati) dan menyimpan bayangan benda diam.
+import {THREE} from './core.js';
+export function pecah(root,cell=9){const L=[];root.updateMatrixWorld(true);root.traverse(o=>{if(o.isInstancedMesh?o.count>900:o.isMesh&&!o.userData.keep&&(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position?.count||0)>36000)L.push(o)});
+ for(const o of L){const B=new Map(),add=(k,i)=>{let a=B.get(k);a||B.set(k,a=[]);a.push(i)},par=o.parent;
+  if(o.isInstancedMesh){const m=o.instanceMatrix.array;for(let i=0;i<o.count;i++)add(Math.floor(m[i*16+12]/cell)+','+Math.floor(m[i*16+14]/cell),i);for(const ids of B.values()){const n=new THREE.InstancedMesh(o.geometry,o.material,ids.length),A=n.instanceMatrix.array;ids.forEach((id,j)=>A.set(m.subarray(id*16,id*16+16),j*16));if(o.instanceColor){const c=o.instanceColor.array,C=new Float32Array(ids.length*3);ids.forEach((id,j)=>C.set(c.subarray(id*3,id*3+3),j*3));n.instanceColor=new THREE.InstancedBufferAttribute(C,3)}salin(n,o);n.computeBoundingSphere();n.boundingSphere.radius+=.6;n.frustumCulled=true;par.add(n)}o.removeFromParent();o.dispose();continue}
+  const g=o.geometry,p=g.attributes.position.array,ix=g.index?.array,n=ix?ix.length:g.attributes.position.count,V=i=>ix?ix[i]:i;for(let t=0;t<n;t+=3){const a=V(t),b=V(t+1),c=V(t+2);add(Math.floor((p[a*3]+p[b*3]+p[c*3])/3/cell)+','+Math.floor((p[a*3+2]+p[b*3+2]+p[c*3+2])/3/cell),t)}
+  if(B.size<2)continue;for(const T of B.values()){const G=new THREE.BufferGeometry(),mp=new Map(),I=new Uint32Array(T.length*3);let k=0;for(const t of T)for(let j=0;j<3;j++){const v=V(t+j);let q=mp.get(v);if(q===undefined){q=mp.size;mp.set(v,q)}I[k++]=q}for(const nm in g.attributes){const at=g.attributes[nm],s=at.itemSize,A=new at.array.constructor(mp.size*s);for(const[v,q]of mp)for(let j=0;j<s;j++)A[q*s+j]=at.array[v*s+j];G.setAttribute(nm,new THREE.BufferAttribute(A,s,at.normalized))}G.setIndex(new THREE.BufferAttribute(mp.size<65536?new Uint16Array(I):I,1));G.computeBoundingSphere();G.boundingSphere.radius+=.5;const m=new THREE.Mesh(G,o.material);salin(m,o);m.frustumCulled=true;par.add(m)}o.removeFromParent();g.dispose()}}
+function salin(n,o){n.position.copy(o.position);n.quaternion.copy(o.quaternion);n.scale.copy(o.scale);n.castShadow=o.castShadow;n.receiveShadow=o.receiveShadow;n.renderOrder=o.renderOrder;n.customDepthMaterial=o.customDepthMaterial;n.layers.mask=o.layers.mask}
+// Bayangan benda diam digambar sekali lalu disalin tiap frame; hanya yang bergerak yang digambar ulang.
+// Benda diam ada di lapisan DIAM. Kalau penyalinan gagal di perangkat tertentu, kembali ke cara biasa.
+export const DIAM=5;
+export function bayang(R,cam,sun,grup){const gl=R.getContext(),P=R.properties,SM=R.shadowMap,asli=SM.render.bind(SM),hapus=R.clear.bind(R);let cache=null,basi=true,salin=false,mati=false,uji=false,bangun=0;
+ cam.layers.enable(DIAM);
+ const blit=(dari,w)=>{R.state.bindFramebuffer(gl.READ_FRAMEBUFFER,P.get(dari).__webglFramebuffer);gl.blitFramebuffer(0,0,w,w,0,0,w,w,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST);R.state.bindFramebuffer(gl.READ_FRAMEBUFFER,null)};
+ R.clear=(c,d,s)=>{if(salin&&R.getRenderTarget()===sun.shadow.map)blit(cache,cache.width);else hapus(c,d,s)};
+ SM.render=(L,scene,c)=>{if(c!==cam||mati||!SM.enabled||!L.length)return asli(L,scene,c);const m0=c.layers.mask;
+  if(basi||!cache||!sun.shadow.map||cache.width!==sun.shadow.mapSize.x){const v=grup.map(g=>g.visible);grup.forEach(g=>g.visible=true);c.layers.set(DIAM);const au=SM.autoUpdate;SM.autoUpdate=true;asli(L,scene,c);SM.autoUpdate=au;grup.forEach((g,i)=>g.visible=v[i]);c.layers.mask=m0;const m=sun.shadow.map,w=m.width;bangun++;
+   if(!cache||cache.width!==w){cache?.dispose();cache=new THREE.WebGLRenderTarget(w,w,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,generateMipmaps:false})}
+   const rt=R.getRenderTarget();if(!uji)for(let i=0;i<9&&gl.getError();i++);R.setRenderTarget(cache);blit(m,w);R.setRenderTarget(rt);if(!uji){uji=true;if(gl.getError()){mati=true;return asli(L,scene,c)}}basi=false}
+  c.layers.set(0);salin=true;asli(L,scene,c);salin=false;c.layers.mask=m0};
+ return{ulang(){basi=true},get bangun(){return bangun},get mati(){return mati},paksa(v){mati=v}}}

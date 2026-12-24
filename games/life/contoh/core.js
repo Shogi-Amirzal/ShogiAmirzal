@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 export const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k,sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
-const _q0=new URLSearchParams(location.search).get('q');export const LOWQ=_q0==='low'||(_q0!=='high'&&matchMedia('(pointer:coarse)').matches&&(navigator.hardwareConcurrency||4)<=4);const dt_=n=>LOWQ&&n>9?Math.max(8,Math.round(n*.6)):n;
+const _q0=new URLSearchParams(location.search).get('q');export const LOWQ=_q0==='low'||(_q0!=='high'&&matchMedia('(pointer:coarse)').matches),SEPI=_q0==='low'||(_q0!=='high'&&matchMedia('(pointer:coarse)').matches&&(navigator.hardwareConcurrency||4)<=4);const dt_=n=>LOWQ&&n>9?Math.max(8,Math.round(n*.6)):n;
 let sd=11;export const rnd=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646};
 export const rr=(a,b)=>a+(b-a)*rnd();
 function noiseTex(){const N=256,a=new Uint8Array(N*N*4),g=(s,p)=>{const v=new Float32Array(p*p);for(let i=0;i<p*p;i++)v[i]=rnd();return(x,y)=>{x*=p/N;y*=p/N;const xi=x|0,yi=y|0,fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),w=fy*fy*(3-2*fy),q=(i,j)=>v[(j%p)*p+(i%p)];return lerp(lerp(q(xi,yi),q(xi+1,yi),u),lerp(q(xi,yi+1),q(xi+1,yi+1),u),w)}};
@@ -122,7 +122,7 @@ export class Post{constructor(R){this.R=R;const o={type:THREE.HalfFloatType,dept
  this.mb=mk('varying vec2 v;uniform sampler2D t;uniform vec2 d;uniform float br;void main(){vec3 s=vec3(0.);float w=0.;for(int i=-5;i<=5;i++){float k=exp(-float(i*i)*.09);vec3 c=texture2D(t,v+d*float(i)).rgb;if(br>.5){float l=max(c.r,max(c.g,c.b));c*=smoothstep(.85,1.7,l);c=min(c,vec3(3.));}s+=c*k;w+=k;}gl_FragColor=vec4(s/w,1.);}',{t:{value:null},d:{value:new THREE.Vector2()},br:{value:1}});
  this.mc=mk(PARS.replace(/varying[^;]*;/g,'')+`varying vec2 v;uniform sampler2D t,b;uniform vec2 px;uniform float ts,vg;void main(){float y=v.y-.47,r=ts*smoothstep(.20,.56,abs(y))*3.6;vec3 c=texture2D(t,v).rgb;if(r>.25){for(int i=0;i<14;i++){float f=float(i),a=f*2.399,q=sqrt((f+.6)/14.);c+=min(texture2D(t,v+vec2(cos(a),sin(a))*q*r*px).rgb,vec3(2.5));}c/=15.;}c+=texture2D(b,v).rgb*.55;c=grade(c);vec2 e=(v-.5)*vec2(1.05,1.15);c*=1.-vg*smoothstep(.22,.95,dot(e,e)*2.2);gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}`,{...U,t:{value:null},b:{value:null},px:{value:new THREE.Vector2()},ts:{value:1},vg:{value:.42}});
  this.q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.mb);this.q.frustumCulled=false}
- size(w,h){this.a.setSize(w,h);this.b.setSize(w>>2,h>>2);this.c.setSize(w>>2,h>>2);this.mc.uniforms.px.value.set(h/900/w,1/900);this.w=w;this.h=h}
+ size(w,h,sm=4){if(this.a.samples!==sm){this.a.dispose();this.a.samples=sm}this.a.setSize(w,h);this.b.setSize(w>>2,h>>2);this.c.setSize(w>>2,h>>2);this.mc.uniforms.px.value.set(h/900/w,1/900);this.w=w;this.h=h}
  render(sc,cam){const R=this.R,u=this.mb.uniforms;R.setRenderTarget(this.a);R.render(sc,cam);this.q.material=this.mb;u.t.value=this.a.texture;u.d.value.set(5.2/this.w,0);u.br.value=1;R.setRenderTarget(this.b);R.render(this.q,this.cam);u.t.value=this.b.texture;u.d.value.set(0,5.2/this.h);u.br.value=0;R.setRenderTarget(this.c);R.render(this.q,this.cam);this.q.material=this.mc;this.mc.uniforms.t.value=this.a.texture;this.mc.uniforms.b.value=this.c.texture;R.setRenderTarget(null);R.render(this.q,this.cam)}}
 // ---- siang-malam ----
 const K=[// jam, matahari, kuat, arah, langit(hemi), tanah(hemi), kuat, kabut/cakrawala, langit atas, tint, pajanan, rim, malam
