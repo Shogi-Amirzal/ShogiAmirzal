@@ -83,8 +83,31 @@ def grad(P,X,e=.003):
     g=np.stack([ev(P,X+np.eye(3)[i]*e)-ev(P,X-np.eye(3)[i]*e) for i in range(3)],1);return g/np.maximum(1e-9,np.linalg.norm(g,axis=1,keepdims=True))
 def sst(a,b,x):
     t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
+QUAD=('lion','wolf','bear','elephant');LIDC=dict(lion='#eda63f',dragon='#d95f26',whale='#2f9fc0',wolf='#7488b8',bear='#e9eefa',elephant='#98a5cb',turtle='#7fcf70',owl='#5b6582')
+def rigup(M):
+    # tulang tambahan: dada (punggung bisa menekuk), ekor ruas kedua, kelopak mata
+    base=M.name.split('_')[0];M.kind='quad' if base in QUAD else 'bird' if base in('dragon','owl') else base
+    ry=M.bones[0][1][1]
+    if M.kind in('quad','bird'):
+        M.bone('chest',(0,ry+.03,0) if M.kind=='quad' else (0,ry+.06,0),'body');mv=('head','hipFL','hipFR','wingL','wingR');M.bones=[(n,p,'chest' if n in mv and p2=='body' else p2) for n,p,p2 in M.bones]
+    M.auto_tail='tail2' not in M.bone_i
+    if M.auto_tail:M.bone('tail2',M.bones[M.bone_i['tail']][1],'tail')
+    for i,E in enumerate(M.eyes[:2]):M.bone('lid'+'LR'[i],E['c']-E['R'][:,2]*E['r'][2]*.35,'head')
+    M.lidc=hexc(getattr(M,'lidcol',None) or LIDC.get(base,'#888888'))
+def reweight(M,V,T,W):
+    B=M.bone_i
+    if 'chest' in B:
+        s=sst(-.12,.12,V[:,2]) if M.kind=='quad' else sst(M.bones[0][1][1]-.04,M.bones[0][1][1]+.14,V[:,1]);W[:,B['chest']]=W[:,B['body']]*s;W[:,B['body']]*=1-s
+    if M.auto_tail:
+        t=M.bones[B['tail']][1];d=np.linalg.norm(V-t,axis=1);w=W[:,B['tail']];m=w>.6
+        if m.sum()>20:
+            L_=np.percentile(d[m],97);n=(d[m]>.38*L_)&(d[m]<.55*L_);pv=V[m][n].mean(0) if n.any() else t;M.bones[B['tail2']]=('tail2',np.array(pv,float),'tail');s=sst(.34*L_,.62*L_,d);W[:,B['tail2']]=w*s;W[:,B['tail']]=w*(1-s)
+    from scipy.sparse import coo_matrix
+    n=len(V);I=np.concatenate([T[:,0],T[:,1],T[:,2]]);J=np.concatenate([T[:,1],T[:,2],T[:,0]]);A=coo_matrix((np.ones(len(I)),(I,J)),shape=(n,n)).tocsr();A=((A+A.T)>0).astype(np.float32);dg=np.asarray(A.sum(1)).ravel();W=W/np.maximum(1e-6,W.sum(1,keepdims=True))
+    for _ in range(3 if M.kind=='turtle' else 7):W=.5*W+.5*(A@W)/np.maximum(1,dg)[:,None]
+    return W
 def build(M,res=.0062,tris=15000,TS=1024,q=90,eyeS=2.6,verbose=1):
-    t0=time.time();P=M.arr();U=P[(P[:,1]==0)];lo=(U[:,33:36]-U[:,36:37]).min(0)-.03;hi=(U[:,33:36]+U[:,36:37]).max(0)+.03;lo[1]=max(lo[1],-.05)
+    tris=getattr(M,'tris',tris);rigup(M);t0=time.time();P=M.arr();U=P[(P[:,1]==0)];lo=(U[:,33:36]-U[:,36:37]).min(0)-.03;hi=(U[:,33:36]+U[:,36:37]).max(0)+.03;lo[1]=max(lo[1],-.05)
     N=np.ceil((hi-lo)/res).astype(np.int32)+1;G=np.zeros(N,F);L.grid.argtypes=[C.c_void_p,C.c_int,C.c_void_p,C.c_float,C.c_void_p,C.c_void_p];L.grid(ptr(P),len(P),ptr(fa(lo)),res,ptr(N),ptr(G))
     yy=lo[1]+np.arange(N[1])*res;G=np.maximum(G,-(yy-.0)[None,:,None]) # alas rata di y=0
     V,T,_,_=marching_cubes(G,0,spacing=(res,)*3);V=V+lo;T=T[:,::-1].astype(np.int32)
@@ -100,7 +123,7 @@ def build(M,res=.0062,tris=15000,TS=1024,q=90,eyeS=2.6,verbose=1):
     vn=np.zeros_like(V)
     for i in range(3):np.add.at(vn,T[:,i],fn)
     vn/=np.maximum(1e-9,np.linalg.norm(vn,axis=1,keepdims=True));z_=np.linalg.norm(vn,axis=1)<.5;vn[z_]=grad(P,V[z_],.006) if z_.any() else 0;g=grad(P,V,.004);g[V[:,1]<.004]=vn[V[:,1]<.004];bad=(g*vn).sum(1)<.35;NN=np.where(bad[:,None],vn,g*.75+vn*.25);NN/=np.maximum(1e-9,np.linalg.norm(NN,axis=1,keepdims=True))
-    nb=len(M.bones);W=np.zeros((len(V),nb),F);L.weights.argtypes=[C.c_void_p,C.c_int,C.c_void_p,C.c_int,C.c_int,C.c_float,C.c_void_p];L.weights(ptr(P),len(P),ptr(fa(V)),len(V),nb,getattr(M,'soft',.022),ptr(W))
+    nb=len(M.bones);W=np.zeros((len(V),nb),F);L.weights.argtypes=[C.c_void_p,C.c_int,C.c_void_p,C.c_int,C.c_int,C.c_float,C.c_void_p];L.weights(ptr(P),len(P),ptr(fa(V)),len(V),nb,getattr(M,'soft',.022),ptr(W));W=reweight(M,V,T,W)
     parts=[(V,NN,T,W,np.zeros(len(V),int),V)]
     # mata: tudung elipsoid
     for i,E in enumerate(M.eyes):
@@ -114,6 +137,8 @@ def build(M,res=.0062,tris=15000,TS=1024,q=90,eyeS=2.6,verbose=1):
         tt=np.array(tt,np.int32);X=(vv*E['r'])@E['R'].T+E['c'];n=(vv/E['r'])@E['R'].T;n/=np.linalg.norm(n,axis=1,keepdims=True)
         if np.linalg.det(E['R'])<0:tt=tt[:,[0,2,1]]
         w=np.zeros((len(X),nb));w[:,E['b']]=1;parts.append((X,n,tt,w,np.full(len(X),1+i),X*eyeS))
+        if i<2:
+            rl=E['r']*np.array([1.17,1.17,1.0])+np.array([0,0,.012]);X=(vv*rl)@E['R'].T+E['c'];w=np.zeros((len(X),nb));w[:,M.bone_i['lid'+'LR'[i]]]=1;parts.append((X,n,tt,w,np.full(len(X),50+i),X*1.4+np.array([0,9.,0])))
     for i,(f,nu,nv,col,b,mir,th) in enumerate(M.mem):
         uu,vv=np.meshgrid(np.linspace(0,1,nu),np.linspace(0,1,nv),indexing='ij');X=np.array([f(a,b2) for a,b2 in zip(uu.ravel(),vv.ravel())])
         if mir:X=X@SX
@@ -151,6 +176,8 @@ def build(M,res=.0062,tris=15000,TS=1024,q=90,eyeS=2.6,verbose=1):
         def mx(a,b2,t):return a+(b2-a)*np.clip(t,0,1)[:,None]
         c=mx(w,ir,(E['ir']-r)/aa*.5+.5);pr=np.hypot(x*(1+E['slit']*1.6),y*(1-E['slit']*.35));c=mx(c,np.array([.05,.03,.06]),(E['pup']-pr)/aa*.5+.5)
         hx=-.24;c=mx(c,np.array([1,1,1.]),(.19-np.hypot(x-hx,y-.27))/aa*.5+.5);c=mx(c,np.array([1,1,1.]),(.085-np.hypot(x-.24,y+.26))/aa*.5+.5);c=mx(c,E['lid'],sst(.83,.90,np.hypot(l[:,0],l[:,1])));img[j]=c
+    for i,E in enumerate(M.eyes[:2]):
+        j=np.where(oK==51+i)[0];rl=E['r']*np.array([1.17,1.17,1.0])+np.array([0,0,.012]);l=((oP[j]-E['c'])@E['R'])/rl;x,y=l[:,0],l[:,1];c=M.lidc*(.86+.18*sst(-.8,.8,y))[:,None];d=np.abs(y-(.24-.62*x*x));t=np.clip((.085-d)/.05*.5+.5,0,1)*(np.abs(x)<.80);img[j]=c+(np.array([.13,.08,.12])-c)*t[:,None]
     for i,(f,nu,nv,col,b_,mir,th) in enumerate(M.mem):
         j=np.where(oK==101+i)[0];uu,vv=np.meshgrid(np.linspace(0,1,70),np.linspace(0,1,70),indexing='ij');X2=np.array([f(a,b2) for a,b2 in zip(uu.ravel(),vv.ravel())]);X2=X2@SX if mir else X2
         from scipy.spatial import cKDTree
