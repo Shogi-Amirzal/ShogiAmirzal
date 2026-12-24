@@ -1,4 +1,4 @@
-// Contoh gaya baru Harvest Moon Lite (pantai): cahaya, tanah, laut, material, pasca-proses
+// Contoh gaya baru Harvest Town (pantai): cahaya, tanah, laut, material, pasca-proses
 import * as THREE from 'three';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
