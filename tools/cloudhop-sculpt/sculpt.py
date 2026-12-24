@@ -155,7 +155,7 @@ def reweight(M,V,T,W):
     for _ in range(3 if M.kind=='turtle' else 7):W=.5*W+.5*(A@W)/np.maximum(1,dg)[:,None]
     return W
 def build(M,res=.0062,tris=15000,TS=1024,q=90,eyeS=2.6,verbose=1):
-    tris=getattr(M,'tris',tris);rigup(M);t0=time.time();P=M.arr();U=P[(P[:,1]==0)];lo=(U[:,33:36]-U[:,36:37]).min(0)-.03;hi=(U[:,33:36]+U[:,36:37]).max(0)+.03;lo[1]=max(lo[1],-.05)
+    import os;tris=int(getattr(M,'tris',tris)*float(os.environ.get('TRI',1)));q=int(os.environ.get('JQ',q));OUT=os.environ.get('OUT','out');rigup(M);t0=time.time();P=M.arr();U=P[(P[:,1]==0)];lo=(U[:,33:36]-U[:,36:37]).min(0)-.03;hi=(U[:,33:36]+U[:,36:37]).max(0)+.03;lo[1]=max(lo[1],-.05)
     N=np.ceil((hi-lo)/res).astype(np.int32)+1;G=np.zeros(N,F);L.grid.argtypes=[C.c_void_p,C.c_int,C.c_void_p,C.c_float,C.c_void_p,C.c_void_p];L.grid(ptr(P),len(P),ptr(fa(lo)),res,ptr(N),ptr(G))
     yy=lo[1]+np.arange(N[1])*res;G=np.maximum(G,-(yy-.0)[None,:,None]) # alas rata di y=0
     V,T,_,_=marching_cubes(G,0,spacing=(res,)*3);V=V+lo;T=T[:,::-1].astype(np.int32)
@@ -264,7 +264,7 @@ def build(M,res=.0062,tris=15000,TS=1024,q=90,eyeS=2.6,verbose=1):
     bv.append(dict(buffer=0,byteOffset=len(B),byteLength=len(jp)));B.extend(jp)
     while len(B)%4:B.append(0)
     J=dict(asset=dict(version='2.0'),extensionsUsed=['KHR_mesh_quantization'],extensionsRequired=['KHR_mesh_quantization'],scene=0,scenes=[dict(nodes=[0,1])],nodes=nodes,skins=[dict(joints=list(range(1,nb+1)),inverseBindMatrices=ibm,skeleton=1)],meshes=[dict(primitives=[dict(attributes=at_,indices=idx,material=0)])],materials=[dict(pbrMetallicRoughness=dict(baseColorTexture=dict(index=0),metallicFactor=0,roughnessFactor=1))],textures=[dict(source=0,sampler=0)],samplers=[dict(magFilter=9729,minFilter=9987,wrapS=33071,wrapT=33071)],images=[dict(bufferView=len(bv)-1,mimeType='image/jpeg')],accessors=ac,bufferViews=bv,buffers=[dict(byteLength=len(B))])
-    j=json.dumps(J,separators=(',',':')).encode();j+=b' '*(-len(j)%4);open(f'out/{M.name}.glb','wb').write(struct.pack('<III',0x46546C67,2,28+len(j)+len(B))+struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(B),0x4E4942)+bytes(B))
+    j=json.dumps(J,separators=(',',':')).encode();j+=b' '*(-len(j)%4);open(f'{OUT}/{M.name}.glb','wb').write(struct.pack('<III',0x46546C67,2,28+len(j)+len(B))+struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(B),0x4E4942)+bytes(B))
     print(M.name,'prim',len(P),'grid',N,'tri',n0,'->',len(ix),'vert',len(VV),'KB',(len(B)+len(j))>>10,'jpg',len(jp)>>10,'atlas %.0f%%'%((oK>0).mean()*100),'t %.1f/%.1f'%(t1-t0,time.time()-t0))
 def legs(M,hip=.33):
     pass
