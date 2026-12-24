@@ -2,7 +2,7 @@
 import {THREE,TAU,LOWQ,Bd,VC,box,cyl,sph,tor,lathe,lump,rnd,rr} from './lib.js';
 import {barrel,crate,rope,W1,W2,W3,DK,CR,YL} from './pantai.js';
 import {turn,shade,pot,sak} from './kebun.js';
-import * as DN from './denah.js';export {denah,kotak,kena,batasPetak,layar,saat,UCAP} from './denah.js';
+import * as DN from './denah.js';export {denah,kotak,kena,batasPetak,layar,saat,UCAP,tanggaY,JT} from './denah.js';
 const PI=Math.PI,FC=['#ff7fa0','#ffd34f','#ffffff'],P=(a,k=.08)=>[a,shade(a,-k),shade(a,k),shade(a,-k/2)],pick=a=>a[(rnd()*a.length)|0];
 const geser=(b,i,x,y,z)=>{const m=new THREE.Matrix4().makeTranslation(x,y,z);for(;i<b.a.length;i++)b.a[i].m.premultiply(m)};
 // tema: fl lantai [jenis,warna], wl dinding, wn panel bawah, ac aksen, rak isi rak
@@ -36,12 +36,17 @@ const T={
  w97:{fl:['kayu','#bd8c54'],wl:'#fff0c0',wn:'#d9983a',ac:'#c8503e'}};
 const temaBiasa={fl:['kayu','#b98350'],wl:'#f0e0bc',wn:'#a87444',ac:'#4f8f5c',rak:'buku'};
 const tema=(b,D)=>D.cave?{gua:1,fl:['gua',['#a3958a','#8f8c9c','#828aa6'][D.f-1]],wl:['#9a8d84','#8a889a','#7a82a0'][D.f-1],ac:'#8ad0f0'}:{...temaBiasa,...(b.name==='Rumah Warga'?T['w'+(b.ox??b.x)]:T[b.name])};
+// ---- palet tenang: lantai polos, kayu perabot beda terang dengan lantai, satu warna aksen ----
+const PAL={a:{fl:['#d9c3a0','#cbb592'],k:[.46,.0],ac:['#7f9f86',.62],wl:'#f3ecdc',wn:'#c9b799',ub:['#ece3d2','#e0d4bf']},b:{fl:['#d8d0c2','#cbc2b2'],k:[.30,.20],ac:['#6f93ab',.62],wl:'#f5f2ea',wn:'#dcd6c8',ub:['#eeebe3','#e2ddd2']},c:{fl:['#8c7461','#7d6654'],k:[.42,.17],ac:['#b8705c',.6],wl:'#efe6d6',wn:'#a48d77',ub:['#d9cfc0','#cbbfae']}},WQ=new URLSearchParams(location.search).get('warna'),PQ=PAL[WQ]||PAL.a,AKS={'Rumah Kakek':'#7f9f86',w35:'#6f8fa8'},campur=(a,b,u)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),u).getHexString();
+export const palet=PQ;const cq=new THREE.Color(),hq={};
+export const redam=c=>{cq.set(c).getHSL(hq);let{h,s,l}=hq;const H=h*360;if(H>14&&H<48&&s>.22&&l<.72){s*=PQ.k[0]*1.15;l=Math.min(.86,l+PQ.k[1]+.03)}else s*=PQ.ac[1];return'#'+cq.setHSL(h,s,l).getHexString()};
 // ---- kulit ruangan ----
 const TINGGI=new Set(['shelf','wardrobe','cal','photo','board','sign','stove','perapian','oven','orgel','altar','kaca','tungku','peta','alatdinding','rakbaju','cermin','jam','sekat','lukisan','tangga','tv','kulkas']);
 const HARI=new THREE.MeshBasicMaterial({vertexColors:true}),SINAR=new THREE.MeshBasicMaterial({color:'#ffe2a0',transparent:true,opacity:.14,depthWrite:false,blending:THREE.AdditiveBlending});
-export function mulai(g,b,D){const q=new Bd().bare(),tm=tema(b,D),w=D.w,L2=D.lt===2,h=L2?D.h-.8:D.h,hs=L2?D.h-D.bal-1:h,dx=w>>1;q.kc=new Bd();q.sn=[];q.lp=[];q.tm=tm;q.D=D;const[jn,c1,c2]=tm.fl;
- q.add(box(w+.6,.12,h+.6,.02),shade(c1,-.25),w/2,-.075,h/2,{g:1});
- if(jn==='kayu'){const C=P(c1,.05);for(let z=0,r=0;z<h-.01;z+=.25,r++){let x=r%2?-1.1:0;while(x<w){const l=1.6+((r*7)%5)*.25,a=Math.max(0,x),e=Math.min(w,x+l);if(e-a>.08)q.add(box(e-a-.018,.05,.232,.012),pick(C),(a+e)/2,-.02,z+.125,{j:.07,g:1});x+=l}}}
+export function mulai(g,b,D){const q=new Bd().bare(),tm=tema(b,D),w=D.w,L2=D.lt===2,h=L2?D.h-.8:D.h,hs=L2?D.h-D.bal-1:h,dx=w>>1;q.kc=new Bd();q.sn=[];q.lp=[];q.tm=tm;q.D=D;let[jn,c1,c2]=tm.fl;const polos=!D.cave;if(polos){const kn=b.name==='Rumah Warga'?'w'+(b.ox??b.x):b.name;if(D.dn)Object.assign(tm,{wl:PQ.wl,wn:PQ.wn,ac:PQ===PAL.a&&AKS[kn]||PQ.ac[0]});else Object.assign(tm,{wl:campur(tm.wl,PQ.wl,.55),wn:campur(tm.wn,PQ.wn,.5),ac:campur(redam(tm.ac),tm.ac,.35)});if(jn==='kayu')c1=PQ.fl[0];else if(jn==='ubin'){c1=campur(c1,PQ.ub[0],.4);c2=campur(c2,c1,.6)}}
+ q.add(box(w+.6,.12,h+.6,.02),shade(c1,polos?-.1:-.25),w/2,-.075,h/2,{g:1});
+ if(jn==='kayu'&&polos){const C=[c1,shade(c1,.012),shade(c1,-.012)];for(let z=0,r=0;z<h-.01;z+=.5,r++){let x=r%2?-1.7:0;while(x<w){const l=3+((r*7)%3)*.5,a=Math.max(0,x),e=Math.min(w,x+l),d=Math.min(.5,h-z);if(e-a>.08)q.add(box(e-a-.012,.05,d-.012,.006),pick(C),(a+e)/2,-.02,z+d/2,{j:0,g:1});x+=l}}}
+ else if(jn==='kayu'){const C=P(c1,.05);for(let z=0,r=0;z<h-.01;z+=.25,r++){let x=r%2?-1.1:0;while(x<w){const l=1.6+((r*7)%5)*.25,a=Math.max(0,x),e=Math.min(w,x+l);if(e-a>.08)q.add(box(e-a-.018,.05,.232,.012),pick(C),(a+e)/2,-.02,z+.125,{j:.07,g:1});x+=l}}}
  else if(jn==='ubin'){for(let z=0;z<h*2;z++)for(let x=0;x<w*2;x++)q.add(box(.485,.05,.485,.012),(x+z)&1?c1:c2,x/2+.25,-.02,z/2+.25,{j:.03,g:1})}
  else if(jn==='batu'){const C=P(c1,.06);for(let z=0,r=0;z<h-.01;z+=.5,r++)for(let x=r%2?-.4:0;x<w;x+=.8){const a=Math.max(0,x),e=Math.min(w,x+.8);if(e-a>.1)q.add(box(e-a-.025,.05,.475,.02),pick(C),(a+e)/2,-.02,z+.25,{j:.07,g:1})}}
  else if(jn==='jerami'){const C=P(c1,.05);for(let z=0;z<h-.01;z+=.5)q.add(box(w,.05,.485,.015),pick(C),w/2,-.02,z+.25,{j:.06,g:1});for(let i=0;i<w*h*3;i++)q.add(box(.26+rnd()*.2,.015,.03,.004),pick(['#e2c468','#d2b050','#f0d888']),rr(.1,w-.1),.012,rr(.1,h-.6),{ry:rr(0,PI),g:1})}
@@ -60,7 +65,7 @@ export function mulai(g,b,D){const q=new Bd().bare(),tm=tema(b,D),w=D.w,L2=D.lt=
   for(const x0 of ada){const x=x0+1;if(b.name==='Gereja')continue;jendela(q,x,1.72,b.name==='Kandang'||b.name==='Lumbung'||b.name==='Gudang'?0:tm.ac)}
   // lampu dinding & gantung
   for(const x of[.28,w-.28]){q.add(box(.1,.3,.06,.02),DK,x,1.95,.0).add(box(.06,.06,.22,.015),DK,x,1.98,.1).add(cyl(.10,.07,.2,8),'#ffe3a0',x,2.06,.2,{em:1}).add(cyl(.03,.12,.08,8),DK,x,2.2,.2);q.lp.push({x,y:1.95,z:.45})}}
- if(D.dn)DN.gambar(q,D,tm);return q}
+ q.pq=PQ;if(D.dn)DN.gambar(q,D,tm);if(polos){const o=q.add;q.add=function(g,c,...a){return o.call(this,g,a[3]&&a[3].em?c:redam(c),...a)}}return q}
 function jendela(q,x,y,k,W=1.15,H=1.0){q.add(box(W+.2,H+.2,.08,.03),CR,x,y,-.01).add(box(W+.32,.09,.24,.03),CR,x,y-H/2-.1,.06);q.kc.add(box(W,H,.05,.004),'#bfe8ff',x,y,.03,{g:1.0}).add(lump(1,1,.1,x*3|0),'#7fbf66',x-.2,y-H/2+.02,.05,{s:[.3,.2,.012]}).add(lump(1,1,.1,x*5|0),'#69ad58',x+.25,y-H/2,.055,{s:[.28,.26,.012]});for(const e of[-1,1])q.add(box(.05,.34,.06,.01),CR,x+e*(W/2),y-.3,.05);q.add(box(.05,H,.05,.01),CR,x,y,.075).add(box(W,.05,.05,.01),CR,x,y+.08,.075);
  if(k){q.add(cyl(.025,.025,W+.7,6),W1,x,y+H/2+.18,.13,{rz:PI/2});for(const e of[-1,1]){q.add(sph(.05,8),YL,x+e*(W/2+.36),y+H/2+.18,.13);for(let i=0;i<4;i++)q.add(box(.13,H+.12,.07,.03),i&1?k:shade(k,.1),x+e*(W/2+.27-i*.105),y+.05,.12+(i&1)*.025,{g:.86});q.add(box(.42,.07,.09,.02),YL,x+e*(W/2+.12),y-.12,.14)}for(let i=0;i<8;i++)q.add(box((W+.6)/8,.2+(i&1)*.05,.05,.02),i&1?k:shade(k,.1),x-(W+.6)/2+(W+.6)/8*(i+.5),y+H/2+.07,.17)}
  q.sn.push(x)}
