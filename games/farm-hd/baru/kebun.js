@@ -73,7 +73,12 @@ const JENIS={
   for(let k=i;k<b.a.length;k++)b.a[k].m.premultiply(new THREE.Matrix4().makeTranslation(0,0,z0));barrel(b,w/2+.35,0,fz-.1,.95);for(let r=0;r<3;r++)for(let k=0;k<4-r;k++)b.add(cyl(.12,.12,.62,8),W2,-w/2-.42,.13+r*.21,fz-.95+k*.25+r*.125,{rz:PI/2,j:.12}).add(cyl(.09,.09,.63,8),'#e8c792',-w/2-.42,.13+r*.21,fz-.95+k*.25+r*.125,{rz:PI/2});return 4.3},
  Elias(b,w,D,dx){const d=3.6,z0=-D/2+.05+d/2,fz=z0+d/2,wh=2.25,i=b.a.length;alas(b,w,d);papan(b,w,d,.27,wh,['#fbf7ee','#f1ecdf'],8);sudut(b,w,d,.27,wh,'#345588');b.add(box(w+.12,.18,.16,.04),'#345588',0,.27+wh,d/2);isi(b,w,d,.27+wh,1.75,'#f5f0e4');pelana(b,w,d,.27+wh,1.8,.42,ROOF.biru);cerobong(b,w/2-1.3,-.7,3.0,1.7);cerobong(b,-w/2+1.3,-.7,3.0,1.7);
   // muka tengah bertingkat
-  const a=b.a.length;b.add(box(2.3,1.7,1.5,.05),'#fbf7ee',dx,3.2,1.05);{const q=b.a.length;isi(b,1.5,2.3,4.0,.95,'#f5f0e4');pelana(b,1.5,2.3,4.0,1.0,.26,ROOF.biru,CR,LOWQ?2:3);turn(b,q);for(let k=q;k<b.a.length;k++)b.a[k].m.premultiply(new THREE.Matrix4().makeTranslation(dx,0,1.05))}windowAt(b,dx-.5,3.35,1.84,.6,.7,'#345588',0);windowAt(b,dx+.5,3.35,1.84,.6,.7,'#345588',0);
+  const a=b.a.length;b.add(box(2.3,1.7,1.5,.05),'#fbf7ee',dx,3.2,1.05);{const q=b.a.length;isi(b,1.5,2.3,4.0,.95,'#f5f0e4');pelana(b,1.5,2.3,4.0,1.0,.26,ROOF.biru,CR,LOWQ?2:3);turn(b,q);for(let k=q;k<b.a.length;k++)b.a[k].m.premultiply(new THREE.Matrix4().makeTranslation(dx,0,1.05))}
+  // pintu kaca dan balkon lantai dua
+  {const z=1.8,Y=2.46,w2=1.5,z1=z+1.1;b.add(box(1.0,1.2,.1,.03),'#345588',dx,Y+.68,z+.04).add(box(.82,1.04,.08,.02),'#7fb3cf',dx,Y+.62,z+.07,{em:1}).add(box(.06,1.04,.1,.01),'#ffffff',dx,Y+.62,z+.085).add(box(.82,.05,.1,.01),'#ffffff',dx,Y+.74,z+.085);
+   b.add(box(w2*2+.1,.15,1.24,.03),'#ffffff',dx,Y,z+.55);for(let i=0;i<9;i++)b.add(box(.32,.03,1.1,.01),i&1?'#d9a868':'#cf9c5c',dx-1.33+i*.333,Y+.085,z+.54);
+   b.add(box(w2*2,.09,.11,.025),'#ffffff',dx,Y+.72,z1).add(box(w2*2,.05,.08,.02),'#ffffff',dx,Y+.2,z1);for(let i=0;i<12;i++)b.add(cyl(.028,.028,.56,6),'#ffffff',dx-w2+.12+i*.25,Y+.44,z1);
+   for(const s of[-1,1]){b.add(box(.15,.92,.15,.03),'#345588',dx+s*w2,Y+.46,z1).add(sph(.085,8),YL,dx+s*w2,Y+.98,z1).add(box(.09,.09,1.1,.025),'#ffffff',dx+s*w2,Y+.72,z+.55).add(box(.06,.05,1.1,.02),'#ffffff',dx+s*w2,Y+.2,z+.55);for(let i=0;i<4;i++)b.add(cyl(.028,.028,.56,6),'#ffffff',dx+s*w2,Y+.44,z+.15+i*.27);b.add(box(.15,Y-.1,.15,.03),'#ffffff',dx+s*(w2-.08),Y/2,z1-.05)}}
   // tapal kuda besar
   b.add(tor(.23,.06,PI*1.45,16),YL,dx,4.42,1.90,{rz:PI*.775+PI/2*0-.0});
   door(b,dx,.27,d/2+.02,1.1,1.7,'#8a3f36');for(const x of[-3.5,-2.1,2.1,3.5])if(Math.abs(x-dx)>1.1&&Math.abs(x)<w/2-.5)windowAt(b,x,1.6,d/2+.02,.78,.86,'#345588',1);
