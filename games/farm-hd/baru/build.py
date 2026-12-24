@@ -282,6 +282,10 @@ rep(" // clock\n"," naikLangkah(raw);if(mode==='in'&&!busy&&!paused&&cur.tg){if(
 rep("hAt(P.x,P.z):0)+standY","hAt(P.x,P.z):RU.tanggaY(cur,P.x,P.z))+standY")
 rep("(loc==='out'?hAt(r.x,r.z):0)+(r.mt","(loc==='out'?hAt(r.x,r.z):RU.tanggaY(cur,r.x,r.z))+(r.mt")
 rep("function goHome(){closeDlg();","function goHome(){closeDlg();NK=null;")
+# waktu berhenti di rumah warga (server menghentikan jam kalau semua pemain online ada di sana)
+rep("const presNow=()=>({","const diRumah=()=>mode==='in'&&cur&&/^Rumah (Warga|Ranch)/.test(cur.key)?1:0;let rmhL=0;const presNow=()=>({h:diRumah(),")
+rep("const tickClock=()=>{const c=MP.clock;","const tickClock=()=>{const c=MP.clock,h=diRumah();if(h!==rmhL){rmhL=h;MP.want=true}if(c.p){G.min=Math.min(1439.9,c.min);return}")
+rep("$('hT').textContent=hhmm(G.min);","$('hT').textContent=(MP.clock.p?'⏸ ':'')+hhmm(G.min);")
 # ===== performa: 
 rep("inst(rockGeo,rockMat,by('rock'),rockFn);inst(stGeo,stMat,by('stump'),stFn);","for(const m of[inst(rockGeo,rockMat,by('rock'),rockFn),inst(stGeo,stMat,by('stump'),stFn)])if(m)GY.saring(m);")
 rep(" inst(sg,sm,SL,o=>"," const mSL=inst(sg,sm,SL,o=>")
