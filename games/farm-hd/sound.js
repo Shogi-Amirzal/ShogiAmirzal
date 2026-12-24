@@ -1,5 +1,5 @@
 // Musik (siang & malam, disilangkan menurut jam), ombak, dan efek suara
-const base=new URL('../contoh-pantai/audio/',import.meta.url);let c=null,mas,mD,mN,wv,sf,nz,started=false,nv=0,near=0,ind=0,vol=null;const bufs={};
+const base=new URL('./contoh-pantai/audio/',import.meta.url);let c=null,mas,mD,mN,wv,sf,nz,started=false,nv=0,near=0,ind=0,vol=null;const bufs={};
 const LEN={siang:73.142857,malam:66.666667};
 let on0=true;try{on0=localStorage.getItem('lfhd2-suara')!=='0'}catch(e){}
 export const Snd={on:on0,
