@@ -1,5 +1,5 @@
 // Karakter gaya balok halus (sama dengan Harvest Town), ditambah ekspresi, hijab, rambut ikal, dan pose bersepeda/bermotor
-import {THREE,TAU,LOWQ,Bd,VC,box as kotak,cyl,patch,clamp,lerp,sst} from './core.js';
+import {THREE,TAU,LOWQ,tor,Bd,VC,box as kotak,cyl,patch,clamp,lerp,sst} from './core.js';
 // sudut lebih membulat daripada balok biasa
 const box=(w,h,d,r=.04)=>kotak(w,h,d,Math.min(r*(r>.12?1.12:1.5),Math.max(Math.min(w,h,d)*.36,Math.min(r,Math.min(w,h,d)*.45))));
 const G=(p,x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
@@ -69,8 +69,11 @@ function hat(b,c){const H=c.hat,h=c.hc||'#f0cc6a',A=(g,k,x,y,z,o={})=>b.add(g,k,
  else if(H==='beret'){A(box(.74,.14,.68,.065),h,.05,.645,-.04,{rz:-.16});A(box(.055,.07,.055,.02),dk(-.08),.08,.735,-.04,{rz:-.16})}
  else if(H==='bucket'){A(tap(.88,.82,.67,.62,.13,.025),h,0,.50,-.025,t);A(tap(.665,.61,.57,.52,.2,.07),h,0,.635,-.04,t);A(box(.672,.06,.617,.025),c.hb||'#fff',0,.575,-.035,{...t,g:1})}
  else if(H==='koboi'){A(oct(.50,.045),h,0,.505,-.02,{ry:Math.PI/8,s:[1.12,1,1]});for(const s of[-1,1])A(box(.17,.05,.74,.022),dk(.02),s*.525,.545,-.02,{rz:s*.5});A(tap(.66,.60,.52,.48,.28,.07),h,0,.64,-.04);for(const s of[-1,1])A(box(.20,.09,.42,.04),h,s*.13,.79,-.04,{rz:-s*.28});A(box(.675,.07,.615,.025),c.hb||'#a5522a',0,.555,-.04,{g:1})}
+ else if(H==='helm'){A(box(.72,.30,.68,.13),h,0,.60,-.03);A(box(.74,.07,.70,.03),dk(-.06),0,.475,-.03);for(const x of[-.16,0,.16])A(box(.055,.03,.30,.012),dk(-.14),x,.752,-.03,{g:1});for(const s of[-1,1])A(box(.02,.34,.05,.008),'#2b2b33',s*.322,.28,.06,{g:1})}
  else if(H==='tiara'){A(box(.60,.05,.07,.018),h,0,.615,.20,{g:1});for(const s of[-1,1])A(box(.05,.05,.30,.016),h,s*.325,.585,.07,{rx:.2,g:1});for(const[x,k]of[[0,.19],[-.13,.13],[.13,.13],[-.25,.08],[.25,.08]]){A(box(.055,k,.045,.014),h,x,.61+k/2,.20,{g:1});A(box(.06,.06,.05,.016),x?'#fff':'#f7c6e6',x,.62+k,.205,{rz:.78,g:1.1})}}
  else if(H==='band'){A(box(.695,.075,.655,.025),h,0,.455,-.005,{g:1});A(box(.1,.16,.05,.02),h,.12,.36,-.335,{rz:.3})}
+ if(c.kaca){for(const s of[-1,1])b.add(tor(.088,.013,TAU,20),c.kaca,s*.128,.278,.288,{g:1}).add(box(.012,.018,.30,.004),c.kaca,s*.312,.30,.14,{g:1}).add(box(.10,.016,.014,.004),c.kaca,s*.262,.30,.285,{g:1});b.add(box(.05,.016,.014,.004),c.kaca,0,.288,.290,{g:1})}
+ if(c.plester)b.add(box(.105,.042,.012,.005),'#f7dcb8',.205,.150,.268,{rz:.35,g:1.05});
  const fl=(x,y,z,co,k=1)=>{b.add(box(.10*k,.035*k,.035,.01),co,x,y,z,{g:1}).add(box(.035*k,.10*k,.035,.01),co,x,y,z,{g:1}).add(box(.036*k,.036*k,.05,.008),'#f2a53c',x,y,z+Math.sign(z+.1)*.006,{g:1})};
  if(c.crown){const co=['#ff7fa6','#ffffff','#ffd34f'];b.add(box(.69,.035,.63,.012),'#5d9a3e',0,.555,-.012);for(let i=0;i<5;i++)fl(-.28+i*.14,.562,.315,co[i%3],1.15);for(const s of[-1,1])for(let i=0;i<3;i++){b.add(box(.035,.11,.11,.012),co[(i+1)%3],s*.352,.562,.18-i*.2,{g:1}).add(box(.05,.038,.038,.008),'#f2a53c',s*.356,.562,.18-i*.2)}}
  if(c.pin)b.add(box(.13,.045,.03,.012),'#f2c14e',.235,.50,.318,{rz:-.2,g:1}).add(box(.055,.055,.045,.014),c.pin,.29,.488,.322,{rz:.78,g:1});
@@ -89,6 +92,7 @@ export function mkChar(c0){const c={...c0,ht:c0.ht||c0.sc||1,fem:c0.fem??FEM[c0.
   if(c.robe){A(tap(.58,.44,.47,.33,1.02,.06),c.robe,0,.07,0,{g:.75});A(box(.14,.06,.04,.015),'#ffffff',0,.555,.155,{g:1});A(box(.04,.20,.02,.008),'#f2c14e',0,.33,.19,{g:1});A(box(.12,.04,.02,.008),'#f2c14e',0,.37,.189,{g:1})}
   if(c.badge)A(box(.08,.08,.025,.012),'#f2c14e',.12,.42,.155,{rz:.78,g:1});if(c.tie)A(box(.07,.05,.04,.012),c.tie,0,.53,.155,{g:1}).add(tap(.09,.025,.05,.025,.24,.01),c.tie,0,.385,.156,{g:1});if(c.num)A(box(.22,.07,.02,.01),'#fff',0,.36,.152,{g:1});
   if(c.fleece){A(box(.42,.13,.38,.055),c.fleece,0,.555,-.01);for(const s of[-1,1])A(box(.15,.21,.07,.03),c.fleece,s*.115,.47,z-.002,{rz:s*.35});A(box(.12,.46,.02,.008),'#f3e8d4',0,.27,z+.004,{g:1})}
+  if(c.buka){A(box(.17,.50,.02,.008),c.buka,0,.27,z+.004,{g:1});for(const s of[-1,1])A(box(.12,.20,.05,.02),hex(c.shirt,0,0,.05),s*.125,.47,z+.004,{rz:s*.42}).add(box(.016,.42,.02,.005),'#c9ced6',s*.092,.22,z+.008,{g:1});A(box(.36,.09,.34,.03),hex(c.shirt,0,0,.03),0,.565,-.02)}
   if(c.stripe)for(let i=0;i<4;i++)A(box(w+.006,.035,d+.006,.012),c.stripe,0,.12+i*.13,0,{g:1});
   if(c.phone){A(box(.40,.075,.36,.03),c.phone,0,.565,-.02,{g:1});for(const s of[-1,1])A(box(.13,.17,.10,.04),c.phone,s*.15,.50,z+.03,{rz:-s*.2,g:1}).add(box(.08,.11,.02,.02),'#3a3a44',s*.15,.50,z+.085,{rz:-s*.2,g:1})}
   if(c.scarf)A(box(.38,.12,.34,.045),c.scarf,0,.575,0).add(box(.11,.22,.05,.02),c.scarf,.1,.46,.17,{rz:.15});

@@ -20,6 +20,9 @@ const dome=new THREE.Mesh(new THREE.SphereGeometry(340,32,20),new THREE.ShaderMa
 const OFF=PAGE>1?[[0,0]]:[[0,0],[-44,-14.5]],MR='#d6323b',NV='#27427a',AB='#7b8494';
 // orangnya tetap, bajunya ikut umur & pekerjaan. hijau = rancangan pemilik game (img/hijau-*.jpg = ekspresinya)
 const BJ={raka:{shirt:'#2f7a44',arm:'#f1e6d0',hood:'#f0e4cc',slv:'#2f7a44',bare:1,pants:'#4b4a52',boot:'#2f8a4a'},
+ bima:{shirt:'#2a2b33',arm:'#2a2b33',buka:'#3f93f2',pants:'#3d5578',boot:'#23242b'},
+ dito:{shirt:'#d9343a',arm:'#d9343a',slv:'#fff3e0',collar:'#fff3e0',tie:0,pants:'#d9343a',boot:'#f4f4f2'},
+ gilang:{shirt:'#9ba2ae',arm:'#9ba2ae',hood:'#878e9b',num:1,pants:'#3a4050',boot:'#ececee'},
  rani:{shirt:'#a3572c',arm:'#a3572c',fleece:'#f1e3c8',slv:'#7a3f20',pants:'#4a5f80',boot:'#6b3a20'},
  putri:{shirt:'#b48ad8',puf:'#c3a0e4',collar:'#fff3e0',skirt:'#b48ad8',long:0,pants:'#f1e6f7',boot:'#8a5fb8',bare:1},
  kirana:{shirt:'#fff4dc',stripe:'#eeb02e',bib:'#2b8079',pants:'#2b8079',boot:'#e0a020'},
@@ -33,7 +36,7 @@ const baju=p=>{const W=PAGE>1,k=p.w?(p.i>=12?'kuliah':p.i>=6?'sma':'smp'):'sd',o
  if(BJ[p.hero])Object.assign(o,BJ[p.hero]);else if(k==='kuliah')Object.assign(o,{shirt:p.c,collar:'#ffffff',pants:'#41506e',boot:'#33303a'});else Object.assign(o,{shirt:'#ffffff',pants:uc,slv:uc,boot:'#33303a',tie:k==='sd'?MR:k==='smp'?NV:AB,bare:k==='sd'&&!o.sty?1:0});
  if(o.sty==='hijab'){o.skirt=k==='kuliah'?'#41506e':uc;o.tie=0}if(o.hat==='cap')o.hc=k==='kuliah'?p.c:uc;return[o,k]};
 // ---- hero: 4 cowok, 4 cewek. Nama pemain diisi sendiri; warna, mobil, dan atap rumah ikut hero ----
-const HERO=[{id:'raka',c:'#27a659',u:{hair:'#5d3622',brow:'#4a2a1a',skin:'#f3c49b',sty:'ikal',v:3},art:'hijau',tas:'#3d3b44'},{id:'bima',c:'#2f7fe0',u:{hair:'#2b1c16',skin:'#e9b48a',v:0}},{id:'dito',c:'#e0383f',u:{hair:'#2b1c16',skin:'#d99a68',hat:'cap',logo:'#ffd34f',v:1}},{id:'gilang',c:'#5a6b86',u:{hair:'#7a4a28',brow:'#54301a',skin:'#f2c8a2',v:3}},
+const HERO=[{id:'raka',c:'#27a659',u:{hair:'#5d3622',brow:'#4a2a1a',skin:'#f3c49b',sty:'ikal',v:3},art:'hijau',tas:'#3d3b44'},{id:'bima',c:'#2f7fe0',u:{hair:'#1f1816',skin:'#f0bf95',v:0,kaca:'#2b2320'}},{id:'dito',c:'#e0383f',u:{hair:'#241815',skin:'#cf8f5c',hat:'band',hc:'#ffffff',v:2}},{id:'gilang',c:'#5a6b86',u:{hair:'#7a4a2c',brow:'#54301a',skin:'#f0bd92',sty:'ikal',hat:'helm',hc:'#4e545f',plester:1,v:3}},
  {id:'rani',c:'#ee8427',fem:1,art:'rani',tas:'#7a4a2a',u:{hair:'#2a1c18',skin:'#f2bd92',sty:'low',rib:'#7a3a22',hat:'koboi',hc:'#7b4526',v:0}},{id:'putri',c:'#a56fd6',fem:1,art:'putri',tas:'#8a5fb8',u:{hair:'#4e2f22',skin:'#f3c49b',sty:'wavy',hat:'tiara',hc:'#f2c14e',v:3}},{id:'kirana',c:'#e6ab16',fem:1,art:'kirana',tas:'#c9552f',u:{hair:'#33201b',skin:'#f0b98c',sty:'puf',hat:'beret',hc:'#eaa92a',v:1}},{id:'mei',c:'#1fa79b',fem:1,art:'mei',tas:'#2b6f78',u:{hair:'#2b2022',skin:'#f2b98c',sty:'bob',streak:'#1f9fa6',v:0}}];
 const LAMA={sari:'putri',nadia:'rani',ayu:'kirana'},alih=L=>{if(Array.isArray(L))L.forEach(p=>{if(p&&LAMA[p.hero])p.hero=LAMA[p.hero]});return L};// simpanan dari daftar hero lama
 const KEY='life.contoh.v3',RK='life.contoh.pemain',muat=()=>{try{const o=JSON.parse(localStorage.getItem(KEY));alih(o?.pl);return o&&o.pl?.length>=2&&o.pl.every(p=>HERO.some(h=>h.id===p.hero))?o:null}catch{return null}},SV=muat();
@@ -265,7 +268,7 @@ $('view').onclick=()=>{overT=overT?0:1;zmT=1;yawT=0;$('view').textContent=overT?
 const TG=new THREE.Vector3(0,.4,0),cg=new THREE.Vector3();let camD,introK=1;
 function start(){unlock();document.body.classList.remove('intro');overT=0;yawT=0;run(1.6,u=>introK=1-sst(0,1,u));$('spin').disabled=false;SF.bell();hud();turn()}
 // ---- layar isi nama & pilih hero ----
-const SU={D:[],a:0};function fotoHero(){HERO.forEach(h=>{if(FACE['h'+h.id])return;potret({k:'h'+h.id,c:h.c,art:h.art,pos:[0,0,0],ch:mkChar(h.art?{...h.u,...BJ[h.id],ht:1}:{...h.u,shirt:h.c,collar:'#ffffff',pants:'#41506e',boot:'#33303a',hc:h.c,ht:1,...(h.u.sty==='hijab'?{skirt:'#41506e'}:{})})})})}
+const SU={D:[],a:0};function fotoHero(){HERO.forEach(h=>{if(FACE['h'+h.id])return;potret({k:'h'+h.id,c:h.c,art:h.art,pos:[0,0,0],ch:mkChar({...h.u,...BJ[h.id],ht:1})})})}
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function gambarSU(){const L=$('sl'),G=$('sh');L.replaceChildren();G.replaceChildren();SU.D.forEach((d,i)=>{const h=HERO.find(x=>x.id===d.hero),r=el('div','sr'+(i===SU.a?' on':''));r.style.setProperty('--k',h?h.c:'#cdbfa6');const f=el('button','sf');f.setAttribute('aria-label','Pilih hero untuk pemain '+(i+1));if(h){const m=el('img');m.src=FACE['h'+h.id][i===SU.a?'happy':'ok'];m.alt='Hero '+(HERO.indexOf(h)+1);f.append(m)}else f.append(el('span','','?'));f.onclick=()=>{SU.a=i;gambarSU()};const n=el('input');n.maxLength=10;n.value=d.n;n.placeholder='Nama pemain '+(i+1);n.autocomplete='off';n.spellcheck=false;n.setAttribute('aria-label','Nama pemain '+(i+1));n.oninput=()=>{d.n=n.value;cekSU()};n.onfocus=()=>{if(SU.a!==i){SU.a=i;document.querySelectorAll('.sr').forEach((q,j)=>q.classList.toggle('on',j===i))}};n.onkeydown=e=>{if(e.key==='Enter')n.blur()};r.append(f,n);if(SU.D.length>2){const x=el('button','sx','×');x.setAttribute('aria-label','Hapus pemain '+(i+1));x.onclick=()=>{SU.D.splice(i,1);SU.a=Math.min(SU.a,SU.D.length-1);gambarSU()};r.append(x)}L.append(r)});
  if(SU.D.length<4){const t=el('button','sa','+ Tambah pemain');t.onclick=()=>{SU.D.push({n:'',hero:null});SU.a=SU.D.length-1;gambarSU()};L.append(t)}
