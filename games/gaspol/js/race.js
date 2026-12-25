@@ -8,8 +8,8 @@ export {pukul,tembak,layak,sasaranP,kejadian as event,SJ,skillK};
 const PI=Math.PI,rf=(a,b)=>a+(b-a)*Math.random();
 export const LAPS=3,NR=8;
 /* tingkat lawan: kecepatan maksimal selalu sama dengan pemain, bedanya di kepintaran.
-   use: berani menikung, jeda: detik antar kelalaian, sl: lama lalai, ln: garis goyang, hin: peluang menghindar, re: jeda menyerang, ag: peluang menyerang, tg: menunggu saat jauh di depan */
-export const LV=[{n:'Normal',use:.54,jeda:[2,4.4],sl:1.2,ln:2.6,hin:.45,re:[4,9],ag:.4,tg:1},{n:'Hard',use:.68,jeda:[3,6],sl:1.1,ln:1.7,hin:.8,re:[1.4,3.6],ag:.75,tg:.8},{n:'Extreme',use:1.14,jeda:[25,50],sl:.4,ln:.9,hin:1,re:[.25,.9],ag:1,tg:0}];
+   use: berani menikung, jeda: detik antar kelalaian, sl: lama lalai, ln: garis goyang, hin: peluang menghindar, re: jeda menyerang, ag: peluang menyerang, tg: menunggu saat jauh di depan, sb: selisih nyali jagoan dan yang santai, p0/p1: laju dikurangi (jagoan / tambahan untuk yang santai) */
+export const LV=[{n:'Normal',use:.54,sb:.20,p0:.055,p1:.09,jeda:[2,4.4],sl:1.2,ln:2.6,hin:.45,re:[4,9],ag:.4,tg:1},{n:'Hard',use:.72,sb:.24,p0:.042,p1:.09,jeda:[3,6],sl:1.1,ln:1.7,hin:.8,re:[1.4,3.6],ag:.75,tg:.8},{n:'Extreme',use:.82,sb:.30,p0:.065,p1:.12,jeda:[8,15],sl:.7,ln:1.2,hin:1,re:[.8,2.4],ag:.85,tg:.8}];
 /* semua kendaraan setara; pembedanya senjata dan ukuran badan */
 const TOP=36.4,ACC=17.5,HND=1.52,GRIP=37;
 export const R={on:false,st:'menu',K:[],me:null,t:0,cd:0,shots:[],nid:1,first:0,diff:0,W:null,ui:{}};
@@ -21,10 +21,11 @@ export const hum=[];
 export const placeItems=W=>{R.W=W};
 // ---- kart ----
 export const gridPos=i=>[-6.2-(i>>1)*6.5-(i%2)*3,i%2?3.1:-3.1];
-function newKart(i,e,hi){const tr=R.W.tr,h=CH[e.c],[s0,d]=gridPos(i),s=tr.LEN+s0,p=tr.at(s,d);return{B:null,jl:0,i,c:e.c,h,bot:!!e.b,own:e.o||null,g:e.g|0,V:makeKart(scene,e.c,hi,e.g|0),x:p.x,y:p.y,z:p.z,ang:p.h,vh:p.h,v:0,vy:0,air:false,i0:i,i:tr.ix(Math.round(s/tr.DS)),slot:i,s,d,lap:-1,prog:s-tr.LEN,
+/* bot bertingkat: 0 jagoan, 1 paling santai; diacak tiap balapan */let BQ=0;
+function newKart(i,e,hi){const tr=R.W.tr,h=CH[e.c],[s0,d]=gridPos(i),sj=tr.satu,s=sj?tr.S0+s0:tr.LEN+s0,p=tr.at(s,d);return{B:null,jl:0,i,c:e.c,h,bot:!!e.b,own:e.o||null,g:e.g|0,V:makeKart(scene,e.c,hi,e.g|0),x:p.x,y:p.y,z:p.z,ang:p.h,vh:p.h,v:0,vy:0,air:false,i0:i,bq:((i*3+BQ)%8)/7,i:tr.ix(Math.round(s/tr.DS)),slot:i,s,d,lap:sj?0:-1,prog:sj?s:s-tr.LEN,
  top:TOP,acc:ACC,hnd:HND,gr:GRIP,cp:1,cw:5+i*.3,cm:5+i*.3,gh:0,fly:0,mega:0,gep:0,shd:0,pn:0,ps:1,psh:0,wa:null,sb:0,kena:0,xr:0,sl:0,nl:rf(2,7),sat:0,pv:0,lic:0,bo:0,spin:0,fin:0,fall:0,slip:0,sq:0,sqv:0,steer:0,off:0,ln:rf(-1.8,1.8),lt:0,ai:rf(1,3),ld:0,last:0,ty:0,net:null,sL:{},sR:{},rollA:0,pit:0,yaw:0}}
 export function clearRace(){bersihS();R.K.forEach(k=>k.V.free());for(const t of R.shots)scene.remove(t.m);R.K=[];R.shots=[];R.me=null;P.clearFx();FX.boost=0;FX.flash=0}
-export function setup(list,my){clearRace();R.K=list.map((e,i)=>newKart(i,e,i===my));R.me=R.K[my];R.on=true;R.st='wait';R.t=0;R.first=0;R.sp=-1;R.nid=1;R.rank=R.K.slice();return Promise.all(R.K.map(k=>k.V.ready))}
+export function setup(list,my){clearRace();BQ=Math.random()*8|0;R.K=list.map((e,i)=>newKart(i,e,i===my));R.me=R.K[my];R.on=true;R.st='wait';R.t=0;R.first=0;R.sp=-1;R.nid=1;R.rank=R.K.slice();return Promise.all(R.K.map(k=>k.V.ready))}
 export function ranking(){return R.K.slice().sort((a,b)=>a.fin&&b.fin?a.fin-b.fin:a.fin?-1:b.fin?1:b.prog-a.prog)}
 export function boost(k,t,big){if(isMe(k)&&k.bo<=.15){sfx.boost(big?1.1:.8);buzz(20)}k.bo=Math.max(k.bo,t)}
 /* kena serangan: oleng dan melambat, lalu kebal sebentar supaya tidak dikeroyok */
@@ -39,7 +40,7 @@ function bot(k,dt){const M=R.W.tr,B=M.B,L=k.bot?LV[R.diff]:LV[1];k.lt-=dt;if(k.l
  if(k.hd!==false){for(const t of R.shots)if(t.w===3&&t.kn&&t.f!==k.slot)elak(t.s,t.d,3.4);for(const o of R.W.ob.L)if(!(o.t>0)&&!o.B===!q.cb&&o.J.kel!=='tidur'&&o.J.kel!=='pental'&&(o.J.kel!=='sembur'||awas(o,R.t+Math.max(0,M.w(o.s-k.s))/Math.max(12,k.v)/(k.B?1.6:1))))elak(o.s,o.d,o.J.r);R.W.kereta&&R.W.kereta.hindar&&R.W.kereta.hindar(k,elak)}
  const p=tr.at(sq,d),a=angDiff(Math.atan2(p.x-k.x,p.z-k.z),k.vh);let st=clamp(-a*3,-1,1);
  /* menyerang */if(k.bot&&!k.fin&&R.st==='race'){k.ai-=dt;if(k.ai<=0){const bp=k.cp<=0&&sasaranP(k),bs=!bp&&k.cw<=0&&layak(k);if(bp||bs){if(Math.random()<L.ag)bp?pukul(k):tembak(k);k.ai=rf(...L.re)}else k.ai=.12}}
- let kk=0;for(let j=4;j<=6+k.v*.75;j+=4)kk=Math.max(kk,Math.abs(tr.q(k.B||tr===M?TR(k).maju(k.s,j):k.s+j).ks));/* menunggu kereta */const K=R.W.kereta,sp=K&&!k.B&&!(k.gh>0||k.fly>0)&&(L.hin>=.8||(k.slot+k.lap)%3)?K.jaga(k):0;if(sp)return{st,ga:k.v<sp-1?undefined:false,br:k.v>sp+.5};return{st,ga:!(k.sl>0),br:!k.air&&kk>.012&&k.v>Math.sqrt(k.gr*L.use*(M.def.lv?.[k.bot?R.diff:1]??1)/kk)+1.5}}
+ let kk=0;for(let j=4;j<=6+k.v*.75;j+=4)kk=Math.max(kk,Math.abs(tr.q(k.B||tr===M?TR(k).maju(k.s,j):k.s+j).ks));/* menunggu kereta */const K=R.W.kereta,sp=K&&!k.B&&!(k.gh>0||k.fly>0)&&(L.hin>=.8||(k.slot+k.lap)%3)?K.jaga(k):0;if(sp)return{st,ga:k.v<sp-1?undefined:false,br:k.v>sp+.5};return{st,ga:!(k.sl>0),br:!k.air&&kk>.012&&k.v>Math.sqrt(k.gr*(L.use-(L.sb||0)*k.bq)*(M.def.lv?.[k.bot?R.diff:1]??1)/kk)+1.5}}
 const lift=(s,k)=>{if(k&&k.B)return 0;for(const r of R.W.rampS){const a=s-r+RL/2;if(a>0&&a<RL)return a/RL*RH}return 0};
 // ---- rintangan ----
 const kelT=o=>o.J.kel==='tidur';
@@ -56,6 +57,7 @@ const gyOf=k=>TR(k).y(k.s)+lift(k.s,k);
 // ---- gerak satu kart ----
 export function drive(k,dt){let tr=TR(k);const L=tr.LEN;if(R.st!=='race'&&R.st!=='end'){k.v=0;return}
  let I=k.bot||k.fin||k.auto?bot(k,dt):{st:clamp((IN.r?1:0)-(IN.l?1:0)+IN.a,-1,1),br:!!IN.b};
+ /* lewat garis finis jalur sekali jalan: mengerem di pelataran */if(R.W.tr.satu&&k.fin){const z=k.s-R.W.tr.SF;if(z>38+k.slot*7){I.ga=false;I.br=k.v>1.6;if(k.v<2.4)k.v=0}}
  tr=TR(k);/* skill Swap bisa memindahkan jalur */if(k.inv>0)k.inv-=dt;
  if(k.fall>0){k.fall-=dt;k.vy-=26*dt;k.y+=k.vy*dt;if(k.fall<=0){k.B=null;tr=R.W.tr;const s=k.back,p=tr.at(s,0);Object.assign(k,{x:p.x,z:p.z,y:p.y+5,ang:p.h,vh:p.h,i:tr.ix(Math.round(tr.w(s)/tr.DS)),s:tr.w(s),d:0,v:16,vy:0,air:true,spin:0,inv:1.6});k.prog=k.lap*L+k.s;k.V.root.visible=true;P.puffs(p.x,p.y+4,p.z,'#ffffff',14,1.4)}return}
  if(k.spin>0){k.spin-=dt;I.st*=.6;I.br=false}/* kena serangan: setir tetap hidup, hanya lebih berat */
@@ -69,7 +71,7 @@ export function drive(k,dt){let tr=TR(k);const L=tr.LEN;if(R.st!=='race'&&R.st!=
  k.vh+=angDiff(k.ang,k.vh)*(1-Math.exp(-(k.air?1.2:ice?3.6:12.5)*dt));
  // kecepatan
  const off=!k.air&&!(k.fly>0)&&Math.abs(k.d)>tr.HW+.9&&!T.br&&!T.lp&&!(T.eo&&k.d*T.es>0);k.off=off;let top=k.top;
- /* bot yang jauh di depan menunggu sedikit; tidak ada bot yang melebihi kecepatan pemain */if(k.bot&&!k.fin){let ld=-1e9;for(const o of R.K)if(!o.bot&&!o.fin)ld=Math.max(ld,o.prog);if(ld>-1e8)top*=1-clamp((k.prog-ld-8)/220,0,.24)*LV[R.diff].tg}
+ /* bot yang jauh di depan menunggu sedikit; tidak ada bot yang melebihi kecepatan pemain */if(k.bot&&!k.fin){let ld=-1e9;for(const o of R.K)if(!o.bot&&!o.fin)ld=Math.max(ld,o.prog);if(ld>-1e8)top*=1-clamp((k.prog-ld-8)/220,0,.24)*LV[R.diff].tg;/* laju bot menurut tingkat dan peringkat kepiawaiannya; pm: seberapa berlaku di peta ini */top*=1-(LV[R.diff].p0+LV[R.diff].p1*k.bq)*(R.W.def.pm??1)}
  if(off&&k.bo<=0)top*=tr.def&&tr.def.off?.78:.6;/* lumpur berat, batu bikin terlonjak dan agak lambat */if(zo==='lumpur'||zo==='bubuk')top*=.70;else if(zo==='air'){top*=.84;if(isMe(k)&&!k.cb_){sfx.land()}k.cb_=1}else if(zo==='batu'){top*=.86;if(k.v>12&&Math.random()<dt*9){k.sqv-=1.6;k.psh+=(Math.random()-.5)*5;if(isMe(k)&&Math.random()<.4)buzz(12)}}if(k.B&&(T.br||k.B.gua&&T.ic))top*=k.B.lj;const air=R.W.kereta&&R.W.kereta.laju?R.W.kereta.laju(k):1;top*=air;/* papan jembatan gantung menahan laju */top*=1-.24*k.sat;/* keluar tikungan setelah mengerem: tarikan lebih kuat */k.xr=I.br&&k.v>14&&Math.abs(T.ks||0)>.008?1.1:Math.max(0,k.xr-dt);
  if(k.bo>0){k.bo-=dt;top=Math.max(top,k.top*air)+9.5*air;/* turbo juga tertahan air */if(k.v<top)k.v=Math.min(top,k.v+62*dt)}else if(k.gh>0||k.fly>0){top+=5;if(k.v<top)k.v=Math.min(top,k.v+40*dt)}
  if(I.br)k.v=Math.max(-9,k.v-(k.v>0?27:14)*dt);else if(I.ga===false)k.v=Math.max(Math.min(k.v,12),k.v-7*dt);else if(k.spin<=0&&k.v<top)k.v=Math.min(top,k.v+k.acc*(k.xr>0?2.1:1)*dt*(1.45-.75*clamp(k.v/top,0,1)));if(k.v>top)k.v=Math.max(top,k.v-(off?30:k.sat>.2?15:10)*dt);k.v-=T.sl*9*dt;if(k.spin>0)k.v*=1-.8*dt;
@@ -86,6 +88,7 @@ export function drive(k,dt){let tr=TR(k);const L=tr.LEN;if(R.st!=='race'&&R.st!=
  rintang(k);R.W.kereta&&R.W.kereta.tabrak(k);
  // sesama kart: saling dorong
  for(const o of R.K){if(o===k||o.fall>0||o.gh>0||k.gh>0)continue;const dx=o.x-k.x,dz=o.z-k.z,d=Math.hypot(dx,dz);const rr=(k.V.r+o.V.r)*1.08;if(d<rr&&d>.01&&Math.abs(o.y-k.y)<1.8){/* yang besar lebih sulit terdorong */const m=clamp(.5+(o.V.r-k.V.r)*.42,.14,.86),ps=(rr-d)*m;k.x-=dx/d*ps;k.z-=dz/d*ps;if(!(k.bt>0)){k.bt=.35;P.burst((k.x+o.x)/2,k.y+.8,(k.z+o.z)/2,['#fff2b0'],5,.5);if(isMe(k)||isMe(o))sfx.wall()}}}if(k.bt>0)k.bt-=dt;
+ {const M=R.W.tr;if(M.satu){if(!k.fin&&k.s>=M.SF){k.fin=R.t;NET.send('fin',{i:k.slot,t:k.fin});finish(k)}else if(isMe(k)&&!k.fin&&!k.dkt&&k.s>M.SF-520){k.dkt=1;R.ui.lap&&R.ui.lap(-1)}return}}
  if(k.lap>k.last&&!k.fin){k.last=k.lap;if(k.lap>=LAPS){k.fin=R.t;NET.send('fin',{i:k.slot,t:k.fin});finish(k)}else if(isMe(k)&&k.lap>0)R.ui.lap&&R.ui.lap(k.lap)}}
 export function finish(k){if(!R.first)R.first=R.t;if(isMe(k)){k.auto=true;R.ui.fin&&R.ui.fin(ranking().indexOf(k)+1)}}
 // ---- pemain lain: maju dengan kecepatan terakhir, dikoreksi halus ----
@@ -107,7 +110,7 @@ export function show(k,dt,near_){const V=k.V,tr=TR(k),q=tr.T[k.i],b=1-Math.exp(-
  if(al)for(const s of[-1,1]){const x=bx+rx*s,z=bz+rz*s,lp=clamp(k.v/30,.25,1.1);
   if(es){if(kn(.12+.5*tn))P.glow(x,k.y+.16,z,Math.random()<.5?'#c9f1ff':'#ffffff',{vx:rf(-1.5,1.5)-fx*2,vy:rf(1,3),vz:rf(-1.5,1.5)-fz*2,g:-9,l:rf(.25,.5),s:rf(.14,.26),hot:1.4})}
   else if(sn){jj=.5;if(k.zo==='bubuk'&&kn(.95))for(let q=0;q<2;q++)P.smoke(x+rx*s*.4,k.y+.4,z+rz*s*.4,'#ffffff',{vx:rx*s*rf(1,5)-fx*3,vy:rf(3,7)*lp,vz:rz*s*rf(1,5)-fz*3,g:-9,l:rf(.5,1),s:rf(.3,.8),gr:1.8,a:.85});if(kn(.55+.4*tn))P.smoke(x,k.y+.42,z,Math.random()<.45?'#c9dcf4':'#ffffff',{vx:rf(-1,1)-fx*3*lp+rx*k.steer*2.5,vy:rf(1.2,2.8)*lp,vz:rf(-1,1)-fz*3*lp+rz*k.steer*2.5,g:-.6,l:rf(.45,.85),s:rf(.32,.56),gr:1.9+tn,a:.6,dr:1});if(kn(.28+.35*tn))P.smoke(x,k.y+.2,z,Math.random()<.5?'#ffffff':'#d5e4f7',{vx:rf(-2,2)-fx*2,vy:rf(3,5.5)*lp,vz:rf(-2,2)-fz*2,g:-15,l:rf(.35,.6),s:rf(.10,.18),a:1})}
-  else if(tr.def&&tr.def.off&&!k.off||k.zo){/* offroad: debu tebal, lumpur muncrat, abu mengepul */jj=.4;const lu=k.zo==='lumpur',ai=k.zo==='air',ab=k.zo==='abu'||k.s/tr.LEN>.43&&k.s/tr.LEN<.72;if(ai){for(let q=0;q<2;q++)if(kn(.9))P.smoke(x+rx*s*.4,k.y+.5,z+rz*s*.4,Math.random()<.5?'#f4fbf8':'#cfe6e0',{vx:rx*s*rf(2,6)-fx*2,vy:rf(4,9)*lp,vz:rz*s*rf(2,6)-fz*2,g:-19,l:rf(.4,.8),s:rf(.16,.42),gr:1.4,a:.85})}else if(lu){if(kn(.75))P.smoke(x,k.y+.2,z,Math.random()<.5?'#4a3222':'#6b4a30',{vx:rf(-2.6,2.6)-fx*3,vy:rf(3.5,7.5)*lp,vz:rf(-2.6,2.6)-fz*3,g:-18,l:rf(.4,.75),s:rf(.14,.30),a:1})}else{if(kn(.62+.3*tn))P.smoke(x,k.y+.25,z,ab?(Math.random()<.5?'#8b7a70':'#a3938a'):(Math.random()<.5?'#d2a878':'#e0bd92'),{vx:rf(-1.2,1.2)-fx*3*lp,vy:rf(.8,2.4)*lp,vz:rf(-1.2,1.2)-fz*3*lp,g:-1.2,l:rf(.7,1.25),s:rf(.45,.85),gr:2.8,a:.34,dr:1});if(kn(.2))P.smoke(x,k.y+.2,z,ab?'#4a3f3a':'#8a5f3c',{vx:rf(-2,2)-fx*2,vy:rf(3,6)*lp,vz:rf(-2,2)-fz*2,g:-17,l:rf(.35,.6),s:rf(.09,.17),a:1})}}
+  else if(tr.def&&tr.def.off&&!k.off||k.zo){/* offroad: debu tebal, lumpur muncrat, abu mengepul */jj=.4;const lu=k.zo==='lumpur',ai=k.zo==='air',ab=k.zo==='abu'||tr.def&&tr.def.kwh&&k.s/tr.LEN>tr.def.kwh[0]&&k.s/tr.LEN<tr.def.kwh[1];if(ai){for(let q=0;q<2;q++)if(kn(.9))P.smoke(x+rx*s*.4,k.y+.5,z+rz*s*.4,Math.random()<.5?'#f4fbf8':'#cfe6e0',{vx:rx*s*rf(2,6)-fx*2,vy:rf(4,9)*lp,vz:rz*s*rf(2,6)-fz*2,g:-19,l:rf(.4,.8),s:rf(.16,.42),gr:1.4,a:.85})}else if(lu){if(kn(.75))P.smoke(x,k.y+.2,z,Math.random()<.5?'#4a3222':'#6b4a30',{vx:rf(-2.6,2.6)-fx*3,vy:rf(3.5,7.5)*lp,vz:rf(-2.6,2.6)-fz*3,g:-18,l:rf(.4,.75),s:rf(.14,.30),a:1})}else{if(kn(.62+.3*tn))P.smoke(x,k.y+.25,z,ab?(Math.random()<.5?'#8b7a70':'#a3938a'):(Math.random()<.5?'#d2a878':'#e0bd92'),{vx:rf(-1.2,1.2)-fx*3*lp,vy:rf(.8,2.4)*lp,vz:rf(-1.2,1.2)-fz*3*lp,g:-1.2,l:rf(.7,1.25),s:rf(.45,.85),gr:2.8,a:.34,dr:1});if(kn(.2))P.smoke(x,k.y+.2,z,ab?'#4a3f3a':'#8a5f3c',{vx:rf(-2,2)-fx*2,vy:rf(3,6)*lp,vz:rf(-2,2)-fz*2,g:-17,l:rf(.35,.6),s:rf(.09,.17),a:1})}}
   else if(k.off){jj=.55;if(kn(.42+.3*tn))P.smoke(x,k.y+.18,z,mal?'#8a6a58':'#cfa673',{vx:rf(-1,1)-fx*2.5*lp,vy:rf(1,2.6)*lp,vz:rf(-1,1)-fz*2.5*lp,g:-2.5,l:rf(.45,.85),s:rf(.40,.75),gr:2,a:.55,dr:1});if(kn(.34))P.smoke(x,k.y+.2,z,Math.random()<.5?(mal?'#3f8a62':'#6fae38'):(mal?'#4a332c':'#7d4d28'),{vx:rf(-2,2)-fx*2,vy:rf(3.5,6.5)*lp,vz:rf(-2,2)-fz*2,g:-17,l:rf(.4,.7),s:rf(.11,.20),a:1})}
   else if((k.v<17&&R.st==='race'&&kn(.22))||(tn>.8&&kn(.16)))P.smoke(x,k.y+.2,z,'#ffffff',{vy:rf(.4,1.2),l:.6,s:.5,gr:2,a:.32})}
  const sk=!k.air&&(k.spin>0||(k.sat||0)>.72&&k.v>20)&&k.v>6?1:0;const jk=sk||(al&&jj&&isMe(k)?jj:0);k.st=(k.st||0)+dt;if(k.st>(sk?.035:.05)||!jk){k.st=0;for(const s of[-1,1])P.skid(s<0?k.sL:k.sR,bx+rx*s*1.04,k.y+.075,bz+rz*s*1.04,rx,rz,.2,jk)}}

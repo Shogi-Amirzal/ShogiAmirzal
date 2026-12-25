@@ -6,28 +6,29 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{x=clamp
 /* tanjakan lompat: panjang dan tinggi bibirnya */
 export const RL=9,RH=2.1;
 export const MAPS=[
- {id:'kampung',n:'Kampung Festival',sub:'Football pitch, train crossing, secret alley',hard:1,wl:2.7,hw:7.2,lv:[.84,.90,1],
+ {id:'kampung',pm:.2,n:'Kampung Festival',sub:'Football pitch, train crossing, secret alley',hard:1,wl:2.7,hw:7.2,lv:[.84,.90,1],
   p:[[0,0,0],[0,0,78],[8,0,122],[36,.6,150],[68,1,155],[98,1.4,149],[121,2,128],[122,3,96],[124,4,64],[148,4.6,46],[184,5,40],[206,5,6],[190,4.4,-42],[152,4,-56],[128,3.4,-74],[122,3,-112],[100,2.6,-146],[64,2,-160],[28,1.4,-150],[6,1,-122],[0,.4,-84],[0,0,-44]],
   /* lapangan: jalan tanah tanpa pagar */lp:[[.178,.262]],rel:{x:150,z0:-300,z1:300,v:27,P:23,n:4},
   cb:{a:.614,b:.948,sd:-1,hw:3.3,p:[[100,2.9,-91],[80,2.6,-95],[59,2.2,-104],[40,1.7,-98],[23,1.2,-85],[12.5,.8,-71]]},
   br:[[.442,.512]],gap:null,ramp:[.052,.71,.868],hump:[[.145,2.2,15],[.315,2.4,14],[.785,2.6,16]],pad:[[.285,0],[.835,0]],
   ob:[[.118,-3.2,'kerucut'],[.126,3.2,'kerucut'],[.186,-3,'pemain',0],[.198,3.5,'pemain',1.6],[.212,0,'bola',.6],[.226,-2.5,'pemain',3.2],[.240,3,'pemain',4.4],[.252,-2,'pemain',5.5],[.345,0,'tidur'],[.372,0,'ayam',1],[.462,-3.2,'genangan'],[.545,3.4,'genangan'],[.745,-4,'gerobak'],[.768,4,'gerobak'],[.81,0,'ayam',2],[.25,-1.5,'drum',0,1],[.42,1.6,'kerucut',0,1],[.545,0,'ayam',1,1],[.70,-1.6,'kerucut',0,1]],tun:[[.955,.982]],ice:[]},
- {id:'snow',n:'Snowy Peak',sub:'Downhill run: avalanche, ice cave, crevasse jump',hard:3,hw:9.5,off:1,lv:[.88,.94,.98],
-  p:[[0,0,0],[0,0,85],[20,1,138],[72,5,162],[122,11,142],[134,15,98],[126,19,54],[148,23,18],[196,25,0],[222,24,-42],[204,18.5,-92],[156,13,-114],[112,9,-140],[62,4.5,-170],[14,1.4,-158],[0,.4,-112],[0,0,-56]],
-  /* gua es di kaki gunung: pintu masuk sebelum puncak */cb:{a:.37,b:.725,sd:-1,hw:3.4,tipe:'gua',lj:.64,gua:[.16,.84],p:[[121,20,18],[119,18.8,-16],[118,17,-50],[114,13.4,-88]]},
-  /* puncak gunung: x, z, jari-jari, tinggi */pk:[[62,-46,62,66],[172,100,36,36],[60,-116,46,40]],
-  /* longsoran: u awal, u akhir, fase; yang ketiga hanya di putaran terakhir */lsr:[[.745,.812,0],[.300,.352,5.5,1]],
-  zn:[[.090,.125,-10,-1,'bubuk'],[.175,.225,-10,10,'es'],[.255,.285,0,10,'bubuk'],[.430,.460,-10,-1.5,'bubuk'],[.47,.52,-10,10,'es'],[.615,.645,1,10,'bubuk'],[.822,.850,-10,-1,'bubuk'],[.905,.935,0,10,'bubuk']],
-  br:[[.574,.592]],gap:[.576,13],ramp:[.05],hump:[[.142,1.3,8],[.158,1.3,8],[.345,2.2,15],[.862,1.3,8],[.879,1.3,8],[.896,1.3,8]],pad:[[.555,0],[.955,0]],
-  ob:[[.105,4,'es'],[.150,0,'pinguin',0],[.19,-4,'pinguin',2],[.21,4,'pinguin',.6],[.24,-4,'es'],[.27,-3.5,'kerucut'],[.375,0,'salju',1],[.415,4,'es'],[.445,0,'salju',2.4],[.49,0,'pinguin',1],[.535,-5,'kerucut'],[.63,-4,'es'],[.66,0,'salju',0],[.835,4.5,'es'],[.69,3,'es'],[.945,0,'pinguin',2],[.36,1.6,'es',0,1],[.52,-1.6,'es',0,1],[.68,1.6,'es',0,1]],tun:[],ice:[]},
- {id:'volcano',n:'Volcano Pass',sub:'Off-road: mud, river, canyon jump, eruption',hard:3,hw:10,off:1,lv:[.88,.94,.98],
-  p:[[0,0,0],[0,0,80],[-16,1.5,130],[-60,4,154],[-110,7.5,146],[-138,10.5,112],[-126,13,76],[-100,15,50],[-99,17,18],[-124,19,-6],[-158,20,-28],[-175,20,-66],[-160,18.5,-106],[-124,16.5,-124],[-90,14,-118],[-64,11.5,-131],[-49,7.6,-160],[-36,4.6,-184],[-16,2.7,-200],[7,1.7,-194],[18,1.3,-172],[14,1,-140],[5,.4,-104],[0,0,-44]],
-  /* jembatan gantung di atas kawah */cb:{a:.385,b:.695,sd:1,hw:3.2,tipe:'gantung',br:[.27,.73],lj:.64,p:[[-92,17.2,-10],[-96,16.7,-30],[-100,16.1,-52],[-98,15.4,-74],[-90,14.7,-96]]},
-  /* danau lava: x, z, jari-jari, tinggi */lava:[[-126,-54,25,7.5]],gn:[-50,-36,30,54],
-  /* permukaan: u awal, u akhir, d kiri, d kanan, jenis */zn:[[.092,.128,-10.5,-1.5,'lumpur'],[.150,.182,1.5,10.5,'batu'],[.262,.292,-10.5,0,'lumpur'],[.340,.366,2,10.5,'lumpur'],[.345,.385,-10.5,-4.5,'batu'],[.455,.495,-10.5,10.5,'abu'],[.52,.552,-1,10.5,'batu'],[.60,.645,-10.5,10.5,'abu'],[.800,.828,-10.5,-2,'batu'],[.845,.880,0,10.5,'lumpur'],[.925,.950,-10.5,-2.5,'lumpur']],
-  /* sungai yang diseberangi: u, setengah panjang (m) */kali:[.322,8],
-  br:[[.751,.769]],gap:[.753,13],ramp:[.05],hump:[[.205,1.3,8],[.223,1.3,8],[.241,1.3,8],[.322,-1.5,13],[.565,2.0,15],[.905,1.5,9],[.92,1.5,9]],pad:[[.41,0],[.84,-3]],
-  ob:[[.138,0,'gelondong',1],[.172,-3.5,'ayam',1],[.305,3.5,'drum'],[.335,0,'batu',1],[.468,-4,'sembur',0],[.507,3.5,'sembur',1.5],[.547,-4.5,'sembur',3.0],[.585,0,'batu',0],[.655,0,'batu',2.2],[.700,4,'sembur',2],[.86,-4,'drum'],[.89,0,'gelondong',2],[.36,.9,'sembur',.8,1],[.50,-.9,'sembur',2.2,1],[.63,.9,'sembur',3.6,1]],tun:[],ice:[]},
+ {id:'snow',pm:1.35,n:'Snowy Peak',sub:'One-way downhill: outrun the avalanche',hard:3,hw:9.5,off:1,satu:1,ak:.74,lv:[.88,.94,.98],
+  p:[[-305,100,0],[-220,99,0],[-134,96,17],[-49,93,-15],[49,90,-11],[134,87,19],[220,84,13],[288,81,52],[298,78,108],[242,75,158],[159,72,149],[73,69,175],[-12,66,149],[-98,62,162],[-183,58,179],[-254,54,205],[-285,50,257],[-246,47,307],[-171,44,324],[-85,41,305],[0,37,333],[85,33,320],[171,29,302],[246,26,324],[293,22,374],[273,18,430],[207,15,464],[122,12,460],[37,9,488],[-49,6,469],[-134,3,486],[-220,1,475],[-305,0,475],[-390,0,475]],
+  /* gua es: memotong belokan besar kedua */cb:{a:.435,b:.548,sd:-1,hw:3.4,tipe:'gua',lj:.64,gua:[.17,.83],p:[[-208,55.5,206],[-213,53,236],[-207,50,266],[-195,47,294]]},
+  /* puncak dan punggung gunung: x, z, jari-jari, tinggi */pk:[[-40,-112,96,84],[10,240,64,34],[95,392,56,30],[-115,400,56,28]],
+  /* longsoran: u awal, u akhir, fase; bertanda 1 hanya di bagian akhir */lsr:[[.083,.112,0],[.592,.620,3.5],[.803,.828,7],[.884,.908,1.5,1]],
+  /* longsoran yang mengejar dari belakang: u awal, laju (m/dtk) */kejar:[.735,30],
+  zn:[[.055,.070,-10,-1,'bubuk'],[.130,.145,0,10,'bubuk'],[.155,.185,-10,10,'es'],[.200,.215,-10,-1,'bubuk'],[.300,.315,1,10,'bubuk'],[.335,.365,-10,10,'es'],[.500,.515,0,10,'bubuk'],[.565,.580,-10,-1,'bubuk'],[.650,.665,1,10,'bubuk'],[.685,.720,-10,10,'es'],[.735,.750,-10,-1,'bubuk'],[.840,.855,0,10,'bubuk'],[.925,.938,-10,-1,'bubuk']],
+  br:[[.3935,.4013]],gap:[.395,13],ramp:[.05,.275],hump:[[.120,2.2,15],[.235,1.3,8],[.243,1.3,8],[.251,1.3,8],[.475,2.2,15],[.625,1.3,8],[.632,1.3,8],[.639,1.3,8],[.674,2.2,15],[.770,1.3,8],[.777,1.3,8],[.784,1.3,8],[.865,1.3,8],[.872,1.3,8],[.915,2.4,15]],pad:[[.078,0],[.225,0],[.375,0],[.555,0],[.645,-3],[.755,3],[.900,0]],
+  ob:[[.066,4,'es'],[.140,-4,'kerucut'],[.165,0,'pinguin',0],[.178,-4,'pinguin',2],[.208,4,'es'],[.262,0,'salju',1],[.308,-4,'es'],[.345,3.5,'pinguin',1],[.358,-3.5,'pinguin',.3],[.415,4,'kerucut'],[.460,0,'salju',2],[.508,-4,'es'],[.573,4,'es'],[.656,-4,'es'],[.695,0,'pinguin',0],[.710,4,'pinguin',2.4],[.742,4,'es'],[.792,0,'salju',1],[.848,-4,'es'],[.931,4,'es'],[.36,1.6,'es',0,1],[.52,-1.6,'es',0,1],[.68,1.6,'es',0,1]],tun:[],ice:[]},
+ {id:'volcano',pm:1.08,n:'Volcano Pass',sub:'One-way rally: tea hills, crater, lava canyon',hard:3,hw:10,off:1,satu:1,ak:.62,lv:[.88,.94,.98],
+  p:[[-305,38,0],[-220,38,0],[-134,40,19],[-49,43,-15],[37,45,-6],[122,47,22],[207,49,9],[276,50,45],[295,51,108],[288,51,177],[242,50,235],[171,49,253],[107,47,222],[37,43,201],[-37,39,220],[-110,35,199],[-183,31,212],[-251,27,244],[-276,23,302],[-224,19,348],[-146,16,354],[-61,12.5,352],[24,9,354],[110,6,335],[185,4,354],[254,3,395],[254,1.5,454],[185,0.8,490],[98,0.3,477],[12,0,499],[-73,0,482],[-159,0,486],[-244,0,486],[-329,0,486]],
+  /* jembatan gantung di atas kawah */cb:{a:.243,b:.385,sd:1,hw:3.2,tipe:'gantung',br:[.27,.73],lj:.64,p:[[272,50.6,116],[243,50,140],[212,49.5,163],[178,49,184],[140,48,200]]},
+  /* danau lava: x, z, jari-jari, tinggi */lava:[[214,166,38,39]],gn:[52,102,58,86],/* bagian kawah */kwh:[.235,.415],
+  /* permukaan: u awal, u akhir, d kiri, d kanan, jenis */zn:[[.060,.075,-10.5,-1.5,'lumpur'],[.100,.115,1.5,10.5,'batu'],[.135,.150,0,10.5,'lumpur'],[.195,.210,-10.5,-2,'batu'],[.255,.285,-10.5,10.5,'abu'],[.300,.316,-1,10.5,'batu'],[.325,.350,-10.5,10.5,'abu'],[.425,.440,-10.5,0,'lumpur'],[.505,.520,-10.5,0,'batu'],[.555,.570,1,10.5,'lumpur'],[.700,.715,-10.5,-1,'lumpur'],[.755,.770,1,10.5,'batu'],[.790,.805,0,10.5,'lumpur'],[.875,.888,-10.5,-2,'batu'],[.905,.918,-10.5,-2,'lumpur']],
+  /* sungai yang diseberangi: u, setengah panjang (m) */kali:[.475,8],
+  br:[[.5985,.6065]],gap:[.600,13],ramp:[.05,.450,.825],hump:[[.165,1.3,8],[.173,1.3,8],[.181,1.3,8],[.395,2.2,15],[.475,-1.5,13],[.660,1.3,8],[.668,1.3,8],[.676,1.3,8],[.735,2.2,15],[.852,1.3,8],[.859,1.3,8],[.866,1.3,8]],pad:[[.090,0],[.215,0],[.410,0],[.535,0],[.722,0],[.895,0]],
+  ob:[[.068,3.5,'kerucut'],[.085,0,'ayam',1],[.122,-3.5,'drum'],[.145,-4,'ayam',2],[.190,0,'gelondong',1],[.204,4,'kerucut'],[.262,-4,'sembur',0],[.278,3.5,'sembur',1.5],[.294,-4.5,'sembur',3],[.310,-5,'batu',1],[.335,4,'sembur',2],[.352,-3.5,'sembur',.7],[.372,0,'batu',0],[.404,3.5,'drum'],[.433,3.5,'ayam',0],[.492,0,'gelondong',2],[.513,3.5,'drum'],[.546,0,'batu',1],[.563,-4,'kerucut'],[.645,-3.5,'drum'],[.690,0,'gelondong',0],[.708,4,'drum'],[.746,0,'ayam',1],[.763,-4,'kerucut'],[.798,-4,'drum'],[.842,0,'gelondong',1],[.882,4,'kerucut'],[.912,3.5,'drum'],[.932,0,'ayam',2],[.36,.9,'sembur',.8,1],[.50,-.9,'sembur',2.2,1],[.63,.9,'sembur',3.6,1]],tun:[],ice:[]},
  {id:'beach',n:'Sunset Beach',sub:'Wooden pier, big waves, low-tide sandbar',hard:2,hw:7.2,lv:[.84,.92,1],
   p:[[0,2,0],[0,2,80],[12,2.2,126],[48,2.4,158],[96,3.1,170],[138,3.4,152],[158,3.0,112],[152,1.7,72],[116,1.6,50],[78,2.1,32],[74,2.0,-4],[106,1.0,-28],[136,.1,-58],[138,.1,-102],[112,.5,-138],[70,2.0,-152],[30,2.6,-140],[6,2.3,-106],[0,2,-56]],
   /* gundukan pasir, hanya kering saat surut */cb:{a:.385,b:.685,sd:1,hw:3.3,tipe:'pasir',p:[[164,.55,42],[172,.15,10],[166,.1,-22],[154,.12,-44]]},
@@ -35,31 +36,33 @@ export const MAPS=[
   br:[[.20,.345]],gap:null,ramp:[.055,.775,.90],hump:[[.13,2.0,14],[.47,2.2,14],[.84,2.4,15]],pad:[[.27,0],[.93,0]],
   ob:[[.105,-3.2,'istana'],[.112,3,'istana'],[.165,0,'kelapa',0],[.235,-3.2,'kerucut'],[.30,3.2,'kerucut'],[.43,0,'kepiting',1],[.50,3.2,'payung'],[.555,0,'kelapa',2],[.755,-3.4,'istana'],[.81,0,'kepiting',2],[.885,3.4,'payung'],[.40,1.4,'istana',0,1],[.62,-1.4,'istana',0,1]],tun:[],ice:[]}];
 export class Track{
- constructor(def){this.def=def;const c=new THREE.CatmullRomCurve3(def.p.map(p=>new THREE.Vector3(...p)),true,'centripetal');c.arcLengthDivisions=1200;const L=this.LEN=c.getLength(),N=this.N=Math.round(L/1.2),DS=this.DS=L/N,T=this.T=[];
+ /* satu: jalur sekali jalan, ujungnya tidak bersambung */constructor(def){this.def=def;const sj=this.satu=!!def.satu;const c=new THREE.CatmullRomCurve3(def.p.map(p=>new THREE.Vector3(...p)),!sj,'centripetal');c.arcLengthDivisions=sj?4000:1200;const L=this.LEN=c.getLength(),N=this.N=Math.round(L/1.2),DS=this.DS=L/N,T=this.T=[],ii=i=>sj?clamp(i,0,N-1):((i%N)+N)%N;/* garis start dan garis finis (m) */this.S0=sj?72:0;this.SF=sj?L-120:0;
   for(let i=0;i<N;i++){const u=i/N,p=c.getPointAt(u),t=c.getTangentAt(u),h=Math.atan2(t.x,t.z);T.push({x:p.x,y:p.y,z:p.z,h,rx:-Math.cos(h),rz:Math.sin(h),sl:t.y,k:0,br:0,ed:0,ln:0,ic:0})}
   // haluskan tinggi
-  for(let q=0;q<3;q++){const y=T.map(t=>t.y);for(let i=0;i<N;i++){let s=0;for(let j=-6;j<=6;j++)s+=y[(i+j+N)%N];T[i].y=s/13}}/* gundukan: bentuk bukit kecil yang membuat mobil melayang kalau kencang */for(const[u,a,w]of def.hump||[])for(let i=0;i<N;i++){let ds=i*DS-u*L;ds-=Math.round(ds/L)*L;if(Math.abs(ds)<w)T[i].y+=a/2*(1+Math.cos(Math.PI*ds/w))}
-  for(let i=0;i<N;i++)T[i].sl=(T[(i+1)%N].y-T[(i-1+N)%N].y)/(2*DS);
+  for(let q=0;q<3;q++){const y=T.map(t=>t.y);for(let i=0;i<N;i++){let s=0;for(let j=-6;j<=6;j++)s+=y[ii(i+j)];T[i].y=s/13}}/* gundukan: bentuk bukit kecil yang membuat mobil melayang kalau kencang */for(const[u,a,w]of def.hump||[])for(let i=0;i<N;i++){let ds=i*DS-u*L;ds-=Math.round(ds/L)*L;if(Math.abs(ds)<w)T[i].y+=a/2*(1+Math.cos(Math.PI*ds/w))}
+  for(let i=0;i<N;i++)T[i].sl=(T[ii(i+1)].y-T[ii(i-1)].y)/(2*DS);
   const inR=(R,u)=>R.some(r=>u>=r[0]&&u<=r[1]);
-  T.forEach((t,i)=>{const u=i/N;t.k=angDiff(T[(i+3)%N].h,T[(i-3+N)%N].h)/(6*DS);t.br=inR(def.br,u)?1:0;t.tn=inR(def.tun,u)?1:0;t.ic=inR(def.ice,u)?1:0;t.lp=def.lp&&inR(def.lp,u)?1:0});
-  const hw=this.HW=def.hw;T.forEach((t,i)=>{let b=0;for(let j=-10;j<=10;j++)b=Math.max(b,(T[(i+j+N)%N].br||T[(i+j+N)%N].tn)?1-Math.abs(j)/11:0);t.ed=lerp(hw+4.2,hw+.9,sst(0,.6,b));let l=0;for(let j=-8;j<=8;j++)l+=T[(i+j+N)%N].lp;t.ed+=l/17*7.5});
+  T.forEach((t,i)=>{const u=i/N;t.k=angDiff(T[ii(i+3)].h,T[ii(i-3)].h)/(6*DS);t.br=inR(def.br,u)?1:0;t.tn=inR(def.tun,u)?1:0;t.ic=inR(def.ice,u)?1:0;t.lp=def.lp&&inR(def.lp,u)?1:0});
+  const hw=this.HW=def.hw;T.forEach((t,i)=>{let b=0;for(let j=-10;j<=10;j++)b=Math.max(b,(T[ii(i+j)].br||T[ii(i+j)].tn)?1-Math.abs(j)/11:0);t.ed=lerp(hw+4.2,hw+.9,sst(0,.6,b));let l=0;for(let j=-8;j<=8;j++)l+=T[ii(i+j)].lp;t.ed+=l/17*7.5});
   // garis balap: ke dalam tikungan, dihaluskan
-  const kk=T.map(t=>t.k);T.forEach((t,i)=>{let s=0,w=0;for(let j=-26;j<=26;j++){const g=1-Math.abs(j)/27;s+=kk[(i+j+N)%N]*g;w+=g}t.ln=clamp(-s/w*150,-hw+2.4,hw-2.4)});
-  /* lengkung dihaluskan, untuk rem bot */T.forEach((t,i)=>{let s=0;for(let j=-4;j<=4;j++)s+=kk[(i+j+N)%N];t.ks=s/9});this.gap=def.gap?[def.gap[0]*L,def.gap[0]*L+def.gap[1]]:null;this.ramps=def.ramp.map(u=>u*L);this.pads=def.pad.map(a=>({s:a[0]*L,d:a[1]}));this.B=def.cb?new Cabang(this,def.cb):null;this.TS=this.B?[...T,...this.B.T]:T;
+  const kk=T.map(t=>t.k);T.forEach((t,i)=>{let s=0,w=0;for(let j=-26;j<=26;j++){const g=1-Math.abs(j)/27;s+=kk[ii(i+j)]*g;w+=g}t.ln=clamp(-s/w*150,-hw+2.4,hw-2.4)});
+  /* lengkung dihaluskan, untuk rem bot */T.forEach((t,i)=>{let s=0;for(let j=-4;j<=4;j++)s+=kk[ii(i+j)];t.ks=s/9});this.gap=def.gap?[def.gap[0]*L,def.gap[0]*L+def.gap[1]]:null;this.ramps=def.ramp.map(u=>u*L);this.pads=def.pad.map(a=>({s:a[0]*L,d:a[1]}));this.B=def.cb?new Cabang(this,def.cb):null;this.TS=this.B?[...T,...this.B.T]:T;
  }
  maju(s,m){return this.w(s+m)}
- ix(i){const N=this.N;return((i%N)+N)%N}
+ ix(i){const N=this.N;return this.satu?clamp(i,0,N-1):((i%N)+N)%N}
+ /* posisi di titik lintasan */fs(s){return(this.satu?clamp(s,0,this.LEN-.01):this.w(s))/this.DS}
+ /* bagian penutup balapan: putaran terakhir, atau sepertiga akhir jalur sekali jalan */akhir(k,laps){return this.satu?k.s>this.SF*(this.def.ak||.64):k.lap>=laps-1}
  w(s){const L=this.LEN;return((s%L)+L)%L}
- at(s,d,o={}){const f=this.w(s)/this.DS,i=Math.floor(f),t=f-i,a=this.T[this.ix(i)],b=this.T[this.ix(i+1)];o.x=lerp(a.x+a.rx*d,b.x+b.rx*d,t);o.z=lerp(a.z+a.rz*d,b.z+b.rz*d,t);o.y=lerp(a.y,b.y,t);o.h=a.h+angDiff(b.h,a.h)*t;return o}
- q(s){return this.T[this.ix(Math.round(this.w(s)/this.DS))]}
- /* kemiringan halus */sl(s){const f=this.w(s)/this.DS,i=Math.floor(f);return lerp(this.T[this.ix(i)].sl,this.T[this.ix(i+1)].sl,f-i)}
- y(s){const f=this.w(s)/this.DS,i=Math.floor(f);return lerp(this.T[this.ix(i)].y,this.T[this.ix(i+1)].y,f-i)}
+ at(s,d,o={}){const f=this.fs(s),i=Math.floor(f),t=f-i,a=this.T[this.ix(i)],b=this.T[this.ix(i+1)];o.x=lerp(a.x+a.rx*d,b.x+b.rx*d,t);o.z=lerp(a.z+a.rz*d,b.z+b.rz*d,t);o.y=lerp(a.y,b.y,t);o.h=a.h+angDiff(b.h,a.h)*t;return o}
+ q(s){return this.T[this.ix(Math.round(this.fs(s)))]}
+ /* kemiringan halus */sl(s){const f=this.fs(s),i=Math.floor(f);return lerp(this.T[this.ix(i)].sl,this.T[this.ix(i+1)].sl,f-i)}
+ y(s){const f=this.fs(s),i=Math.floor(f);return lerp(this.T[this.ix(i)].y,this.T[this.ix(i+1)].y,f-i)}
  /* titik terdekat di jalan utama (seluruh lintasan, atau di sekitar s) */dekat(x,z,s){const T=this.T;let b=0,bd=1e12;const n=s===undefined?this.N:24,c=s===undefined?0:this.ix(Math.round(this.w(s)/this.DS))-12;for(let j=0;j<n;j++){const i=this.ix(c+j),q=T[i],d=(x-q.x)**2+(z-q.z)**2;if(d<bd){bd=d;b=i}}const q=T[b];return{i:b,s:b*this.DS,d:(x-q.x)*q.rx+(z-q.z)*q.rz,al:(x-q.x)*Math.sin(q.h)+(z-q.z)*Math.cos(q.h)}}
  /* permukaan khusus di titik (s,d): lumpur, batu, abu */zona(s,d){const Z=this.def.zn;if(!Z)return null;const kl=this.def.kali;if(kl&&Math.abs(this.w(s)-kl[0]*this.LEN)<kl[1])return'air';const u=this.w(s)/this.LEN;for(const z of Z)if(u>z[0]&&u<z[1]&&d>z[2]&&d<z[3])return z[4];return null}
  inGap(s){return!!this.gap&&s>this.gap[0]&&s<this.gap[1]}
  /* posisi dunia -> (s,d), dicari di sekitar indeks terakhir supaya jembatan silang tidak tertukar */
  locate(k){const T=this.T,L=this.LEN;let best=k.i,bd=1e12;for(let j=-9;j<=9;j++){const i=this.ix(k.i+j),q=T[i],dx=k.x-q.x,dz=k.z-q.z,d=dx*dx+dz*dz;if(d<bd){bd=d;best=i}}
-  const q=T[best],dx=k.x-q.x,dz=k.z-q.z,al=dx*Math.sin(q.h)+dz*Math.cos(q.h);k.i=best;k.d=dx*q.rx+dz*q.rz;const s=this.w(best*this.DS+al),ds=s-k.s;if(ds>L/2)k.lap--;else if(ds<-L/2)k.lap++;k.s=s;k.prog=k.lap*L+s}
+  const q=T[best],dx=k.x-q.x,dz=k.z-q.z,al=dx*Math.sin(q.h)+dz*Math.cos(q.h);k.i=best;k.d=dx*q.rx+dz*q.rz;const s=this.satu?clamp(best*this.DS+al,0,L-.01):this.w(best*this.DS+al),ds=s-k.s;if(this.satu);else if(ds>L/2)k.lap--;else if(ds<-L/2)k.lap++;k.s=s;k.prog=k.lap*L+s}
 }
 /* jalan pintas: garis tengah sendiri, tetapi s-nya memakai ukuran jalan utama supaya posisi balapan tetap sebanding */
 class Cabang{
