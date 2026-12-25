@@ -1,7 +1,7 @@
 // Hewan gaya balok halus, menghadap +x. Bentuk dirakit sekali lalu dipakai bersama.
 import {THREE,Bd,VC,box,sph} from './lib.js';
 const GC=new Map(),hs=(c,l,s=0)=>'#'+new THREE.Color(c).offsetHSL(0,s,l).getHexString();
-const part=(k,f)=>{let g=GC.get(k);if(!g){const b=new Bd().bare(),A=(w,h,d,r,c,x,y,z,o={})=>{b.add(box(w,h,d,r),c,x,y,z,{g:.9,...o});return A};f(A,b);g=b.geo();GC.set(k,g)}return g};
+const part=(k,f)=>{let g=GC.get(k);if(!g){const b=new Bd(.5).bare(),A=(w,h,d,r,c,x,y,z,o={})=>{b.add(box(w,h,d,r),c,x,y,z,{g:.9,...o});return A};f(A,b);g=b.geo();GC.set(k,g)}return g};
 const M=(p,g,x=0,y=0,z=0)=>{const q=new THREE.Group();q.position.set(x,y,z);const m=new THREE.Mesh(g,VC);m.castShadow=m.receiveShadow=true;q.add(m);p.add(q);return q};
 const mk=()=>{const g=new THREE.Group();g.userData.jd=1;return g};
 const DK='#2a1c1e';
