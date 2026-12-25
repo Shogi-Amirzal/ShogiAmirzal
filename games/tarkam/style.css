@@ -122,3 +122,12 @@ button.mode:hover,.mode.red:has(>button:hover){filter:brightness(1.07)}button.mo
 #pad>div{width:auto;right:auto;bottom:auto}#pad .tembak,#pad .oper,#pad .trik{width:auto;height:84px;right:auto;bottom:auto}#pad .jurus{right:auto;bottom:auto}#pad>div.jurus small{font-size:13px}
 #team{bottom:24px}#tags span{font-size:14px}
 @media (max-height:480px){#team{bottom:15px}#tags span{font-size:12px}}
+
+/* ---------- big controls ---------- */
+#pad{--w:clamp(116px,11vw,152px);grid-template-columns:repeat(3,var(--w));gap:10px}#pad .tembak,#pad .oper,#pad .trik{height:calc(var(--w)*.76);gap:7px 9px;padding:0 11px;border-width:4px;border-radius:18px}#pad .jurus{width:calc(var(--w)*2.1);height:68px;border-width:4px;border-radius:18px}
+#pad kbd{font-size:32px;padding:7px 14px 5px;border-radius:11px}#pad b{font-size:clamp(20px,1.85vw,25px)}#pad .jurus b{font-size:25px}#pad small,#pad>div.jurus small{font-size:13.5px}#pad .off,#touch .off{opacity:.4}
+#wasd kbd{min-width:60px;font-size:28px;padding:10px 12px 8px;margin:3px;border-radius:12px}#wasd>b{font-size:21px;margin-bottom:18px;min-width:78px}#wasd .sh{--s:100%;font-size:25px;padding:14px 24px 11px;background:linear-gradient(90deg,#7ddc4a var(--s),#fff var(--s))}#wasd .sh.low{background:linear-gradient(90deg,#ff7a45 var(--s),#fff var(--s))}
+#cue.gk{flex-wrap:nowrap;padding-bottom:12px}#cue.gk i{position:absolute;left:8px;right:8px;bottom:4px;height:5px;border-radius:3px;background:var(--kuning);transform-origin:0 50%}
+#touch .tembak{width:120px;height:120px}#touch .oper{width:98px;height:98px;right:calc(144px + var(--sr))}#touch .trik{width:94px;height:94px;bottom:146px}#touch .jurus{width:84px;height:84px;right:calc(126px + var(--sr));bottom:120px}.tb b{font-size:17px}.tb.oper b,.tb.trik b,.tb.jurus b{font-size:15px}.tb small{font-size:11px}
+#stick{--s:100%}#stick:before{content:"";position:absolute;inset:-13px;border-radius:50%;background:conic-gradient(#7ddc4a var(--s),rgba(58,24,14,.45) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px))}#stick.low:before{background:conic-gradient(#ff7a45 var(--s),rgba(58,24,14,.45) 0)}#stick small{top:-36px;font-size:13px}
+@media (max-width:1000px) and (min-height:481px){#pad{--w:104px}#wasd kbd{min-width:48px;font-size:22px}#wasd .sh{font-size:20px;padding:12px 14px 9px}}

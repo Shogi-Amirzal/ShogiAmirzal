@@ -6,15 +6,15 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{x=clamp
 /* tanjakan lompat: panjang dan tinggi bibirnya */
 export const RL=9,RH=2.1;
 export const MAPS=[
- {id:'kampung',n:'Kampung Agustusan',sub:'Umbul-umbul, panjat pinang, gang rumah',hard:1,hw:7.2,
+ {id:'kampung',n:'Kampung Festival',sub:'Flags, chickens and village lanes',hard:1,hw:7.2,
   p:[[0,0,0],[0,0,80],[14,0,136],[62,1,158],[104,2,130],[102,3,84],[130,4,48],[176,5,42],[204,5,8],[186,4,-42],[140,3,-54],[114,3,-98],[62,2,-126],[14,1,-110],[0,0,-60]],
   br:[[.462,.525]],gap:null,ramp:[.045,.775,.915],hump:[[.135,2.3,15],[.575,2.8,17],[.695,2.5,15]],pad:[[.64,0],[.885,0]],
   ob:[[.112,-1.6,'kerucut'],[.112,5.2,'kerucut'],[.18,0,'ayam',0],[.205,2.6,'genangan'],[.275,0,'tidur'],[.342,-5,'kerucut'],[.342,1.8,'kerucut'],[.375,4.4,'drum'],[.395,0,'bola',1],[.44,-3.2,'genangan'],[.485,3.2,'kerucut'],[.50,-3.2,'kerucut'],[.515,3.2,'kerucut'],[.545,0,'ayam',2],[.622,0,'tidur'],[.66,4.6,'drum'],[.675,-2.6,'genangan'],[.735,-1.6,'ayam',1],[.845,-3.8,'drum'],[.86,3.4,'genangan']],tun:[[.325,.350]],ice:[]},
- {id:'forest',n:'Mushroom Forest',sub:'Senja, jamur raksasa bercahaya',hard:2,hw:7,
+ {id:'forest',n:'Mushroom Forest',sub:'Dusk among giant glowing caps',hard:2,hw:7,
   p:[[0,0,0],[0,0,58],[-22,0,108],[-74,2,126],[-122,6,96],[-116,10,40],[-66,13,2],[0,14,-26],[62,13,-44],[118,10,-34],[150,6,14],[134,3,66],[88,1,62],[66,0,18],[60,0,-44],[54,0,-98],[34,0,-134],[6,0,-134],[-4,0,-98],[0,0,-52]],
   br:[[.33,.57]],gap:null,ramp:[.045,.385,.71,.94],hump:[[.145,2.2,15],[.285,2.8,17],[.825,2.4,15]],pad:[[.36,0],[.915,0]],
   ob:[[.105,-3,'lumpur'],[.115,3.2,'jamur'],[.185,-3.6,'kerucut'],[.185,3.6,'kerucut'],[.195,0,'kerucut'],[.225,0,'gelondong',0],[.255,-3.4,'jamur'],[.315,0,'gelondong',2],[.345,3.4,'jamur'],[.43,-3.2,'jamur'],[.445,3.2,'jamur'],[.46,-3.2,'jamur'],[.475,0,'gelondong',1],[.52,3.6,'kerucut'],[.60,3,'lumpur'],[.625,-4.2,'jamur'],[.665,0,'gelondong',0],[.755,-3,'lumpur'],[.855,3.8,'jamur'],[.89,-3.4,'jamur']],tun:[[.165,.21],[.765,.81]],ice:[]},
- {id:'snow',n:'Snowy Peak',sub:'Es licin, gua kristal, lompat jurang',hard:3,hw:7,
+ {id:'snow',n:'Snowy Peak',sub:'Slick ice, crystal cave, canyon jump',hard:3,hw:7,
   p:[[0,0,0],[0,0,85],[26,1,142],[84,5,156],[120,10,108],[86,15,62],[92,20,14],[146,24,6],[192,24,-34],[182,18,-96],[124,12,-100],[92,8,-134],[42,4,-162],[0,1,-132],[0,0,-66]],
   br:[[.555,.635]],gap:[.580,15],ramp:[.05,.735,.90],hump:[[.115,2.3,15],[.495,2.8,17],[.962,2.3,15]],pad:[[.548,0],[.875,0]],
   ob:[[.105,-3.4,'es'],[.15,0,'pinguin',0],[.162,0,'pinguin',2.4],[.185,3.6,'es'],[.22,-3.6,'kerucut'],[.235,0,'salju',1],[.285,-3.4,'kerucut'],[.34,0,'pinguin',2],[.40,0,'salju',0],[.445,3.4,'es'],[.47,3.4,'es'],[.53,0,'pinguin',1],[.645,0,'salju',2],[.70,-3.8,'es'],[.715,3.6,'kerucut'],[.79,0,'salju',1],[.835,0,'pinguin',0]],tun:[[.655,.705]],ice:[[.30,.365],[.80,.875]]}];

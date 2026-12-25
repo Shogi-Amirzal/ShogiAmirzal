@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8"><script src="/games/muat.js" data-g="gaspol"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="GASPOL! Rem Blong">
 <meta name="theme-color" content="#2a1450">
-<title>GASPOL! Rem Blong · Balapan kendaraan kampung</title>
-<meta name="description" content="Bajaj jet, truk bak lukis, gerobak bakso, dan kendaraan kampung lainnya adu cepat. Tiga sirkuit, senjata khas tiap kendaraan, Grand Prix, dan main online lewat daftar room.">
+<title>GASPOL! Rem Blong · Kampung street racing</title>
+<meta name="description" content="Tuk-tuks, painted trucks, a meatball cart and more race through the kampung. Ten skills, three tracks, Grand Prix and online rooms.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
@@ -19,25 +19,25 @@
   <div id="pos"><b></b><i></i></div>
   <div id="lap"><span id="lapn"></span><span id="time"></span><span id="gem"></span></div>
   <canvas id="map" width="300" height="300"></canvas>
-  <div id="rank"></div><div id="kmj"><b id="spd">0</b>km/j</div>
-  <div id="msg"></div><div id="cd"></div><div id="warn"></div><div id="feed"></div><div id="wrong">PUTAR BALIK!</div>
+  <div id="rank"></div><div id="kmj"><b id="spd">0</b>km/h</div>
+  <div id="msg"></div><div id="cd"></div><div id="warn"></div><div id="feed"></div><div id="wrong">TURN AROUND!</div>
   <div id="zone"></div><div id="steer" class="pad"><i data-s="-1"><svg viewBox="0 0 24 24"><path d="M15.5 4 7 12l8.5 8"/></svg></i><i data-s="1"><svg viewBox="0 0 24 24"><path d="M8.5 4 17 12l-8.5 8"/></svg></i></div>
-  <div id="iz"></div><div id="bi" class="pad tw"><img id="biG" alt=""><em>Pukul</em></div><div id="sj" class="pad tw"><img id="sjG" alt=""><b id="sjC"></b><em id="sjN"></em></div><div id="bb" class="pad">REM</div>
-  <button id="pause" aria-label="Jeda"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="iz"></div><div id="bi" class="pad tw"><img id="biG" alt=""><em>Hit</em></div><div id="sj" class="pad tw"><img id="sjG" alt=""><b id="sjC"></b><em id="sjN"></em></div><div id="bb" class="pad">BRAKE</div>
+  <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
 </div>
 <main id="home" class="scr on" data-s="0">
   <section class="s0"><h1><span>GASPOL!</span><span class="rb">Rem Blong</span></h1>
-    <button id="mulai" class="go big">Mulai</button>
-    <nav><button id="mNet" class="nb"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3.5 12h17M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Online<i class="bdg"></i></button><button id="bQ" class="nb"><svg viewBox="0 0 24 24"><path d="M4 18h3v-5H4zM10.5 18h3V9h-3zM17 18h3V5h-3z"/></svg>Grafis</button><button id="bHelp" class="nb"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4 2.8c-.8.4-1 .9-1 1.7M12 17.5v.1"/></svg>Panduan</button><button id="bSnd" class="nb"></button></nav></section>
-  <section class="s1"><div class="kop"><button class="bk" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Pilih kendaraan</h2><i id="rm"></i></div>
-    <div id="gy" role="radiogroup" aria-label="Pilih gaya kendaraan"></div><div id="hs"></div>
-    <div class="nav2"><button id="acak" class="alt gl">Acak</button><button id="lanjut" class="go">Pilih Sirkuit ›</button></div></section>
-  <section class="s1b"><h2 id="hn"></h2><p id="ht"></p><div id="hero" role="radiogroup" aria-label="Pilih kendaraan"></div></section>
-  <section class="s2"><div class="kop"><button class="bk" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Pilih sirkuit</h2></div><div id="peta"></div><div class="nav2"><button id="go" class="go">Mulai Balapan ›</button></div></section>
+    <button id="mulai" class="go big">Start</button>
+    <nav><button id="mNet" class="nb"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3.5 12h17M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Online<i class="bdg"></i></button><button id="bQ" class="nb"><svg viewBox="0 0 24 24"><path d="M4 18h3v-5H4zM10.5 18h3V9h-3zM17 18h3V5h-3z"/></svg>Graphics</button><button id="bHelp" class="nb"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4 2.8c-.8.4-1 .9-1 1.7M12 17.5v.1"/></svg>Guide</button><button id="bSnd" class="nb"></button></nav></section>
+  <section class="s1"><div class="kop"><button class="bk" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Choose your ride</h2><i id="rm"></i></div>
+    <div id="gy" role="radiogroup" aria-label="Vehicle style"></div><div id="hs"></div>
+    <div class="nav2"><button id="acak" class="alt gl">Random</button><button id="lanjut" class="go">Choose Track ›</button></div></section>
+  <section class="s1b"><h2 id="hn"></h2><p id="ht"></p><div id="hero" role="radiogroup" aria-label="Vehicle"></div></section>
+  <section class="s2"><div class="kop"><button class="bk" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Choose a track</h2></div><div id="peta"></div><div class="nav2"><button id="go" class="go">Start Race ›</button></div></section>
 </main>
-<div id="sheet" class="scr"><div class="card"><button class="x" aria-label="Tutup">×</button><h2 id="shT"></h2><div id="shB"></div></div></div>
+<div id="sheet" class="scr"><div class="card"><button class="x" aria-label="Close">×</button><h2 id="shT"></h2><div id="shB"></div></div></div>
 <div id="end" class="scr"><div class="card"><h2 id="enT"></h2><div id="enB"></div><div class="row" id="enF"></div></div></div>
-<div id="load" class="scr on"><div><div class="ld-k"></div><h2 id="ldT">GASPOL! Rem Blong</h2><p id="ldS">Memanaskan mesin</p><div class="bar"><b id="ldB"></b></div></div></div>
+<div id="load" class="scr on"><div><div class="ld-k"></div><h2 id="ldT">GASPOL! Rem Blong</h2><p id="ldS">Warming up the engine</p><div class="bar"><b id="ldB"></b></div></div></div>
 <div id="toast" role="status"></div>
 <script type="module" src="js/main.js"></script>
 </body>
