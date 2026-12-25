@@ -1,4 +1,5 @@
 // Screens, cameras, replays, input. The rules live in match.js.
+import {timWarna} from './warna.js';
 import {THREE,Post,U,clamp,lerp,sst} from './lib.js';
 import {TEAMS} from './teams.js';
 import {makePlayer,animate,apply,setFace,FACE,NC,DETAIL} from './rig.js';
@@ -8,6 +9,7 @@ import {buildWorld,trophyMesh,goatMesh} from './world.js';
 import {createFX} from './fx.js';
 import {net,list,cleanCode,cleanName} from './net.js';
 import {initAudio,music,crowdHeat,sfx,toggleMute,muted,suspend} from './audio.js';
+timWarna(TEAMS);
 
 const $=i=>document.getElementById(i),show=(i,v=true)=>$(i).classList.toggle('hid',!v),pick=a=>a[Math.random()*a.length|0],wait=ms=>new Promise(r=>setTimeout(r,ms));
 const coarse=matchMedia('(pointer: coarse)').matches;if(coarse)document.body.classList.add('touch');addEventListener('touchstart',()=>document.body.classList.add('touch'),{once:true,passive:true});
@@ -130,8 +132,8 @@ function read(h){const m=h?[]:MAP,on=(s,k)=>m.some(q=>s.has(q[k])),I={x:on(keys,
   return I;}
 
 // ---------- events from the match ----------
-let hot=0,hotC=['#fff','#fc3'],heat=0,jurusP=null,jurusT=0,goalT=0,goalEv=null;
-const CK=['#e2382f','#ffc23c','#2f8fc4','#ffffff','#3fa36a','#f0629a'];
+let hot=0,hotC=['#fff','#f3be39'],heat=0,jurusP=null,jurusT=0,goalT=0,goalEv=null;
+const CK=['#cc4533','#f3b640','#3f84a9','#ffffff','#478f63','#db6986'];
 const onEv={
   go(){sfx.whistle(1);$('hud').classList.remove('off');},kickoff(){fx.clearTrail();marks=[];},
   kick(e){if(e.via){viaT=T+1.2;viaTeam=e.p.team;}const j=e.kind==='jurus';if(j){sfx.blast();sfx.whoosh();shake=Math.max(shake,.7);flash(.75);hot=1.5;hotC=defs[e.p.team].jc;slow(.55,.35);}else sfx.kick(e.kind==='pass'?.15:e.kind==='lob'?.35:.45+e.power*.5);
@@ -347,7 +349,7 @@ function frame(rd){T+=rd;if(paused)return;if(online&&!netTick(rd))return;let dt=
 // ---------- start ----------
 if(coarse)DETAIL.q=.74;
 await load(12,'Mengecat papan iklan…');try{await Promise.race([Promise.all([document.fonts.load('40px "Titan One"'),document.fonts.load('700 40px "Baloo 2"')]),wait(3500)]);}catch(e){}
-await load(30,'Memanggil warga kampung…');cfg.map=clamp(cfg.map|0,0,2);{const m=cfg.map===1?1:0;await makeMap(m);mapNow=m;useMap(m);}await load(70,'Memompa bola…');fx=createFX(scene,coarse);rings=[fx.ring('#ffd23f'),fx.ring('#5fd8ff')];nextRing=fx.ring('#ffffff');nextRing.material.uniforms.dash.value=1;nextRing.scale.setScalar(.85);mark=fx.ring('#e2382f');mark.scale.setScalar(1.5);{const c=new THREE.Mesh(new THREE.ConeGeometry(.34,.62,4),new THREE.MeshBasicMaterial({color:'#e2382f'}));c.rotation.x=Math.PI;c.position.y=2;mark.add(c);mark.userData.c=c;}mark.material.uniforms.dash.value=1;
+await load(30,'Memanggil warga kampung…');cfg.map=clamp(cfg.map|0,0,2);{const m=cfg.map===1?1:0;await makeMap(m);mapNow=m;useMap(m);}await load(70,'Memompa bola…');fx=createFX(scene,coarse);rings=[fx.ring('#ffd23f'),fx.ring('#5fd8ff')];nextRing=fx.ring('#ffffff');nextRing.material.uniforms.dash.value=1;nextRing.scale.setScalar(.85);mark=fx.ring('#cc4533');mark.scale.setScalar(1.5);{const c=new THREE.Mesh(new THREE.ConeGeometry(.34,.62,4),new THREE.MeshBasicMaterial({color:'#cc4533'}));c.rotation.x=Math.PI;c.position.y=2;mark.add(c);mark.userData.c=c;}mark.material.uniforms.dash.value=1;
 trophy=trophyMesh();trophy.scale.setScalar(1.05);goat=goatMesh();trophy.visible=goat.visible=false;scene.add(trophy,goat);fx.ball.position.set(3.2,.21,4.4);world.setTime(TIME[cfg.time]);applyGfx();lineup();drawMenu();cut=true;await load(88,'Meniup peluit…');frame(.016);R.compile(scene,cam);draw();await load(100);
 show('menu');$('load').classList.add('off');setTimeout(()=>$('load').remove(),600);
 let last=performance.now(),manual=false,odd=0;

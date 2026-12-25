@@ -1,3 +1,4 @@
+import {palet,hex,kuas,glsl,MODE} from './warna.js';
 // The seaside kampung around the pitch.
 import {THREE,Bd,VC,VD,U,KIND,KINDV,patch,box,cyl,sph,tor,lump,tube,sky,sunDir,TAU,rr,clamp,lerp,sst} from './lib.js';
 import {HL,GW,GH} from './match.js';
@@ -6,7 +7,7 @@ import {bakeFan,shade} from './rig.js';
 const FONT='"Titan One",Arial Black,Arial';
 const HW=8.5; // this pitch; the alley in gang.js is narrower
 const pick=a=>a[Math.floor(rr(0,a.length-.001))];
-export function canvas(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
+export function canvas(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(kuas(c.getContext('2d')),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
 
 // ---------- coastline: signed distance, positive out at sea ----------
 const COAST=new THREE.CatmullRomCurve3([[95,30],[60,25],[36,18],[25,11.5],[20.6,4],[19.6,-4],[17.4,-10.5],[11,-14.6],[5.5,-18],[-3,-22.5],[-16,-30],[-40,-40],[-95,-54]].map(p=>new THREE.Vector3(p[0],0,p[1]))).getPoints(110);
@@ -58,6 +59,7 @@ KIND.wt=`vec2 w=vW.xz,q=w/${SPAN}.+.5;float sd=max(abs(w.x),abs(w.y))>62.?24.:te
  float fo=smoothstep(wd,wd*.35,abs(fr-.5))*smoothstep(.42,.56,br+(k-.5)*.7)*smoothstep(11.,2.,d)*.85;fo+=smoothstep(.16,.02,abs(fr-.66))*smoothstep(.55,.66,k)*smoothstep(6.,.6,d)*.4;fo+=smoothstep(.55,.12,d+(k-.5)*.5)*smoothstep(.15,.45,k+.25);
  float gl=texture2D(uNt,w*.33+vec2(t*.03,t*.02)).b*texture2D(uNt,w*.27-vec2(t*.025,-t*.018)).r;gl=smoothstep(.44,.58,gl)*smoothstep(1.,6.,d);
  fo=clamp(fo,0.,1.);c=mix(c,vec3(.97,1.,1.)*mix(1.,.6,uN),fo);c*=mix(1.,.34,uN);diffuseColor=vec4(c,clamp(max(mix(.45,.97,smoothstep(0.,4.,dn)),fo),0.,1.)*smoothstep(-.35,-.1,d));vGl=gl*(1.-fo);normal=normalize(normal+vec3((k-.5)*.35,(m-.5)*.35,0.));`;
+for(const k of['gt','wt'])if(KIND[k])KIND[k]=glsl(KIND[k]);
 KINDV.fn=`{float up=step(fan.y,uCh);if(abs(fan.z-up)>.5)transformed=vec3(0.,-60.,0.);else{transformed.y+=up*abs(sin(uT*7.+fan.x))*.34;transformed.x+=sin(uT*(1.1+fract(fan.x)*.8)+fan.x)*.03*position.y;}}`;
 KIND.fn=`diffuseColor.rgb*=mix(1.,.55,uN);`;
 
@@ -114,7 +116,7 @@ export function makeSky(scene){
     if(n>.5&&v.y>.05){vec2 g=floor(p*42.);float h=fract(sin(dot(g,vec2(12.98,78.23)))*4375.5);k+=step(.985,h)*(.5+.5*sin(t*2.+h*900.))*.8*(1.-cl);}gl_FragColor=vec4(k,1.);\n#include <colorspace_fragment>\n}`}));dome.renderOrder=-1;scene.add(dome);
   return skyU;}
 export function crowd(scene,spots,q){
-    const SK=['#dba278','#f3c293','#b98058','#ffdab4'],HR=['short','spike','curly','pony','bob','cap','peci','fade','caping','bun','bucket','long'],SH=['#e2483d','#2f8fc4','#ffc23c','#3fa36a','#fff4e0','#f0629a','#7a3f9e','#f08a3c'];
+    const SK=['#dba278','#f3c293','#b98058','#ffdab4'],HR=['short','spike','curly','pony','bob','cap','peci','fade','caping','bun','bucket','long'],SH=['#e2483d','#2f8fc4','#ffc23c','#3fa36a','#fff4e0','#f0629a','#7a3f9e','#f08a3c'].map(c=>hex(c,.9));
     const lib=HR.map((h,k)=>{const L={skin:SK[k%4],hair:h,hc:['#2a1a14','#4a2a1c'][k%2],cap:SH[(k+2)%8],fem:['pony','bob','bun'].includes(h),shoe:k%3?0:'#fff',big:k%5===2?1.25:1};const T={shirt:SH[k%8],alt:'#fff4e0',shorts:pick(['#3d4a6e','#7a5230','#4a4458','#fff4e0']),sock:'#fff',kit:''};return[bakeFan(L,T,false,q>1?.36:.28),bakeFan(L,T,true,q>1?.36:.28)];});
     const P=[],N=[],C=[],A=[],I=[];const v=new THREE.Vector3(),M=new THREE.Matrix4(),nm=new THREE.Matrix3();spots.forEach(([x,y,z,ry,s],k)=>{const L=lib[(k*5+((k/12)|0))%12],ph=rr(0,60),th=rr(.12,.95);M.compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),ry),new THREE.Vector3(s,s,s));nm.getNormalMatrix(M);if(!y)api_shade(x,z,.4,.35,.4);
       for(let up=0;up<2;up++)for(const g of L[up]){const o=P.length/3,p=g.attributes.position,n=g.attributes.normal,c=g.attributes.color,white=0;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(M);P.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();N.push(v.x,v.y,v.z);C.push(c.getX(i),c.getY(i),c.getZ(i));A.push(ph,th,up);}for(let i=0;i<g.index.count;i++)I.push(o+g.index.getX(i));}});
@@ -124,7 +126,7 @@ export async function buildWorld(scene,q=1){
   const anim=[],rest=()=>new Promise(r=>setTimeout(r,0));
   scene.background=new THREE.Color();const hemi=new THREE.HemisphereLight(),sun=new THREE.DirectionalLight();scene.add(hemi,sun,sun.target);
   sun.castShadow=true;sun.shadow.mapSize.set(q>1?2048:1536,q>1?2048:1536);Object.assign(sun.shadow.camera,{left:-23,right:23,top:19,bottom:-17,near:2,far:95});sun.shadow.bias=-.0006;sun.shadow.normalBias=.035;sun.shadow.radius=2.4;
-  const old=U.uMk.value,mask=maps();U.uMk.value=old||mask;U.gA.value.set('#74b04c');U.gB.value.set('#a6cc62');U.uFr.value.set(70,240);U.uSat.value=1.10;
+  const old=U.uMk.value,mask=maps();U.uMk.value=old||mask;U.gA.value.copy(palet('#74b04c'));U.gB.value.copy(palet('#a6cc62'));U.uFr.value.set(70,240);U.uSat.value=1.10;
   const S=new Bd(),K=new Bd(),E=new Bd(),V=new Bd(),shadeAt=api_shade;
 
   // ---- goals of bamboo ----
@@ -221,7 +223,7 @@ export async function buildWorld(scene,q=1){
     crowd(scene,spots,q);mask.needsUpdate=true;}
 
   const TIMES={siang:{h:13.4,a:'#3f9be0',b:'#8fd0f2',c:'#d9f1f4',sc:'#fff2cc',sun:[-.5,.75,-.6]},sore:{h:16.35,a:'#4a97e8',b:'#ffb7a2',c:'#ffe6b4',sc:'#ffa94a',sun:[.55,.20,-1]},malam:{h:21,a:'#0f1c48',b:'#2a3f86',c:'#5a5a9a',sc:'#8fa6ff',sun:[.35,.42,-1]}};
-  const api={sun,mask,cheer:0,setTime(k){const t=TIMES[k];U.uFr.value.set(70,240);U.uSat.value=1.10;sky(t.h,sun,hemi,scene);skyU.a.value.set(t.a);skyU.b.value.set(t.b);skyU.c.value.set(t.c);skyU.sc.value.set(t.sc);skyU.s.value.set(...t.sun);U.uFg.value.set(t.c).lerp(new THREE.Color(t.b),.35);hemi.intensity*=1.16;
+  const api={sun,mask,cheer:0,setTime(k){const t=TIMES[k];U.uFr.value.set(70,240);U.uSat.value=1.10;sky(t.h,sun,hemi,scene);skyU.a.value.copy(palet(t.a));skyU.b.value.copy(palet(t.b));skyU.c.value.copy(palet(t.c));skyU.sc.value.set(t.sc);skyU.s.value.set(...t.sun);U.uFg.value.set(t.c).lerp(new THREE.Color(t.b),.35);hemi.intensity*=1.16;
       if(k==='malam'){sunDir.set(-.42,1,.62).normalize();sun.color.set('#ffe9c4');sun.intensity=2.7;hemi.color.set('#7f96ea');hemi.groundColor.set('#5a5590');hemi.intensity=1.15;U.uEx.value=1.0;U.uTi.value.set('#fff8f0');}else if(k==='sore'){U.uN.value=0;U.uTi.value.set('#fffdfa');U.uFg.value.set('#e3b3c4');U.uEx.value=1.13;U.uSat.value=1.16;hemi.color.set('#cfd6f5');hemi.intensity*=1.12;}
       sun.position.copy(sunDir).multiplyScalar(46);U.uLt.value.set(sunDir.x,sunDir.z).normalize().negate();},
     update(T,dt){U.uT.value=T;U.uWd.value=.8+.35*Math.sin(T*.23)+.2*Math.sin(T*.61);for(const f of anim)f(T,dt);api.cheer=Math.max(0,api.cheer-dt*.45);const w=.10*Math.max(0,Math.sin(T*.4));U.uCh.value+=(Math.min(1,Math.max(w,api.cheer))-U.uCh.value)*Math.min(1,dt*6);}};

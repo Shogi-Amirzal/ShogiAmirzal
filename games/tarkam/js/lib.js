@@ -1,3 +1,4 @@
+import {palet,MODE,JENUH} from './warna.js';
 // Pustaka gaya Harvest Town: cahaya, material, bentuk, pasca-proses
 import * as THREE from 'three';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -21,7 +22,7 @@ export const KINDV={};
 const PARS=`
 uniform float uT,uN,uLv,uSn,uDir,uEx,uSat;uniform vec3 uTi,gA,gB,lA,lB,uRim,uFg,wS,wM,wD,wG;uniform vec2 uFr;uniform sampler2D uNt,uHt,uSp,uS2,uFt;uniform float uKo,uRn,uSp1;uniform sampler2D uMk,uSd;uniform vec2 uLt;varying vec3 vW;varying vec3 vFx;varying float vRn;
 vec3 neu(vec3 c){float s=.76,d=.15,x=min(c.r,min(c.g,c.b)),o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));if(p<s)return c;float q=1.-s,np=1.-q*q/(p+q-s);c*=np/p;float g=1.-1./(d*(p-np)+1.);return mix(c,vec3(np),g);}
-vec3 grade(vec3 c){c*=uEx*uTi;float l=dot(c,vec3(.25,.65,.1));c=max(vec3(0.),mix(vec3(l),c,uSat));return neu(c);}
+vec3 grade(vec3 c){c*=uEx*uTi;float l=dot(c,vec3(.25,.65,.1));c=max(vec3(0.),mix(vec3(l),c,uSat*${JENUH.toFixed(3)}));return neu(c);}
 vec4 htx(vec2 p){vec4 h=texture2D(uHt,p/vec2(176.,116.));if(uKo>.5){if(p.y<79.){h.b=min(h.b,(p.y-79.)*1.5);h.r=min(h.r,-.2-(79.-p.y)*.4);}}else if(p.y>77.){h.b=min(h.b,(77.-p.y)*1.5);h.r=min(h.r,-.2-(p.y-77.)*.4);}return h;}
 `;
 const KIND={
@@ -68,8 +69,8 @@ export const box=(w,h,d,r=.04)=>{r=Math.min(r,w/2.2,h/2.2,d/2.2);return lo(memo(
 export class Bd{constructor(){this.a=[];this.n=0}
  add(g,col,x=0,y=0,z=0,o={}){const s=o.s||1,sx=s.length?s[0]:s,sy=s.length?s[1]:s,sz=s.length?s[2]:s;_e.set(o.rx||0,o.ry||0,o.rz||0);_m.compose(_p.set(x,y,z),_q.setFromEuler(_e),_s.set(sx,sy,sz));if(o.m)_m.premultiply(o.m);this.a.push({g,m:_m.clone(),c:col,o});this.n+=g.attributes.position.count;return this}
  geo(){const L=this.a.map(q=>({...q,jt:q.o.j?1+(rnd()-.5)*q.o.j:1}));return this.rakit(L)}
- rakit(L){let n=0;for(const q of L)n+=q.g.attributes.position.count;const P=new Float32Array(n*3),N=new Float32Array(n*3),K=new Float32Array(n*3),F=new Float32Array(n*3);let k=0;for(const{g,m,c,o,jt}of L){const p=g.attributes.position,nn=g.attributes.normal,bb=g.boundingBox,hy=Math.max(1e-4,bb.max.y-bb.min.y),lo=o.g??.84;_n.getNormalMatrix(m);if(!o.cf)_c.set(c);
-  for(let i=0;i<p.count;i++,k+=3){_v.fromBufferAttribute(p,i);const u=(_v.y-bb.min.y)/hy;if(o.cf)_c.set(o.cf(_v,u));const b=(lo+(1-lo)*u)*jt;K[k]=_c.r*b;K[k+1]=_c.g*b;K[k+2]=_c.b*b;F[k]=o.sw?(typeof o.sw==='function'?o.sw(_v,u):o.sw):this.nb?-1:0;F[k+1]=o.em||0;F[k+2]=o.lf||0;_v.applyMatrix4(m);P[k]=_v.x;P[k+1]=_v.y;P[k+2]=_v.z;_v.fromBufferAttribute(nn,i).applyMatrix3(_n).normalize();N[k]=_v.x;N[k+1]=_v.y;N[k+2]=_v.z}}
+ rakit(L){let n=0;for(const q of L)n+=q.g.attributes.position.count;const P=new Float32Array(n*3),N=new Float32Array(n*3),K=new Float32Array(n*3),F=new Float32Array(n*3);let k=0;for(const{g,m,c,o,jt}of L){const p=g.attributes.position,nn=g.attributes.normal,bb=g.boundingBox,hy=Math.max(1e-4,bb.max.y-bb.min.y),lo=o.g??.84;_n.getNormalMatrix(m);if(!o.cf)_c.set(palet(c,this.wk??1));
+  for(let i=0;i<p.count;i++,k+=3){_v.fromBufferAttribute(p,i);const u=(_v.y-bb.min.y)/hy;if(o.cf)_c.set(palet(o.cf(_v,u),this.wk??1));const b=(lo+(1-lo)*u)*jt;K[k]=_c.r*b;K[k+1]=_c.g*b;K[k+2]=_c.b*b;F[k]=o.sw?(typeof o.sw==='function'?o.sw(_v,u):o.sw):this.nb?-1:0;F[k+1]=o.em||0;F[k+2]=o.lf||0;_v.applyMatrix4(m);P[k]=_v.x;P[k+1]=_v.y;P[k+2]=_v.z;_v.fromBufferAttribute(nn,i).applyMatrix3(_n).normalize();N[k]=_v.x;N[k+1]=_v.y;N[k+2]=_v.z}}
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.setAttribute('color',new THREE.BufferAttribute(K,3));G.setAttribute('fx',new THREE.BufferAttribute(F,3));return G}
  // geometri berjenjang: [rinci, urut besar->kecil][ringkas, urut besar->kecil]
  jenjang(){const v=new THREE.Vector3(),L=this.a.map(q=>{const b=q.g.boundingBox,e=q.m.elements,d=[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z].map((w,i)=>w*Math.hypot(e[i*4],e[i*4+1],e[i*4+2])).sort((a,b)=>b-a);return{...q,jt:q.o.j?1+(rnd()-.5)*q.o.j:1,z:Math.sqrt(d[0]*Math.max(d[1],.01))}});L.sort((a,b)=>b.z-a.z);

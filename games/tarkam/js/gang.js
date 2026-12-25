@@ -1,3 +1,4 @@
+import {palet,glsl,MODE} from './warna.js';
 // Gang Bohlam: a paved alley at night between tightly packed houses. The walls are part of the game.
 import {THREE,Bd,VC,VD,U,KIND,patch,box,cyl,sph,lump,tube,sky,sunDir,TAU,rr,lerp} from './lib.js';
 import {HL,GW,GH} from './match.js';
@@ -11,6 +12,7 @@ const GTL=`vec2 a=abs(w);float e=1e3;e=min(e,abs(max(a.x-${HL}.,a.y-${HW.toFixed
 const GTH=`vec2 w=vW.xz,q=w/${SPAN}.+.5;vec4 s=texture2D(uMk,q);if(max(abs(w.x),abs(w.y))>62.)s=vec4(0.);float n=texture2D(uNt,w*.03).r,m=texture2D(uNt,w*.21).b,f=texture2D(uNt,w*.83).b,h=texture2D(uNt,w*.37).b;`;
 KIND.gg=GTH+GTL+`vec2 g=w*vec2(2.3,4.6);g.x+=.5*mod(floor(g.y),2.);vec2 id=floor(g),u=fract(g)-.5;float k=fract(sin(dot(id,vec2(12.98,78.23)))*4375.5);vec2 ed=smoothstep(vec2(.5),vec2(.40,.36),abs(u));float jt=ed.x*ed.y;
  float rd=step(.5,abs(fract(w.x/7.+.25)-.5)*2.);vec3 c=mix(vec3(.60,.61,.66),vec3(.74,.36,.27),rd*.8);c*=.80+.30*k+.12*m;c*=mix(.58,1.,jt);c=mix(c,vec3(.30,.36,.22),smoothstep(.62,.82,n)*(1.-jt)*.8);c=mix(c,vec3(1.,.96,.88),ln*.92);`+`c*=1.-.62*s.b;c*=mix(1.,.30+.75*smoothstep(23.,6.,length(w*vec2(.85,1.3))),uN);diffuseColor.rgb=c;`;
+if(MODE)KIND.gg=KIND.gg.replace('vec3(.60,.61,.66),vec3(.74,.36,.27),rd*.8','vec3(.62,.56,.50),vec3(.66,.42,.33),.22+rd*.42');KIND.gg=glsl(KIND.gg);
 export async function buildGang(scene,q=1){
   const anim=[],rest=()=>new Promise(r=>setTimeout(r,0));let ci=0;const cy=a=>a[ci++%a.length];
   scene.background=new THREE.Color();const hemi=new THREE.HemisphereLight(),sun=new THREE.DirectionalLight();scene.add(hemi,sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(q>1?2048:1536,q>1?2048:1536);Object.assign(sun.shadow.camera,{left:-23,right:23,top:19,bottom:-17,near:2,far:95});sun.shadow.bias=-.0006;sun.shadow.normalBias=.035;sun.shadow.radius=2.4;
@@ -84,7 +86,7 @@ export async function buildGang(scene,q=1){
   for(const x of q>1?[-10.5,-3.5,3.5,10.5]:[-8,0,8]){const p=new THREE.PointLight(Q0.pt,q>1?Q0.pi:Q0.pi*1.25,17,1.7);p.position.set(x,5.2,-HW+2.2);scene.add(p);}
   const skyU=makeSky(scene);
   crowd(scene,spots,q);mask.needsUpdate=true;
-  const api={sun,mask,cheer:0,setTime(){U.uFr.value.set(60,170);U.uSat.value=1.12;sky(21,sun,hemi,scene);skyU.a.value.set(Q0.sky[0]);skyU.b.value.set(Q0.sky[1]);skyU.c.value.set(Q0.sky[2]);skyU.sc.value.set('#fff0c8');skyU.s.value.set(-.32,.30,-1);U.uFg.value.set(Q0.fog);sunDir.set(-.42,1,.62).normalize();sun.color.set(Q0.sun[0]);sun.intensity=Q0.sun[1];hemi.color.set(Q0.hemi[0]);hemi.groundColor.set(Q0.hemi[1]);hemi.intensity=Q0.hemi[2];U.uEx.value=1.05;U.uTi.value.set(Q0.tint);sun.position.copy(sunDir).multiplyScalar(46);U.uLt.value.set(sunDir.x,sunDir.z).normalize().negate();},
+  const api={sun,mask,cheer:0,setTime(){U.uFr.value.set(60,170);U.uSat.value=1.12;sky(21,sun,hemi,scene);skyU.a.value.copy(palet(Q0.sky[0],.7));skyU.b.value.copy(palet(Q0.sky[1],.7));skyU.c.value.copy(palet(Q0.sky[2],.7));skyU.sc.value.set('#fff0c8');skyU.s.value.set(-.32,.30,-1);U.uFg.value.set(Q0.fog);sunDir.set(-.42,1,.62).normalize();sun.color.set(Q0.sun[0]);sun.intensity=Q0.sun[1];hemi.color.set(Q0.hemi[0]);hemi.groundColor.set(Q0.hemi[1]);hemi.intensity=Q0.hemi[2];U.uEx.value=1.05;U.uTi.value.set(Q0.tint);sun.position.copy(sunDir).multiplyScalar(46);U.uLt.value.set(sunDir.x,sunDir.z).normalize().negate();},
     update(T,dt){U.uT.value=T;U.uWd.value=.6;for(const f of anim)f(T,dt);api.cheer=Math.max(0,api.cheer-dt*.45);const w=.10*Math.max(0,Math.sin(T*.4));U.uCh.value+=(Math.min(1,Math.max(w,api.cheer))-U.uCh.value)*Math.min(1,dt*6);}};
   return api;
 }
