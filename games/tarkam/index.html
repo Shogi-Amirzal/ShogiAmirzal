@@ -28,21 +28,18 @@
   <div class="logo"><span>TARKAM</span><b>STREET</b></div>
   <div id="tags"></div>
   <div id="team">
-    <button class="arr" id="prevT" aria-label="Tim sebelumnya">‹</button>
-    <div class="cloth"><h2 id="tName"></h2><p id="tDesc"></p><div id="tBars"></div></div>
-    <button class="arr" id="nextT" aria-label="Tim berikutnya">›</button>
+    <div class="ban"><h2 id="tName"></h2><p id="tDesc"></p></div><div id="tBars"></div>
+    <div id="line" aria-label="Pilih tim"></div>
   </div>
+  <div id="util"><button class="opt" id="oHelp">❓ Cara main</button><button class="opt" id="oSet">⚙️ Atur</button><button class="opt" id="oMute" aria-label="Suara"></button></div>
   <nav>
-    <button class="big red" id="start">MAIN</button>
-    <button class="big green" id="cup">TARKAM CUP</button>
-    <button class="big blue" id="online">MAIN ONLINE</button>
-    <div class="opts">
-      <button class="opt" id="oLevel"></button>
-      <button class="opt" id="oSecs"></button><button class="opt" id="oTime"></button>
-      <button class="opt" id="oGfx"></button><button class="opt wide" id="oHelp">❓ Cara main</button>
-    </div>
-  <a class="home" href="/games/">‹ Game lainnya</a></nav>
+    <div class="mode red"><button id="start"><b>Main</b><small id="startD"></small></button><div id="lvl"></div></div>
+    <button class="mode blue" id="online"><b>Main online</b><small id="onD">Lawan teman di HP-nya sendiri</small><small id="onN"></small></button>
+    <button class="mode green" id="cup"><b id="cupT"></b><small id="cupD"></small></button>
+    <a class="home" href="/games/">‹ Game lainnya</a>
+  </nav>
 </div>
+<div id="setup" class="scr dim hid"><div class="cloth card"><h2>Atur</h2><div id="sets"></div><button class="big red" id="setX">OKE</button></div></div>
 
 <div id="help" class="scr dim hid"><div class="cloth card">
   <h2>Cara main</h2><p>Cetak gol lebih banyak dari lawan. Bola tidak pernah keluar lapangan.</p>
@@ -74,10 +71,12 @@
   <div class="mt m0"><i id="m0"></i><span>JURUS</span></div><div class="mt m1"><i id="m1"></i><span>JURUS</span></div>
   <div id="corner"><button id="mute" aria-label="Suara"></button><button id="pauseB" aria-label="Jeda">❚❚</button></div>
   <div id="ptag0" class="ptag"></div><div id="ptag1" class="ptag b"></div>
-  <div id="pow"><i></i></div><div id="hint" role="status"></div><div id="keys"></div><div id="gtag"></div>
+  <div id="pow"><i></i></div><div id="cue"></div>
+  <div id="wasd"><div><kbd data-c="KeyW ArrowUp">W</kbd><br><kbd data-c="KeyA ArrowLeft">A</kbd><kbd data-c="KeyS ArrowDown">S</kbd><kbd data-c="KeyD ArrowRight">D</kbd></div><b>GERAK</b><div><kbd class="sh" data-c="ShiftLeft ShiftRight">Shift</kbd></div><b>LARI</b></div>
+  <div id="pad"><div class="jurus" data-act="jurus" data-c="KeyI Enter"><kbd>I</kbd><b></b><small></small></div><div class="oper" data-act="pass" data-c="KeyJ Comma"><kbd>J</kbd><b></b><small></small></div><div class="tembak" data-act="shoot" data-c="KeyK Period"><kbd>K</kbd><b></b><small></small></div><div class="trik" data-act="trick" data-c="KeyL Slash"><kbd>L</kbd><b></b><small></small></div></div><div id="gtag"></div>
   <div id="coach" class="hid"><small id="coN"></small><div><span id="coK"></span><b id="coT"></b></div><p id="coP"></p><nav><button class="opt" id="coSkip">Lewati</button><button class="opt" id="coEnd">Selesai</button></nav></div>
-  <div id="touch"><div id="zone"><div id="stick"><i></i></div></div>
-    <button data-k="jurus" class="tb jurus">JURUS</button><button data-k="trick" class="tb trik">TRIK</button><button data-k="pass" class="tb oper">OPER</button><button data-k="shoot" class="tb tembak">TEMBAK</button></div>
+  <div id="touch"><div id="zone"><div id="stick"><i></i><small>GERAK · mentok = lari</small></div></div>
+    <button data-k="jurus" data-act="jurus" class="tb jurus"><b>JURUS</b><small></small></button><button data-k="trick" data-act="trick" class="tb trik"><b>TRIK</b><small></small></button><button data-k="pass" data-act="pass" class="tb oper"><b>OPER</b><small></small></button><button data-k="shoot" data-act="shoot" class="tb tembak"><b>TEMBAK</b><small></small></button></div>
 </div>
 <div id="say"><b></b><span></span></div>
 <div id="vs" class="hid"><div class="l"><h2></h2><p></p></div><strong>VS</strong><div class="r"><h2></h2><p></p></div></div>
