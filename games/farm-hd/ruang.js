@@ -75,7 +75,7 @@ function gua(q,w,h,c,tm,D){const C=P(c,.018),W=P(tm.wl,.06);for(let z=0,r=0;z<h;
  // penyangga kayu, obor, kristal
  for(const x of[.55,w-.55,w/2]){q.add(box(.24,2.5,.24,.04),W1,x,1.25,.12);for(const s of[-1,1])if(x+s*.5>0&&x+s*.5<w)q.add(box(.12,.8,.12,.03),W2,x+s*.3,2.14,.14,{rz:-s*.8})}q.add(box(w+.3,.26,.28,.05),W2,w/2,2.5,.14);
  for(const x of[2.2,w-2.2]){q.add(cyl(.05,.035,.5,7),W1,x,1.45,.28,{rx:.35}).add(cyl(.09,.06,.12,8),DK,x,1.68,.37).add(cyl(0,.09,.28,7),'#ff9a3a',x,1.86,.40,{em:1}).add(cyl(0,.05,.18,6),'#ffe08a',x,1.82,.44,{em:1});q.lp.push({x,y:1.85,z:.8})}
- const K=[['#58c0dd','#7a6ae0'],['#c46ae8','#58c0dd'],['#f0c43a','#c46ae8']][D.f-1];for(const[x,z,s]of[[-.05,2.2,1],[w+.05,4.6,1.1],[-.05,6.8,.9],[w+.05,1.6,.8],[4.1,.05,.8]])for(let i=0;i<4;i++)q.add(cyl(0,.1*s,(.42+i*.09)*s,5),K[i&1],x+(i-1.5)*.12,.3*s,z+(i&1)*.12,{rz:(i-1.5)*-.35,rx:.2,g:1.7})}
+ const K=[['#58c0dd','#7a6ae0'],['#c46ae8','#58c0dd'],['#f0c43a','#c46ae8']][D.f-1]||['#ff7ab8','#8fd8ff'];for(const[x,z,s]of[[-.05,2.2,1],[w+.05,4.6,1.1],[-.05,6.8,.9],[w+.05,1.6,.8],[4.1,.05,.8]])for(let i=0;i<4;i++)q.add(cyl(0,.1*s,(.42+i*.09)*s,5),K[i&1],x+(i-1.5)*.12,.3*s,z+(i&1)*.12,{rz:(i-1.5)*-.35,rx:.2,g:1.7})}
 // ---- isi rak menurut tema ----
 const BK=['#c0503e','#3f6fa8','#5a9a5a','#e0b040','#8a5aa0','#e8dcc0'];
 function rakIsi(q,k,cx,y,z,w,r){const n=k==='buku'?8:k==='kain'?3:4;for(let i=0;i<n;i++){const x=cx-w/2+w/n*(i+.5),c=BK[(i+r*2)%6];

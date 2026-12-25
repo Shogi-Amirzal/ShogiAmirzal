@@ -251,7 +251,7 @@ function buildLava(){
   danger:function(){return idx},
   pathTxt:function(n){var c=K.cuts.filter(function(c){return c.n[0]===n||c.a.next[0]===n})[0];return n.cliff?['🧗 Panjat tebing','Dadu 4-6: naik ke petak '+c.b.num+'. Dadu 1-3: merosot 3 petak']:['🌿 Jalan biasa','Lanjutkan sisa langkahmu']},
   /* panjat tebing: satu lemparan dadu menentukan naik ke atas atau merosot ke arah lava */
-  climb:async function(p,L){var c=K.cuts.filter(function(c){return c.n[0]===L})[0];E.toast('🧗 '+p.ch.n+' memanjat tebing! Butuh dadu 4 ke atas');await E.hop(p,c.a,L);await E.wait(.5);var v=await E.roll(p);E.bigNum(v);await E.wait(.6);
+  climb:async function(p,L){var c=K.cuts.filter(function(c){return c.n[0]===L})[0];E.toast('🧗 '+p.ch.n+' memanjat tebing! Butuh dadu 4 ke atas');await E.hop(p,c.a,L);p.node=L;await E.wait(.5);var v=await E.roll(p);E.bigNum(v);await E.wait(.6);
    if(v>=4){E.toast('💪 Berhasil! '+p.ch.n+' sampai di petak '+c.b.num);E.AU.up();await E.hop(p,L,c.b);p.node=c.b;p.st.up++;E.hud();await E.wait(.4);return}
    E.AU.rumble();var A=p.g.position.clone(),B=E.stand(p,c.a),sh=p.shield;p.busy=true;p.g.userData.ride=true;await E.run(function(dt,el){var t=Math.min(el/.75,1),e=t*t;p.g.position.set(lerp(A.x,B.x,e),Math.max(lerp(A.y,B.y,e),gY(lerp(A.x,B.x,e),lerp(A.z,B.z,e))+.15),lerp(A.z,B.z,e));p.g.rotation.z=Math.sin(t*16)*.3;if(R()<.7)E.emit(p.g.position,['#b58b5c','#8a7a8f','#e2cfa5'],2,1.2,1,5,.34,.5);return t>=1});p.g.rotation.z=0;p.busy=false;p.g.userData.ride=false;p.node=c.a;E.hud();
    if(sh){p.shield=false;p.g.userData.bubble.visible=false;E.toast('🛡️ Perisai menahan '+p.ch.n+' di petak '+c.a.num);E.hud();await E.wait(.9);return}
