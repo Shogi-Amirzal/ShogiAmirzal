@@ -82,7 +82,7 @@ function mkCrab(){const g=new THREE.Group(),b=new Bd(.5).bare();b.add(sph(1,12),
 // ==== penghubung ke game ====
 const KEY=new WeakMap(),STY={sari:'tail',ayu:'bob',rini:'bun',dewi:'bob',lastri:'bun',ijah:'bun',mary:'bob',lucy:'pig',lena:'tail',mei:'bob',cathy:'tail',mia:'bob',joy:'long',violet:'long',gita:'tail',flora:'long',tina:'pig'},SK=new Set(['dewi','lastri','ijah','mary','lucy','joy','violet','lena','mei']),
  HT={joko:'straw',karto:'straw',chuck:'straw',maxm:'straw',gita:'straw',udin:'cap',anto:'cap',ned:'cap',sam:'sailor',walt:'cap',tommy:'cap',dedi:'fedora',elias:'fedora',finn:'bucket',zed:'bucket',lena:'straw'},
- HC={'#c8352f':'kerucut','#e6c35a':'straw','#d4a82a':'straw','#f4f4f8':'sailor','#4a3a2a':'fedora','#6fbe4a':'daun'},live=new Set();
+ HC={'#c8352f':'kerucut','#e6c35a':'straw','#d4a82a':'straw','#f4f4f8':'sailor','#4a3a2a':'fedora','#6fbe4a':'daun','#c9973f':'selam'},live=new Set();
 export const tag=PF=>{for(const k in PF)KEY.set(PF[k],k)};
 // badan: sebagian warga gemuk, pendek, atau tinggi
 const BODY={hasan:{fat:1.26},dedi:{fat:1.34,ht:.9},rini:{fat:1.24,ht:.93},maxm:{fat:1.32},bud:{fat:1.24,ht:.88},bima:{fat:1.14,ht:1.09},karto:{ht:1.13},anto:{ht:1.1},zed:{ht:1.13},lastri:{ht:.88},ijah:{ht:.85}},
