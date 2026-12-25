@@ -301,6 +301,39 @@ def ina():
         return{'hijab':(K,'#ff9fb8',15000,.8),'strap':(IN,'#d9577f',3000,.6),}
     hd=head(dict(noear=1,skin='#f0bf98',blush='#f2646a',lip='#dd5a68',bl=.55,lipk=.60,jaw=-.15,cheek=.016,nose=-.010,up=0.69,lo=.58,tilt=.13,mouth=(.160,.030,.122,-.238),teeth=.050,lash=1,hair=HR,brow=dict(y=.226,arch=.048,slope=-.004,w=.024,up=.010),extra=extra))
     B=body('#f0bf98',HP=(.27,.36,.62),shirt='#7a5ce0',long=1,shawl='#ff9fb8');return hd,B
+def bram():
+    HR='#1a1312'
+    def extra(g,face,skin,ex):# cepak, kacamata hitam di kepala, jenggot
+        X,Y,Z=g.X,g.Y,g.Z;H=hcap(X,Y,Z,front=.300,side=.27);L=[]
+        for r,(z0,y0)in enumerate([(.33,.33),(.20,.44),(.05,.49),(-.11,.48)]):
+            for i in range(8):x=-.29+i*.083+(r%2)*.03;y=y0-.85*x*x;L.append(([(x,y-.03,z0),(x*1.03,y+.055,z0+.02),(x*1.04+.01,y+.075,z0-.07),(x*1.02+.02,y+.03,z0-.17)],[.040,.052,.046,.008]))
+        nape(L);clumps(g,H,L,.009);GL=g.full();FR=g.full()
+        for s in(1,-1):
+            c=np.array([s*.150,.385,.392]);add(g,GL,lambda X,Y,Z:ell(X,Y,Z,c,(.125,.082,.034),rx=.62,ry=s*-.32),c-.18,c+.18);tube(g,FR,[(s*.27,.385,.335),(s*.40,.30,.16),(s*.45,.16,.0)],[.014,.014,.012],n=8)
+        tube(g,FR,[(-.05,.405,.425),(.05,.405,.425)],[.015,.015],n=2)
+        B=g.full();bl=[]
+        for i in range(15):
+            a=np.pi*(-.02+1.04*i/14);x=np.cos(a)*.335;z=.03+np.sin(a)*.325;y=-.235-.165*np.sin(a);bl.append(([(x*1.02,y+.10,z*.98),(x*1.05,y,z*1.02+.01),(x*.97,y-.075,z*.96)],[.036,.050,.012]))
+        clumps(g,B,bl,.012,split=0);B=smin(B,stachef(g,.95,.05),.02);m2=np.maximum(ell(X,Y,Z,(0,-.275,.40),(.150,.085,.20)),-9);B=smax(B,-m2,.01)
+        return{'hair':(H,hcol(HR),11000,1.),'stache':(B,hcol(HR),6000,.7),'lens':(GL,'#1a1c26',1800,.3),'metal':(FR,'#e8b83c',1200,.4)}
+    hd=head(dict(skin='#d6a077',blush='#d2583e',lip='#a5503f',bl=.34,lipk=.30,jaw=.60,cheek=.0,nose=.012,up=.58,lo=.50,tilt=.05,mouth=(.150,.030,.110,-.255),teeth=.050,smirk=.05,lw=.6,hair=HR,brow=dict(y=.205,arch=.030,slope=.018,w=.038,up=.010),extra=extra))
+    return hd,body('#d6a077',HP=(.27,.36,.62),shirt='#e9ecf2',collar='#d9262e',fat=1.14)
+def sari():
+    HR='#3b2018'
+    def extra(g,face,skin,ex):# poni samping, kuncir kuda, bandana
+        X,Y,Z=g.X,g.Y,g.Z;H=hcap(X,Y,Z,front=.31,nape=-.12,side=.22);L=[]
+        for i in range(5):t=i/4;L.append(([(-.10-.03*i,.47-.02*i,.24-.05*i),(-.02+.05*i,.44-.02*i,.37-.03*i),(.13+.05*i,.33-.03*i,.36-.05*i),(.25+.035*i,.17-.05*i,.27-.05*i)],[.050,.066,.056,.010]))
+        for i in range(3):L.append(([(-.16-.04*i,.45,.24-.05*i),(-.28-.03*i,.36,.27-.07*i),(-.37-.02*i,.18,.20-.07*i),(-.395-.01*i,.0,.17-.06*i)],[.046,.060,.050,.008]))
+        for s in(1,-1):L.append(([(s*.400,.16,.12),(s*.445,.0,.13),(s*.43,-.16,.14),(s*.385,-.27,.17)],[.036,.044,.034,.006]))
+        nape(L,lo=-.08)
+        for i in range(9):
+            a=TAU*i/9;x,y=np.cos(a),np.sin(a);L.append(([(x*.05,.26+y*.05,-.50),(x*.13,.24+y*.10,-.66),(x*.16+.03*np.sin(i),-.08+y*.05,-.74),(x*.12,-.36,-.66),(x*.05+.06*np.sin(i*2),-.56+.05*(i%2),-.58)],[.045,.078,.078,.060,.008]))
+        clumps(g,H,L,.010);BN=np.maximum(np.abs(Y-(.335-.30*Z)-.02)-.045,np.abs(ell(X,Y,Z,(0,.115,-.060),(.500,.515,.505)))-.016).astype(F);BN=np.where(Z>.36,9,BN).astype(F);add(g,BN,lambda X,Y,Z:(np.sqrt((np.sqrt(X*X+(Y-.25)**2)-.075)**2+(Z+.55)**2)-.035).astype(F),(-.15,.1,-.65),(.15,.4,-.45))
+        PN=g.full()
+        for s in(1,-1):tube(g,PN,[(s*.468,-.215,.020),(s*.470,-.218,.020)],[.028,.028],n=2)
+        return{'hair':(H,hcol(HR),17000,1.),'cap':(BN,'#ffcf3f',3500,.7),'metal':(PN,'#f0c04a',500,.3)}
+    hd=head(dict(ext=.86,skin='#efbb92',blush='#f2646a',lip='#dd5262',bl=.52,lipk=.60,jaw=-.10,cheek=.014,nose=-.008,up=.68,lo=.57,tilt=.12,mouth=(.162,.030,.125,-.240),teeth=.050,lash=1,smirk=-.04,hair=HR,brow=dict(y=.222,arch=.046,slope=.006,w=.025,up=.012),extra=extra))
+    return hd,body('#efbb92',HP=(.27,.36,.62),shirt='#27b3a4',strip=1,fat=.90)
 def body(skin,HP,shirt,fat=1.,legs=None,long=0,apron=None,shawl=None,collar=None,singlet=0,strip=0,lurik=0,flat=0):
     h=.0135 if FAST else .0105;lo=-.86 if legs and not flat else -.40 if legs else -.14;g=Grid((-.80,lo,-.48),(.80,.76,1.16 if flat else .92),h);X,Y,Z=g.X,g.Y,g.Z;SK=g.full();P0=np.array(HP)
     T=smin(ell(X,Y,Z,(0,.13,0),(.285*fat,.31,.225*fat)),ell(X,Y,Z,(0,.33,.0),(.310,.170,.185)),.12);T=smin(T,ell(X,Y,Z,(0,.02,.05),(.280*fat,.19,.235*fat)),.10);S=T-.012
@@ -336,7 +369,7 @@ def body(skin,HP,shirt,fat=1.,legs=None,long=0,apron=None,shawl=None,collar=None
     return B
 FAST='-f'in sys.argv
 if __name__=='__main__':
-    R=dict(jaja=jaja,mimin=mimin,roni=roni,jon=jon,tejo=tejo,dodo=dodo,karyo=karyo,ina=ina);W=[a for a in sys.argv[1:]if a in R]or list(R)
+    R=dict(jaja=jaja,mimin=mimin,roni=roni,jon=jon,tejo=tejo,dodo=dodo,karyo=karyo,ina=ina,bram=bram,sari=sari);W=[a for a in sys.argv[1:]if a in R]or list(R)
     for w in W:
         hd,B=R[w]();P={**{'H_'+k:m for k,m in hd.items()},**{'B_'+k:m for k,m in B.items()}}
         for q,e in((0,''),(1,'-l')):d=pack(P,q);open(OUT+f'r-{w}{e}.bin','wb').write(d);print(w+e,sum(len(O[q][3])for O in P.values()),'segitiga',len(d)//1024,'KB')

@@ -21,7 +21,7 @@ export function tickItems(T,dt){const go=(L,m,f)=>{L.forEach((b,i)=>{let s=1;if(
  go(R.boxes,boxM,(b,s)=>{D.position.set(b.x,b.y+Math.sin(T*2.2+b.o)*.16,b.z);D.rotation.set(Math.sin(T*1.4+b.o)*.22,T*1.5+b.o,.3);D.scale.setScalar(s)});go(R.gems,gemM,(b,s)=>{D.position.set(b.x,b.y+Math.sin(T*3+b.o*.7)*.12,b.z);D.rotation.set(0,T*2.6+b.o*.4,0);D.scale.setScalar(s)})}
 // ---- kart ----
 export const gridPos=i=>[-6.2-(i>>1)*6.5-(i%2)*3,i%2?3.1:-3.1];
-function newKart(i,e,hi){const tr=R.W.tr,h=CH[e.c],[s0,d]=gridPos(i),s=tr.LEN+s0,p=tr.at(s,d);return{i,c:e.c,h,bot:!!e.b,own:e.o||null,V:makeKart(scene,e.c,hi),x:p.x,y:p.y,z:p.z,ang:p.h,vh:p.h,v:0,vy:0,air:false,i0:i,i:tr.ix(Math.round(s/tr.DS)),slot:i,s,d,lap:-1,prog:s-tr.LEN,
+function newKart(i,e,hi){const tr=R.W.tr,h=CH[e.c],[s0,d]=gridPos(i),s=tr.LEN+s0,p=tr.at(s,d);return{i,c:e.c,h,bot:!!e.b,own:e.o||null,g:e.g|0,V:makeKart(scene,e.c,hi,e.g|0),x:p.x,y:p.y,z:p.z,ang:p.h,vh:p.h,v:0,vy:0,air:false,i0:i,i:tr.ix(Math.round(s/tr.DS)),slot:i,s,d,lap:-1,prog:s-tr.LEN,
  top:33.4+h.s*.5,acc:12+h.a*2.4,hnd:1.12+h.h*.10,bo:0,spin:0,sh:0,star:0,it:null,use:0,roll:0,gem:0,fin:0,fall:0,slip:0,sq:0,sqv:0,steer:0,off:0,ln:rf(-1.8,1.8),lt:0,ai:rf(1,3),sk:rf(.965,1.01),ld:0,last:0,ty:0,net:null,sL:{},sR:{},rollA:0,pit:0,yaw:0}}
 export function clearRace(){R.K.forEach(k=>k.V.free());for(const t of[...R.traps,...R.shots])scene.remove(t.m);R.K=[];R.traps=[];R.shots=[];R.me=null;P.clearFx();FX.boost=0;FX.flash=0}
 export function setup(list,my){clearRace();R.K=list.map((e,i)=>newKart(i,e,i===my));R.me=R.K[my];R.on=true;R.st='wait';R.t=0;R.first=0;R.sp=-1;R.nid=1;R.rank=R.K.slice();for(const b of[...R.boxes,...R.gems]){b.t=0;b.p=1}return Promise.all(R.K.map(k=>k.V.ready))}
