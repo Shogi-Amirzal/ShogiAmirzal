@@ -1,0 +1,10 @@
+await sampai(()=>window.__t&&__E['game.js']('typeof world')!=='undefined'&&__E['game.js']('world')&&__t.mode==='menu');await tunggu(1500);const t=__t,m=__E['game.js'];t.stop();t.gfx=3;const cam=m('cam'),fx=m('fx'),scene=m('scene'),F=m('F'),RG=__E['rig.js']('({animate,makePlayer})'),TM=__E['teams.js']('TEAMS');
+const css=document.createElement('style');document.head.append(css);const POS='body>*:not(canvas):not(#LG){visibility:hidden!important}#LG{position:fixed;z-index:99;pointer-events:none}#LG .logo{visibility:visible}';
+const lg=(z,st)=>{document.getElementById('LG')?.remove();const e=document.createElement('div');e.id='LG';e.style.cssText=st;e.innerHTML=`<div class="logo" style="position:static;font-size:${z}px"><span>TARKAM</span><b>STREET</b></div>`;document.body.append(e)};
+css.textContent=POS;const orang=[];const buat=(tm,i,x,z,a,o)=>{const T=TM[tm],c=RG.makePlayer(T,T.players[i],[10,7,4,1][i],i===3);scene.add(c.root);c.root.position.set(x,o.y||0,z);c.root.rotation.y=a;c.t=o.t||0;for(let k=0;k<160;k++){c.bl=9;RG.animate(c,{speed:0,look:0,...o},.016)}orang.push(c);return c};const hapus=()=>{orang.splice(0).forEach(c=>{scene.remove(c.root);c.dispose?.()})};
+m('line').forEach(c=>c.root.visible=false);m('hud,0');const foto=async(n,p,l,f,b,dof=.35)=>{cam.fov=f;cam.position.set(...p);cam.lookAt(...l);cam.updateProjectionMatrix();if(b)fx.ball.position.set(...b);m('dof='+dof);t.draw();t.draw();await snap(n)};
+m("show('menu',false)");m('trophy.visible=goat.visible=false');m('rings.forEach(r=>r.visible=false),nextRing.visible=false,fx.aim.visible=false,fx.blobs([])');
+m('world.setTime("sore")');
+// 1 salto
+const c=buat(0,0,9.1,1.0,-Math.PI/2-.12,{act:'salto',k:.36,face:F.fierce,y:.35});c.root.updateMatrixWorld(true);let b=null;c.bones.forEach(q=>{const v=new (cam.position.constructor)();q.getWorldPosition(v);if(!/head|chest|arm|fore/i.test(q.name)&&(!b||v.y>b.y))b=v});buat(1,3,12.6,-.6,-Math.PI/2,{act:'dive',k:.30,d:{h:.8,dir:1},face:F.hurt});
+const B=[b.x+.17,b.y+.285,b.z];await foto('tN1',[7.9,.85,6.6],[10.0,1.85,0],28,B);
