@@ -1,5 +1,5 @@
 // Aturan balap: gerak kendaraan, bot, tabrakan, pemain jarak jauh
-import {TAU,clamp,U} from './engine.js';
+import {TAU,clamp,U,LOWQ} from './engine.js';
 import {angDiff,RL,RH} from './track.js';
 import {CH,makeKart,poseDriver} from './kart.js';
 import {scene,FX} from './gfx.js';
@@ -86,7 +86,7 @@ export const pack=k=>{const r=v=>Math.round(v*100)/100;return[k.slot,r(k.x),r(k.
 export function remote(k,dt){const n=k.net;if(!n)return;const a=n.a,tr=R.W.tr;n.age+=dt;const g=Math.min(n.age,.45),x=a[1]+Math.sin(a[5])*a[6]*g,z=a[3]+Math.cos(a[5])*a[6]*g,c=1-Math.exp(-dt*11);if(Math.hypot(x-k.x,z-k.z)>22){k.x=x;k.z=z;k.y=a[2]}k.x+=(x-k.x)*c;k.z+=(z-k.z)*c;k.ang+=angDiff(a[4],k.ang)*c;k.vh=a[5];k.v=a[6];const s=tr.w(a[8]+a[6]*g*.98);k.s=s;k.i=tr.ix(Math.round(s/tr.DS));k.d=a[9];k.lap=a[7]+(a[8]+a[6]*g>=tr.LEN?1:0);k.prog=k.lap*tr.LEN+s;const f=a[12];k.air=!!(f&4);k.y+=((k.air||f&32?a[2]:tr.y(s)+lift(s))-k.y)*c;k.bo=f&1?.1:0;const sp=f&2;if(sp&&k.spin<=0){k.spin=k.sp0=.8;P.burst(k.x,k.y+1,k.z,['#ffd23f','#ff7a3c','#ffffff'],20)}if(k.spin>0)k.spin-=dt;k.inv=f&8?.3:0;k.hyp=f&16?.3:0;k.off=!!(f&64);k.steer=a[13];k.kena=a[14]}
 export function tickWorld(dt){R.W.ob.tick(R.t,dt);for(const k of R.K)if(!mine(k)&&!k.air)for(const o of R.W.ob.L)if(o.t<=0&&/ringan|keras|jalan/.test(o.J.kel)&&(o.x-k.x)**2+(o.z-k.z)**2<(o.J.r+k.V.r*.72)**2)R.W.ob.lempar(o,k);tickS(dt)}
 // ---- tampilan kart ----
-export function show(k,dt,near_){const V=k.V,tr=R.W.tr,q=tr.T[k.i],b=1-Math.exp(-dt*9),fx=Math.sin(k.ang),fz=Math.cos(k.ang),rx=-fz,rz=fx;V.root.position.set(k.x,k.y,k.z);const ol=k.spin>0?k.spin/(k.sp0||.8):0;V.root.rotation.y=k.ang+Math.sin((1-ol)*17)*.55*ol;V.root.rotation.z=Math.sin((1-ol)*17+.8)*.20*ol;tampilS(k,dt);
+export function show(k,dt,near_){const V=k.V,tr=R.W.tr,q=tr.T[k.i],b=1-Math.exp(-dt*9),fx=Math.sin(k.ang),fz=Math.cos(k.ang),rx=-fz,rz=fx;V.root.position.set(k.x,k.y+.045+(V.ban||0),k.z);const ol=k.spin>0?k.spin/(k.sp0||.8):0;V.root.rotation.y=k.ang+Math.sin((1-ol)*17)*.55*ol;V.root.rotation.z=Math.sin((1-ol)*17+.8)*.20*ol;tampilS(k,dt);
  const on=lift(k.s)>0&&!k.air,pt=k.air?clamp(-k.vy*.028,-.32,.36):-Math.atan(q.sl)-(on?.25:0)-(k.bo>0?.05:0)+clamp(((k.v0??k.v)-k.v)/Math.max(dt,.008)*.0028,-.05,.10);k.v0=k.v;k.pit+=(pt-k.pit)*b;V.tilt.rotation.x=k.pit;const slide=-k.steer*(.07+.16*(k.sat||0))*clamp(k.v/26,0,1);k.yaw+=(slide-k.yaw)*b;V.body.rotation.y=k.yaw;k.rollA+=(clamp(k.steer*(.07+.10*(k.sat||0)),-.2,.2)*clamp(k.v/26,0,1)-k.rollA)*b;V.hull.rotation.z=k.rollA;
  // pegas badan
  k.sqv+=(-k.sq*190-k.sqv*15)*dt;k.sq+=k.sqv*dt;k.sq=clamp(k.sq,-.3,.25);V.hull.scale.set(1-k.sq*.35,1+k.sq,1-k.sq*.35);V.hull.position.y=Math.sin(R.t*34+k.slot*2)*.010*clamp(k.v/20,0,1)+(k.off?Math.sin(R.t*47+k.slot)*.045*clamp(k.v/14,0,1):0);
@@ -96,7 +96,11 @@ export function show(k,dt,near_){const V=k.V,tr=R.W.tr,q=tr.T[k.i],b=1-Math.exp(
  poseDriver(V,k.fin&&R.t-k.fin<9?'win':k.spin>0?'sad':'ride',R.t+k.slot*3,dt,k.steer);
  if(k.hyp>0&&Math.random()<.4)P.glow(k.x+rf(-1,1),k.y+2.4,k.z+rf(-1,1),['#ff5fa2','#ffc42e','#4db8ff'][Math.random()*3|0],{l:.5,s:.6,vy:2,hot:1.5});
  if(!near_)return;const bx=k.x-fx*1.15,bz=k.z-fz*1.15;
- if(k.off&&!k.air&&k.v>8&&Math.random()<.55){const s=Math.random()<.5?-1:1;P.smoke(bx+rx*s,k.y+.2,bz+rz*s,U.uSn.value?'#ffffff':U.uN.value>.4?'#8a6a58':'#c9a06a',{vx:rf(-1,1),vy:rf(1,3),vz:rf(-1,1),g:-4,l:rf(.3,.7),s:rf(.35,.7),gr:1.6,a:.6})}
- else if(!k.air&&k.v>2&&k.v<17&&R.st==='race'&&!k.fin&&Math.random()<.5){const s=Math.random()<.5?-1:1;P.smoke(bx+rx*s,k.y+.2,bz+rz*s,'#ffffff',{vy:rf(.4,1.2),l:.6,s:.5,gr:2,a:.35})}
- if(U.uSn.value&&!k.air&&k.v>16&&Math.random()<.5){const s=Math.random()<.5?-1:1;P.smoke(bx+rx*s,k.y+.12,bz+rz*s,'#ffffff',{vx:rf(-1,1)-fx*3,vy:rf(.8,2.2),vz:rf(-1,1)-fz*3,g:-4,l:.5,s:.32,gr:1.3,a:.6})}
- const sk=!k.air&&(k.spin>0||(k.sat||0)>.72&&k.v>20)&&k.v>6?1:0;k.st=(k.st||0)+dt;if(k.st>.035||!sk){k.st=0;for(const s of[-1,1])P.skid(s<0?k.sL:k.sR,bx+rx*s*1.04,k.y+.075,bz+rz*s*1.04,rx,rz,.2,sk)}}
+ // cipratan ban menurut permukaan: salju mengepul, es berkilau, tanah dan rumput terlempar, aspal berasap waktu ngepot
+ const sn=U.uSn.value>0,es=sn&&!!tr.q(k.s).ic,mal=U.uN.value>.4,tn=clamp(Math.abs(k.steer)*k.v/24,0,1),al=!k.air&&k.v>5&&!k.fin,ps=(LOWQ?.5:1)*(isMe(k)?1:.55)*Math.min(2,dt*60),kn=c=>Math.random()<c*ps;let jj=0;
+ if(al)for(const s of[-1,1]){const x=bx+rx*s,z=bz+rz*s,lp=clamp(k.v/30,.25,1.1);
+  if(es){if(kn(.12+.5*tn))P.glow(x,k.y+.16,z,Math.random()<.5?'#c9f1ff':'#ffffff',{vx:rf(-1.5,1.5)-fx*2,vy:rf(1,3),vz:rf(-1.5,1.5)-fz*2,g:-9,l:rf(.25,.5),s:rf(.14,.26),hot:1.4})}
+  else if(sn){jj=.5;if(kn(.55+.4*tn))P.smoke(x,k.y+.16,z,Math.random()<.45?'#c9dcf4':'#ffffff',{vx:rf(-1,1)-fx*3*lp+rx*k.steer*2.5,vy:rf(1.2,2.8)*lp,vz:rf(-1,1)-fz*3*lp+rz*k.steer*2.5,g:-5,l:rf(.45,.85),s:rf(.38,.68),gr:2.1+tn,a:.85,dr:1});if(kn(.28+.35*tn))P.smoke(x,k.y+.2,z,Math.random()<.5?'#ffffff':'#d5e4f7',{vx:rf(-2,2)-fx*2,vy:rf(3,5.5)*lp,vz:rf(-2,2)-fz*2,g:-15,l:rf(.35,.6),s:rf(.10,.18),a:1})}
+  else if(k.off){jj=.55;if(kn(.42+.3*tn))P.smoke(x,k.y+.18,z,mal?'#8a6a58':'#cfa673',{vx:rf(-1,1)-fx*2.5*lp,vy:rf(1,2.6)*lp,vz:rf(-1,1)-fz*2.5*lp,g:-2.5,l:rf(.45,.85),s:rf(.40,.75),gr:2,a:.55,dr:1});if(kn(.34))P.smoke(x,k.y+.2,z,Math.random()<.5?(mal?'#3f8a62':'#6fae38'):(mal?'#4a332c':'#7d4d28'),{vx:rf(-2,2)-fx*2,vy:rf(3.5,6.5)*lp,vz:rf(-2,2)-fz*2,g:-17,l:rf(.4,.7),s:rf(.11,.20),a:1})}
+  else if((k.v<17&&R.st==='race'&&kn(.22))||(tn>.8&&kn(.16)))P.smoke(x,k.y+.2,z,'#ffffff',{vy:rf(.4,1.2),l:.6,s:.5,gr:2,a:.32})}
+ const sk=!k.air&&(k.spin>0||(k.sat||0)>.72&&k.v>20)&&k.v>6?1:0;const jk=sk||(al&&jj&&isMe(k)?jj:0);k.st=(k.st||0)+dt;if(k.st>(sk?.035:.05)||!jk){k.st=0;for(const s of[-1,1])P.skid(s<0?k.sL:k.sR,bx+rx*s*1.04,k.y+.075,bz+rz*s*1.04,rx,rz,.2,jk)}}

@@ -89,6 +89,7 @@ function spec(p){if(p.h)return heroSpec(p);const k=KEY.get(p),c={shirt:p.shirt,p
 export function make(pal,sc=1){const g=new THREE.Group();return{g,pal,sc,ry:0,js:''}}
 function ensure(o){const js=JSON.stringify(o.pal);if(o.K&&o.js===js)return o.K;const old=o.K;o.js=js;const K=mkChar({...spec(o.pal),sc:1});if(old){o.g.remove(old.g);old.g.traverse(m=>{if(m.isMesh&&!m.userData.keep)m.geometry.dispose()});K.ry=old.ry;K.p.set(old.p);K.t=old.t}else{K.ry=o.ry;K.new=1}o.K=K;o.g.add(K.g);o.tools=null;return K}
 // rakit warga satu per satu di awal, sebelum pertama kali terlihat
+export const hidup=()=>live;
 export const siap=R=>{for(const g of live.values())if(!g.K){const K=ensure(g);for(const s of[0,1])R.initTexture(face(K.c,s).map);return true}return false};
 export const outfit=(o,pal)=>{o.pal=pal};
 export const senyum=(o,v)=>{if(o.K)riang(o.K,v)};
