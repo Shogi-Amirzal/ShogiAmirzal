@@ -91,7 +91,7 @@ export function kejadian(e){const k=kart(e.f),me=R.me;
  if(e.k==='gone'){const i=R.shots.findIndex(t=>t.id===e.id);if(i>=0){const q=R.shots[i].m.position;R.shots[i].w===6?P.puffs(q.x,q.y,q.z,'#d8b48c',9,1):(P.burst(q.x,q.y+.5,q.z,['#ff7a1c','#ffd23f','#ffffff'],30,1.3),P.puffs(q.x,q.y,q.z,'#ffb27a',12,1.8));scene.remove(R.shots[i].m);R.shots.splice(i,1)}return}
  if(e.k==='kena'){const v=kart(e.to);if(!v||!k)return;/* serangan yang kena memberi dorongan ke depan */if(BL.h[e.w]&&mine(k)&&!k.fin)boost(k,Math.min(2.4,Math.max(0,k.bo)+BL.h[e.w]),1);const nm=e.w<0?SJ[k.c].p:SJ[e.w].n;if(k===me){me.kena=(me.kena||0)+1;R.ui.feed(`${nm} hit ${R.ui.nama(v)}!`,1);sfx.kena()}else if(v===me)R.ui.feed(`${nm} by ${R.ui.nama(k)}`,-1);return}
  if(!k)return;
- if(e.k==='pukul'){k.pn=.36;k.ps=e.sd;suara(k,()=>sfx.ayun());const o=kart(e.to);if(o)k.po=o;return}
+ if(e.k==='pukul'){k.pn=.36;k.ps=e.sd;suara(k,()=>sfx.ayun());/* pukulan mengagetkan rombongan hewan di depan */if(!k.B){const h=R.W.ob.kaget(k.s,22);if(h&&k===me)setTimeout(()=>sfx.bunyi(h.J.bn,.7),120)}const o=kart(e.to);if(o)k.po=o;return}
  if(e.k!=='sj')return;const tr=R.W.tr,w=e.w,o=kart(e.to);k.sb=.4;if(k===me&&k.c===2&&w!==10)R.ui.feed(`Copied ${SJ[w].n}!`,1);
  if(w===0){k.wa={w,t:BL.nitro,m:BL.nitro,id:e.id};if(mine(k))boost(k,BL.nitro,1);suara(k,()=>sfx.api())}
  else if(w===1){k.gh=BL.ghost;k.V.hantu(hantuM);cincin(k,ringM);suara(k,()=>sfx.hantu())}
