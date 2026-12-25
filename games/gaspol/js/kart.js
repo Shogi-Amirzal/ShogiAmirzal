@@ -5,7 +5,7 @@ const PI=Math.PI,dua=(x,y,z,s)=>[[-x,y,z,s],[x,y,z,s]];
 /* s kecepatan, a tarikan, h kendali (1..5); g: nama 3 gaya; r jari-jari tabrak; cam, ty: jarak dan tinggi kamera */
 export const CH=[
  {n:'Bajaj',mk:bajaj,g:['Bajaj Jet','BBG','Sultan'],c:'#ff7a14',k:'jaja',t:'Seimbang di semua lintasan',s:4,a:3,h:3,r:1.22,cam:1.06,ty:.15,fire:[[[0,.84,-2.10,1.7]],dua(.34,.62,-1.66,.9),dua(.66,1.0,-1.98,.9)],lean:.05},
- {n:'Motor',mk:motor,g:['Gas Melon','Kerupuk','Skuter Meong'],c:'#ff4f93',k:'mimin',t:'Paling kecil di jalan, tarikan kilat',s:3,a:5,h:4,r:1.0,cam:.95,ty:0,fire:[dua(.52,.68,-1.38,.9),[[.27,.46,-1.2,.8]],[[.27,.46,-1.2,.8]]],lean:.28},
+ {n:'Motor',mk:motor,g:['Gas Melon','Kerupuk','Skuter Meong'],c:'#d4788f',k:'mimin',t:'Paling kecil di jalan, tarikan kilat',s:3,a:5,h:4,r:1.0,cam:.95,ty:0,fire:[dua(.52,.68,-1.38,.9),[[.27,.46,-1.2,.8]],[[.27,.46,-1.2,.8]]],lean:.28},
  {n:'Angkot',mk:angkot,g:['Trayek 99','Full Bass','Piknik'],c:'#13a7d8',k:'roni',t:'Kencang, tapi berat di tikungan',s:4,a:3,h:2,r:1.48,cam:1.16,ty:.25,fire:dua(.6,.42,-2.12,1),lean:.05},
  {n:'Truk Ringan',mk:ringan,g:['Bak Lukis','Kilat Ekspres','Proyek'],c:'#f2b71c',k:'jon',t:'Kencang dan sulit didorong',s:5,a:3,h:2,r:1.66,cam:1.34,ty:.45,fire:dua(.5,.58,-2.42,1.1),lean:.04},
  {n:'Truk Sedang',mk:sedang,g:['Balap','Reli','Tangki Air'],c:'#d9262e',k:'bram',t:'Paling besar, sekali senggol lawan minggir',s:5,a:2,h:1,r:1.85,cam:1.50,ty:.62,fire:dua(.55,.66,-2.86,1.3),lean:.03},
@@ -26,7 +26,7 @@ function makeRide(scene,i,g,hi){KACA.envMap=KP.envMap;const h=CH[i],root=new THR
  const wheels=[];for(const m of inn.children.filter(o=>o.name==='W')){const w=new THREE.Group();w.position.copy(m.position);m.position.set(0,0,0);w.add(m);body.add(w);wheels.push({w,sp:m,f:m.userData.f,r:m.userData.r,y:m.userData.r})}
  const fl=[],F=Array.isArray(h.fire[0][0])?h.fire[g]:h.fire;for(const[x,y,z,s]of F){const o=new THREE.Mesh(fireG,fireM);o.visible=false;o.renderOrder=5;const p=new THREE.Group();p.position.set(x,y,z);p.scale.setScalar(s);p.add(o);hull.add(p);fl.push(o)}
  const bub=new THREE.Mesh(bubG,bubM);bub.position.y=.95*(.6+.4*q.r/1.1);bub.scale.setScalar(.35+.65*q.r/1.05);bub.visible=false;bub.renderOrder=5;root.add(bub);
- const V={root,tilt,body,hull,wheels,fl,bub,rig:null,h,hero:q.D,ready:person(q.who,q.H,q.D,q.iris,!hi).catch(e=>console.warn('pembalap',q.who,e)),st:0,by:0,bv:0,r:q.r,cam:q.cam,ty:q.ty};
+ const V={root,tilt,body,hull,wheels,fl,bub,rig:null,h,ban:i===4&&g===1||i===5&&g!==1?.04:0,hero:q.D,ready:person(q.who,q.H,q.D,q.iris,!hi).catch(e=>console.warn('pembalap',q.who,e)),st:0,by:0,bv:0,r:q.r,cam:q.cam,ty:q.ty};
  V.pose=(ps,T,dt,steer)=>{const f=1-Math.exp(-dt*8);V.st+=(steer-V.st)*f;const D=q.D,H=q.H,win=ps==='win'||ps==='cheer',sad=ps==='sad';/* badan condong, kepala menoleh ke arah belok, anggukan mesin */D.rotation.set((sad?-.22:.05)+Math.sin(T*2.1)*.015,-V.st*.10,V.st*(.10+q.lean*.35)+(win?Math.sin(T*7)*.10:0));D.position.y=(V.dy??=D.position.y)+(win?Math.abs(Math.sin(T*7))*.07:Math.sin(T*23)*.004);H.rotation.set((sad?Math.sin(T*22)*.12+.15:-.02)+Math.sin(T*1.7)*.03,-V.st*.42+(sad?Math.sin(T*17)*.4:0),V.st*.12+(win?Math.sin(T*7+.6)*.14:0));if(q.lean>.1)inn.rotation.z=V.st*q.lean;q.tick&&q.tick(T,V.st)};
  V.free=()=>{V.dead=true;scene.remove(root)};return V}
 /* hi: mesh halus untuk pemain sendiri dan menu; lawan memakai mesh ringan */
