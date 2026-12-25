@@ -5,7 +5,7 @@ import {makePlayer,animate,apply,setFace,FACE,NC,DETAIL} from './rig.js';
 import {createMatch,HL,HW,GW,LEVELS,TRICKNAME} from './match.js';
 import {buildWorld,trophyMesh,goatMesh} from './world.js';
 import {createFX} from './fx.js';
-import {net,cleanCode} from './net.js';
+import {net,list,cleanCode,cleanName} from './net.js';
 import {initAudio,music,crowdHeat,sfx,toggleMute,muted,suspend} from './audio.js';
 
 const $=i=>document.getElementById(i),show=(i,v=true)=>$(i).classList.toggle('hid',!v),pick=a=>a[Math.random()*a.length|0],wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -48,17 +48,17 @@ const slow=(k,t)=>{if(online&&!online.host)return;ts=k;tsT=t;}; // a guest gets 
 function lineup(){line.forEach(c=>{scene.remove(c.root);c.dispose();});const t=TEAMS[cfg.team];line=t.players.map((p,i)=>{const c=makePlayer(t,p,[10,7,4,1][i],i===3);c.pose=['crossed','foot','hips','wave'][i];c.sw=2+i*1.7;scene.add(c.root);return c;});$('tags').innerHTML=t.players.map(p=>`<span>${p.name}<q> “${p.nick}”</q></span>`).join('');}
 function drawMenu(){const t=TEAMS[cfg.team],av=k=>t.players.reduce((s,p)=>s+p[k],0)/4;$('tName').textContent=t.name;$('tName').style.color=t.shirt;$('tDesc').textContent=t.desc;
   $('tBars').innerHTML=[['Lari','spd'],['Tembak','sht'],['Trik','skl'],['Bertahan','def']].map(([l,k])=>`<div><u>${l}</u><i><s style="width:${clamp((av(k)-3)*15,8,100)}%"></s></i></div>`).join('');
-  $('oMode').textContent=cfg.mode?'👥 Berdua':'👤 Sendiri';$('oLevel').textContent=cfg.mode?'Bot: rekan tim':'Bot: '+LEVELS[cfg.level].name;$('oSecs').textContent=SLAB[cfg.secs];$('oTime').textContent=TLAB[cfg.time];$('oGfx').textContent=GLAB[cfg.gfx];$('cup').textContent=cfg.cup&&!cfg.cup.done?'LANJUT CUP':'TARKAM CUP';}
+  $('oLevel').textContent='Bot: '+LEVELS[cfg.level].name;$('oSecs').textContent=SLAB[cfg.secs];$('oTime').textContent=TLAB[cfg.time];$('oGfx').textContent=GLAB[cfg.gfx];$('cup').textContent=cfg.cup&&!cfg.cup.done?'LANJUT CUP':'TARKAM CUP';}
 const cyc=(k,n,d=1)=>()=>{initAudio();music('menu');sfx.ui();cfg[k]=(cfg[k]+d+n)%n;persist();if(k==='team')lineup();if(k==='time')world.setTime(TIME[cfg.time]);if(k==='gfx')applyGfx();drawMenu();};
-$('prevT').onclick=cyc('team',8,-1);$('nextT').onclick=cyc('team',8);$('oMode').onclick=cyc('mode',2);$('oLevel').onclick=cyc('level',3);$('oSecs').onclick=cyc('secs',3);$('oTime').onclick=cyc('time',3);$('oGfx').onclick=cyc('gfx',3);
+$('prevT').onclick=cyc('team',8,-1);$('nextT').onclick=cyc('team',8);$('oLevel').onclick=cyc('level',3);$('oSecs').onclick=cyc('secs',3);$('oTime').onclick=cyc('time',3);$('oGfx').onclick=cyc('gfx',3);
 const isTouch=()=>document.body.classList.contains('touch');
 const kb=(...k)=>k.map(x=>`<kbd>${x}</kbd>`).join(''),tbn=(c,t)=>`<i class="mb ${c}">${t}</i>`;
-function drawHelp(){const t=isTouch(),two=cfg.mode===1&&!online,K=(a,b,m,l)=>t?tbn(m,l):two?kb(a)+'<em>/</em>'+kb(b):kb(a);
-  const L=[[t?tbn('mstik','STIK'):two?kb('WASD')+'<em>/</em>'+kb('Panah'):kb('W','A','S','D'),'Gerak',t?'Dorong penuh untuk lari':`Tahan <kbd>Shift</kbd>${two?' kiri / kanan':''} untuk lari`],
+function drawHelp(){const t=isTouch(),K=(a,b,m,l)=>t?tbn(m,l):kb(a);
+  const L=[[t?tbn('mstik','STIK'):kb('W','A','S','D'),'Gerak',t?'Dorong penuh untuk lari':`Tahan <kbd>Shift</kbd> untuk lari`],
     [K('J',',','oper','OPER'),'Oper','Arahkan ke teman. Tahan untuk umpan lambung'],[K('K','.','tembak','TEMBAK'),'Tembak','Tahan lebih lama supaya keras, lalu lepas'],[K('L','/','trik','TRIK'),'Trik','Lewati lawan di depanmu. Gerakannya ikut arah'],
-    [K('I','Enter','jurus','JURUS'),'Jurus','Tembakan maut saat meter JURUS penuh'],[t?tbn('trik','REBUT')+tbn('tembak','TEKEL'):K('L','/')+(two?' ':'')+K('K','.'),'Merebut bola','Dekati lawan, lalu rebut atau tekel'],
-    [K('J',',','oper','GANTI'),'Ganti pemain','Saat lawan memegang bola'],[t?tbn('oper','OPER')+tbn('tembak','TEMBAK'):K('J',',')+(two?' ':'')+K('K','.'),'Salto','Umpan lambung, lalu tembak sebelum bola turun']];
-  $('how').innerHTML=L.map(([k,h,d])=>`<div><span>${k}</span><p><b>${h}</b>${d}</p></div>`).join('')+(two?'<small>Tombol kiri untuk Pemain 1, kanan untuk Pemain 2.</small>':'');$('hTrain').classList.toggle('hid',!!M);}
+    [K('I','Enter','jurus','JURUS'),'Jurus','Tembakan maut saat meter JURUS penuh'],[t?tbn('trik','REBUT')+tbn('tembak','TEKEL'):K('L','/')+K('K','.'),'Merebut bola','Dekati lawan, lalu rebut atau tekel'],
+    [K('J',',','oper','GANTI'),'Ganti pemain','Saat lawan memegang bola'],[t?tbn('oper','OPER')+tbn('tembak','TEMBAK'):K('J',',')+K('K','.'),'Salto','Umpan lambung, lalu tembak sebelum bola turun']];
+  $('how').innerHTML=L.map(([k,h,d])=>`<div><span>${k}</span><p><b>${h}</b>${d}</p></div>`).join('');$('hTrain').classList.toggle('hid',!!M);}
 $('oHelp').onclick=$('pHelp').onclick=()=>{initAudio();drawHelp();show('help');};$('closeHelp').onclick=()=>show('help',false);
 
 // ---------- cup ----------
@@ -73,7 +73,7 @@ function cupResult(sc){const c=cfg.cup,t=c.rounds[c.r],i=t.indexOf(c.me),S=[],n=
 
 // ---------- match flow ----------
 function begin(o,cup=false,on=null){initAudio();online=on;me=on&&!on.host?1:0;show('lobby',false);resetNet();music('match');inCup=cup;clearMatch();line.forEach(c=>c.root.visible=false);show('menu',false);show('end',false);show('hud');$('hud').classList.add('off');
-  if(!on)opp=o??(cfg.team+1+(Math.random()*7|0))%8;defs=on?on.teams.map(i=>TEAMS[i]):[TEAMS[cfg.team],TEAMS[opp]];const two=on||cfg.mode===1&&!cup,lv=clamp(cfg.level+(cup&&cfg.cup.r===2?1:cup&&cfg.cup.r===0?-1:0),0,2);
+  if(!on)opp=o??(cfg.team+1+(Math.random()*7|0))%8;defs=on?on.teams.map(i=>TEAMS[i]):[TEAMS[cfg.team],TEAMS[opp]];const two=!!on,lv=clamp(cfg.level+(cup&&cfg.cup.r===2?1:cup&&cfg.cup.r===0?-1:0),0,2);
   M=createMatch(defs,{level:lv,seconds:on?SECS[on.secs]:SECS[cfg.secs],humans:window.__bots?[]:two?[0,1]:[0]});
   view=M.players.map(p=>{const c=makePlayer(defs[p.team],p.d,[10,7,4,1][p.i],p.keeper);scene.add(c.root);return c;});
   defs.forEach((d,i)=>{$('n'+i).textContent=d.short;$('n'+i).style.background=d.shirt;const e=$('vs').querySelector(i?'.r':'.l');e.style.setProperty('--c',d.shirt);e.querySelector('h2').textContent=d.short;e.querySelector('p').textContent=d.desc;});
@@ -81,7 +81,7 @@ function begin(o,cup=false,on=null){initAudio();online=on;me=on&&!on.host?1:0;sh
   if(coarse)document.documentElement.requestFullscreen?.().then(()=>screen.orientation.lock('landscape')).catch(()=>{});}
 function clearMatch(){tr=null;show('coach',false);document.querySelectorAll('.tb.lit').forEach(b=>b.classList.remove('lit'));mark&&(mark.visible=false);$('gtag').style.display='none';view.forEach(c=>{scene.remove(c.root);c.dispose();});view=[];M=null;for(const r of rings)r.visible=false;nextRing.visible=false;fx.aim.visible=false;fx.power(0);$('ptag0').style.display=$('ptag1').style.display=$('pow').style.display='none';}
 function toMenu(){if(online||net.code)net.leave();online=null;me=0;show('wait',false);show('lobby',false);if(world)world.setTime(TIME[cfg.time]);clearMatch();mode='menu';paused=false;suspend(false);music('menu');crowdHeat(0);for(const i of['hud','end','pause','vs','rep','bracket'])show(i,false);show('menu');trophy.visible=goat.visible=false;fx.ball.position.set(3.2,.21,3.4);lineup();drawMenu();}
-$('start').onclick=()=>{initAudio();sfx.ui();if(!cfg.trained&&cfg.mode===0){show('first');return;}begin();};
+$('start').onclick=()=>{initAudio();sfx.ui();if(!cfg.trained){show('first');return;}begin();};
 $('fSkip').onclick=()=>{cfg.trained=1;persist();show('first',false);begin();};$('fTrain').onclick=$('hTrain').onclick=()=>{show('first',false);show('help',false);training();};$('toMenu').onclick=$('quit').onclick=toMenu;$('again').onclick=()=>{sfx.ui();if(online){backToLobby(true);return;}if(inCup){toMenu();show('bracket');drawCup();}else begin(opp);};
 const setPause=v=>{if(!M||mode==='end'||mode==='menu')return;paused=online?false:v;show('pause',v);$('pause').classList.toggle('hid',!v);if(!online)suspend(v);};$('pauseB').onclick=()=>setPause(true);$('resume').onclick=()=>setPause(false);
 const drawMute=()=>$('mute').textContent=muted?'🔇':'🔊';$('mute').onclick=()=>{initAudio();toggleMute();drawMute();};drawMute();
@@ -98,7 +98,7 @@ addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{ke
   for(const b of document.querySelectorAll('.tb')){const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}td.add(k);tt.add(k);b.classList.add('dn');});const u=()=>{td.delete(k);b.classList.remove('dn');};b.addEventListener('pointerup',u);b.addEventListener('pointercancel',u);}}
 const MAP=[{u:'KeyW',d:'KeyS',l:'KeyA',r:'KeyD',pass:'KeyJ',shoot:'KeyK',trick:'KeyL',jurus:'KeyI',run:'ShiftLeft'},{u:'ArrowUp',d:'ArrowDown',l:'ArrowLeft',r:'ArrowRight',pass:'Comma',shoot:'Period',trick:'Slash',jurus:'Enter',run:'ShiftRight'}];
 const padPrev=[{},{}];
-function read(h){const solo=cfg.mode===0||inCup||online,m=solo?MAP:[MAP[h]],on=(s,k)=>m.some(q=>s.has(q[k])),I={x:on(keys,'r')-on(keys,'l'),z:on(keys,'d')-on(keys,'u'),run:on(keys,'run'),shoot:on(keys,'shoot'),pass:on(keys,'pass'),tap:{}};
+function read(h){const m=h?[]:MAP,on=(s,k)=>m.some(q=>s.has(q[k])),I={x:on(keys,'r')-on(keys,'l'),z:on(keys,'d')-on(keys,'u'),run:on(keys,'run'),shoot:on(keys,'shoot'),pass:on(keys,'pass'),tap:{}};
   for(const k of['pass','shoot','trick','jurus'])I.tap[k]=on(tap,k);
   if(h===0){if(stick.id!==null){I.x=stick.x;I.z=stick.z;I.run=Math.hypot(stick.x,stick.z)>.93;}for(const k of tt)I.tap[k]=true;I.shoot||=td.has('shoot');I.pass||=td.has('pass');}
   let g=null;try{g=navigator.getGamepads?.()[h];}catch(e){}if(g){const b=i=>g.buttons[i]?.pressed,x=g.axes[0]||0,z=g.axes[1]||0;if(Math.hypot(x,z)>.2){I.x=x;I.z=z;}const P=padPrev[h],c={pass:b(0),shoot:b(1)||b(2),trick:b(3),jurus:b(5)};for(const k in c){if(c[k]&&!P[k])I.tap[k]=true;P[k]=c[k];}I.shoot||=c.shoot;I.pass||=c.pass;I.run||=b(7)||b(4);}
@@ -126,9 +126,9 @@ const onEv={
   golden(){say('GOL EMAS',1.8,'Gol berikutnya menang');sfx.whistle(2);},ten(){sfx.ooh();crowdHeat(1);},
   end(){sfx.whistle(3);finish();}
 };
-function finish(){mode='end';phase=0;$('hud').classList.add('off');show('pause',false);show('wait',false);$('lines').classList.remove('on');const[a,b]=M.score,w=a>b?0:1,two=cfg.mode===1&&!inCup&&!online,mine=w===me;let cupWin=false;if(inCup){cupResult(M.score);cupWin=cfg.cup.done===1;}cfg.played++;cfg.trained=1;persist();
+function finish(){mode='end';phase=0;$('hud').classList.add('off');show('pause',false);show('wait',false);$('lines').classList.remove('on');const[a,b]=M.score,w=a>b?0:1,mine=w===me;let cupWin=false;if(inCup){cupResult(M.score);cupWin=cfg.cup.done===1;}cfg.played++;cfg.trained=1;persist();
   world.cheer=2.2;sfx.cheer(1.2,4);endInfo={w,cupWin};trophy.visible=inCup?cupWin:true;goat.visible=cupWin;if(cupWin)setTimeout(()=>sfx.goat(),1600);view.forEach(v=>{v.key='';});for(const r of rings)r.visible=false;nextRing.visible=false;fx.aim.visible=false;
-  $('eT').textContent=two?defs[w].short+' menang!':cupWin?'JUARA! Kambingnya milikmu!':mine?pick(['Menang!','Kampung bangga!']):pick(['Kalah. Balas!','Belum rezeki']);$('eS').textContent=a+' – '+b;
+  $('eT').textContent=cupWin?'JUARA! Kambingnya milikmu!':mine?pick(['Menang!','Kampung bangga!']):pick(['Kalah. Balas!','Belum rezeki']);$('eS').textContent=a+' – '+b;
   $('eX').innerHTML=[['Tembakan','shots'],['Trik berhasil','tricks'],['Rebutan bola','tackles'],['Penyelamatan','saves']].map(([l,k])=>`<div><b>${M.stats[0][k]}</b><span>${l}</span><b>${M.stats[1][k]}</b></div>`).join('');$('again').textContent=online?'KE LOBI':inCup?'BAGAN CUP':'MAIN LAGI';setTimeout(()=>{if(mode==='end')show('end');},2300);music('menu');crowdHeat(.4);}
 
 // ---------- players on screen ----------
@@ -159,12 +159,12 @@ function hud(dt){const s=Math.ceil(M.time),c=$('clock');c.textContent=tr?'LATIHA
 const KN={pass:['J',',','oper'],shoot:['K','.','tembak'],trick:['L','/','trik'],jurus:['I','Enter','jurus']};
 const keyOf=(k,l)=>isTouch()?tbn(KN[k][2],l):kb(KN[k][0]);
 let kbSig='';
-function keyBar(){const t=isTouch(),two=cfg.mode===1&&!online&&!tr,on=!t&&(mode==='play'||mode==='goal');$('keys').classList.toggle('on',on);$('keys2').classList.toggle('on',on&&two);if(!on)return;
-  const o=M.ball.owner,row=(h,q)=>{const def=o&&o.team!==h,a=def?['Ganti','Tekel','Rebut']:['Oper','Tembak','Trik'],full=M.meter[h]>=100;return`<span>${kb(q?'Panah':'WASD')} Gerak</span><span>${kb(q?'Shift kanan':'Shift')} Lari</span><span>${kb(KN.pass[q])} ${a[0]}</span><span>${kb(KN.shoot[q])} ${a[1]}</span><span>${kb(KN.trick[q])} ${a[2]}</span><span class="${full?'hot':'dim2'}">${kb(KN.jurus[q])} Jurus</span>`;};
-  const mine=online?me:0,sig=[two,o?o.team:9,M.meter.map(v=>v>=100),mine].join();if(sig===kbSig)return;kbSig=sig;$('keys').innerHTML=row(mine,0);$('keys').classList.toggle('two',two);if(two)$('keys2').innerHTML=row(1,1);}
+function keyBar(){const on=!isTouch()&&(mode==='play'||mode==='goal');$('keys').classList.toggle('on',on);if(!on)return;
+  const o=M.ball.owner,def=o&&o.team!==me,a=def?['Ganti','Tekel','Rebut']:['Oper','Tembak','Trik'],full=M.meter[me]>=100,sig=def+'|'+full;if(sig===kbSig)return;kbSig=sig;
+  $('keys').innerHTML=`<span>${kb('WASD')} Gerak</span><span>${kb('Shift')} Lari</span><span>${kb('J')} ${a[0]}</span><span>${kb('K')} ${a[1]}</span><span>${kb('L')} ${a[2]}</span><span class="${full?'hot':'dim2'}">${kb('I')} Jurus</span>`;}
 // one short tip that fits the moment, for the first few matches
 let tipT=0,tipK='';
-function coachLine(dt){const h=$('hint');if(tr||M.state!=='play'||cfg.mode===1&&!online||cfg.played>=5){h.classList.remove('on');tipK='';return;}tipT-=dt;if(tipT>0)return;const p=M.sel[me],o=M.ball.owner,s=me?-1:1;if(!p)return;let k='',H='';const near=M.players.some(q=>q.team!==me&&!q.keeper&&!q.act&&Math.hypot(q.x-p.x,q.z-p.z)<2.3&&(q.x-p.x)*s>-.3),d=s*HL-p.x;
+function coachLine(dt){const h=$('hint');if(tr||M.state!=='play'||cfg.played>=5){h.classList.remove('on');tipK='';return;}tipT-=dt;if(tipT>0)return;const p=M.sel[me],o=M.ball.owner,s=me?-1:1;if(!p)return;let k='',H='';const near=M.players.some(q=>q.team!==me&&!q.keeper&&!q.act&&Math.hypot(q.x-p.x,q.z-p.z)<2.3&&(q.x-p.x)*s>-.3),d=s*HL-p.x;
   if(o===p){if(M.meter[me]>=100&&Math.abs(d)<13){k='j';H=keyOf('jurus','JURUS')+' Jurus siap, keluarkan sekarang!';}else if(Math.abs(d)<8){k='s';H='Tahan '+keyOf('shoot','TEMBAK')+' lalu lepas untuk menembak';}else if(near){k='t';H=keyOf('trick','TRIK')+' Lawan di depan, lewati dengan trik';}else{k='g';H=`Bawa bola ke gawang lawan, ke ${s>0?'kanan ➜':'kiri'}`;if(s<0)H='⬅ '+H;}}
   else if(o&&o.team!==me){const n=Math.hypot(o.x-p.x,o.z-p.z);if(n<2.2){k='r';H=keyOf('trick','REBUT')+' Rebut bolanya!';}else{k='c';H='Kejar lawan yang membawa bola';}}else if(!o){k='l';H='Kejar bolanya!';}
   if(k&&k!==tipK){tipK=k;h.innerHTML=H;tipT=1.3;}h.classList.toggle('on',!!k);}
@@ -247,32 +247,41 @@ function netTick(rd){if(mode==='end'||mode==='menu')return true;const live=mode=
 function toBot(why){stall=0;online=null;net.leave();const h=M.humans;h.length=1;M.sel.length=1;M.next.length=1;M.charge.length=1;if(mode==='play'||mode==='goal')say(why.toUpperCase()+'!',1.6,'Diganti bot, lanjut main');}
 
 // ---------- lobby ----------
-let theirs=null,lob='';
-function notice(t){lob='note';$('lbT').textContent='Main online';$('lbNote').textContent=t;drawLobby();show('lobby');}
-function drawLobby(){const up=net.up,st=lob==='note'?'start':!net.code?'start':net.host&&!up?'host':up?'room':'join';for(const k of['start','host','room','join'])show('lb-'+k,k===st);$('lbNote').classList.toggle('hid',lob!=='note');$('lbCode').textContent=net.code;
-  if(st==='room'){$('lbT').textContent='Room '+net.code;const t=TEAMS[cfg.team],o=TEAMS[theirs];$('lbMe').textContent=t.name;$('lbMe').style.background=t.shirt;$('lbYou').textContent=o?o.name:'…';$('lbYou').style.background=o?o.shirt:'#8a7a6a';const same=theirs===cfg.team,ok=o&&!same&&net.settled;
-    $('lbGo').classList.toggle('hid',!net.host);$('lbGo').disabled=!ok;$('lbGo').textContent=same?'PILIH TIM BERBEDA':!net.settled?'MENYAMBUNG…':'MULAI';$('lbWait').classList.toggle('hid',net.host);$('lbWait').textContent=same?'Tim kalian sama. Pilih tim lain.':'Menunggu temanmu menekan MULAI';$('lbSet').classList.toggle('hid',!net.host);$('lbSecs').textContent=SLAB[cfg.secs];$('lbTime').textContent=TLAB[cfg.time];
-    $('lbPing').textContent=net.direct?`Tersambung langsung${net.rtt?' · '+Math.round(net.rtt)+' ms':''}`:net.settled?'Tersambung lewat server (gerakan bisa sedikit tertunda)':'Mencari jalur tercepat…';}
-  else $('lbT').textContent=st==='host'?'Ajak temanmu':'Main online';}
-const tell=()=>net.up&&net.send({k:'team',t:cfg.team});
-setInterval(()=>{if(!$('lobby').classList.contains('hid')&&net.up)drawLobby();},700);
-net.onstate=s=>{if(s==='up'){lob='';theirs=null;tell();sfx.ready();}
-  if(s==='full'){net.leave();notice('Room itu sudah penuh.');return;}
-  if(s==='bye'||s==='lost'){theirs=null;if(online&&mode!=='end'){if(online.host){if(s==='bye')toBot('Teman keluar');}else if(s==='bye'){toMenu();notice('Temanmu keluar dari pertandingan.');}return;}
-    if(online&&mode==='end'){return;}if(!net.host&&s==='bye'){net.leave();if(!$('lobby').classList.contains('hid'))notice('Temanmu menutup room.');return;}}
+let theirs=null,theirName='',lob='',busy='',secret=!!cfg.secret;const myName=()=>cleanName(cfg.name)||'Pemain';
+function notice(t){lob=t;drawLobby();show('lobby');}
+function drawLobby(){const up=net.up,st=!net.code?'list':up?'room':net.host?'host':'join';for(const k of['list','host','room','join'])show('lb-'+k,k===st);$('lbNote').textContent=lob;$('lbNote').classList.toggle('hid',!lob);$('lbX').textContent=st==='list'?'Kembali':st==='room'?'Keluar room':'Batal';
+  if(st==='list'){$('lbT').textContent='Main online';const h=list.rooms.length?list.rooms.map(r=>`<button class="rm" data-c="${r.c}"${busy?' disabled':''}><i style="background:${TEAMS[r.t].shirt}"></i><span><b>${r.n}</b><small>${TEAMS[r.t].name} · ${SLAB[r.s]}</small></span><em>${busy===r.c?'MASUK…':'MASUK'}</em></button>`).join(''):`<p>${list.state==='ok'?'<b>Belum ada yang menunggu.</b><br>Buat room, nanti temanmu langsung melihatnya di sini.':list.state==='err'?'<b>Tidak bisa tersambung.</b><br>Cek internetmu, lalu buka lagi.':'Mencari room…'}</p>`;if($('lbRooms').dataset.h!==h){$('lbRooms').dataset.h=h;$('lbRooms').innerHTML=h;}}
+  if(st==='host'){$('lbT').textContent='Menunggu lawan…';$('lbSee').innerHTML=secret?'Room ini disembunyikan. Hanya yang punya undangan bisa masuk.':`Temanmu tinggal buka <b>MAIN ONLINE</b> di HP-nya, lalu pilih room <b>${myName()}</b>.`;$('lbHide').textContent=secret?'🔒 Disembunyikan':'👁️ Tampil di daftar';}
+  if(st==='join')$('lbT').textContent='Masuk room…';
+  if(st==='room'){$('lbT').textContent='Siap tanding';const t=TEAMS[cfg.team],o=TEAMS[theirs];$('lbMeN').textContent=myName()+' (kamu)';$('lbYouN').textContent=theirName||'Teman';$('lbMe').textContent=t.name;$('lbMe').style.background=t.shirt;$('lbYou').textContent=o?o.name:'…';$('lbYou').style.background=o?o.shirt:'#8a7a6a';const ok=o&&theirs!==cfg.team&&net.settled;
+    $('lbGo').classList.toggle('hid',!net.host);$('lbGo').disabled=!ok;$('lbGo').textContent=ok?'MULAI':'MENYAMBUNG…';$('lbWait').classList.toggle('hid',net.host);$('lbWait').textContent=`Menunggu ${theirName||'temanmu'} menekan MULAI`;$('lbSet').classList.toggle('hid',!net.host);$('lbSecs').textContent=SLAB[cfg.secs];$('lbTime').textContent=TLAB[cfg.time];
+    $('lbPing').textContent=net.direct?`Tersambung langsung${net.rtt?' · '+Math.round(net.rtt)+' ms':''}`:net.settled?'Tersambung lewat server (gerakan bisa sedikit tertunda)':'Mencari jalur tercepat…';}}
+// stay on the list while in the menu; my room shows only while it waits for someone
+function listTick(){const want=mode==='menu'&&!document.hidden;if(want&&(list.state==='off'||list.state==='err'&&!$('lobby').classList.contains('hid')&&(listRetry=(listRetry+1)%8)===0)){if(list.state==='err')list.off();list.on();}
+  if(mode!=='menu'&&list.state!=='off')list.off();if(list.state!=='off')list.offer(net.host&&net.code&&!net.up&&!secret&&mode==='menu'?{c:net.code,n:myName(),t:cfg.team,s:cfg.secs,at:roomAt}:null);
+  const n=list.rooms.length,b=$('online'),h='MAIN ONLINE'+(n?`<i>${n}</i>`:'');if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h;}}
+let listRetry=0,roomAt=0;list.onchange=()=>{listTick();if(!$('lobby').classList.contains('hid')&&!net.code)drawLobby();};
+const tell=()=>net.up&&net.send({k:'team',t:cfg.team,n:myName()});
+setInterval(()=>{listTick();if(!$('lobby').classList.contains('hid')&&net.up)drawLobby();},700);
+net.onstate=s=>{if(s==='up'){lob='';busy='';theirs=null;theirName='';clearTimeout(joinT);tell();sfx.ready();}
+  if(s==='full'){net.leave();busy='';notice('Room itu sudah terisi. Pilih yang lain.');return;}
+  if(s==='bye'||s==='lost'){theirs=null;if(net.host&&!online){lob='Temanmu keluar. Menunggu lawan lagi.';roomAt=Date.now();}if(online&&mode!=='end'){if(online.host){if(s==='bye')toBot('Teman keluar');}else if(s==='bye'){toMenu();notice('Temanmu keluar dari pertandingan.');}return;}
+    if(online&&mode==='end'){return;}if(!net.host&&s==='bye'){net.leave();if(!$('lobby').classList.contains('hid'))notice('Temanmu keluar dari room.');return;}}
   if(!$('lobby').classList.contains('hid'))drawLobby();};
-net.onmsg=m=>{if(m.k==='team'){const t=m.t|0;if(t>=0&&t<8){if(theirs===null&&net.up)tell();theirs=t;}drawLobby();return;}
+net.onmsg=m=>{if(m.k==='team'){const t=m.t|0;if(t>=0&&t<8){const first=theirs===null;theirs=t;theirName=cleanName(m.n);if(!net.host&&t===cfg.team)cyc('team',8)();if(first||!net.host&&t===cfg.team)tell();else if(!net.host&&lastTold!==cfg.team)tell();lastTold=cfg.team;}drawLobby();return;}
   if(m.k==='start'&&!net.host){const t=Array.isArray(m.teams)?m.teams.map(v=>clamp(v|0,0,7)):[];if(t.length!==2||t[0]===t[1])return;world.setTime(TIME[clamp(m.time|0,0,2)]);begin(null,false,{host:false,teams:t,secs:clamp(m.secs|0,0,2)});return;}
   if(!online)return;if(m.k==='i'&&online.host)gotInput(m);else if(m.k==='sk'&&online.host){if(mode==='replay')endReplay();}else if(!online.host){if(m.k==='s')gotSnap(m);else if(m.k==='e'&&Array.isArray(m.E))EQ.push(m);else if(m.k==='er'&&(mode==='replay'||mode==='goal'))endReplay();}};
-function backToLobby(){const up=net.up;clearMatch();online=null;me=0;mode='menu';music('menu');crowdHeat(0);for(const i of['hud','end','pause','vs','rep','wait'])show(i,false);show('menu');trophy.visible=goat.visible=false;fx.ball.position.set(3.2,.21,3.4);world.setTime(TIME[cfg.time]);lineup();drawMenu();if(up){lob='';tell();drawLobby();show('lobby');}else{net.leave();notice('Temanmu sudah keluar.');}}
-$('online').onclick=()=>{initAudio();sfx.ui();lob='';drawLobby();show('lobby');};
-const fail=e=>{console.warn(e);net.leave();notice('Tidak bisa tersambung. Cek internetmu lalu coba lagi.');},busyB=v=>{for(const i of['lbMake','lbJoin'])$(i).disabled=v;};
-$('lbMake').onclick=async()=>{initAudio();sfx.ui();busyB(true);lob='';try{await net.create();}catch(e){fail(e);}busyB(false);drawLobby();};
-let joinT;async function joinRoom(c){c=cleanCode(c);if(c.length<4){notice('Kode room terdiri dari 4 huruf.');return;}busyB(true);lob='';clearTimeout(joinT);try{await net.join(c);$('lbFind').textContent=c;drawLobby();show('lobby');joinT=setTimeout(()=>{if(net.code===c&&!net.up){net.leave();notice('Room '+c+' tidak ditemukan. Minta temanmu membuka gamenya, lalu cek kodenya.');}},30000);}catch(e){fail(e);show('lobby');}busyB(false);}
-$('lbJoin').onclick=()=>{initAudio();sfx.ui();joinRoom($('lbIn').value);};$('lbIn').addEventListener('input',e=>{e.target.value=cleanCode(e.target.value);});$('lbIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('lbJoin').click();});
-$('lbX').onclick=()=>{clearTimeout(joinT);if(net.code)net.leave();lob='';show('lobby',false);if(location.search)history.replaceState(null,'','/games/tarkam/');};
-$('lbShare').onclick=async()=>{const url='https://www.shogiamirzal.com/games/tarkam/?room='+net.code,text='Main Tarkam Street lawan aku! Kode room: '+net.code;try{if(navigator.share&&coarse){await navigator.share({title:'Tarkam Street',text,url});return;}}catch(e){if(e.name==='AbortError')return;}try{await navigator.clipboard.writeText(text+' '+url);$('lbShare').textContent='TERSALIN';setTimeout(()=>$('lbShare').textContent='KIRIM UNDANGAN',1600);}catch(e){$('lbShare').textContent=net.code;}};
-const lt=d=>()=>{cyc('team',8,d)();tell();drawLobby();};$('lbP').onclick=lt(-1);$('lbN').onclick=lt(1);$('lbSecs').onclick=()=>{cyc('secs',3)();drawLobby();};$('lbTime').onclick=()=>{cyc('time',3)();drawLobby();};
+function backToLobby(){const up=net.up;clearMatch();online=null;me=0;mode='menu';music('menu');crowdHeat(0);for(const i of['hud','end','pause','vs','rep','wait'])show(i,false);show('menu');trophy.visible=goat.visible=false;fx.ball.position.set(3.2,.21,3.4);world.setTime(TIME[cfg.time]);lineup();drawMenu();if(up){lob='';lastTold=-1;tell();drawLobby();show('lobby');}else{net.leave();notice('Temanmu sudah keluar.');}}
+$('online').onclick=()=>{initAudio();sfx.ui();lob='';$('lbName').value=cfg.name||'';drawLobby();show('lobby');};
+const fail=e=>{console.warn(e);net.leave();busy='';notice('Tidak bisa tersambung. Cek internetmu lalu coba lagi.');};
+$('lbName').addEventListener('input',e=>{cfg.name=cleanName(e.target.value);persist();});$('lbName').addEventListener('keydown',e=>e.stopPropagation());
+$('lbMake').onclick=async()=>{initAudio();sfx.ui();$('lbMake').disabled=true;lob='';roomAt=Date.now();try{await net.create();}catch(e){fail(e);}$('lbMake').disabled=false;listTick();drawLobby();};
+let joinT,lastTold=-1;async function joinRoom(c){if(busy)return;c=cleanCode(c);if(c.length!==6)return;busy=c;lob='';drawLobby();show('lobby');clearTimeout(joinT);try{await net.join(c);drawLobby();joinT=setTimeout(()=>{if(net.code===c&&!net.up){net.leave();busy='';notice('Room itu sudah tutup. Pilih room lain atau buat baru.');}},15000);}catch(e){fail(e);}}
+$('lbRooms').addEventListener('click',e=>{const b=e.target.closest('.rm');if(b&&!b.disabled){initAudio();sfx.ui();joinRoom(b.dataset.c);}});
+$('lbHide').onclick=()=>{sfx.ui();secret=!secret;cfg.secret=secret;persist();listTick();drawLobby();};
+$('lbX').onclick=()=>{clearTimeout(joinT);busy='';lob='';if(location.search)history.replaceState(null,'','/games/tarkam/');if(net.code){net.leave();listTick();drawLobby();}else show('lobby',false);};
+$('lbShare').onclick=async()=>{const url='https://www.shogiamirzal.com/games/tarkam/?room='+net.code,text=myName()+' mengajakmu main Tarkam Street!';try{if(navigator.share&&coarse){await navigator.share({title:'Tarkam Street',text,url});return;}}catch(e){if(e.name==='AbortError')return;}try{await navigator.clipboard.writeText(text+' '+url);$('lbShare').textContent='LINK TERSALIN';setTimeout(()=>$('lbShare').textContent='KIRIM UNDANGAN',1600);}catch(e){}};
+const lt=d=>()=>{cyc('team',8,d)();if(cfg.team===theirs)cyc('team',8,d)();lastTold=cfg.team;tell();drawLobby();};$('lbP').onclick=lt(-1);$('lbN').onclick=lt(1);$('lbSecs').onclick=()=>{cyc('secs',3)();drawLobby();};$('lbTime').onclick=()=>{cyc('time',3)();drawLobby();};
 $('lbGo').onclick=()=>{if(!net.up||theirs===null||theirs===cfg.team||!net.settled)return;const o={teams:[cfg.team,theirs],secs:cfg.secs};net.send({k:'start',...o,time:cfg.time});begin(null,false,{host:true,...o});};
 
 // ---------- one frame ----------
@@ -306,5 +315,5 @@ show('menu');$('load').classList.add('off');setTimeout(()=>$('load').remove(),60
 let last=performance.now(),manual=false,odd=0;
 function loop(n){if(manual)return;requestAnimationFrame(loop);const d=(n-last)/1000;last=n;frame(Math.min(.05,d));odd^=1;R.shadowMap.autoUpdate=(gfx>1&&!coarse)||odd===0;if(!paused)draw();if(d<.25)watch(d);}
 requestAnimationFrame(loop);
-{const c=cleanCode(new URLSearchParams(location.search).get('room'));if(c.length===4)joinRoom(c);}
-window.__t={stop(){manual=true;},step(n,dt=1/60){for(let i=0;i<n;i++)frame(dt);},draw,get M(){return M;},get mode(){return mode;},set gfx(v){gfx=v;resize();},keys,tap,cfg,begin,info:R.info,net,get online(){return online;},get tr(){return tr;},get delay(){return delay;},get lead(){return[ox,oz];}};
+{const c=cleanCode(new URLSearchParams(location.search).get('room'));if(c.length===6)joinRoom(c);}
+window.__t={list,stop(){manual=true;},step(n,dt=1/60){for(let i=0;i<n;i++)frame(dt);},draw,get M(){return M;},get mode(){return mode;},set gfx(v){gfx=v;resize();},keys,tap,cfg,begin,info:R.info,net,get online(){return online;},get tr(){return tr;},get delay(){return delay;},get lead(){return[ox,oz];}};
