@@ -30,6 +30,7 @@ function showHero(){const ky=hero+'_'+gy(hero)+'_'+mapI,h=CH[hero];if(SI!==ky||!
  [...$('hero').children].forEach((b,i)=>{b.setAttribute('aria-checked',i===hero);const s=IMG(i,gy(i)),m=b.firstChild;if(!m.src.endsWith(s))m.src=s})}
 function ganti(){A.init();sfx.click();showHero();SV.pop=1;NET.info.pick=hero;NET.info.g=gy(hero);NET.track()}
 function pick(i){if(i===hero)return;hero=i;store('gp_h',i);ganti()}
+/* tinggi tumpukan bawah layar kendaraan, supaya daftar kendaraan tidak pernah menimpanya */{const uk=()=>{const g=$('gy').getBoundingClientRect(),n=document.querySelector('.s1 .nav2').getBoundingClientRect();if(g.height)$('home').style.setProperty('--sb',Math.ceil(n.bottom-g.top)+'px')};if(window.ResizeObserver){const o=new ResizeObserver(uk);for(const e of[$('gy'),$('hs'),$('home')])o.observe(e)}addEventListener('resize',uk);document.fonts&&document.fonts.ready.then(uk)}
 $('gy').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||+b.dataset.g===gy(hero))return;gaya[hero]=+b.dataset.g;store('gp_g',JSON.stringify(gaya));ganti()};
 CH.forEach((c,i)=>{const b=document.createElement('button');b.setAttribute('role','radio');b.setAttribute('aria-label',c.n);b.title=c.n;b.innerHTML=`<img src="${IMG(i,gy(i))}" alt="" draggable="false">`;b.onclick=()=>pick(i);$('hero').append(b)});
 $('acak').onclick=()=>{let i=hero;while(i===hero)i=Math.random()*CH.length|0;gaya[i]=Math.random()*3|0;store('gp_g',JSON.stringify(gaya));pick(i)};

@@ -95,3 +95,13 @@ body.kb :is(#kl,#kr,#zl,#zr,#bb){display:none}body.kb #bi{left:auto;right:calc(v
 #kmj{bottom:calc(var(--b) + clamp(38px,11.5vmin,58px) + 6px);white-space:nowrap}#kmj b{display:inline-block;font-size:clamp(24px,6.4vmin,46px);margin-right:4px}
 @media(max-aspect-ratio:1/1){#blk{bottom:calc(var(--b) + var(--k) + 34px);width:34vw}#blk div{transform:translateX(calc(var(--x)*(17vw - var(--s)/2))) scale(var(--z))}#kmj{left:61%;bottom:calc(var(--b) + 8px)}#kmj b{display:block;margin:0;font-size:23px}}
 @media(max-aspect-ratio:1/1){#warn{bottom:43%}}
+/* layar pilih kendaraan, HP tegak: daftar kendaraan duduk tepat di atas kartu gaya (tingginya diukur, lihat --sb di main.js) */
+@media(max-aspect-ratio:1/1){.s1b{bottom:calc(var(--b) + 6px + var(--sb,300px) + 9px)}#hero{width:min(100%,290px);padding:7px 10px;gap:5px 9px;border-radius:22px;background:#2b1a12b8}#hn{font-size:27px;margin-bottom:6px}#ht{font-size:14px;padding:4px 14px;margin-bottom:7px}
+#gy{gap:8px}#gy button{padding:4px 4px 5px;border-width:3px;border-radius:16px;font-size:13px}#gy img{aspect-ratio:1.9;margin-bottom:3px;border-radius:11px}
+#hs{margin:8px 0 9px;gap:5px;padding:8px 12px;border-radius:16px}#hs img{width:46px;height:46px}#hs div+div img{width:30px;height:30px;margin:0 8px}#hs b{font-size:17px}#hs div+div span{display:flex;align-items:baseline;gap:8px}#hs small{display:flex;align-items:center;margin-bottom:2px}#hs div+div small{margin:0}.s1 .nav2 .go,.s1 .nav2 .gl{padding-top:10px;padding-bottom:10px}}
+@media(max-aspect-ratio:1/1) and (max-height:640px){#ht{display:none}#gy img{aspect-ratio:2.4}#hero{width:min(100%,262px)}}
+@media(max-height:460px) and (min-aspect-ratio:1/1){.s1b{left:max(42%,calc(var(--l) + 2.4vw + 322px))}}
+@media(max-aspect-ratio:1/1) and (max-height:740px){.maps{gap:6px}.maps button{grid-template-columns:34% 1fr;border-radius:15px;border-width:3px}.maps img{aspect-ratio:2.1}.maps span{padding:2px 12px;font-size:12px;line-height:1.15}.maps b{font-size:16px}#peta{gap:8px}.s2 .kop{margin-bottom:7px}.s2 .nav2{margin-top:9px}.lw{font-size:16px}}
+@media(max-aspect-ratio:1/1) and (max-height:620px){.maps span{font-size:0}.maps b{font-size:16px}.maps img{aspect-ratio:2.5}}
+#toast{width:max-content;max-width:min(92vw,560px)}
+@media(max-aspect-ratio:1/1){.row .go{order:-1;flex:1 1 100%}.row{gap:9px}#hud.on~#toast{top:calc(var(--t) + 44vmin)}#sheet .pl span{flex:1 1 40%}#sheet .pl{display:grid;grid-template-columns:1fr 1fr}}
