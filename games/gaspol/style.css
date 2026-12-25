@@ -76,3 +76,5 @@ body.kb #steer,body.kb #bb{display:none}body.kb #iz{display:none}body.kb #bi{wid
 /* kategori skill */
 .kt{font-style:normal;font-weight:800;border-radius:7px;padding:1px 8px;margin-right:7px;color:#fff;background:#a8362a}.kt.boost{background:#3f6a4c}.kt.utility{background:#1f5560}#sj[data-k=boost] em{background:#3f6a4c}#sj[data-k=utility] em{background:#1f5560}
 #hs img{background:#f3e8d2;border-radius:50%}
+#peta{grid-template-columns:minmax(0,1fr)}.maps button{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;min-width:0}
+@media(max-aspect-ratio:1/1){.maps button{display:grid}.lw{flex-wrap:wrap;gap:6px 12px}}
