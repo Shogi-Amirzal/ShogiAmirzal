@@ -6,7 +6,17 @@ const G=(p,x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);ret
 const sm=(b,p,sh=true)=>{const m=b.mesh(VC,sh);p.add(m);return m};
 // saluran: 0 pinggulY 1 condongX 2 miringZ 3-5 badan xyz 6-8 kepala xyz 9 kiriX 10 kiriZ 11 sikuK 12 kananX 13 kananZ 14 sikuN 15 pahaK 16 lututK 17 pahaN 18 lututN 19 kembang
 const Z=()=>new Float32Array(20);
+// ketukan lagu malam, diisi dari permainan; null = pakai jam badan sendiri
+export const IRAMA={b:null};
 export const POSE={
+ layang(p,k){POSE.idle(p,k);const s=Math.sin(k.t*2.3);p[1]=-.1+s*.03;p[6]=-.42;p[7]=s*.12;p[12]=-2.05+Math.sin(k.t*5)*.09;p[13]=.1;p[14]=-.45;p[9]=-1.75-Math.sin(k.t*5)*.12;p[10]=.22;p[11]=-.7;p[15]=-.16;p[17]=.14},
+ umpet(p,k){const t=k.t;p[0]=-.31+Math.sin(t*7)*.006;p[1]=.36;p[15]=-1.75;p[17]=-1.75;p[16]=2.1;p[18]=2.1;p[9]=-1.7;p[12]=-1.7;p[10]=.42;p[13]=-.42;p[11]=-1.55;p[14]=-1.55;p[6]=-.05;p[7]=Math.sin(t*.9)*.5},
+ tutup(p,k){p[1]=.2;p[6]=.42;p[9]=-1.95;p[12]=-1.95;p[10]=.42;p[13]=-.42;p[11]=-1.35;p[14]=-1.35;p[5]=Math.sin(k.t*2)*.05},
+ joget(p,k){const b=IRAMA.b??k.t*1.75,a=b*Math.PI,s=Math.sin(a),c=Math.abs(Math.cos(a)),m=((b/8|0)+(k.ph0*3|0))%4;p[0]=-.09+c*.07;p[2]=s*.13;p[5]=-s*.16;p[4]=s*.22;p[15]=-.35-s*.28;p[17]=-.35+s*.28;p[16]=.6+s*.35;p[18]=.6-s*.35;p[6]=-.08+c*.1;p[19]=(c-.5)*.05;
+  if(m===0){p[9]=-2.6-s*.3;p[12]=-2.6+s*.3;p[10]=-.3;p[13]=.3;p[11]=-.5;p[14]=-.5}else if(m===1){p[9]=-1.3-s*.9;p[12]=-1.3+s*.9;p[11]=-1.2;p[14]=-1.2}else if(m===2){p[9]=-.15;p[10]=-1.5-s*.35;p[12]=-.15;p[13]=1.5-s*.35;p[11]=-.35;p[14]=-.35}else{p[12]=-2.7;p[13]=.35+s*.3;p[14]=-.2;p[9]=.15;p[10]=-.75;p[11]=-1.5}},
+ gitar(p,k){const b=(IRAMA.b??k.t*1.75)*Math.PI;p[0]=-.05;p[2]=Math.sin(b/2)*.05;p[12]=-.75;p[13]=-.62;p[14]=-1.15+Math.sin(b*2)*.28;p[9]=-.95;p[10]=.02;p[11]=-1.05+Math.sin(b/4)*.12;p[6]=.16+Math.abs(Math.sin(b))*.1;p[7]=Math.sin(b/8)*.3;p[15]=-.12;p[17]=.1+Math.max(0,Math.sin(b))*.1;p[18]=.15},
+ gendang(p,k){const b=(IRAMA.b??k.t*1.75)*Math.PI*2,s=Math.sin(b);p[0]=-.13;p[1]=.2;p[15]=-.6;p[17]=-.6;p[16]=.75;p[18]=.75;p[9]=-.95-Math.max(0,s)*.75;p[12]=-.95-Math.max(0,-s)*.75;p[11]=-.5;p[14]=-.5;p[10]=.12;p[13]=-.12;p[6]=-.12+Math.abs(s)*.1;p[7]=Math.sin(b/8)*.3},
+ nyanyi(p,k){const b=(IRAMA.b??k.t*1.75)*Math.PI;p[2]=Math.sin(b/2)*.08;p[5]=-p[2];p[12]=-1.55;p[13]=-.32;p[14]=-1.62;p[9]=-.7+Math.sin(b/4)*.8;p[10]=-.55;p[11]=-.3;p[6]=-.22+Math.sin(b/2)*.08;p[7]=Math.sin(b/8)*.25;p[15]=-.08;p[17]=.08;p[19]=Math.abs(Math.sin(b))*.02},
  gendong(p,k){if(k.mvv)POSE.walk(p,k);else POSE.idle(p,k);p[9]=-2.7;p[12]=-2.7;p[10]=.1;p[13]=-.1;p[11]=-.5;p[14]=-.5;p[7]*=.3},
  renang(p,k){const s=Math.sin(k.t*(k.mvv?5.2:2.2)),g=k.mvv?1:.35;p[0]=-.78+Math.sin(k.t*2.2)*.03;p[1]=k.mvv?.95:.12;p[6]=k.mvv?-.8:-.15;p[9]=-1.5+s*.75*g;p[12]=-1.5+s*.75*g;p[10]=-.55-s*.45*g;p[13]=.55+s*.45*g;p[11]=-.5+s*.4*g;p[14]=-.5+s*.4*g;p[15]=.25+s*.35;p[17]=.25-s*.35;p[16]=.5;p[18]=.5},
  cuci(p,k){const s=Math.sin(k.t*11);p[1]=.5;p[0]=-.08;p[15]=-.6;p[17]=-.5;p[16]=.5;p[18]=.45;p[9]=-1.75+s*.18;p[12]=-1.75+s*.18;p[11]=-1.75;p[14]=-1.75;p[10]=.4;p[13]=-.4;p[6]=.25},
