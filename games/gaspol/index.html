@@ -21,14 +21,15 @@
   <canvas id="map" width="300" height="300"></canvas>
   <div id="rank"></div><div id="kmj"><b id="spd">0</b>km/h</div>
   <div id="msg"></div><div id="cd"></div><div id="warn"></div><div id="feed"></div><div id="wrong">TURN AROUND!</div>
-  <div id="zone"></div><div id="steer" class="pad"><i data-s="-1"><svg viewBox="0 0 24 24"><path d="M15.5 4 7 12l8.5 8"/></svg></i><i data-s="1"><svg viewBox="0 0 24 24"><path d="M8.5 4 17 12l-8.5 8"/></svg></i></div>
-  <div id="iz"></div><div id="bi" class="pad tw"><img id="biG" alt=""><em>Hit</em></div><div id="sj" class="pad tw"><img id="sjG" alt=""><b id="sjC"></b><em id="sjN"></em></div><div id="bb" class="pad">BRAKE</div>
+  <div id="zl"></div><div id="zr"></div><div id="kl" class="pad st"><svg viewBox="0 0 24 24"><path d="M15.5 4 7 12l8.5 8"/></svg></div><div id="kr" class="pad st"><svg viewBox="0 0 24 24"><path d="M8.5 4 17 12l-8.5 8"/></svg></div>
+  <div id="bi" class="pad tw"><img id="biG" alt=""><em>Hit</em></div><div id="sj" class="pad tw"><img id="sjG" alt=""><b id="sjC"></b><em id="sjN"></em></div><div id="bb" class="pad">BRAKE</div>
   <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
 </div>
 <main id="home" class="scr on" data-s="0">
   <section class="s0"><h1><span>GASPOL!</span><span class="rb">Rem Blong</span></h1>
     <button id="mulai" class="go big">Start</button>
-    <nav><button id="mNet" class="nb"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3.5 12h17M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Online<i class="bdg"></i></button><button id="bQ" class="nb"><svg viewBox="0 0 24 24"><path d="M4 18h3v-5H4zM10.5 18h3V9h-3zM17 18h3V5h-3z"/></svg>Graphics</button><button id="bHelp" class="nb"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4 2.8c-.8.4-1 .9-1 1.7M12 17.5v.1"/></svg>Guide</button><button id="bSnd" class="nb"></button></nav></section>
+    <nav><button id="mNet" class="nb"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3.5 12h17M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Online<i class="bdg"></i></button><button id="bQ" class="nb"><svg viewBox="0 0 24 24"><path d="M4 18h3v-5H4zM10.5 18h3V9h-3zM17 18h3V5h-3z"/></svg>Graphics</button><button id="bHelp" class="nb"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4 2.8c-.8.4-1 .9-1 1.7M12 17.5v.1"/></svg>Guide</button><button id="bSnd" class="nb"></button></nav>
+    <p id="ori"><span class="pt"><svg viewBox="0 0 24 24"><path d="M8 3h8a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 8 3M11 18h2"/></svg>Upright</span><span class="ls"><svg viewBox="0 0 24 24"><path d="M3 8v8a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 16V8a1.5 1.5 0 0 0-1.5-1.5h-15A1.5 1.5 0 0 0 3 8M18 11v2"/></svg>Sideways</span><em>Both work. Turn your phone anytime.</em></p></section>
   <section class="s1"><div class="kop"><button class="bk" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Choose your ride</h2><i id="rm"></i></div>
     <div id="gy" role="radiogroup" aria-label="Vehicle style"></div><div id="hs"></div>
     <div class="nav2"><button id="acak" class="alt gl">Random</button><button id="lanjut" class="go">Choose Track ›</button></div></section>
