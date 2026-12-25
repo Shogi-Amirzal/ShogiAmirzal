@@ -9,7 +9,7 @@ export const SJ=[
  {p:'Club',k:'boost',n:'Nitro',d:'Turbo burst. The flames hit anyone right behind you',cd:12,ps:['belakang',0,.95,.9]},
  {p:'Chain',k:'boost',n:'Ghost Dash',d:'Speed up and pass straight through rivals and obstacles',cd:16,ps:['atas',0,-1.0,.62]},
  {p:'Route Sign',k:'utility',n:'Copycat',d:'Use the skill of the vehicle ahead of you',cd:12,ps:['atas',0,.1,.95]},
- {p:'Timber',k:'attack',n:'Air Strike',d:'Drops cargo on whoever is in 1st place',cd:11,ps:['atas',0,-1.5,.8]},
+ {p:'Timber',k:'attack',n:'Air Strike',d:'Drops cargo on whoever is in 1st place',cd:13,ps:['atas',0,-1.5,.8]},
  {p:'Wheel Wrench',k:'attack',n:'Mega Wrecker',d:'Grow huge and swing a wrecking ball. Flatten everyone you touch',cd:16,ps:['atas',0,1.0,.8]},
  {p:'Golf Club',k:'utility',n:'Grapple',d:'Hook the vehicle ahead: it slows down, you fly forward',cd:11,ps:['atas',0,.2,.85]},
  {p:'Ladle',k:'attack',n:'Meatball Cannon',d:'One meatball each for the 3 nearest rivals ahead',cd:10,ps:['atas',0,.7,.85]},
@@ -83,6 +83,7 @@ export function tembak(k){const me=k===R.me;if(!siap(k)||k.cw>0||k.air&&skillK(k
  if(gagal){if(me){R.ui.feed('No rival in range');sfx.kosong()}return false}
  k.cw=k.cm=w===10?SJ[10].cd:SJ[k.c].cd;kirim(e);if(me)buzz(25);return true}
 const kart=i=>R.K[i],suara=(k,f)=>{const m=R.me;if(m&&(k===m||Math.abs(ds(k,m))<45))f()};
+const SR=2.6;/* laju tanda Air Strike ke samping, m per detik */
 const peluru=o=>{o.m.castShadow=true;scene.add(o.m);R.shots.push(o)};
 const taruh=(k,a)=>{const M=R.W.tr,tr=a[9]&&M.B?M.B:M;k.B=tr===M?null:tr;Object.assign(k,{x:a[0],y:a[1],z:a[2],ang:a[3],vh:a[4],v:a[5],s:a[6],d:a[7],lap:a[8],i:tr.ix(Math.round(k.B?tr.f(a[6]):a[6]/tr.DS)),air:a[1]>tr.y(a[6])+.6,vy:0,pv:0,psh:0,fall:0,net:null});k.prog=k.lap*tr.LEN+k.s};
 /* satu pintu untuk semua kejadian, dijalankan sama di tiap perangkat */
@@ -129,10 +130,11 @@ export function tickS(dt){const tr=R.W.tr;
    if(w.t<=0){k.wa=null;if(k.tl){scene.remove(k.tl);k.tl=null}}}}
  for(let i=cinc.length-1;i>=0;i--){const c=cinc[i];c.t+=dt;if(c.t<0)continue;const u=c.t/.6;c.m.visible=u<1;c.m.position.set(c.k.x,c.k.y+.7,c.k.z);c.m.scale.set(1+u*7,1,1+u*7);c.m.material.opacity=.9*(1-u);if(u>=1){scene.remove(c.m);c.m.material.dispose();cinc.splice(i,1)}}
  for(const t of R.shots.slice()){const buang=()=>{scene.remove(t.m);R.shots.splice(R.shots.indexOf(t),1)},k=kart(t.f),g=kart(t.to);
-  /* Air Strike: tanda mengikuti sasaran 1,3 detik, lalu terkunci di jalan di depannya; masih bisa dihindari */
+  /* Air Strike: tanda mengikuti sasaran 1,3 detik, lalu mengikuti lajunya sampai hampir mendarat */
   if(t.w===3){t.t+=dt;const LK=1.3,JT=2.3,jt=g.B||R.W.tr;if(t.t<LK){t.s=jt.maju(g.s,g.v*.95);t.B=g.B;t.d+=(clamp(g.d,-5.5,5.5)-t.d)*Math.min(1,dt*5)}else if(!t.kn){t.kn=1;t.s=jt.maju(g.s,g.v*(JT-t.t));t.B=g.B;if(g===R.me){R.ui.warn('MOVE!');sfx.awas()}}
+   /* sesudah terkunci tetap mengikuti laju sasaran; ke samping hanya merayap, jadi banting setir di saat akhir masih bisa lolos */else if(t.t<JT-.22&&g){const q=jt.maju(g.s,g.v*(JT-t.t)),L=tr.LEN,a=((q-t.s)%L+L*1.5)%L-L/2;t.s=jt.maju(t.s,clamp(a,-60*dt,60*dt));t.B=g.B;t.d+=clamp(g.d-t.d,-SR*dt,SR*dt)}
    const p=(t.B||tr).at(t.s,t.d),u=clamp((t.t-LK)/(JT-LK),0,1),z=4.4*(t.kn?1:1.25+.15*Math.sin(t.t*18));t.m.position.set(p.x,p.y+.12,p.z);t.m.rotation.set(-Math.atan(tr.sl(t.s)),p.h,0,'YXZ');t.a.scale.setScalar(z);t.b.scale.setScalar(z*(t.kn?u:1));t.q.visible=!!t.kn;t.q.position.y=34*(1-u*u)+.2;t.q.rotation.set(t.t*3,t.t*2,0);
-   if(t.t>=JT){P.burst(p.x,p.y+.8,p.z,['#c98f52','#e8c290','#ff7a1c','#ffffff'],44,1.7);P.puffs(p.x,p.y,p.z,'#e2c7a2',18,2.6);suara(g,()=>sfx.ledak());for(const v of R.K)if(v!==k&&mine(v)&&bisa(v)&&Math.abs(v.y-p.y)<4&&(v.x-p.x)**2+(v.z-p.z)**2<(4.3+v.V.r*.7)**2)kena(v,k,3,{dur:1.2,slow:.42,up:4});buang()}continue}
+   if(t.t>=JT){P.burst(p.x,p.y+.8,p.z,['#c98f52','#e8c290','#ff7a1c','#ffffff'],44,1.7);P.puffs(p.x,p.y,p.z,'#e2c7a2',18,2.6);suara(g,()=>sfx.ledak());for(const v of R.K)if(v!==k&&mine(v)&&bisa(v)&&Math.abs(v.y-p.y)<8&&(v.x-p.x)**2+(v.z-p.z)**2<(5.0+v.V.r*.7)**2)kena(v,k,3,{dur:1.2,slow:.42,up:4});buang()}continue}
   if(t.dl>0){t.dl-=dt;t.s=k.s+2.6;t.d=k.d;t.m.visible=t.dl<=0;continue}
   t.l-=dt;t.s=t.B?t.B.maju(t.s,t.sp*dt):t.s+t.sp*dt;if(g){const a=ds(g,{s:t.s});if(Math.abs(a)<30)t.d+=clamp(g.d-t.d,-t.h*dt*1.6,t.h*dt*1.6);t.B=g.B&&t.s>g.B.s0?g.B:null}const p=(t.B||tr).at(t.s,t.d),up=g&&g.fly>0?2.6:0;t.m.position.set(p.x,p.y+(t.w===8?.75:1)+up,p.z);
   if(t.w===8){t.m.rotation.set(0,p.h,0);for(let i=0;i<2;i++)P.glow(p.x-Math.sin(p.h)*.9+rf(-.2,.2),p.y+1+up,p.z-Math.cos(p.h)*.9+rf(-.2,.2),i?'#ffd23f':'#ff6a1c',{l:rf(.25,.45),s:rf(.6,1),gr:-1,hot:1.4})}else t.m.rotation.x+=dt*8;
