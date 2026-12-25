@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 from PIL import Image
 G='/home/claude/shogiamirzal/games/'
 g=sys.argv[1];page=sys.argv[2] if len(sys.argv)>2 else None  # page: buka game asli; tanpa page: hanya modul
-js=open('/tmp/ml/%s.js'%g).read()
+js=open('/tmp/ml/%s.js'%(sys.argv[3] if len(sys.argv)>3 else g)).read()
 IM='{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}'
 def srv(r):
     u=r.request.url.split('localhost:8765')[1].split('?')[0]
@@ -28,12 +28,13 @@ with sync_playwright() as p:
     pg.route('**/cdn.jsdelivr.net/npm/three@0.160.0/**',lambda r:r.fulfill(path='/tmp/cdn/t/package/'+r.request.url.split('three@0.160.0/')[1].split('?')[0],content_type='text/javascript',headers={'access-control-allow-origin':'*'}))
     pg.goto('http://localhost:8765/games/'+(page or g+'/h.html?q=high'));pg.set_default_timeout(400000)
     if page:pg.wait_for_function(open('/tmp/ml/%s.ready'%g).read())
-    pg.add_script_tag(path='/tmp/ml/kit.js')
+    pg.add_script_tag(path='/tmp/ml/kit.js');pg.add_script_tag(path='/tmp/ml/pers.js')
     try:r=json.loads(pg.evaluate('(async()=>{'+js+'})()'))
     except Exception as e:print('GAGAL',str(e)[:900]);r={}
     print(errs[:6]);b.close()
 os.makedirs('/tmp/ml/o',exist_ok=True);ims=[]
 for k,(d,ov) in r.items():
+    if k=='info':open('/tmp/ml/o/%s-info.json'%g,'w').write(d);continue
     m=Image.open(io.BytesIO(base64.b64decode(d.split(',')[1]))).convert('RGBA')
     if ov: # haluskan sambungan: ujung kanan yang lebih dilebur ke ujung kiri
         o=int(ov);W=m.width-o;import numpy as np;a=np.asarray(m).astype('float32').copy();t=np.linspace(0,1,o)[None,:,None];a[:,:o]=a[:,:o]*t+a[:,W:W+o]*(1-t);a=np.concatenate([a[:,:W],a[:,:8]],1);m=Image.fromarray(a.round().astype('uint8'))
