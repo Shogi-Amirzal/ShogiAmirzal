@@ -239,24 +239,42 @@ function buildLava(){
  var R0=2,RATE=big?3.2:2.5,MAXI=K.LST-Math.round(K.N*.14);
  function idxAt(r){return r<R0?-1:Math.min(MAXI,Math.floor((r-R0)*RATE)+1)}
  K.cuts.forEach(function(c){c.a.next.push(c.n[0])});
+ /* hujan batu: ronde ganjil menandai 40% petak yang masih aman dari lava, ronde genap batunya jatuh.
+    Pilihannya dihitung dari ronde + susunan petak, jadi sama di semua perangkat dan saat permainan dilanjutkan */
+ var RAIN=.4,KNOCK=2,seed0=K.links.reduce(function(a,L){return(a*31+L.from.id*7+L.to.id)%99991},17),marks=[],rkM=null;
+ function marksFor(r){if(r<1||r%2===0)return[];var lo=Math.max(1,idxAt(r+1)+1),P=[],q=seed0*1009+r*7919;for(var a=lo;a<K.LST;a++)P.push(a);function rnd(){q=(q*16807+11)%2147483647;return q/2147483647}rnd();rnd();for(a=P.length-1;a>0;a--){var b=Math.floor(rnd()*(a+1)),c=P[a];P[a]=P[b];P[b]=c}return P.slice(0,Math.round(P.length*RAIN))}
+ var rgG=new T3.RingGeometry(.56,.86,32),rdG=new T3.CircleGeometry(.56,24),tkG=new T3.PlaneGeometry(.13,.5),rgM=new T3.MeshBasicMaterial({color:C('#e0140a'),transparent:true,opacity:.95,depthWrite:false,toneMapped:false}),rdM=new T3.MeshBasicMaterial({color:C('#ff4a1f'),transparent:true,opacity:.3,depthWrite:false,toneMapped:false});
+ function mark(n){if(!n.hotM){n.hotM=new T3.Group();[[rgG,rgM],[rdG,rdM]].forEach(function(o){var m=new T3.Mesh(o[0],o[1]);m.rotation.x=-Math.PI/2;m.renderOrder=3;n.hotM.add(m)});for(var q=0;q<4;q++){var tk=new T3.Mesh(tkG,rgM),h=new T3.Group();tk.rotation.x=-Math.PI/2;tk.position.z=.8;tk.renderOrder=3;h.rotation.y=q*Math.PI/2;h.add(tk);n.hotM.add(h)}n.hotM.position.y=.262;n.bob.add(n.hotM)}return n.hotM}
+ function setMarks(a){marks.forEach(function(i){nodes[i].hotM.visible=false});marks=a;a.forEach(function(i){mark(nodes[i]).visible=true})}
+ /* gambar batu berjatuhan dari atas; snd=false di layar tamu online karena suaranya dikirim host */
+ function rain(r,snd){var L=marksFor(r),s=Math.min(1.1,PR);if(!rkM)rkM=VIL.solo('boulder');erupt(45);E.shake(.5);L.forEach(function(i){mark(nodes[i]).visible=true;nodes[i].hotM.scale.setScalar(1)});
+  return Promise.all(L.map(function(id,k){var n=nodes[id],o=new T3.Mesh(rkM.geometry,rkM.material),d=.7+k*.09,sx=(R()-.5)*3,sz=-1.5-R()*2,z=(.62+R()*.22)*s,y0=n.ty+15;o.castShadow=true;o.visible=false;o.scale.setScalar(z);g.add(o);
+   return E.run(function(dt,el){var t=Math.min((el-d)/.62,1);if(t<0)return false;var u=t*t*.75+t*.25;o.visible=true;o.position.set(n.pos.x+sx*(1-u),lerp(y0,n.ty+.45*z,u),n.pos.z+sz*(1-u));o.rotation.x+=dt*9;o.rotation.z+=dt*6;if(R()<.8)E.emit(o.position,['#ff9a3c','#ff5d3c','#6d6072'],1,.3,.5,0,.32*s,.55);
+    if(t<1)return false;n.bounce=1;if(snd){E.AU.land();if(k%4===0)E.AU.rumble()}E.shake(.28);E.emit(new V3(n.pos.x,n.ty+.35,n.pos.z),['#8a7a8f','#5c5266','#ff9a3c','#e2cfa5'],13,2.8,2.2,7,.32*s,.7);if(marks.indexOf(id)<0)n.hotM.visible=false;g.remove(o);return true})}))}
+ async function rainRound(r){var L=marksFor(r-1);if(!L.length)return;E.toast('☄️ Hujan batu! Awas yang di petak merah!');E.ui('rain',[r-1]);await rain(r-1,true);await E.wait(.25);
+  var P=E.players().filter(function(p){return!p.done&&L.indexOf(p.node.id)>=0&&!p.node.cliff}).sort(function(a,b){return a.node.id-b.node.id});
+  for(var k=0;k<P.length;k++){var p=P[k],top=p.g.position.clone();top.y+=1.1;p.so=-.6;p.sv=0;E.AU.hit(1);
+   if(p.shield){p.shield=false;p.g.userData.bubble.visible=false;E.emit(top,['#9ff0ff','#ffffff'],24,2.4,1.5,0,.4,.7);E.toast('🛡️ Perisai '+p.ch.n+' menahan batu!');E.hud();await E.wait(1);continue}
+   var n=Math.max(0,Math.min(KNOCK,p.node.id-Math.max(0,idx+1)));E.emit(top,['#ffe14d','#ffffff','#ffd166'],16,1.6,1.2,1.5,.3,.9);p.g.userData.sadT=2;p.st.down++;E.toast('🪨 '+p.ch.n+' kejatuhan batu! '+(n?'Mundur '+n+' petak':'Untung tidak mundur'));await E.wait(.55);if(n)await E.back(p,n);await E.wait(.5)}}
  var smT=0,M=K.out({exact:false,cy:K.HT*.45,bounds:[new V3(cone.x,cone.h+.3,cone.z)],
-  setRound:function(r,inst){idx=idxAt(r);tgt=idx<0?-2.2:nodes[idx].ty+.30;if(inst)lvl=tgt;M.rd=r},
-  round:async function(r){var o=idx;M.setRound(r);if(idx===o&&r!==R0-1)return;if(r===R0-1){E.AU.rumble();E.shake(.35);E.toast('🌋 Gunung bergemuruh… lava naik ronde depan!');erupt(24);await E.wait(1.7);return}
+  setRound:function(r,inst){idx=idxAt(r);tgt=idx<0?-2.2:nodes[idx].ty+.30;if(inst)lvl=tgt;M.rd=r;setMarks(marksFor(r))},
+  rain:function(r){rain(r,false)},hot:function(n){return marks.indexOf(n.id)>=0},marksFor:marksFor,
+  round:async function(r){var o=idx;M.setRound(r);await rainRound(r);if(marks.length&&idx===o&&r!==R0-1)E.toast('☄️ Petak merah akan kejatuhan batu ronde depan!');if(idx===o&&r!==R0-1)return;if(r===R0-1){E.AU.rumble();E.shake(.35);E.toast('🌋 Gunung bergemuruh! Ronde depan lava naik dan batu jatuh di petak merah');erupt(24);await E.wait(1.7);return}
    E.AU.rumble();if(o<0){E.shake(.7);erupt(60);E.toast('🌋 Gunung meletus! Laut berubah jadi lava!');await E.wait(2.6)}else{E.toast('🔥 Lava naik sampai petak '+nodes[idx].num+'!');await E.wait(1.5)}},
   /* pemain yang petaknya sudah tertutup lava: melompat beberapa petak di atas lava, lalu istirahat satu giliran */
   sweep:async function(){if(idx<0)return;var P=E.players().filter(function(p){return!p.done&&p.node.id<=idx});for(var k=0;k<P.length;k++){var p=P[k],to=nodes[Math.min(K.LST-1,idx+Math.ceil(RATE)+1)],dr=p.ch.k==='dragon',sh=!dr&&p.shield;E.AU.zap();E.emit(p.g.position.clone(),['#ff9a3c','#ffd166','#ff5d3c'],30,3,2.4,5,.4,.7);
     if(sh){p.shield=false;p.g.userData.bubble.visible=false}E.toast(dr?'🐲 '+p.ch.n+' kebal panas, terbang ke petak '+to.num:sh?'🛡️ Perisai melindungi '+p.ch.n+' dari lava!':'🔥 '+p.ch.n+' kena lava! Lompat ke petak '+to.num+', istirahat 1 giliran');
     await E.move(p,to,function(){if(R()<.8)E.emit(p.g.position,['#ff9a3c','#ffd166'],2,.8,.6,2,.3,.5)});if(!dr&&!sh){p.skip=Math.max(1,p.skip);p.burn=true;p.st.down++;p.g.userData.sadT=2}await E.wait(1)}},
-  info:function(){var r=M.rd||0;return idx<0?(r===R0-1?'🌋 <b>Lava naik ronde depan!</b>':'🌋 Lava naik '+(R0-r)+' ronde lagi'):'🔥 Lava sampai petak '+nodes[idx].num+(idx<MAXI?', ronde depan petak '+nodes[idxAt(r+1)].num:'')},
+  info:function(){var r=M.rd||0;return(idx<0?(r===R0-1?'🌋 <b>Lava naik ronde depan!</b>':'🌋 Lava naik '+(R0-r)+' ronde lagi'):'🔥 Lava sampai petak '+nodes[idx].num+(idx<MAXI?', ronde depan '+nodes[idxAt(r+1)].num:''))+(marks.length?'<br>☄️ <b>Batu jatuh di petak merah ronde depan</b>':'')},
   danger:function(){return idx},
   pathTxt:function(n){var c=K.cuts.filter(function(c){return c.n[0]===n||c.a.next[0]===n})[0];return n.cliff?['🧗 Panjat tebing','Dadu 4-6: naik ke petak '+c.b.num+'. Dadu 1-3: merosot 3 petak']:['🌿 Jalan biasa','Lanjutkan sisa langkahmu']},
   /* panjat tebing: satu lemparan dadu menentukan naik ke atas atau merosot ke arah lava */
-  climb:async function(p,L){var c=K.cuts.filter(function(c){return c.n[0]===L})[0];E.toast('🧗 '+p.ch.n+' memanjat tebing! Butuh dadu 4 ke atas');await E.hop(p,c.a,L);p.node=L;await E.wait(.5);var v=await E.roll(p);E.bigNum(v);await E.wait(.6);
+  climb:async function(p,L){var c=K.cuts.filter(function(c){return c.n[0]===L})[0];E.climb(p,c.b.num,0);await E.hop(p,c.a,L);p.node=L;await E.wait(1.3);var v=await E.roll(p);E.climb(p,c.b.num,v);await E.wait(1.5);E.climb(p,0,-1);
    if(v>=4){E.toast('💪 Berhasil! '+p.ch.n+' sampai di petak '+c.b.num);E.AU.up();await E.hop(p,L,c.b);p.node=c.b;p.st.up++;E.hud();await E.wait(.4);return}
    E.AU.rumble();var A=p.g.position.clone(),B=E.stand(p,c.a),sh=p.shield;p.busy=true;p.g.userData.ride=true;await E.run(function(dt,el){var t=Math.min(el/.75,1),e=t*t;p.g.position.set(lerp(A.x,B.x,e),Math.max(lerp(A.y,B.y,e),gY(lerp(A.x,B.x,e),lerp(A.z,B.z,e))+.15),lerp(A.z,B.z,e));p.g.rotation.z=Math.sin(t*16)*.3;if(R()<.7)E.emit(p.g.position,['#b58b5c','#8a7a8f','#e2cfa5'],2,1.2,1,5,.34,.5);return t>=1});p.g.rotation.z=0;p.busy=false;p.g.userData.ride=false;p.node=c.a;E.hud();
    if(sh){p.shield=false;p.g.userData.bubble.visible=false;E.toast('🛡️ Perisai menahan '+p.ch.n+' di petak '+c.a.num);E.hud();await E.wait(.9);return}
-   E.toast('😱 '+p.ch.n+' merosot 3 petak!');p.st.down++;await E.back(p,3);await E.wait(.4)},
-  tick:function(T,dt){lvl+=(tgt-lvl)*(1-Math.exp(-dt*1.1));lava.visible=lvl>-1.6;nodes.forEach(function(n){n.sub=n.ty+.22<lvl});sea.visible=lvl<.35;if(lava.visible)lava.userData.set(lvl+Math.sin(T*.8)*.02);if(sea.visible)sea.userData.set(Math.sin(T*.7)*.018);pol2.scale.setScalar(1+Math.sin(T*2.3)*.1);
+   E.toast('😱 Dadu kecil! '+p.ch.n+' mundur 3 petak');p.st.down++;await E.back(p,3);await E.wait(.4)},
+  tick:function(T,dt){if(marks.length){var pu=.5+.5*Math.sin(T*5);rgM.opacity=.78+.22*pu;rdM.opacity=.16+.22*pu;marks.forEach(function(i){nodes[i].hotM.scale.setScalar(1+pu*.07)})}lvl+=(tgt-lvl)*(1-Math.exp(-dt*1.1));lava.visible=lvl>-1.6;nodes.forEach(function(n){n.sub=n.ty+.22<lvl});sea.visible=lvl<.35;if(lava.visible)lava.userData.set(lvl+Math.sin(T*.8)*.02);if(sea.visible)sea.userData.set(Math.sin(T*.7)*.018);pol2.scale.setScalar(1+Math.sin(T*2.3)*.1);
    smT-=dt;if(smT<0){smT=.32;E.emit(new V3(cone.x+(R()-.5)*.6,cone.h-.2,cone.z),idx<0?['#efe9f2','#d8cfdd']:['#6d6072','#8f7f8f'],1,.12,.95,-.12,.75,2.8,.2)}
    if(R()<dt*(idx<0?1.2:4))E.emit(new V3(cone.x,cone.h-.4,cone.z),['#ff9a3c','#ffd166'],1,1.0,3.4,4.5,.16,1.1,.2);if(idx>=0&&R()<dt*5){var a=K.S[Math.floor(R()*K.S.length)],x=a.x+(R()-.5)*6,z=a.z+(R()-.5)*6;if(gY(x,z)<lvl-.1)E.emit(new V3(x,lvl+.05,z),['#ff9a3c','#ffd166'],1,.3,1.2,.4,.13,1.1,.1)}}});
  function erupt(n){for(var k=0;k<3;k++)E.emit(new V3(cone.x,cone.h,cone.z),['#ff5d3c','#ff9a3c','#ffd166'],n/3|0,3.2,6+k,7,.4,1.5,.3)}
