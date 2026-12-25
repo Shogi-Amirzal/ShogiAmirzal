@@ -20,12 +20,14 @@ export const MAPS=[
   p:[[0,0,0],[0,0,85],[26,1,142],[84,5,156],[120,10,108],[86,15,62],[92,20,14],[146,24,6],[192,24,-34],[182,18,-96],[124,12,-100],[92,8,-134],[42,4,-162],[0,1,-132],[0,0,-66]],
   br:[[.555,.635]],gap:[.580,15],ramp:[.05,.735,.90],hump:[[.115,2.3,15],[.495,2.8,17],[.962,2.3,15]],pad:[[.548,0],[.875,0]],
   ob:[[.105,-3.4,'es'],[.15,0,'pinguin',0],[.162,0,'pinguin',2.4],[.185,3.6,'es'],[.22,-3.6,'kerucut'],[.235,0,'salju',1],[.285,-3.4,'kerucut'],[.34,0,'pinguin',2],[.40,0,'salju',0],[.445,3.4,'es'],[.47,3.4,'es'],[.53,0,'pinguin',1],[.645,0,'salju',2],[.70,-3.8,'es'],[.715,3.6,'kerucut'],[.79,0,'salju',1],[.835,0,'pinguin',0]],tun:[[.655,.705]],ice:[[.30,.365],[.80,.875]]},
- {id:'volcano',n:'Volcano Pass',sub:'Tea hills, lava bridge, final-lap eruption',hard:3,hw:7,lv:[.90,.95,1],
-  p:[[0,0,0],[0,0,80],[-14,1.5,128],[-58,4,154],[-108,7.5,146],[-134,10.5,112],[-122,13,78],[-98,15,52],[-97,17,20],[-122,19,-4],[-156,20,-26],[-172,20,-64],[-158,18.5,-102],[-124,16.5,-120],[-88,14,-114],[-54,10.5,-126],[-38,6.8,-154],[-15,3.6,-172],[8,1.4,-148],[6,.8,-122],[0,.2,-88],[0,0,-44]],
-  /* jembatan gantung di atas kawah */cb:{a:.415,b:.725,sd:1,hw:3.0,tipe:'gantung',br:[.30,.72],p:[[-93,17.4,-6],[-97,16.8,-28],[-101,16.2,-50],[-98,15.4,-72],[-87,14.6,-90]]},
-  /* danau lava: x, z, jari-jari, tinggi */lava:[[-122,-52,27,7.5]],gn:[-44,-36,36,52],
-  br:[],gap:null,ramp:[.05,.20,.845],hump:[[.135,2.3,15],[.31,2.4,15],[.79,2.4,15]],pad:[[.385,0],[.88,0]],
-  ob:[[.105,-3.2,'kerucut'],[.16,3.2,'lumpur'],[.245,0,'ayam',1],[.285,-3.4,'kerucut'],[.355,0,'batu',1],[.465,-2.6,'sembur',0],[.505,2.8,'sembur',1.5],[.545,-2.2,'sembur',3.0],[.60,0,'batu',0],[.655,0,'batu',2.2],[.76,3.4,'kerucut'],[.93,-3.2,'lumpur'],[.36,.9,'sembur',.8,1],[.50,-.9,'sembur',2.2,1],[.63,.9,'sembur',3.6,1]],tun:[],ice:[]},
+ {id:'volcano',n:'Volcano Pass',sub:'Off-road: mud, river, canyon jump, eruption',hard:3,hw:10,off:1,lv:[.88,.94,.98],
+  p:[[0,0,0],[0,0,80],[-16,1.5,130],[-60,4,154],[-110,7.5,146],[-138,10.5,112],[-126,13,76],[-100,15,50],[-99,17,18],[-124,19,-6],[-158,20,-28],[-175,20,-66],[-160,18.5,-106],[-124,16.5,-124],[-90,14,-118],[-64,11.5,-131],[-49,7.6,-160],[-36,4.6,-184],[-16,2.7,-200],[7,1.7,-194],[18,1.3,-172],[14,1,-140],[5,.4,-104],[0,0,-44]],
+  /* jembatan gantung di atas kawah */cb:{a:.385,b:.695,sd:1,hw:3.2,tipe:'gantung',br:[.27,.73],lj:.64,p:[[-92,17.2,-10],[-96,16.7,-30],[-100,16.1,-52],[-98,15.4,-74],[-90,14.7,-96]]},
+  /* danau lava: x, z, jari-jari, tinggi */lava:[[-126,-54,25,7.5]],gn:[-50,-36,30,54],
+  /* permukaan: u awal, u akhir, d kiri, d kanan, jenis */zn:[[.092,.128,-10.5,-1.5,'lumpur'],[.150,.182,1.5,10.5,'batu'],[.262,.292,-10.5,0,'lumpur'],[.340,.366,2,10.5,'lumpur'],[.345,.385,-10.5,-4.5,'batu'],[.455,.495,-10.5,10.5,'abu'],[.52,.552,-1,10.5,'batu'],[.60,.645,-10.5,10.5,'abu'],[.800,.828,-10.5,-2,'batu'],[.845,.880,0,10.5,'lumpur'],[.925,.950,-10.5,-2.5,'lumpur']],
+  /* sungai yang diseberangi: u, setengah panjang (m) */kali:[.322,8],
+  br:[[.751,.769]],gap:[.753,13],ramp:[.05],hump:[[.205,1.3,8],[.223,1.3,8],[.241,1.3,8],[.322,-1.5,13],[.565,2.0,15],[.905,1.5,9],[.92,1.5,9]],pad:[[.41,0],[.84,-3]],
+  ob:[[.138,0,'gelondong',1],[.172,-3.5,'ayam',1],[.305,3.5,'drum'],[.335,0,'batu',1],[.468,-4,'sembur',0],[.507,3.5,'sembur',1.5],[.547,-4.5,'sembur',3.0],[.585,0,'batu',0],[.655,0,'batu',2.2],[.700,4,'sembur',2],[.86,-4,'drum'],[.89,0,'gelondong',2],[.36,.9,'sembur',.8,1],[.50,-.9,'sembur',2.2,1],[.63,.9,'sembur',3.6,1]],tun:[],ice:[]},
  {id:'beach',n:'Sunset Beach',sub:'Wooden pier, big waves, low-tide sandbar',hard:2,hw:7.2,lv:[.84,.92,1],
   p:[[0,2,0],[0,2,80],[12,2.2,126],[48,2.4,158],[96,3.1,170],[138,3.4,152],[158,3.0,112],[152,1.7,72],[116,1.6,50],[78,2.1,32],[74,2.0,-4],[106,1.0,-28],[136,.1,-58],[138,.1,-102],[112,.5,-138],[70,2.0,-152],[30,2.6,-140],[6,2.3,-106],[0,2,-56]],
   /* gundukan pasir, hanya kering saat surut */cb:{a:.385,b:.685,sd:1,hw:3.3,tipe:'pasir',p:[[164,.55,42],[172,.15,10],[166,.1,-22],[154,.12,-44]]},
@@ -53,6 +55,7 @@ export class Track{
  /* kemiringan halus */sl(s){const f=this.w(s)/this.DS,i=Math.floor(f);return lerp(this.T[this.ix(i)].sl,this.T[this.ix(i+1)].sl,f-i)}
  y(s){const f=this.w(s)/this.DS,i=Math.floor(f);return lerp(this.T[this.ix(i)].y,this.T[this.ix(i+1)].y,f-i)}
  /* titik terdekat di jalan utama (seluruh lintasan, atau di sekitar s) */dekat(x,z,s){const T=this.T;let b=0,bd=1e12;const n=s===undefined?this.N:24,c=s===undefined?0:this.ix(Math.round(this.w(s)/this.DS))-12;for(let j=0;j<n;j++){const i=this.ix(c+j),q=T[i],d=(x-q.x)**2+(z-q.z)**2;if(d<bd){bd=d;b=i}}const q=T[b];return{i:b,s:b*this.DS,d:(x-q.x)*q.rx+(z-q.z)*q.rz,al:(x-q.x)*Math.sin(q.h)+(z-q.z)*Math.cos(q.h)}}
+ /* permukaan khusus di titik (s,d): lumpur, batu, abu */zona(s,d){const Z=this.def.zn;if(!Z)return null;const kl=this.def.kali;if(kl&&Math.abs(this.w(s)-kl[0]*this.LEN)<kl[1])return'air';const u=this.w(s)/this.LEN;for(const z of Z)if(u>z[0]&&u<z[1]&&d>z[2]&&d<z[3])return z[4];return null}
  inGap(s){return!!this.gap&&s>this.gap[0]&&s<this.gap[1]}
  /* posisi dunia -> (s,d), dicari di sekitar indeks terakhir supaya jembatan silang tidak tertukar */
  locate(k){const T=this.T,L=this.LEN;let best=k.i,bd=1e12;for(let j=-9;j<=9;j++){const i=this.ix(k.i+j),q=T[i],dx=k.x-q.x,dz=k.z-q.z,d=dx*dx+dz*dz;if(d<bd){bd=d;best=i}}
@@ -60,7 +63,7 @@ export class Track{
 }
 /* jalan pintas: garis tengah sendiri, tetapi s-nya memakai ukuran jalan utama supaya posisi balapan tetap sebanding */
 class Cabang{
- constructor(M,def){this.M=M;const L=M.LEN,sd=this.sd=def.sd,a=this.s0=def.a*L,b=this.s1=def.b*L,V=(s,d)=>{const p=M.at(s,d);return new THREE.Vector3(p.x,p.y,p.z)};this.HW=def.hw;this.LEN=L;
+ constructor(M,def){this.M=M;const L=M.LEN,sd=this.sd=def.sd,a=this.s0=def.a*L,b=this.s1=def.b*L,V=(s,d)=>{const p=M.at(s,d);return new THREE.Vector3(p.x,p.y,p.z)};this.HW=def.hw;this.lj=def.lj||.76;this.LEN=L;
   const c=new THREE.CatmullRomCurve3([V(a,sd*3.2),V(a+9,sd*4.6),V(a+17,sd*8.4),...def.p.map(p=>new THREE.Vector3(...p)),V(b-17,sd*8.4),V(b-9,sd*4.6),V(b,sd*3.2)],false,'centripetal');c.arcLengthDivisions=800;const l=this.LB=c.getLength(),N=this.N=Math.round(l/1.2),T=this.T=[];this.DS=l/N;this.S=b-a;
   for(let i=0;i<=N;i++){const u=i/N,p=c.getPointAt(u),t=c.getTangentAt(u),h=Math.atan2(t.x,t.z);T.push({x:p.x,y:p.y,z:p.z,h,rx:-Math.cos(h),rz:Math.sin(h),sl:0,k:0,ks:0,tn:0,ic:0,lp:0,ln:0,ed:def.hw+.75,cb:1,br:def.br&&u>=def.br[0]&&u<=def.br[1]?1:0})}
   for(let q=0;q<2;q++){const y=T.map(t=>t.y);for(let i=1;i<N;i++){let s=0,n=0;for(let j=-5;j<=5;j++)if(y[i+j]!==undefined){s+=y[i+j];n++}T[i].y=s/n}}
@@ -78,7 +81,7 @@ class Cabang{
  at(s,d,o={}){if(s>this.s1||s<this.s0)return this.M.at(s,d,o);const f=this.f(s),i=Math.min(this.N-1,Math.floor(f)),t=f-i,a=this.T[i],b=this.T[i+1];o.x=lerp(a.x+a.rx*d,b.x+b.rx*d,t);o.z=lerp(a.z+a.rz*d,b.z+b.rz*d,t);o.y=lerp(a.y,b.y,t);o.h=a.h+angDiff(b.h,a.h)*t;return o}
  q(s){return s>this.s1||s<this.s0?this.M.q(s):this.T[Math.round(this.f(s))]}
  y(s){const f=this.f(s),i=Math.min(this.N-1,Math.floor(f));return lerp(this.T[i].y,this.T[i+1].y,f-i)}
- sl(s){return this.q(s).sl}inGap(){return false}get pads(){return[]}get ramps(){return[]}
+ sl(s){return this.q(s).sl}inGap(){return false}zona(){return null}get pads(){return[]}get ramps(){return[]}
  cari(k,i,n){const T=this.T;let b=i,bd=1e12;for(let j=Math.max(0,i-n);j<=Math.min(this.N,i+n);j++){const q=T[j],d=(k.x-q.x)**2+(k.z-q.z)**2;if(d<bd){bd=d;b=j}}const q=T[b];return{i:b,d:(k.x-q.x)*q.rx+(k.z-q.z)*q.rz,al:(k.x-q.x)*Math.sin(q.h)+(k.z-q.z)*Math.cos(q.h)}}
  locate(k){const c=this.cari(k,k.i,9),L=this.LEN;k.i=c.i;k.d=c.d;k.s=this.maju(this.T[c.i].s,c.al);k.prog=k.lap*L+k.s}
  /* pindah jalur di mulut gang: dari utama ke gang, atau sebaliknya */
