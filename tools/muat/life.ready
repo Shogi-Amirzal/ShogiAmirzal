@@ -1,0 +1,1 @@
+()=>window.__E&&__E['main.js']&&__E['world.js']&&document.getElementById('load').classList.contains('off')
