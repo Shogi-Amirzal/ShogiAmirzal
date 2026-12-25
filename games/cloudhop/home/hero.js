@@ -3,7 +3,7 @@ import {THREE,clamp,lerp,sst,patch} from './core.js';
 import {GLTFLoader} from '../vendor/three160/jsm/GLTFLoader.js';
 // sc ukuran, h tinggi lompat, d lama lompat, sh getaran mendarat, sw ayunan kaki, pt condong badan
 export const HEROES=[
- {k:'lion',f:'lion',n:'King Lion',sc:1.44,h:1,d:1,sh:1,sw:1,pt:1},
+ {k:'lion',f:'lion',n:'King Lion',sc:1.38,h:1,d:1,sh:1,sw:1,pt:1},
  {k:'dragon',f:'dragon',n:'Dragon King',sc:1.74,h:1.55,d:1.5,sh:.9,sw:.5,pt:-.35},
  {k:'whale',f:'whale',n:'Captain Whale',sc:1.84,h:1.35,d:1.25,sh:1,sw:0,pt:2.1},
  {k:'wolf',f:'wolf',n:'Snow Wolf',sc:1.27,h:.72,d:.80,sh:.6,sw:1.15,pt:.8},

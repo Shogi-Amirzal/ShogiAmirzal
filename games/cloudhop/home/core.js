@@ -44,7 +44,9 @@ export const U={uT:{value:0},uN:{value:0},uWd:{value:1},uDir:{value:0},uEx:{valu
 const PARS=`
 uniform float uT,uN,uDir,uEx,uSat;uniform vec3 uTi,gA,gB,uRim,uFg,uSk,wS,wD,uSd,uSc;uniform vec2 uFr;uniform sampler2D uNt,uSp;varying vec3 vW;varying vec3 vFx;varying float vRn;
 vec3 neu(vec3 c){float s=.76,d=.15,x=min(c.r,min(c.g,c.b)),o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));if(p<s)return c;float q=1.-s,np=1.-q*q/(p+q-s);c*=np/p;float g=1.-1./(d*(p-np)+1.);return mix(c,vec3(np),g);}
-vec3 grade(vec3 c){c*=uEx*uTi;float l=dot(c,vec3(.25,.65,.1));c=max(vec3(0.),mix(vec3(l),c,uSat));return neu(c);}
+/* palet hangat ringan, sama dengan papan permainan (index.html g9) */
+vec3 g9(vec3 c){vec3 g=sqrt(max(c,0.));float w=max(0.,g.g-max(g.r,g.b)),b=max(0.,g.b-max(g.r,g.g)),m=max(0.,min(g.r,g.b)-g.g);g+=vec3(w*.42,-w*.09,-w*.04)+vec3(b*.01,b*.03,-b*.03)+vec3(-m*.02,m*.19,-m*.34);float l=dot(g,vec3(.30,.59,.11));g=mix(vec3(l),g,.88)*vec3(1.04,1.01,.96);return g*g;}
+vec3 grade(vec3 c){c*=uEx*uTi;float l=dot(c,vec3(.25,.65,.1));c=max(vec3(0.),mix(vec3(l),c,uSat));return g9(neu(c));}
 vec3 spl(vec2 p){return texture2D(uSp,(p-vec2(${GX}.,${GZ}.))/vec2(${GW}.,${GH}.)).rgb;}
 vec3 lawn(vec2 p){float n=texture2D(uNt,p*.035).r,m=texture2D(uNt,p*.21).b;return mix(gA,gB,smoothstep(.22,.78,n*.75+m*.25))*(.86+.24*m);}
 float cloudSh(vec2 p){return 1.-.30*(1.-uN)*smoothstep(.56,.74,texture2D(uNt,p*.016+vec2(uT*.0045,uT*.002)).r);}

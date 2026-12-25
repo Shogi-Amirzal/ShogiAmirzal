@@ -102,5 +102,5 @@ function pose(R,ps,u,fl,T,dt){var b=R.b,K=R.k,me=ME[K]||ME.lion,S=R.S,P={},i;dt=
  if(K==='elephant'&&b.trunk){var on=ps==='cheer'?bump(.12,.42,1.5,1.9,c):win?sst(0,.4,c)*(.85+.15*s(c*10)):0,ea=sp('er',air?.75*s(T*11)-.1:on?.62*s(c*12)*on+.12:.12*s(t*1.8)+.10*Math.max(0,s(t*.8))*s(t*8),16,.6),a1=sp('tk',-1.0*on+(air?-.55:ps==='ride'?-.35:.08*s(t*1.5)),9,.5),a2=sp('tq',-.8*on+(air?-.4:.15*s(t*1.5-.9))+(R.tq||0),8,.42);R.tq=0;b.earL.rotation.y=-ea;b.earR.rotation.y=ea;b.trunk.rotation.set(a1,0,.09*s(t*1.05));b.trunk2.rotation.set(a2,0,.12*s(t*1.05-.8))}
  if(b.lidL){var l=lid>.55?1:.001;b.lidL.scale.setScalar(l);b.lidR.scale.setScalar(Math.max(l,winkR>.5?1:.001))}}
 /* topi Santa: x,y,z di ruang model, ukuran, miring */
-var HAT={lion:[0,1.0,.145,1.25],dragon:[0,1.0,.10,1.05],whale:[0,.66,.20,1.3],wolf:[0,.93,.20,1.0],bear:[0,.93,.28,1.25],elephant:[0,1.06,.22,1.3],turtle:[0,.86,.33,1.15],owl:[0,.88,.03,1.15]};
+var HAT={lion:[0,1.07,.27,1.35],dragon:[0,1.0,.10,1.05],whale:[0,.66,.20,1.3],wolf:[0,.93,.20,1.0],bear:[0,.93,.28,1.25],elephant:[0,1.06,.22,1.3],turtle:[0,.86,.33,1.15],owl:[0,.88,.03,1.15]};
 G.HeroRig={make:make,pose:pose,DUR:DUR,HAT:HAT}})(typeof window!=='undefined'?window:globalThis);
