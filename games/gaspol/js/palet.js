@@ -38,7 +38,7 @@ export function kendaraan(i,g){if(PN==='lama')return{f:lama};const[U,S,A]=KD[PN]
   f(c){let o=m.get(c);if(o)return o;const[h,s,l,cr]=fam(c),pk=(T,l0)=>hex(T[0],T[1],T[2]+(l-l0)*.6);if(cr<.12)o=dunia(c);else if(h>15&&h<42&&l<.5)o=dunia(c);else if(hU!==null&&beda(h,hU)<22)o=pk(U,lU);else if(hS!==null&&beda(h,hS)<22)o=pk(S,lS);else if(h>28&&h<65)o=pk(A,.58);else if(i===3&&g===0&&h>80&&h<160)o=dunia(c);else if(hU===null)o=pk(U[2]>.7?S:U,.5);else o=pk(cr>.3?S:U,.55);if(hU!==null)m.set(c,o);return o}}}
 export const wakil=(i,g=0)=>PN==='lama'?null:KD[PN][i][g][0];
 /* ---- suasana peta ---- */
-const S={a:{volcano:{air:['#b5cbb4','#4d8587']},
+const S={a:{beach:{},volcano:{air:['#b5cbb4','#4d8587']},
  kampung:{sky:['#ffdcaa',3.5,[9,7.2,-7],'#dde6e6','#c2a26c',1.55,'#f6e3c2','#86b1bf','#fffaf2',1.12,'#ffe6bf',0],g:['#728338','#bdb35c'],d:['#94603a','#c79a66'],r:['#6e5a4a','#a58c6c'],curb:['#a8452f','#efe2c6'],fol:['#8a9a48','#a3aa5a','#738a45'],sat:1.0,air:['#b5cbb4','#4d8587']},
  forest:{sky:['#ffb877',2.7,[-12,7,5],'#a9aec4','#5d5048',1.75,'#b08a84','#3a4468','#fff6ec',1.22,'#ffd9a8',.55],g:['#3a5a40','#7f8f56'],d:['#5a4236','#97755a'],r:['#4a4148','#7f7070'],curb:['#8a4a34','#f0dfba'],fol:['#4c7560','#5f8262','#7d8c5a'],sat:1.0,air:['#8fc4b0','#2f5a66']},
  snow:{sky:['#ffd2a0',3.0,[-11,6.6,7],'#dfe2ea','#c0bfc8',1.95,'#f1dcc8','#7d9fc0','#fffaf4',1.0,'#ffe2c0',.10],g:['#e8e6e6','#fffaf2'],d:['#c3c4cc','#ece8e6'],r:['#6a6a78','#a3a2ac'],curb:['#8f3a30','#f6ecd8'],fol:['#fffaf4','#ece8e4','#dcdcdc'],sat:.98}},

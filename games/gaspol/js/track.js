@@ -25,7 +25,13 @@ export const MAPS=[
   /* jembatan gantung di atas kawah */cb:{a:.415,b:.725,sd:1,hw:3.0,tipe:'gantung',br:[.30,.72],p:[[-93,17.4,-6],[-97,16.8,-28],[-101,16.2,-50],[-98,15.4,-72],[-87,14.6,-90]]},
   /* danau lava: x, z, jari-jari, tinggi */lava:[[-122,-52,27,7.5]],gn:[-44,-36,36,52],
   br:[],gap:null,ramp:[.05,.20,.845],hump:[[.135,2.3,15],[.31,2.4,15],[.79,2.4,15]],pad:[[.385,0],[.88,0]],
-  ob:[[.105,-3.2,'kerucut'],[.16,3.2,'lumpur'],[.245,0,'ayam',1],[.285,-3.4,'kerucut'],[.355,0,'batu',1],[.465,-2.6,'sembur',0],[.505,2.8,'sembur',1.5],[.545,-2.2,'sembur',3.0],[.60,0,'batu',0],[.655,0,'batu',2.2],[.76,3.4,'kerucut'],[.93,-3.2,'lumpur'],[.36,.9,'sembur',.8,1],[.50,-.9,'sembur',2.2,1],[.63,.9,'sembur',3.6,1]],tun:[],ice:[]}];
+  ob:[[.105,-3.2,'kerucut'],[.16,3.2,'lumpur'],[.245,0,'ayam',1],[.285,-3.4,'kerucut'],[.355,0,'batu',1],[.465,-2.6,'sembur',0],[.505,2.8,'sembur',1.5],[.545,-2.2,'sembur',3.0],[.60,0,'batu',0],[.655,0,'batu',2.2],[.76,3.4,'kerucut'],[.93,-3.2,'lumpur'],[.36,.9,'sembur',.8,1],[.50,-.9,'sembur',2.2,1],[.63,.9,'sembur',3.6,1]],tun:[],ice:[]},
+ {id:'beach',n:'Sunset Beach',sub:'Wooden pier, big waves, low-tide sandbar',hard:2,hw:7.2,lv:[.84,.92,1],
+  p:[[0,2,0],[0,2,80],[12,2.2,126],[48,2.4,158],[96,3.1,170],[138,3.4,152],[158,3.0,112],[152,1.7,72],[116,1.6,50],[78,2.1,32],[74,2.0,-4],[106,1.0,-28],[136,.1,-58],[138,.1,-102],[112,.5,-138],[70,2.0,-152],[30,2.6,-140],[6,2.3,-106],[0,2,-56]],
+  /* gundukan pasir, hanya kering saat surut */cb:{a:.385,b:.685,sd:1,hw:3.3,tipe:'pasir',p:[[164,.55,42],[172,.15,10],[166,.1,-22],[154,.12,-44]]},
+  /* ombak besar: rentang u */omb:[.625,.735],
+  br:[[.20,.345]],gap:null,ramp:[.055,.775,.90],hump:[[.13,2.0,14],[.47,2.2,14],[.84,2.4,15]],pad:[[.27,0],[.93,0]],
+  ob:[[.105,-3.2,'istana'],[.112,3,'istana'],[.165,0,'kelapa',0],[.235,-3.2,'kerucut'],[.30,3.2,'kerucut'],[.43,0,'kepiting',1],[.50,3.2,'payung'],[.555,0,'kelapa',2],[.755,-3.4,'istana'],[.81,0,'kepiting',2],[.885,3.4,'payung'],[.40,1.4,'istana',0,1],[.62,-1.4,'istana',0,1]],tun:[],ice:[]}];
 export class Track{
  constructor(def){this.def=def;const c=new THREE.CatmullRomCurve3(def.p.map(p=>new THREE.Vector3(...p)),true,'centripetal');c.arcLengthDivisions=1200;const L=this.LEN=c.getLength(),N=this.N=Math.round(L/1.2),DS=this.DS=L/N,T=this.T=[];
   for(let i=0;i<N;i++){const u=i/N,p=c.getPointAt(u),t=c.getTangentAt(u),h=Math.atan2(t.x,t.z);T.push({x:p.x,y:p.y,z:p.z,h,rx:-Math.cos(h),rz:Math.sin(h),sl:t.y,k:0,br:0,ed:0,ln:0,ic:0})}

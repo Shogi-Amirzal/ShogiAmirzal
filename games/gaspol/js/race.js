@@ -32,7 +32,7 @@ export function hit(k,o={}){const dur=o.dur||.9;if(k.spin>0||k.fin||k.fall>0||k.
 // ---- bot: mengikuti garis balap, lalai sesekali sesuai tingkat ----
 function bot(k,dt){const M=R.W.tr,B=M.B,L=k.bot?LV[R.diff]:LV[1];k.lt-=dt;if(k.lt<0){k.lt=rf(1.2,3);k.ln=rf(-L.ln,L.ln);k.hd=Math.random()<L.hin}
  k.nl-=dt;if(k.nl<0){k.nl=rf(...L.jeda);k.sl=rf(.6,1.2)*L.sl;if(R.diff<2&&Math.random()<.5){k.ln=rf(3,4.2)*(Math.random()<.5?-1:1);k.lt=k.sl+.4}}if(k.sl>0)k.sl-=dt;
- /* pilih jalan pintas atau tidak, sekali tiap putaran */if(B&&!k.B){if(k.s<B.s0-40||k.s>B.s1)k.jl=0;else if(!k.jl&&k.s>B.s0-40&&k.s<B.s0)k.jl=Math.random()<[.12,.35,.6][k.bot?R.diff:1]?1:-1;else if(k.s>B.m0+6)k.jl=-1}
+ /* pilih jalan pintas atau tidak, sekali tiap putaran */if(B&&!k.B){if(k.s<B.s0-40||k.s>B.s1)k.jl=0;else if(!k.jl&&k.s>B.s0-40&&k.s<B.s0)k.jl=Math.random()<[.12,.35,.6][k.bot?R.diff:1]&&(!R.W.kereta||!R.W.kereta.pintas||R.W.kereta.pintas(R.t))?1:-1;else if(k.s>B.m0+6)k.jl=-1}
  const la=(8+k.v*.34)*(k.B||k.jl>0&&k.s>B.s0?.72:1),tr=k.B?k.B:k.jl>0&&k.s+la>B.s0?B:M,sq=k.B||tr===M?TR(k).maju(k.s,la):k.s<B.s0?B.maju(B.s0,k.s+la-B.s0):B.maju(k.s,la),q=tr.q(sq),W2=q.cb?B.HW:M.HW;let d=clamp(q.ln+k.ln*(q.cb?.35:1),-W2+1.3,W2-1.3);
  const elak=(s,x0,r)=>{const a=M.w(s-k.s);if(a<3||a>34)return;const w=r+k.V.r*.8+.5,x=x0-d;if(Math.abs(x)<w){let sd=x>0?-1:1;if(Math.abs(x0+sd*w)>W2-.6)sd=-sd;d=clamp(x0+sd*w,-W2+.9,W2-.9)}};
  if(k.hd!==false){for(const t of R.shots)if(t.w===3&&t.kn&&t.f!==k.slot)elak(t.s,t.d,3.4);for(const o of R.W.ob.L)if(!(o.t>0)&&!o.B===!q.cb&&o.J.kel!=='tidur'&&o.J.kel!=='pental'&&(o.J.kel!=='sembur'||awas(o,R.t+Math.max(0,M.w(o.s-k.s))/Math.max(12,k.v)/(k.B?1.6:1))))elak(o.s,o.d,o.J.r);R.W.kereta&&R.W.kereta.hindar&&R.W.kereta.hindar(k,elak)}
@@ -68,8 +68,8 @@ export function drive(k,dt){let tr=TR(k);const L=tr.LEN;if(R.st!=='race'&&R.st!=
  // kecepatan
  const off=!k.air&&!(k.fly>0)&&Math.abs(k.d)>tr.HW+.9&&!T.br&&!T.lp&&!(T.eo&&k.d*T.es>0);k.off=off;let top=k.top;
  /* bot yang jauh di depan menunggu sedikit; tidak ada bot yang melebihi kecepatan pemain */if(k.bot&&!k.fin){let ld=-1e9;for(const o of R.K)if(!o.bot&&!o.fin)ld=Math.max(ld,o.prog);if(ld>-1e8)top*=1-clamp((k.prog-ld-8)/220,0,.24)*LV[R.diff].tg}
- if(off&&k.bo<=0)top*=.6;if(k.B&&T.br)top*=.76;/* papan jembatan gantung menahan laju */top*=1-.24*k.sat;/* keluar tikungan setelah mengerem: tarikan lebih kuat */k.xr=I.br&&k.v>14&&Math.abs(T.ks||0)>.008?1.1:Math.max(0,k.xr-dt);
- if(k.bo>0){k.bo-=dt;top=Math.max(top,k.top)+9.5;if(k.v<top)k.v=Math.min(top,k.v+62*dt)}else if(k.gh>0||k.fly>0){top+=5;if(k.v<top)k.v=Math.min(top,k.v+40*dt)}
+ if(off&&k.bo<=0)top*=.6;if(k.B&&T.br)top*=.76;const air=R.W.kereta&&R.W.kereta.laju?R.W.kereta.laju(k):1;top*=air;/* papan jembatan gantung menahan laju */top*=1-.24*k.sat;/* keluar tikungan setelah mengerem: tarikan lebih kuat */k.xr=I.br&&k.v>14&&Math.abs(T.ks||0)>.008?1.1:Math.max(0,k.xr-dt);
+ if(k.bo>0){k.bo-=dt;top=Math.max(top,k.top*air)+9.5*air;/* turbo juga tertahan air */if(k.v<top)k.v=Math.min(top,k.v+62*dt)}else if(k.gh>0||k.fly>0){top+=5;if(k.v<top)k.v=Math.min(top,k.v+40*dt)}
  if(I.br)k.v=Math.max(-9,k.v-(k.v>0?27:14)*dt);else if(I.ga===false)k.v=Math.max(Math.min(k.v,12),k.v-7*dt);else if(k.spin<=0&&k.v<top)k.v=Math.min(top,k.v+k.acc*(k.xr>0?2.1:1)*dt*(1.45-.75*clamp(k.v/top,0,1)));if(k.v>top)k.v=Math.max(top,k.v-(off?30:k.sat>.2?15:10)*dt);k.v-=T.sl*9*dt;if(k.spin>0)k.v*=1-.8*dt;
  const os=k.s,ol=lift(os,k);k.x+=Math.sin(k.vh)*k.v*dt;k.z+=Math.cos(k.vh)*k.v*dt;if(k.psh){const c=tr.T[k.i];k.x+=c.rx*k.psh*dt;k.z+=c.rz*k.psh*dt;k.psh*=Math.exp(-4.5*dt);if(Math.abs(k.psh)<.3)k.psh=0}tr.locate(k);{const B=R.W.tr.B;if(B){B.pindah(k);tr=TR(k)}}
  // pagar

@@ -26,7 +26,7 @@ float cloudSh(vec2 p){return 1.-.30*(1.-uN)*smoothstep(.56,.74,texture2D(uNt,p*.
 const KIND={
  vc:`vec3 c=diffuseColor.rgb;float n0=texture2D(uNt,vec2(wN.x+wN.y*.7,wN.z+wN.y*.5)*.13).r,n1=texture2D(uNt,vec2(wN.x+wN.z*.6,wN.y+wN.z*.3)*.55).b;c*=.86+.16*n0+.12*n1;c=mix(c,vec3(1.,.70,.32),vFx.y*uN*step(vFx.y,1.9));diffuseColor.rgb=c*mix(1.,cloudSh(wN.xz),vFx.z);`,
  gr:`vec3 s=spl(vW.xz);float m=texture2D(uNt,wN.xz*.23).b,f=texture2D(uNt,wN.xz*.9).b,k=texture2D(uNt,wN.xz*.42).g;vec3 g=lawn(wN.xz)*(.90+.16*f);
-  vec3 d=mix(dA,dB,smoothstep(.25,.75,m));d*=.84+.30*smoothstep(.3,.7,f);d=mix(d,mix(vec3(.80,.72,.60),vec3(.10,.065,.05),uKw)*(.9+.2*f),smoothstep(.42,.22,k)*.55);
+  vec3 d=mix(dA,dB,smoothstep(.25,.75,m));d*=.84+.30*smoothstep(.3,.7,f);d=mix(d,mix(vec3(.80,.72,.60),vec3(.10,.065,.05),min(uKw,1.))*(.9+.2*f),smoothstep(.42,.22,k)*.55*step(uKw,1.5));
   float pm=smoothstep(.40,.56,s.r+(m-.5)*.45+(f-.5)*.12);float ed=smoothstep(.22,.42,s.r+(m-.5)*.45)*(1.-pm);
   vec3 c=mix(g,d,pm);c*=1.-.22*ed;float w=1.-s.b*4.;float bk=1.-smoothstep(.10,.42,w+(m-.5)*.3);c=mix(c,mix(vec3(.62,.50,.34),vec3(.78,.67,.46),f),bk);c*=1.-.35*smoothstep(.05,-.35,w);
   float up=inverseTransformDirection(normal,viewMatrix).y;vec3 rk=mix(rA,rB,smoothstep(.3,.7,texture2D(uNt,vec2((wN.x+wN.z)*.09,wN.y*.35)).r));rk*=.80+.3*f;c=mix(rk,c,smoothstep(.42,.66,up+(m-.5)*.25));

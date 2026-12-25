@@ -58,7 +58,7 @@ export const BENDA_G={teh0:[()=>teh(0)],teh1:[()=>teh(1)],teh2:[()=>teh(2)],peme
 const DI=(u,a,b)=>u>=a&&u<=b;
 export function tataG(W){const tr=W.tr,L=tr.LEN,hw=tr.HW,b=W.st,B=tr.B;
  W.spots.push([W.def.gn[0],W.def.gn[1],W.def.gn[2]+1]);
- const ppn=(t,u,sd,o,w=5.2,h=1.05)=>{const s=u*L,T=tr.q(s);if(T.eo&&T.es===sd)return;const p=tr.at(s,sd*(T.ed+.9)),m=papan(t,w,h,o);m.position.set(p.x,p.y+2.2,p.z);m.rotation.y=p.h+PI+(sd>0?-.45:.45);m.material.side=THREE.DoubleSide;W.g.add(m);for(const e of[-1,1])b.add(cyl(.07,.08,3,7),'#6b4326',p.x+Math.cos(m.rotation.y)*e*w*.42,p.y+1.2,p.z-Math.sin(m.rotation.y)*e*w*.42)};
+ const ppn=(t,u,sd,o,w=5.2,h=1.05)=>{const s=u*L,T=tr.q(s);if(T.eo&&T.es===sd)return;const p=tr.at(s,sd*(T.ed+.9)),m=papan(t,w,h,o);m.position.set(p.x,p.y+2.2,p.z);m.rotation.y=p.h+PI+(sd>0?-.45:.45);W.g.add(m);{const y=m.rotation.y;b.add(box(w+.1,h+.1,.06),'#8a5f3c',p.x-Math.sin(y)*.06,p.y+2.2,p.z-Math.cos(y)*.06,{ry:y})}for(const e of[-1,1])b.add(cyl(.07,.08,3,7),'#6b4326',p.x+Math.cos(m.rotation.y)*e*w*.42,p.y+1.2,p.z-Math.sin(m.rotation.y)*e*w*.42)};
  // desa di kaki gunung
  W.stands('stand0',[[18,-1],[18,1],[L-24,-1]]);W.crowd([[42,1,14],[60,-1,12],[L*.94,1,14],[L*.25,-1,8]]);
  for(const[u,sd]of[[.085,1],[.90,-1],[.27,1]])W.beside('warung',u*L,sd,hw+9,1.2,3.6);for(let i=0;i<16;i++){const u=(.83+i*.0145)%1;W.beside('rumah'+(i%4),u*L,i%2?1:-1,hw+11.5+rr(0,3),rr(1.05,1.2),5)}
