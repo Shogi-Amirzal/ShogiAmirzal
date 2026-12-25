@@ -1,17 +1,18 @@
-# Memahat pembalap GASPOL!: python3 racers.py [nama] -> games/cloudrush/models/r-<nama>.bin dan -l.bin (ringan)
+# Memahat pembalap GASPOL!: python3 racers.py [nama] -> games/gaspol/models/r-<nama>.bin dan -l.bin (ringan)
 import sys,os,numpy as np,trimesh
+TAU=2*np.pi
 from sdf import *
-OUT=os.path.join(os.path.dirname(__file__),'../../games/cloudrush/models/')
-EC=np.array([.172,.010,.262]);ER=.150# mata: pusat dan jari-jari (harus sama dengan racers.js)
+OUT=os.path.join(os.path.dirname(__file__),'../../games/gaspol/models/')
+EC=np.array([.176,.008,.256]);ER=.158# mata: pusat dan jari-jari (harus sama dengan racers.js)
 def angs(X,Y,Z,s,o):
     x=(X-s*EC[0])*s;y=Y-EC[1];z=Z-EC[2];r=np.sqrt(x*x+y*y+z*z)+1e-6;u=np.arctan2(x,z)-.06;v=np.arcsin(np.clip(y/r,-1,1));c,q=np.cos(o['tilt']),np.sin(o['tilt']);return u*c+v*q,-u*q+v*c,r
 def lids(u,o):
     w=np.clip(np.abs(u)/.78,0,1);return o['up']*(1-w**2.3),-o['lo']*(1-w**2.6)
 def head(o):
-    h=.0105 if FAST else .0078;g=Grid((-.62,-.80,-.72),(.62,.82,.72),h);X,Y,Z=g.X,g.Y,g.Z;J=o['jaw']
-    d=ell(X,Y,Z,(0,.10,-.045),(.425,.425,.445));d=smin(d,ell(X,Y,Z,(0,-.17,.045),(.315+J*.05,.30,.340)),.15)
+    h=.0105 if FAST else .0078;e_=o.get('ext',.62);g=Grid((-e_,-.80,-max(.72,e_)),(e_,.82,max(.72,e_)),h);X,Y,Z=g.X,g.Y,g.Z;J=o['jaw']
+    d=ell(X,Y,Z,(0,.10,-.045),(.425,.425,.445));d=smin(d,ell(X,Y,Z,(0,-.17,.045),(.300+J*.05,.29,.335)),.16)
     for s in(1,-1):
-        d=smin(d,sph(X,Y,Z,(s*.205,-.165,.205),.150+o['cheek']),.11)# pipi
+        d=smin(d,sph(X,Y,Z,(s*.205,-.165,.205),.146+o['cheek']),.12)# pipi
         d=smin(d,sph(X,Y,Z,(s*(.205+J*.04),-.255,.03),.10),.13)# rahang
     d=smin(d,ell(X,Y,Z,(0,-.415+o.get('chiny',0),.205),(.085+J*.04,.070,.080)),.13)# dagu
     d=smin(d,ell(X,Y,Z,(0,.155,.335),(.24,.055,.05)),.10)# tulang alis
@@ -20,7 +21,7 @@ def head(o):
     for s in(1,-1):d=smin(d,ell(X,Y,Z,(s*(.040+ns),-.103,.425),(.027+ns*.5,.024,.030)),.034)
     for s in(1,-1):d=smax(d,-ell(X,Y,Z,(s*(.022+ns*.5),-.134,.455),(.010,.007,.012)),.012)
     # telinga
-    for s in(1,-1):
+    for s in((1,-1)if not o.get('noear')else()):
         e=ell(X,Y,Z,(s*.462,-.065,-.010),(.046,.138,.098),ry=s*-.60,rz=s*-.20);e=smax(e,-ell(X,Y,Z,(s*.492,-.055,.022),(.036,.092,.056),ry=s*-.60,rz=s*-.20),.022);d=smin(d,e,.035)
     # kelopak
     for s in(1,-1):
@@ -29,7 +30,7 @@ def head(o):
     mw,mu,md,my=o['mouth'];sk=o.get('smirk',0)
     yy=Y-(my+ 2.1*X*X)-sk*X;t=np.clip(np.abs(X)/mw,0,1);top=mu*(1-t**2.4)*.35;bot=-md*(1-t**2.2)
     m2=np.maximum(np.maximum(yy-top,bot-yy),np.abs(X)-mw);
-    ring=np.sqrt((np.abs(m2))**2+(np.clip(np.abs(d),0,1))**2)-.016;d=smin(d,(ring+np.where(Z>.15,0,9)).astype(F),.030)# bibir
+    ring=np.sqrt((np.abs(m2))**2+(np.clip(np.abs(d),0,1))**2)-.010;d=smin(d,(ring+np.where(Z>.15,0,9)).astype(F),.030)# bibir
     d0=d.copy();cav=np.maximum(m2,.14-Z).astype(F);d=smax(d,-cav,.014)
     face=d.copy();neck=cone(X,Y,Z,(0,-.36,-.06),(0,-.78,-.09),.130+J*.03,.150+J*.04);d=smin(d,neck,.07)
     # gigi, lidah
@@ -48,7 +49,7 @@ def head(o):
     M={};ex={};occ=d.copy();P=o['extra'](g,face,d,ex);
     for k,(D,_,_,_)in P.items():occ=np.minimum(occ,D)
     q=.85
-    M['skin_h']=mesh(g,d,col,occ,int(17000*q),nb=1.1);M['teeth']=mesh(g,teeth,'#fffdf8',np.minimum(occ,teeth),900,aok=.32);M['tongue']=mesh(g,tong,'#ee7f84',np.minimum(occ,teeth),500,aok=.7)
+    M['skin_h']=mesh(g,d,col,occ,int(17000*q),nb=1.8);M['teeth']=mesh(g,teeth,'#fffdf8',np.minimum(occ,teeth),900,aok=.32);M['tongue']=mesh(g,tong,'#ee7f84',np.minimum(occ,teeth),500,aok=.7)
     # garis bulu mata dan alis
     ld=g.full()
     for s in(1,-1):
@@ -75,7 +76,7 @@ def clumps(g,D,L,k=.010,n=14,split=1):
     for P,R in L:
         P=np.array(P,float);R=np.array(R,float)
         if split:
-            Tn=np.gradient(P,axis=0);out=P-np.array([0,.08,-.06]);sd=np.cross(Tn,out);sd/=np.linalg.norm(sd,axis=1,keepdims=True)+1e-9;e=np.linspace(.85,1.5,len(P))[:,None]
+            Tn=np.gradient(P,axis=0);out=P-np.array([0,.08,-.06]);sd=np.cross(Tn,out);sd/=np.linalg.norm(sd,axis=1,keepdims=True)+1e-9;e=np.linspace(1.,.45,len(P))[:,None]
             S=[(P+sd*R[:,None]*o*e+out/np.linalg.norm(out,axis=1,keepdims=True)*R[:,None]*(.22 if o==0 else -.05),R*q)for o,q in((-.62,.52),(0,.62),(.62,.52))]
         else:S=[(P,R)]
         T=g.full()
@@ -126,10 +127,10 @@ def jaja():
         shell=smin(face,H,.0);band=np.maximum(np.abs(Y-.285-.19*Z)-.030,np.abs(ell(X,Y,Z,(0,.115,-.060),(.470,.478,.482)))-.012).astype(F);ST=smin(ST,band,.02);H=smax(H,-np.maximum(np.abs(Y-.285-.19*Z)-.034,-ell(X,Y,Z,(0,.115,-.060),(.455,.463,.467))).astype(F),.01)
         hc=lambda v,n:hx(HR)*(1+.55*np.clip(n[:,1:2],0,1)**2+.35*(np.sin(v[:,0:1]*70+v[:,2:3]*20)*.5+.5)*.5)
         return{'hair':(H,hc,13000,1.),'stache':(K,hx(HR)*1.0 if 0 else HR,3500,.7),'metal':(FR,'#e0a030',4200,.8),'lens':(LN,'#38b6f0',1400,.3),'strap':(ST,'#6b3d20',4200,.9)}
-    hd=head(dict(skin='#e0a87c',blush='#d8553a',lip='#a8513f',bl=.40,lipk=.35,jaw=.25,cheek=.000,nose=.007,up=.60,lo=.46,tilt=.06,mouth=(.150,.030,.122,-.258),teeth=.048,smirk=.05,lw=.62,hair=HR,brow=dict(y=.212,arch=.040,slope=-.004,w=.028,up=.016),extra=extra))
+    hd=head(dict(skin='#e6b088',blush='#d8553a',lip='#a8513f',bl=.40,lipk=.35,jaw=.25,cheek=.000,nose=.007,up=0.62,lo=.54,tilt=.07,mouth=(.150,.030,.122,-.258),teeth=.048,smirk=.05,lw=.62,hair=HR,brow=dict(y=.226,arch=.044,slope=-.004,w=.031,up=.016),extra=extra))
     # ---- badan ----
-    h=.0135 if FAST else .010;g=Grid((-.82,-.12,-.46),(.82,.74,.66),h);X,Y,Z=g.X,g.Y,g.Z
-    HP=[(s*.61,.352,.372)for s in(1,-1)];SKN=g.full();SH=g.full();SG=g.full();TW=g.full()
+    h=.0135 if FAST else .010;g=Grid((-.82,-.12,-.46),(.82,.74,.80),h);X,Y,Z=g.X,g.Y,g.Z
+    HP=[(s*.46,.300,.600)for s in(1,-1)];SKN=g.full();SH=g.full();SG=g.full();TW=g.full()
     SG=smin(ell(X,Y,Z,(0,.13,0),(.265,.30,.200)),ell(X,Y,Z,(0,.32,.0),(.285,.16,.165)),.12);SG=smin(SG,ell(X,Y,Z,(0,.02,.05),(.255,.18,.205)),.10)
     TR=SG.copy();SKN=smin(SKN,cone(X,Y,Z,(0,.40,.0),(0,.70,.02),.135,.130),.0);SKN=smin(SKN,ell(X,Y,Z,(0,.385,.02),(.20,.075,.135)),.06)
     neckline=ell(X,Y,Z,(0,.50,.09),(.165,.155,.17));SG=smax(SG,-neckline,.015)
@@ -139,7 +140,7 @@ def jaja():
         el=(s*.545,.105,.120);tube(g,SH,[(s*.235,.385,-.005),(s*.355,.345,.0),(s*.450,.235,.045)],[.110,.122,.128],k=.06,n=10);
         cuff=cone(X,Y,Z,(s*.405,.285,.025),(s*.475,.205,.055),.139,.143);cuff=np.maximum(cuff,-((X*s-.405)*.62-(Y-.285)*.72+(Z-.025)*.28)).astype(F);SH=smin(SH,cuff,.006)
         hole=np.maximum(cone(X,Y,Z,(s*.42,.26,.03),(s*.62,.03,.12),.108,.112),0*X-1).astype(F);SH=smax(SH,-np.maximum(hole,(.445-X*s+(Y-.235)*.0)).astype(F),.012)
-        tube(g,SKN,[(s*.36,.325,.0),(s*.485,.165,.075),(s*.575,.125,.190),(s*.600,.255,.300),(P[0],P[1]+.012,P[2]-.060)],[.088,.088,.084,.066,.056],k=.03,n=18);hands(g,SKN,s,P,.95)
+        tube(g,SKN,[(s*.36,.325,.0),(s*.490,.160,.090),(s*.550,.110,.260),(s*.500,.200,.450),(P[0],P[1]+.012,P[2]-.060)],[.088,.088,.084,.066,.056],k=.03,n=18);hands(g,SKN,s,P,.95)
     # lipatan kain
     fold=.0055*np.sin(X*26+Y*34+3*np.sin(Z*9))*np.clip((.36-Y)*4,0,1)+.004*np.sin(Y*60+np.abs(X)*20)*np.clip((np.abs(X)-.30)*8,0,1);SH=(SH+fold).astype(F);SG=(SG+.004*np.sin(X*30+Y*12)*np.clip((.3-Y)*4,0,1)).astype(F)
     # kerah
@@ -151,12 +152,12 @@ def jaja():
             a,b=Q[i],Q[i+1];w=np.interp(i/22,[0,.3,.5,1],[.045,.048,.062,.066]);t=np.interp(i/22,[0,.4,1],[.045,.040,.020])
             sl=g.box(np.minimum(a,b)-.12,np.maximum(a,b)+.12);x,y,z=g.sub(sl);TW[sl]=smin(TW[sl],ell(x,y,z,(a+b)/2,(w,.045,t),ry=0),.02)
     TW=(TW+.0035*np.sin(Y*95+X*8)*np.sin(X*90)).astype(F)
-    occ=np.minimum.reduce([SKN,SH,SG,TW]);sk=hx('#e0a87c')
+    occ=np.minimum.reduce([SKN,SH,SG,TW]);sk=hx('#e6b088')
     def tc(v,n):
         y=v[:,1];c=np.tile(hx('#fff8ea'),(len(v),1))
         for a,k in((.115,'#e23b2e'),(.150,'#2f6fd8')):c[np.abs(y-a)<.012]=hx(k)
         return c
-    def sc(v,n):c=np.tile(sk,(len(v),1));r=np.exp(-((np.abs(v[:,0])-.60)**2+(v[:,1]-.12)**2+(v[:,2]-.17)**2)/.008)[:,None]*.35;return c+(hx('#d8553a')-c)*r
+    def sc(v,n):c=np.tile(sk,(len(v),1));r=np.exp(-((np.abs(v[:,0])-.55)**2+(v[:,1]-.10)**2+(v[:,2]-.24)**2)/.008)[:,None]*.35;return c+(hx('#d8553a')-c)*r
     q=.62
     B={'skin_b':mesh(g,SKN,sc,occ,int(9000*q)),'cloth1':mesh(g,SH,'#1f9c8c',occ,int(12000*q)),'cloth2':mesh(g,SG,'#fdf6e6',occ,int(3500*q)),'cloth3':mesh(g,TW,tc,occ,int(6500*q))}
     return hd,B
@@ -191,7 +192,7 @@ def mimin():
         for s in(1,-1):tube(g,ST,[(s*.470,.03,-.03),(s*.440,-.16,.05),(s*.300,-.375,.13),(0,-.500,.165)],[.016,.016,.016,.018],n=20);tube(g,PN,[(s*.462,-.155,.012),(s*.462,-.158,.013)],[.030,.030],n=2);tube(g,PN,[(s*.468,-.205,.015),(s*.468,-.208,.015)],[.022,.022],n=2)
         hc=lambda v,n:hx(HR)*(1+.50*np.clip(n[:,1:2],0,1)**2+.35*(np.sin(v[:,0:1]*60+v[:,2:3]*30)*.5+.5)*.5)
         return{'hair':(H,hc,10000,1.),'paint':(HL,'#ffffff',12000,.6),'strap':(np.minimum(RM,ST),'#2a2330',7000,.7),'roll':(RO,lambda v,n:np.where((np.abs(v[:,0:1])<.075),hx('#7fe3d2'),hx('#ff86b4')),4200,.8),'metal':(PN,'#f0b83c',900,.4)}
-    hd=head(dict(skin='#f0bd96',blush='#f0605e',lip='#d94a5a',bl=.50,lipk=.70,jaw=-.10,cheek=.022,nose=-.004,up=.64,lo=.50,tilt=.13,mouth=(.160,.030,.128,-.236),teeth=.050,lash=1,lid='#5ab0bd',lk=.42,hair=HR,brow=dict(y=.192,arch=.044,slope=.020,w=.021,up=.014),extra=extra))
+    hd=head(dict(skin='#f0bd96',blush='#f0605e',lip='#d94a5a',bl=.50,lipk=.70,jaw=-.10,cheek=.022,nose=-.004,up=0.65,lo=.56,tilt=.13,mouth=(.160,.030,.128,-.236),teeth=.050,lash=1,lid='#5ab0bd',lk=.42,hair=HR,brow=dict(y=.212,arch=.046,slope=.012,w=.025,up=.014),extra=extra))
     h=.0135 if FAST else .0105;g=Grid((-.78,-.80,-.50),(.78,1.02,1.02),h);X,Y,Z=g.X,g.Y,g.Z
     HP=[(s*.52,.418,.722)for s in(1,-1)];SK=g.full();DR=g.full();SD=g.full();CO=g.full()
     DR=smin(ell(X,Y,Z,(0,.17,-.01),(.340,.34,.285)),ell(X,Y,Z,(0,.50,.0),(.275,.22,.185)),.16);DR=smin(DR,ell(X,Y,Z,(0,.44,.095),(.225,.115,.130)),.10);DR=smin(DR,ell(X,Y,Z,(0,.0,-.06),(.375,.23,.30)),.12)
@@ -217,9 +218,125 @@ def mimin():
     q=.62
     B={'skin_b':mesh(g,SK,sc,occ,int(12000*q)),'floral':mesh(g,DR,'#5140d0',occ,int(14000*q)),'cloth1':mesh(g,SD,'#2ba6e6',occ,int(3000*q)),'metal_b':mesh(g,CO,'#f0b83c',occ,int(3000*q),aok=.5)}
     return hd,B
-TAU=2*np.pi;FAST='-f'in sys.argv
+# ================= BAGIAN BERSAMA =================
+def hcol(HR):return lambda v,n:hx(HR)*(1+.50*np.clip(n[:,1:2],0,1)**2+.35*(np.sin(v[:,0:1]*65+v[:,2:3]*25)*.5+.5)*.5)
+def hcap(X,Y,Z,front=.285,nape=-.06,side=.24):
+    c=smin(ell(X,Y,Z,(0,.115,-.065),(.450,.455,.462)),ell(X,Y,Z,(0,-.05,-.20),(.36,.30,.28)),.10);fr=front-1.9*np.clip(np.abs(X)-side,0,1);cut=np.where(Z>.17,-(Y-fr),-(Y-nape+np.clip(-Z,-.1,.34)*.95)).astype(F);return smax(c,cut,.03)
+def onhead(a,y,ex=1.):# titik di permukaan tengkorak, a: 0 kanan, 90 derajat depan
+    k=np.sqrt(max(.04,1-((y-.10)/.46)**2));return np.array([np.cos(a)*.445*ex*k,y,-.055+np.sin(a)*.455*ex*k])
+def nape(L,HR=0,lo=-.06):
+    for r_,(y,ph)in enumerate([(.20,0),(.06,.5),(lo,0)]):
+        for i in range(13):a=-np.pi*(.04+.92*(i+ph)/12.5);L.append(([onhead(a,y+.07,.97),onhead(a,y,1.),onhead(a,y-.09,1.005),onhead(a,y-.16,.985)],[.030,.044,.036,.006]))
+def stachef(g,sz=1.,drop=0.):
+    K=g.full();ml=[]
+    for s in(1,-1):
+        for j,(dy,ln,r)in enumerate([(0,1.0,.026),(-.018,.86,.022)]):ml.append(([(s*.006,-.158+dy,.450),(s*.070*ln,-.172+dy,.443),(s*.135*ln,-.190+dy-drop*.3,.400),(s*.180*ln,-.180+dy-drop,.356)],[r*.62*sz,r*.9*sz,r*.8*sz,.004]))
+    return clumps(g,K,ml,.006,split=0)
+def roni():
+    HR='#1f1310'
+    def extra(g,face,skin,ex):# topi dibalik, poni keluar dari lubang topi
+        X,Y,Z=g.X,g.Y,g.Z;H=hcap(X,Y,Z);L=[]
+        for i in range(6):x=-.20+i*.08;L.append(([(x,.330,.340-abs(x)*.3),(x*1.05+.02,.300,.400-abs(x)*.35),(x*1.1+.05,.235,.405-abs(x)*.4),(x*1.1+.075,.190,.385-abs(x)*.4)],[.030,.040,.032,.005]))
+        nape(L);clumps(g,H,L,.009);out=ell(X,Y,Z,(0,.120,-.060),(.490,.500,.505));cut=(.262+.10*np.clip(Z,0,1)-.14*np.clip(-Z,0,1)-Y).astype(F)
+        C=smax(out,cut,.02);hole=ell(X,Y,Z,(0,.300,.470),(.165,.135,.22));C=smax(C,-hole,.015);C=smin(C,np.maximum(np.abs(Y-.300)-.022,np.abs(ell(X,Y,Z,(0,.120,-.060),(.480,.490,.495)))-.016).astype(F)+np.where(Z>.2,0,9).astype(F),.01)
+        bill=smax((np.sqrt((X/1.05)**2+(Z+.40)**2)-.345).astype(F),(np.abs(Y-(.235+.22*(Z+.40)-.40*X*X))-.018).astype(F),.02);bill=np.maximum(bill,Z+.44).astype(F);C=smin(C,bill,.03);C=smin(C,sph(X,Y,Z,(0,.620,-.06),.032),.01)
+        H=smax(H,np.where((Y>.26)&(Z<.28),1,-1)*0-smax(out+.02,cut,.01),.01)
+        return{'hair':(H,hcol(HR),9000,1.),'cap':(C,'#e2372f',7000,.7)}
+    hd=head(dict(skin='#e2ad83',blush='#d8553a',lip='#a8513f',bl=.40,lipk=.30,jaw=.30,cheek=.004,nose=.006,up=0.61,lo=.54,tilt=.06,mouth=(.158,.030,.122,-.250),teeth=.050,smirk=-.05,lw=.6,hair=HR,brow=dict(y=.215,arch=.030,slope=.010,w=.034,up=-.012),extra=extra))
+    return hd,body('#e2ad83',HP=(.27,.36,.62),shirt='#ffb52e',collar='#e2372f')
+def jon():
+    HR='#2a1712'
+    def extra(g,face,skin,ex):# gondrong + ikat kepala
+        X,Y,Z=g.X,g.Y,g.Z;H=hcap(X,Y,Z,front=.30,nape=-.20);L=[]
+        for i in range(6):# belah tengah
+            for s in(1,-1):
+                t=i/5;z=.30-t*.64;x0=.03;L.append(([(s*x0,.545-.10*abs(t-.45),z*.55-.03),(s*.23,.50-.10*abs(t-.45),z*.85-.02),(s*.405,.27,z*.95-.03),(s*.460,.03-.10*(i%2),z*.75-.05)],[.050,.084,.080,.020]))
+        for i in range(13):
+            a=-np.pi*(-.10+1.20*i/12);p=onhead(a,.02,1.02);w=.05*np.sin(i*2.1);q=lambda y,e:np.array([p[0]*e,y,-.055+(p[2]+.055)*e]);L.append(([q(.06,1.0),q(-.16,1.04)+[w,0,0],q(-.38,.98)-[w,0,0],q(-.55+.04*(i%2),1.06)+[w*1.4,0,0]],[.056,.066,.056,.008]))
+        clumps(g,H,L,.010);BN=np.maximum(np.abs(Y-(.268+.05*Z))-.052,np.abs(ell(X,Y,Z,(0,.115,-.060),(.492,.498,.500)))-.016).astype(F);BN=smax(BN,(np.abs(Y-(.268+.05*Z))-.050).astype(F),.015)
+        for s in(1,-1):tube(g,BN,[(s*.02,.25,-.560),(s*.09,.17,-.620),(s*.13,.04,-.630)],[.030,.040,.018],n=9)
+        K=stachef(g,.85,.03);clumps(g,K,[([(x,-.402,.335-abs(x)),(x*1.1,-.450,.318-abs(x)),(x*.6,-.505,.285)],[.020,.026,.006])for x in(-.035,0,.035)],.006,split=0)
+        return{'hair':(H,hcol(HR),15000,1.),'stache':(K,hcol(HR),2600,.7),'cap':(BN,'#d92c2c',4000,.8)}
+    hd=head(dict(skin='#d8a37a',blush='#cf5238',lip='#9c4a3a',bl=.35,lipk=.30,jaw=.55,cheek=-.004,nose=.012,up=0.55,lo=.52,tilt=.05,mouth=(.150,.030,.112,-.262),teeth=.048,smirk=.06,lw=.6,hair=HR,brow=dict(y=.200,arch=.030,slope=.022,w=.036,up=.010),extra=extra))
+    return hd,body('#d8a37a',HP=(.27,.36,.62),shirt='#2b2f3d',fat=1.10,singlet=1)
+def tejo():
+    HR='#1d1210'
+    def extra(g,face,skin,ex):# topi rimba
+        X,Y,Z=g.X,g.Y,g.Z;H=hcap(X,Y,Z);L=[];nape(L);clumps(g,H,L,.009);r=np.sqrt(X*X+(Z+.05)**2);out=ell(X,Y,Z,(0,.13,-.05),(.485,.470,.490));crown=smax(smax(out,(.255-Y).astype(F),.02),(Y-.575).astype(F),.09)
+        brim=smax((r-.655).astype(F),(np.abs(Y-(.300-.30*(r-.44)))-.012).astype(F),.02);brim=smax(brim,(.44-r).astype(F),.01);C=smin(crown,brim,.035);band=np.maximum(np.abs(Y-.335)-.026,np.abs(ell(X,Y,Z,(0,.13,-.05),(.490,.475,.495)))-.010).astype(F)
+        H=smax(H,-smax(out+.01,(.262-Y).astype(F),.01),.01);return{'hair':(H,hcol(HR),8000,1.),'stache':(stachef(g,.60,.0),hcol(HR),1800,.7),'cap':(C,'#e9dcb8',9000,.7),'strap':(band,'#2f7d5b',2500,.6)}
+    hd=head(dict(ext=.70,skin='#e8b78e',blush='#e0604a',lip='#b0584a',bl=.46,lipk=.30,jaw=.05,cheek=.020,nose=.002,up=0.62,lo=.58,tilt=.08,mouth=(.165,.030,.120,-.250),teeth=.050,lw=.6,hair=HR,brow=dict(y=.208,arch=.046,slope=-.022,w=.028,up=.010),extra=extra))
+    return hd,body('#e8b78e',HP=(.50,.34,.60),shirt='#3f86d8',legs='#54483c',apron='#fff6e4',strip=1)
+def dodo():
+    HR='#4a2a1c'
+    def extra(g,face,skin,ex):# rambut jabrik ikal seperti hero hijau LIFE!
+        X,Y,Z=g.X,g.Y,g.Z;H=hcap(X,Y,Z,front=.315,nape=-.10);L=[];rng=np.random.RandomState(7)
+        for y,n,ln,ph in((.50,6,.21,0),(.42,11,.23,.4),(.30,15,.22,0),(.17,16,.21,.5),(.04,15,.18,0),(-.08,13,.15,.5),(-.18,11,.11,0)):
+            for i in range(n):
+                a=TAU*(i+ph)/n+.25;p=onhead(a,y,.98);f=p[2]>.12
+                if f and y<.30:continue
+                o_=np.array([p[0],(y-.05)*1.2+.10,p[2]+.05]);o_/=np.linalg.norm(o_);tn=np.array([-np.sin(a),0,np.cos(a)])*(1 if i%2 else -1);l=ln*rng.uniform(.85,1.15);dn=np.array([0,-1.,0])
+                L.append(([p,p+o_*l*.40+tn*l*.12+dn*l*.05,p+o_*l*.50+tn*l*.55+dn*l*.42,p+o_*l*.72+tn*l*1.05+dn*l*.62],[.062,.080,.064,.010]))
+        for x,sx in((-.22,-.10),(-.12,-.09),(-.02,.08),(.09,.10),(.20,.09)):L.append(([(x,.42,.31-abs(x)*.35),(x+sx*.25,.405,.405-abs(x)*.4),(x+sx*.9,.310,.425-abs(x)*.45),(x+sx*1.6,.235,.395-abs(x)*.45)],[.050,.062,.046,.006]))
+        clumps(g,H,L,.010);x,y,z=rot(X-.245,Y+.125,Z-.31,rz=.5,ry=0);PL=np.maximum(np.maximum(np.abs(x)-.062,np.abs(y)-.026),np.abs(face)-.010).astype(F);PL=np.where(Z>.1,PL,9).astype(F)
+        return{'hair':(H,hcol(HR),17000,1.),'strap':(PL,'#f4d3a0',900,.2)}
+    hd=head(dict(skin='#efb98f',blush='#f0685a',lip='#c4645a',bl=.52,lipk=.30,jaw=-.15,cheek=.018,nose=-.010,up=0.69,lo=.60,tilt=.08,mouth=(.172,.030,.130,-.240),teeth=.050,lw=.62,smirk=.05,hair=HR,brow=dict(y=.232,arch=.044,slope=.004,w=.029,up=.016),extra=extra))
+    return hd,body('#efb98f',HP=(.25,.30,.60),shirt='#e8352e',legs='#2f5fb8',strip=1,flat=1,fat=.92)
+def karyo():
+    HR='#f1eee8'
+    def extra(g,face,skin,ex):# caping bambu, kumis dan jenggot putih
+        X,Y,Z=g.X,g.Y,g.Z;H=hcap(X,Y,Z,nape=-.10);L=[];nape(L,lo=-.08);clumps(g,H,L,.009);r=np.sqrt(X*X+(Z+.04)**2)+1e-6;yy=.700-.560*r-.05*r*r+.10*np.exp(-(r/.10)**2)*0;C=smax(((np.abs(Y-yy)-.016)*.87).astype(F),(r-.685).astype(F),.015);C=(C+.004*np.sin(r*110)).astype(F)
+        H=smax(H,(Y-(yy-.02)).astype(F),.01);K=stachef(g,1.25,.055);clumps(g,K,[([(x,-.395,.345-abs(x)*.8),(x*1.15,-.470,.340-abs(x)*.8),(x*.8,-.550,.315-abs(x)*.6),(x*.3,-.620,.285)],[.030,.042,.034,.006])for x in(-.105,-.055,0,.055,.105)],.008,split=0)
+        ST=g.full()
+        for s in(1,-1):tube(g,ST,[(s*.445,.40,.00),(s*.455,.0,.06),(s*.32,-.34,.12),(0,-.485,.15)],[.010]*4,n=16)
+        return{'hair':(H,hcol(HR),7000,.8),'stache':(K,hcol(HR),4500,.6),'straw':(C,'#e0b566',9000,.7),'strap':(ST,'#7a4a2a',1800,.5)}
+    hd=head(dict(ext=.74,skin='#d49f76',blush='#d0583e',lip='#a05244',bl=.44,lipk=.25,jaw=.10,cheek=.016,nose=.014,up=0.55,lo=.60,tilt=.02,mouth=(.150,.030,.105,-.255),teeth=.046,lw=.55,hair=HR,brow=dict(y=.196,arch=.040,slope=-.040,w=.036,up=.0),extra=extra))
+    return hd,body('#d49f76',HP=(.50,.34,.60),shirt='#6b4a34',legs='#26324a',lurik=1)
+def ina():
+    HR='#2c1a16'
+    def extra(g,face,skin,ex):# hijab
+        X,Y,Z=g.X,g.Y,g.Z;K=smin(ell(X,Y,Z,(0,.075,-.055),(.500,.520,.525)),cone(X,Y,Z,(0,-.20,-.05),(0,-.70,-.03),.36,.37),.16);op=(np.sqrt((X/.352)**2+((Y+.035)/np.where(Y>-.035,.330,.425))**2)-1)*.34;op=np.maximum(op,.02-Z).astype(F);K=smin(K,(face-.030).astype(F),.05);K=smax(K,-op,.045)
+        rm=np.sqrt(op**2+(smin(ell(X,Y,Z,(0,.075,-.055),(.495,.515,.520)),cone(X,Y,Z,(0,-.20,-.05),(0,-.70,-.03),.355,.365),.16))**2)-.017;K=smin(K,np.where(Z>.06,rm,9).astype(F),.02);a=np.arctan2(X,Z);K=(K+.010*np.sin(a*9+Y*16)*np.clip((-.32-Y)*5,0,1)+.006*np.sin((np.abs(X)*.6+Y)*34)*np.clip((np.abs(X)-.30)*6,0,1)*(Z<.2)).astype(F)
+        IN=smax(ell(X,Y,Z,(0,.10,-.050),(.446,.446,.466)),(.255+.9*np.clip(np.abs(X)-.15,0,1)**1.4-Y).astype(F),.02);pass
+        return{'hijab':(K,'#ff9fb8',15000,.8),'strap':(IN,'#d9577f',3000,.6),}
+    hd=head(dict(noear=1,skin='#f0bf98',blush='#f2646a',lip='#dd5a68',bl=.55,lipk=.60,jaw=-.15,cheek=.016,nose=-.010,up=0.69,lo=.58,tilt=.13,mouth=(.160,.030,.122,-.238),teeth=.050,lash=1,hair=HR,brow=dict(y=.226,arch=.048,slope=-.004,w=.024,up=.010),extra=extra))
+    B=body('#f0bf98',HP=(.27,.36,.62),shirt='#7a5ce0',long=1,shawl='#ff9fb8');return hd,B
+def body(skin,HP,shirt,fat=1.,legs=None,long=0,apron=None,shawl=None,collar=None,singlet=0,strip=0,lurik=0,flat=0):
+    h=.0135 if FAST else .0105;lo=-.86 if legs and not flat else -.40 if legs else -.14;g=Grid((-.80,lo,-.48),(.80,.76,1.16 if flat else .92),h);X,Y,Z=g.X,g.Y,g.Z;SK=g.full();P0=np.array(HP)
+    T=smin(ell(X,Y,Z,(0,.13,0),(.285*fat,.31,.225*fat)),ell(X,Y,Z,(0,.33,.0),(.310,.170,.185)),.12);T=smin(T,ell(X,Y,Z,(0,.02,.05),(.280*fat,.19,.235*fat)),.10);S=T-.012
+    SK=smin(cone(X,Y,Z,(0,.40,.0),(0,.70,.02),.130,.128),ell(X,Y,Z,(0,.395,.02),(.20,.075,.135)),.06);S=smax(S,-ell(X,Y,Z,(0,.52,.085),(.160,.130,.17)),.015)
+    for s in(1,-1):
+        P=P0*[s,1,1];E=np.array([s*(.50 if P0[0]>.4 else .47),.085,P[2]*.40]);M=E*.45+P*.55+[s*.02,-.02,0];AR=[(s*.33,.345,.0),((s*.33+E[0])/2+s*.045,.235,E[2]*.45),E,M,(P[0],P[1]+.012,P[2]-.060)]
+        if long:
+            tube(g,S,[(s*.24,.385,-.005)]+AR[:4]+[AR[4]-np.array([0,0,.03])],[.115,.120,.112,.102,.090,.078],k=.05,n=20);S=smax(S,-sph(X,Y,Z,P+[0,.0,-.03],.075),.01)
+        elif singlet:SK=tube(g,SK,[(s*.22,.37,-.005)]+AR,[.10,.118,.104,.096,.076,.060],k=.05,n=20)
+        else:tube(g,S,[(s*.235,.385,-.005),AR[0],AR[1]],[.112,.128,.134],k=.06,n=10);C=np.array(AR[1]);D_=E-C;D_=D_/np.linalg.norm(D_);S=smax(S,((X-C[0])*D_[0]+(Y-C[1])*D_[1]+(Z-C[2])*D_[2]-.045).astype(F)+np.where(np.abs(X)*1.>.30,0,-9).astype(F),.02)
+        if not singlet:tube(g,SK,AR,[.088,.088,.086,.068,.056],k=.03,n=18)
+        hands(g,SK,s,P,.95)
+    parts={}
+    if legs:
+        PT=ell(X,Y,Z,(0,-.05,.0),(.290*fat,.16,.235));SH=g.full()
+        for s in(1,-1):
+            if flat:Q=[(s*.13,-.06,.04),(s*.20,.0,.42),(s*.19,-.10,.80)];ft=np.array([s*.19,-.10,.92]);tube(g,PT,Q[:2]+[(s*.20,-.03,.55)],[.150,.125,.122],k=.05,n=12);tube(g,SK,Q[1:]+[tuple(ft)],[.085,.075,.060],k=.02,n=10);SH=smin(SH,ell(X,Y,Z,ft+[0,.045,.02],(.080,.135,.075)),0)
+            else:Q=[(s*.14,-.05,.02),(s*.23,-.06,.42),(s*.21,-.42,.40),(s*.20,-.66,.38)];ft=np.array([s*.20,-.745,.46]);tube(g,PT,Q[:3]+[(s*.21,-.50,.39)],[.160,.135,.112,.108],k=.05,n=16);tube(g,SK,Q[2:]+[(s*.20,-.72,.38)],[.074,.060,.060],k=.02,n=6);SH=smin(SH,ell(X,Y,Z,ft,(.088,.066,.165)),0);SH=smax(SH,(-.80-Y).astype(F),.02)
+        PT=(PT+.004*np.sin(X*30+Y*18)).astype(F);parts['cloth2']=(PT,legs,5000);parts['cloth3']=(SH,'#2b2a35' if not flat else '#ffffff',1800)
+    S=(S+.0055*np.sin(X*24+Y*30+3*np.sin(Z*9))*np.clip((.36-Y)*4,0,1)).astype(F)
+    if collar:
+        CL=g.full()
+        for s in(1,-1):tube(g,CL,[(s*.01,.520,-.165),(s*.150,.505,-.085),(s*.185,.450,.075),(s*.055,.380,.205)],[.030,.036,.040,.018],k=.02,n=12)
+        parts['cloth4']=(CL,collar,2200)
+    if apron:
+        A=np.maximum(np.maximum(np.abs(S-.012)-.012,np.abs(X)-(.175+.30*np.clip(.28-Y,0,.35))),np.maximum(Y-.33,.04-Z)).astype(F);A=smax(A,(np.abs(X)-.23).astype(F),.02)
+        for s in(1,-1):tube(g,A,[(s*.15,.32,.20),(s*.165,.44,.12),(s*.12,.53,-.05)],[.018,.018,.018],n=8)
+        parts['cloth4']=(A,apron,3500)
+    if shawl:
+        W=smin(ell(X,Y,Z,(0,.40,.01),(.345,.185,.275)),cone(X,Y,Z,(0,.45,.0),(0,.70,-.01),.31,.25),.08);W=(W+.012*np.sin(np.arctan2(X,Z)*10)*np.clip((.50-Y)*5,0,1)).astype(F);parts['hijab']=(W,shawl,5000)
+    occ=np.minimum.reduce([SK,S]+[p[0]for p in parts.values()]);q=.62;B={'skin_b':mesh(g,SK,skin,occ,int(9000*q)),('strip' if strip else 'lurik' if lurik else 'cloth1'):mesh(g,S,shirt,occ,int(11000*q))}
+    for k,(D,c,t)in parts.items():B[k]=mesh(g,D,c,occ,int(t*q))
+    return B
+FAST='-f'in sys.argv
 if __name__=='__main__':
-    R={'jaja':jaja,'mimin':mimin};W=[a for a in sys.argv[1:]if a in R]or list(R)
+    R=dict(jaja=jaja,mimin=mimin,roni=roni,jon=jon,tejo=tejo,dodo=dodo,karyo=karyo,ina=ina);W=[a for a in sys.argv[1:]if a in R]or list(R)
     for w in W:
         hd,B=R[w]();P={**{'H_'+k:m for k,m in hd.items()},**{'B_'+k:m for k,m in B.items()}}
         for q,e in((0,''),(1,'-l')):d=pack(P,q);open(OUT+f'r-{w}{e}.bin','wb').write(d);print(w+e,sum(len(O[q][3])for O in P.values()),'segitiga',len(d)//1024,'KB')

@@ -50,12 +50,12 @@ def mesh(g,D,col,occ,tris,aok=1.,nb=.9,me=.055):
     """occ: SDF gabungan semua bagian untuk bayangan sudut. Hasil: [halus, ringan]"""
     from scipy.ndimage import gaussian_filter
     from trimesh.remesh import subdivide_to_size
-    V,Fc,_,_=marching_cubes(D,0,spacing=(g.h,)*3);V=(V+g.lo).astype(F);Fc=Fc[:,::-1].astype(np.int32);Dn=gaussian_filter(D,nb);O=[]
+    V,Fc,_,_=marching_cubes(D,0,spacing=(g.h,)*3);V=(V+g.lo).astype(F);Fc=Fc[:,::-1].astype(np.int32);Dn=gaussian_filter(D,nb);Gn=np.gradient(Dn);O=[]
     for q in(1.,.24):
         t=max(60,int(tris*q));v,f=fast_simplification.simplify(V,Fc,target_reduction=1-t/len(Fc)) if len(Fc)>t else (V,Fc)
         if me and q==1:v,f=subdivide_to_size(v,f,me,max_iter=6);w=trimesh.Trimesh(v,f,process=True);v,f=np.array(w.vertices,F),np.array(w.faces)
         for _ in range(2):v=v-grad(g,D,v)*np.clip(samp(g,D,v),-g.h*1.5,g.h*1.5)[:,None]
-        n=grad(g,Dn,v,g.h*1.6);tr=v[f];fn=np.cross(tr[:,1]-tr[:,0],tr[:,2]-tr[:,0])
+        n=np.stack([samp(g,G_,v)for G_ in Gn],1);n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9;tr=v[f];fn=np.cross(tr[:,1]-tr[:,0],tr[:,2]-tr[:,0])
         if (fn*n[f[:,0]]).sum(1).mean()<0:f=f[:,::-1]
         a=np.zeros(len(v),F);w=0
         for i,s in enumerate((.02,.045,.09,.16)):k=.75**i;a+=k*np.clip((s-samp(g,occ,v+n*s))/s,0,1);w+=k
