@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8"><script src="/games/muat.js" data-g="zombie"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Zombie Town</title>
+<title>ZOMBIE! Town</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#170d10">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Zombie Town">
+<meta name="apple-mobile-web-app-title" content="ZOMBIE! Town">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="description" content="Zombie Town: Last Stand. Satu regu, satu markas, satu kota yang terbelah sungai. Jelajahi siang hari, bertahan saat malam, main online bareng teman dari HP masing-masing. 6 karakter dengan peran berbeda.">
+<meta name="description" content="ZOMBIE! Town: Last Stand. Satu regu, satu markas, satu kota yang terbelah sungai. Jelajahi siang hari, bertahan saat malam, main online bareng teman dari HP masing-masing. 6 karakter dengan peran berbeda.">
 <link rel="canonical" href="https://www.shogiamirzal.com/games/zombietown/">
-<meta property="og:title" content="Zombie Town">
+<meta property="og:title" content="ZOMBIE! Town">
 <meta property="og:description" content="Last Stand: bertahan bareng regumu di kota yang dikuasai zombie.">
 <link rel="icon" href="/favicon.png">
 <meta name="theme-color" content="#11151c">
@@ -266,13 +266,13 @@ body.cine #hud,body.cine #ctl,body.cine #toast,body.cine #ban,body.cine #homeA,b
 <div id="mapw"><canvas id="mapc"></canvas><div id="mpMe"><i></i><i></i></div><div class="mph"><h2>Kota Pelabuhan</h2><span id="mpD"></span></div><button id="mpX">✕</button><div class="mpz"><button id="mpP">＋</button><button id="mpM">－</button><button id="mpC">◎</button></div><div id="mpI"></div><div class="mpl"><span style="color:#ffe92a;font-weight:800">➤ Kamu</span><span><i style="background:#e8412e"></i>Zombie</span><span>🔒 Terkunci</span><span>👹 Dijaga</span><span>✓ Dijarah</span><span>🎯 Misi</span><span>Ketuk gedung untuk info</span></div></div>
 <div id="cine"><div id="cnK"></div><div class="cb t"></div><div class="cb b"><div class="ct"><span id="cnW"></span><b id="cnB"></b><p id="cnC"></p></div></div><div class="cbt"><button id="cnSk">Lewati intro</button><button id="cnGo">Lanjut ▶</button></div></div>
 <div id="rad"><b id="radW"></b><span id="radT"></span></div>
-<div id="rot"><i>📱</i><b>Putar HP ke mode mendatar</b><span class="small dim">Zombie Town dimainkan dengan HP mendatar</span></div>
+<div id="rot"><i>📱</i><b>Putar HP ke mode mendatar</b><span class="small dim">ZOMBIE! Town dimainkan dengan HP mendatar</span></div>
 
 <div id="wrep"></div>
 <div class="screen on" id="menu">
  <button id="fsb" title="Layar penuh">⛶</button>
  <div id="mshade"></div><div id="mbot"></div><button id="mhelp">❓ Cara main</button><button id="mboard">🏆 Rekor</button><button id="mbadge">🎖️ Lencana</button>
- <div id="mtitle"><h1>ZOMBIE TOWN</h1><span>Last Stand</span></div>
+ <div id="mtitle"><h1>ZOMBIE! Town</h1><span>Last Stand</span></div>
  <button id="bTruk">🚒 BAB 2: Menuju Pelabuhan <small>· uji coba</small></button>
  <div id="chs"></div>
  <div id="mpanel">
@@ -1620,7 +1620,7 @@ $('mboard').onclick=async()=>{au();dlg('🏆 Papan Rekor Regu','Memuat...',[{t:'
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,fsReq=d=>(d.requestFullscreen||d.webkitRequestFullscreen||d.webkitRequestFullScreen),fsOK=()=>!!fsReq(document.documentElement)&&(document.fullscreenEnabled!==false||document.webkitFullscreenEnabled);
 const UA=navigator.userAgent,isIOS=/iPhone|iPod/.test(UA)||(/iPad|Macintosh/.test(UA)&&navigator.maxTouchPoints>1),inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|TikTok|MicroMessenger/i.test(UA);
 const standalone=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone;if(standalone)document.body.classList.add('standalone');
-function fsGuide(){const txt=inApp?'Browser di dalam aplikasi (WhatsApp/Instagram/dll) tidak mendukung layar penuh.<br><br>Ketuk menu <b>⋮</b> atau <b>…</b> lalu pilih <b>Buka di Chrome</b> / <b>Buka di Safari</b>.':isIOS?'iPhone tidak mendukung tombol layar penuh di browser. Supaya tampil penuh tanpa bilah alamat:<br><br>1. Buka di <b>Safari</b>, ketuk <b>Bagikan</b> (kotak dengan panah ke atas, di sebelah tanda +)<br>2. Gulir ke bawah, pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b><br>3. Buka Zombie Town dari ikon baru di layar utama':'Browser ini menolak layar penuh. Coba buka di <b>Chrome</b>, atau pasang ke layar utama: menu <b>⋮</b> lalu <b>Tambahkan ke layar utama</b> / <b>Instal aplikasi</b>.';
+function fsGuide(){const txt=inApp?'Browser di dalam aplikasi (WhatsApp/Instagram/dll) tidak mendukung layar penuh.<br><br>Ketuk menu <b>⋮</b> atau <b>…</b> lalu pilih <b>Buka di Chrome</b> / <b>Buka di Safari</b>.':isIOS?'iPhone tidak mendukung tombol layar penuh di browser. Supaya tampil penuh tanpa bilah alamat:<br><br>1. Buka di <b>Safari</b>, ketuk <b>Bagikan</b> (kotak dengan panah ke atas, di sebelah tanda +)<br>2. Gulir ke bawah, pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b><br>3. Buka ZOMBIE! Town dari ikon baru di layar utama':'Browser ini menolak layar penuh. Coba buka di <b>Chrome</b>, atau pasang ke layar utama: menu <b>⋮</b> lalu <b>Tambahkan ke layar utama</b> / <b>Instal aplikasi</b>.';
  dlg('⛶ Layar penuh',txt,[{t:'Oke',p:1}])}
 function goFs(){const d=document.documentElement,f=fsReq(d);if(!f||!fsOK()){fsGuide();return}try{const r=f.call(d,{navigationUI:'hide'});const ok=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};if(r&&r.then)r.then(ok).catch(()=>fsGuide());else ok()}catch(e){fsGuide()}}
 function toggleFs(){if(standalone)return;if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else goFs()}
@@ -2485,11 +2485,11 @@ async function startOnline(code,create){$('merr').textContent='';const name=myNa
  ch.subscribe(async st=>{if(st==='SUBSCRIBED'){NET.ready=true;NET.ok=true;await ch.track({pid:PID,t:NET.joinT,n:name});if(NET.synced)electHost();setTimeout(()=>{if(!NET.synced&&NET.ch===ch){NET.synced=true;electHost()}},2500);setTimeout(()=>{if(!NET.host)net('e',{t:'hello'})},600)}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){NET.ok=false}});
  enterGame();
  if(locked)setTimeout(()=>dlg('🔒 Karakter terkunci','Di dunia <b>'+code+'</b> kamu sudah bermain sebagai <b style="color:'+CHARS[ME.who].col+'">'+CHARS[ME.who].name+'</b>. Karakter tidak bisa diganti di tengah dunia, supaya nyawa, tas, dan senjatamu tetap adil.<br><br>Mau main sebagai karakter lain? Buat dunia online baru.',[{t:'Oke, lanjut sebagai '+CHARS[ME.who].name,p:1}]),450);
- if(fresh)setTimeout(()=>dlg('🏙️ Kota baru!','Zombie Town pindah ke <b>kota pelabuhan</b>, dan markas sekarang <b>pos pemadam kebakaran</b>. Dunia ini dimulai lagi dari awal. Lencana dan rekor tetap aman.',[{t:'Oke',p:1}]),400);
- if(create)setTimeout(()=>dlg('Ruang dibuat',W.hid?'Ruang ini <b>tersembunyi</b>. Teman masuk dengan kode: <div class="code">'+code+'</div>Mereka tekan <b>Online</b>, lalu isi kotak <b>Punya kode?</b>':'Ruangmu sudah tampil di daftar. Teman tinggal buka Zombie Town, tekan <b>🌐 Online</b>, lalu <b>Masuk</b>. Bisa kapan saja, tanpa kode.<br><span class="small dim">Kode cadangan: '+code+'</span>',[{t:'Mulai',p:1}]),400)}
+ if(fresh)setTimeout(()=>dlg('🏙️ Kota baru!','ZOMBIE! Town pindah ke <b>kota pelabuhan</b>, dan markas sekarang <b>pos pemadam kebakaran</b>. Dunia ini dimulai lagi dari awal. Lencana dan rekor tetap aman.',[{t:'Oke',p:1}]),400);
+ if(create)setTimeout(()=>dlg('Ruang dibuat',W.hid?'Ruang ini <b>tersembunyi</b>. Teman masuk dengan kode: <div class="code">'+code+'</div>Mereka tekan <b>Online</b>, lalu isi kotak <b>Punya kode?</b>':'Ruangmu sudah tampil di daftar. Teman tinggal buka ZOMBIE! Town, tekan <b>🌐 Online</b>, lalu <b>Masuk</b>. Bisa kapan saja, tanpa kode.<br><span class="small dim">Kode cadangan: '+code+'</span>',[{t:'Mulai',p:1}]),400)}
 function startSolo(fresh){MODE='solo';NET.host=true;const NEWMODE=pickMode;
  try{W=fresh?null:JSON.parse(LS('zt-solo-w'))}catch(e){W=null}if(fresh){LS('zt-solo-me',null)}
- const oldW=W&&W.v&&W.v!==4;if(!W||W.v!==4)W=newWorld(NEWMODE,pickLen);normW();if(oldW){LS('zt-solo-me',null);setTimeout(()=>dlg('🏙️ Kota baru!','Zombie Town pindah ke <b>kota pelabuhan</b>, dan markasmu sekarang <b>pos pemadam kebakaran</b>. Posisi semua gedung berubah, jadi dunia lama tidak bisa dilanjutkan dan cerita dimulai lagi dari awal. Lencana dan rekormu tetap aman.',[{t:'Oke',p:1}]),500)}const m=loadMe('zt-solo-me');ME=m||newMe(pickWho);
+ const oldW=W&&W.v&&W.v!==4;if(!W||W.v!==4)W=newWorld(NEWMODE,pickLen);normW();if(oldW){LS('zt-solo-me',null);setTimeout(()=>dlg('🏙️ Kota baru!','ZOMBIE! Town pindah ke <b>kota pelabuhan</b>, dan markasmu sekarang <b>pos pemadam kebakaran</b>. Posisi semua gedung berubah, jadi dunia lama tidak bisa dilanjutkan dan cerita dimulai lagi dari awal. Lencana dan rekormu tetap aman.',[{t:'Oke',p:1}]),500)}const m=loadMe('zt-solo-me');ME=m||newMe(pickWho);
  enterGame()}
 /* ================= CERITA BAB 1: LAST STAND =================
    W.it = pembuka {s: lobi|siar|lari|temu|pulang|tutup}, W.ev = evakuasi {s: suar|datang|naik|terbang}. Tuan rumah yang mengatur. */
