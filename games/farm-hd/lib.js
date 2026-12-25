@@ -1,3 +1,4 @@
+import{palet as warnaP,WK}from'./warna.js';
 // Pustaka gaya Harvest Town: cahaya, material, bentuk, pasca-proses
 import * as THREE from 'three';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -16,9 +17,9 @@ function noiseTex(){const N=256,a=new Uint8Array(N*N*4),g=(s,p)=>{const v=new Fl
 const C=c=>new THREE.Color(c);
 export const U={uPl:{value:new THREE.Vector4(0,0,0,0)},uT:{value:0},uN:{value:0},uLv:{value:0},uWd:{value:1},uSn:{value:0},uDir:{value:0},uEx:{value:1},uSat:{value:1.1},uTi:{value:C('#fff')},
  gA:{value:C('#6fbf4a')},gB:{value:C('#94d65c')},lA:{value:C('#4fa544')},lB:{value:C('#7cc653')},uRim:{value:C('#fff')},uFg:{value:C('#bfe6f5')},uFr:{value:new THREE.Vector2(38,95)},
- wS:{value:C('#7fe8d8')},wM:{value:C('#2fb7cf')},wD:{value:C('#1b78b4')},wG:{value:C('#fff')},uNt:{value:noiseTex()},uHt:{value:null},uSp:{value:null},uS2:{value:null},uFt:{value:null},uKo:{value:0},uRg:{value:new THREE.Vector2(-999,77)},uSp1:{value:0},uTg:{value:new THREE.Vector3()},uRn:{value:0}};
+ wS:{value:C('#7fe8d8')},wM:{value:C('#2fb7cf')},wD:{value:C('#1b78b4')},wG:{value:C('#fff')},uNt:{value:noiseTex()},uHt:{value:null},uSp:{value:null},uS2:{value:null},uFt:{value:null},uKo:{value:0},uKl:{value:WK?.75:1},uRg:{value:new THREE.Vector2(-999,77)},uSp1:{value:0},uTg:{value:new THREE.Vector3()},uRn:{value:0}};
 const PARS=`
-uniform float uT,uN,uLv,uSn,uDir,uEx,uSat;uniform vec3 uTi,gA,gB,lA,lB,uRim,uFg,wS,wM,wD,wG;uniform vec2 uFr;uniform sampler2D uNt,uHt,uSp,uS2,uFt;uniform float uKo,uRn,uSp1;uniform vec2 uRg;varying vec3 vW;varying vec3 vFx;varying float vRn;
+uniform float uT,uN,uLv,uSn,uDir,uEx,uSat;uniform vec3 uTi,gA,gB,lA,lB,uRim,uFg,wS,wM,wD,wG;uniform vec2 uFr;uniform sampler2D uNt,uHt,uSp,uS2,uFt;uniform float uKl,uKo,uRn,uSp1;uniform vec2 uRg;varying vec3 vW;varying vec3 vFx;varying float vRn;
 vec3 neu(vec3 c){float s=.76,d=.15,x=min(c.r,min(c.g,c.b)),o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));if(p<s)return c;float q=1.-s,np=1.-q*q/(p+q-s);c*=np/p;float g=1.-1./(d*(p-np)+1.);return mix(c,vec3(np),g);}
 vec3 grade(vec3 c){c*=uEx*uTi;float l=dot(c,vec3(.25,.65,.1));c=max(vec3(0.),mix(vec3(l),c,uSat));return neu(c);}
 vec4 htx(vec2 p){vec4 h=texture2D(uHt,p/vec2(176.,164.));float q=min(p.y-uRg.x,uRg.y-p.y);if(q<0.){h.b=min(h.b,q*1.5);h.r=min(h.r,-.2+q*.4);}return h;}
@@ -66,7 +67,7 @@ const KIND={
   float e=(.052+.045*k)*mix(.55,1.,sea);fo+=smoothstep(e,e*.55,dp)*smoothstep(.2,.5,k+.25);
   fo+=rv*smoothstep(.66,.74,texture2D(uNt,vec2(w.x*.30,w.y*.05-t*.09)).b+(n-.5)*.2)*.42;
   float rp=0.;if(uRn>.01){vec2 g=w*1.6,id=floor(g);float h=fract(sin(dot(id,vec2(41.3,289.1)))*4581.3),a=fract(t*1.3+h);vec2 o=fract(g)-.5-(vec2(h,fract(h*7.3))-.5)*.5;rp=smoothstep(.06,.0,abs(length(o)-a*.38))*(1.-a)*uRn;fo+=rp*.7;}
-  float gl=texture2D(uNt,w*.33+vec2(t*.03,t*.02)+fl).b*texture2D(uNt,w*.27-vec2(t*.025,-t*.018)+fl*.7).r;gl=smoothstep(.47,.60,gl)*smoothstep(.5,4.*sc,d)*(1.-uRn);
+  float gl=texture2D(uNt,w*.33+vec2(t*.03,t*.02)+fl).b*texture2D(uNt,w*.27-vec2(t*.025,-t*.018)+fl*.7).r;gl=mix(smoothstep(.47,.60,gl),smoothstep(.52,.68,gl),step(uKl,.9))*smoothstep(.5,4.*sc,d)*(1.-uRn)*uKl;
   fo=clamp(fo,0.,1.);c=mix(c,vec3(.97,1.,1.)*mix(1.,.55,uN),fo);
   diffuseColor=vec4(c,clamp(max(mix(.58,.97,smoothstep(0.,3.4*sc,dn)),fo),0.,1.)*smoothstep(-.012,.012,dp)*smoothstep(-1.2,-.6,d));diffuseColor.a=max(diffuseColor.a,uKo>.5?1.-smoothstep(78.2,82.,w.y):smoothstep(73.5,77.6,w.y)*smoothstep(-.012,.012,dp));{float ed=min(w.x,176.-w.x);diffuseColor.a=max(diffuseColor.a,(1.-smoothstep(1.,4.,ed))*smoothstep(-.012,.012,dp));}vGl=gl*(1.-fo);normal=normalize(normal+vec3((k-.5)*.35,(m-.5)*.35,0.));`};
 export function patch(m,kind){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
@@ -98,11 +99,11 @@ export const box=(w,h,d,r=.04)=>{r=Math.min(r,w/2.2,h/2.2,d/2.2);return lo(memo(
  tor=(r,t,a=TAU,n=20)=>memo('t'+[r,t,a,n],()=>new THREE.TorusGeometry(r,t,7,n,a)),lathe=(pts,n=20)=>(n=dt_(n),memo('l'+n+pts.join(),()=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),n))),
  tube=(pts,r,n=16,m=6)=>{const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),n,r,m).toNonIndexed();g.computeBoundingBox();return g},
  lump=(r,det,amp,seed)=>lo(memo('u'+[r,det,amp,seed],()=>{let g=new THREE.IcosahedronGeometry(r,det);g.deleteAttribute('uv');g.deleteAttribute('normal');g=mergeVertices(g,1e-3);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+amp*(Math.sin(x*4.1/r+seed)*Math.sin(y*3.7/r+seed*2)+.6*Math.sin(z*5.3/r+seed*3)*Math.sin(x*3.1/r));p.setXYZ(i,x*k,y*k*(y<0?.82:1),z*k)}g.computeVertexNormals();return g}),det>1?()=>lump(r,1,amp,seed):0);
-export class Bd{constructor(){this.a=[];this.n=0}
+export class Bd{constructor(wk=1){this.wk=wk;this.a=[];this.n=0}
  add(g,col,x=0,y=0,z=0,o={}){const s=o.s||1,sx=s.length?s[0]:s,sy=s.length?s[1]:s,sz=s.length?s[2]:s;_e.set(o.rx||0,o.ry||0,o.rz||0);_m.compose(_p.set(x,y,z),_q.setFromEuler(_e),_s.set(sx,sy,sz));if(o.m)_m.premultiply(o.m);this.a.push({g,m:_m.clone(),c:col,o});this.n+=g.attributes.position.count;return this}
  geo(){const L=this.a.map(q=>({...q,jt:q.o.j?1+(rnd()-.5)*q.o.j:1}));return this.rakit(L)}
- rakit(L){let n=0;for(const q of L)n+=q.g.attributes.position.count;const P=new Float32Array(n*3),N=new Float32Array(n*3),K=new Float32Array(n*3),F=new Float32Array(n*3);let k=0;for(const{g,m,c,o,jt}of L){const p=g.attributes.position,nn=g.attributes.normal,bb=g.boundingBox,hy=Math.max(1e-4,bb.max.y-bb.min.y),lo=o.g??.84;_n.getNormalMatrix(m);if(!o.cf)_c.set(c);
-  for(let i=0;i<p.count;i++,k+=3){_v.fromBufferAttribute(p,i);const u=(_v.y-bb.min.y)/hy;if(o.cf)_c.set(o.cf(_v,u));const b=(lo+(1-lo)*u)*jt;K[k]=_c.r*b;K[k+1]=_c.g*b;K[k+2]=_c.b*b;F[k]=o.sw?(typeof o.sw==='function'?o.sw(_v,u):o.sw):this.nb?-1:0;F[k+1]=o.em||0;F[k+2]=o.lf||0;_v.applyMatrix4(m);P[k]=_v.x;P[k+1]=_v.y;P[k+2]=_v.z;_v.fromBufferAttribute(nn,i).applyMatrix3(_n).normalize();N[k]=_v.x;N[k+1]=_v.y;N[k+2]=_v.z}}
+ rakit(L){let n=0;for(const q of L)n+=q.g.attributes.position.count;const P=new Float32Array(n*3),N=new Float32Array(n*3),K=new Float32Array(n*3),F=new Float32Array(n*3);let k=0;for(const{g,m,c,o,jt}of L){const p=g.attributes.position,nn=g.attributes.normal,bb=g.boundingBox,hy=Math.max(1e-4,bb.max.y-bb.min.y),lo=o.g??.84;_n.getNormalMatrix(m);if(!o.cf)_c.copy(warnaP(c,this.wk));
+  for(let i=0;i<p.count;i++,k+=3){_v.fromBufferAttribute(p,i);const u=(_v.y-bb.min.y)/hy;if(o.cf)_c.copy(warnaP(o.cf(_v,u),this.wk));const b=(lo+(1-lo)*u)*jt;K[k]=_c.r*b;K[k+1]=_c.g*b;K[k+2]=_c.b*b;F[k]=o.sw?(typeof o.sw==='function'?o.sw(_v,u):o.sw):this.nb?-1:0;F[k+1]=o.em||0;F[k+2]=o.lf||0;_v.applyMatrix4(m);P[k]=_v.x;P[k+1]=_v.y;P[k+2]=_v.z;_v.fromBufferAttribute(nn,i).applyMatrix3(_n).normalize();N[k]=_v.x;N[k+1]=_v.y;N[k+2]=_v.z}}
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.setAttribute('color',new THREE.BufferAttribute(K,3));G.setAttribute('fx',new THREE.BufferAttribute(F,3));return G}
  // geometri berjenjang: [rinci, urut besar->kecil][ringkas, urut besar->kecil]
  jenjang(){const v=new THREE.Vector3(),L=this.a.map(q=>{const b=q.g.boundingBox,e=q.m.elements,d=[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z].map((w,i)=>w*Math.hypot(e[i*4],e[i*4+1],e[i*4+2])).sort((a,b)=>b-a);return{...q,jt:q.o.j?1+(rnd()-.5)*q.o.j:1,z:Math.sqrt(d[0]*Math.max(d[1],.01))}});L.sort((a,b)=>b.z-a.z);
@@ -143,7 +144,8 @@ const K=[// jam, matahari, kuat, arah[x,y,z], langit, tanah, kuat, kabut, tint, 
  [19.8,'#acc0fa',1.6,[-7,12,5],'#8296d4','#5c6698',2.1,'#22386c','#dfe8ff',1.05,'#7898ea',1],
  [24,'#b0c4ff',1.75,[-7,12,5],'#7c94d4','#56629a',2.1,'#22396e','#eef2ff',1.05,'#6f94e8',1]];
 export const SEA=[{n:'Semi',i:'🌸',gA:'#70ab4c',gB:'#a0c866',lA:'#78b452',lB:'#f7a9c4',s:0},{n:'Panas',i:'🌻',gA:'#5f9e45',gB:'#8dbb55',lA:'#4d9445',lB:'#85b850',s:0},{n:'Gugur',i:'🍁',gA:'#a3a044',gB:'#cdb452',lA:'#d9622b',lB:'#f2b13a',s:0},{n:'Dingin',i:'❄️',gA:'#7fa07c',gB:'#a9c2a4',lA:'#7f9c86',lB:'#a5b8a6',s:1}];
+for(const S of SEA)for(const n of['gA','gB','lA','lB'])S[n]=warnaP(S[n],n==='lB'?.8:n[0]==='g'&&S!==SEA[0]?1.45:1);for(const n of['gA','gB','lA','lB','wS','wM','wD'])U[n].value.copy(warnaP(U[n].value,n[0]==='w'?.55:1));
 export const sunDir=new THREE.Vector3();
 export function sky(h,sun,hemi,scene){let i=0;while(h>K[i+1][0])i++;const a=K[i],b=K[i+1],k=sst(0,1,(h-a[0])/(b[0]-a[0])),cc=(o,j)=>o.set(a[j]).lerp(_c2.set(b[j]),k);cc(sun.color,1);sun.intensity=lerp(a[2],b[2],k);sunDir.set(...a[3]).lerp(_v.set(...b[3]),k).normalize();if(a[3]!==b[3]&&Math.sign(a[3][0])!==Math.sign(b[3][0])&&(h<7||h>19))sun.intensity*=1-.7*Math.sin(Math.PI*k);cc(hemi.color,4);cc(hemi.groundColor,5);hemi.intensity=lerp(a[6],b[6],k);cc(U.uFg.value,7);scene.background.copy(U.uFg.value);cc(U.uTi.value,8);U.uEx.value=lerp(a[9],b[9],k);cc(U.uRim.value,10);U.uN.value=lerp(a[11],b[11],k);const n=U.uN.value;
- U.wS.value.set('#86ecd9').lerp(_c2.set('#4f8fb8'),n);U.wM.value.set('#30b9d0').lerp(_c2.set('#2a62a4'),n);U.wD.value.set('#1a78b8').lerp(_c2.set('#1d3f80'),n)}
+ U.wS.value.copy(warnaP('#86ecd9',.8)).lerp(_c2.set('#4f8fb8'),n);U.wM.value.copy(warnaP('#30b9d0',.8)).lerp(_c2.set('#2a62a4'),n);U.wD.value.copy(warnaP('#1a78b8',.8)).lerp(_c2.set('#1d3f80'),n)}
 export {THREE,_c};

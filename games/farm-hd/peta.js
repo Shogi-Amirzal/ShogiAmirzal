@@ -1,10 +1,11 @@
+import{palet}from'./warna.js';const P1=c=>'#'+palet(c).getHexString();
 // Peta bergambar: garis pantai halus, laut luas di semua sisi, bukit, pohon, rumah
 export const MX=20,MY=15;// laut di sekeliling (petak)
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k,sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
 const hs=(x,y,s)=>{const v=Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453;return v-Math.floor(v)};
 const ns=(x,y,s)=>{const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b,p=u*u*(3-2*u),q=v*v*(3-2*v);return lerp(lerp(hs(a,b,s),hs(a+1,b,s),p),lerp(hs(a,b+1,s),hs(a+1,b+1,s),p),q)};
-const C={0:'#8fcb62',1:'#e6c48c',2:'#5fc3d8',3:'#f4dfa6',4:'#a8a094',5:'#a87848',6:'#79ba52',7:'#d9cfbd',8:'#4aa6cc',9:'#8fcb62',10:'#a39c92',11:'#8a5f3a',12:'#e4c894',13:'#6fb050',14:'#f7fafc',15:'#a8a094'};for(const k in C)C[k]=hex(C[k]);
-const SEA=[hex('#a9e6df'),hex('#62c9d6'),hex('#3a9fc6'),hex('#2b7fb2')];
+const C={0:'#8fcb62',1:'#e6c48c',2:'#5fc3d8',3:'#f4dfa6',4:'#a8a094',5:'#a87848',6:'#79ba52',7:'#d9cfbd',8:'#4aa6cc',9:'#8fcb62',10:'#a39c92',11:'#8a5f3a',12:'#e4c894',13:'#6fb050',14:'#f7fafc',15:'#a8a094'};for(const k in C)C[k]=hex(P1(C[k]));
+const SEA=[hex(P1('#a9e6df')),hex(P1('#62c9d6')),hex(P1('#3a9fc6')),hex(P1('#2b7fb2'))];
 // o:{t,W,H,HF,RV,objs,blds,y0,y1,kota,k}
 export function lukis(o){const{t,W,H,HF,RV,objs,blds,x0=0,x1=o.W,y0,y1,k,mana}=o,kota=mana!=='island',KT=mana==='kota',w=(x1-x0+MX*2)*k,h=(y1-y0+MY*2)*k,cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d'),im=g.createImageData(w,h),D=im.data;
  const X=x=>(x-x0+MX)*k,Y=y=>(y-y0+MY)*k,T=(x,y)=>t[clamp(y,0,H-1)*W+clamp(x,0,W-1)];
