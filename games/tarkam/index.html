@@ -39,28 +39,19 @@
     <div class="opts">
       <button class="opt" id="oMode"></button><button class="opt" id="oLevel"></button>
       <button class="opt" id="oSecs"></button><button class="opt" id="oTime"></button>
-      <button class="opt" id="oGfx"></button><button class="opt" id="oHelp">Cara main</button>
+      <button class="opt" id="oGfx"></button><button class="opt" id="oHelp">❓ Cara main</button>
     </div>
   <a class="home" href="/games/">‹ Game lainnya</a></nav>
 </div>
 
 <div id="help" class="scr dim hid"><div class="cloth card">
-  <h2>Cara main</h2>
-  <div class="tbl"><table>
-    <tr><th></th><th>HP</th><th>Pemain 1</th><th>Pemain 2</th></tr>
-    <tr><td>Gerak, lari</td><td>Stik kiri, dorong penuh = lari</td><td><kbd>WASD</kbd> <kbd>Shift</kbd></td><td><kbd>Panah</kbd> <kbd>Shift kanan</kbd></td></tr>
-    <tr><td>Oper, tahan = umpan lambung</td><td>OPER</td><td><kbd>J</kbd></td><td><kbd>,</kbd></td></tr>
-    <tr><td>Tembak, tahan = lebih keras</td><td>TEMBAK</td><td><kbd>K</kbd></td><td><kbd>.</kbd></td></tr>
-    <tr><td>Trik</td><td>TRIK</td><td><kbd>L</kbd></td><td><kbd>/</kbd></td></tr>
-    <tr><td>Jurus, saat meter penuh</td><td>JURUS</td><td><kbd>I</kbd></td><td><kbd>Enter</kbd></td></tr>
-  </table></div>
-  <ul>
-    <li><b>Trik ikut arah stik:</b> maju ke lawan = kolong atau topi terbang, samping = gocek, mundur = tarik, diam = putar.</li>
-    <li><b>Salto:</b> tahan OPER untuk umpan lambung, lalu tekan TEMBAK sebelum bola turun.</li>
-    <li><b>Bertahan:</b> TEMBAK jadi tekel, TRIK jadi rebut, OPER jadi ganti pemain.</li>
-    <li>Bola tidak pernah keluar. Pantulkan ke ban dan papan.</li>
-  </ul>
-  <button class="big red" id="closeHelp">Oke</button>
+  <h2>Cara main</h2><p>Cetak gol lebih banyak dari lawan. Bola tidak pernah keluar lapangan.</p>
+  <div id="how"></div>
+  <div class="row"><button class="big green" id="hTrain">COBA LATIHAN</button><button class="big red" id="closeHelp">OKE</button></div>
+</div></div>
+<div id="first" class="scr dim hid"><div class="cloth card small">
+  <h2>Baru main di sini?</h2><p>Latihan 1 menit: gerak, oper, tembak, trik, dan rebut bola.</p>
+  <button class="big green" id="fTrain">LATIHAN DULU</button><button class="opt" id="fSkip">Langsung main</button>
 </div></div>
 
 <div id="bracket" class="scr dim hid"><div class="cloth card">
@@ -83,7 +74,8 @@
   <div class="mt m0"><i id="m0"></i><span>JURUS</span></div><div class="mt m1"><i id="m1"></i><span>JURUS</span></div>
   <div id="corner"><button id="mute" aria-label="Suara"></button><button id="pauseB" aria-label="Jeda">❚❚</button></div>
   <div id="ptag0" class="ptag"></div><div id="ptag1" class="ptag b"></div>
-  <div id="pow"><i></i></div><div id="hint"></div>
+  <div id="pow"><i></i></div><div id="hint" role="status"></div><div id="keys"></div><div id="keys2"></div><div id="gtag"></div>
+  <div id="coach" class="hid"><small id="coN"></small><div><span id="coK"></span><b id="coT"></b></div><p id="coP"></p><nav><button class="opt" id="coSkip">Lewati</button><button class="opt" id="coEnd">Selesai</button></nav></div>
   <div id="touch"><div id="zone"><div id="stick"><i></i></div></div>
     <button data-k="jurus" class="tb jurus">JURUS</button><button data-k="trick" class="tb trik">TRIK</button><button data-k="pass" class="tb oper">OPER</button><button data-k="shoot" class="tb tembak">TEMBAK</button></div>
 </div>

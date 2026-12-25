@@ -63,7 +63,7 @@ export function createMatch(defs,o){
     p.stam-=.13;act(p,n,{dir:cr>0?1:-1,ix:m>.25?ix/m:f[0],iz:m>.25?iz/m:f[1],a0:p.a});
     const reach=n==='sombrero'?3.4:n==='spin'?2.1:2.3,beat=[];
     for(const q of foes(p.team)){if(down(q)||q.keeper&&Math.abs(q.x)>HL-1.4)continue;const dx=q.x-p.x,dz=q.z-p.z,d=len(dx,dz);if(d>reach||n!=='spin'&&n!=='drag'&&(dx*f[0]+dz*f[1])/d<.1)continue;
-      const lunge=q.act&&(q.act.n==='slide'||q.act.n==='steal');if(R()<clamp(.46+(p.d.skl-q.d.def)*.055+(lunge?.45:0),.15,.95)){act(q,lunge&&R()<.6||n==='nutmeg'&&R()<.35?'fall':'stumble',{k:.9});q.vx*=.2;q.vz*=.2;beat.push(q);}}
+      const lunge=q.act&&(q.act.n==='slide'||q.act.n==='steal');if(M.train||R()<clamp(.46+(p.d.skl-q.d.def)*.055+(lunge?.45:0),.15,.95)){act(q,lunge&&R()<.6||n==='nutmeg'&&R()<.35?'fall':'stumble',{k:.9});q.vx*=.2;q.vz*=.2;beat.push(q);}}
     if(beat.length){const c=++M.combo[p.team];M.stats[p.team].tricks++;meter(p.team,16+8*Math.min(c,4)*beat.length);p.boost=.7;}else meter(p.team,4);
     ev('trick',{p,kind:n,beat,combo:M.combo[p.team]});
   }
@@ -84,10 +84,10 @@ export function createMatch(defs,o){
         case'volley':case'salto':case'header':go(0,0,6);if(!A.hit&&B.mag&&B.mag.p===p&&B.mag.t>=B.mag.dur){A.hit=true;doShot(p,A.n==='header'?.35:Math.max(.5,d.pw),d.az,{first:true,kind:A.n});}else if(!B.mag&&!A.hit)A.hit=true;break;
         case'pass':case'throw':if(!A.hit&&A.t>(A.n==='throw'?.24:d.first?.12:.07)){A.hit=true;if(d.first||B.owner===p){const q=d.q&&!down(d.q)?d.q:receiver(p,F[0],F[1],true)[0];doPass(p,q,d.lob);}}own=false;mx*=.6;mz*=.6;break;
         case'slide':p.vx*=Math.pow(.10,dt);p.vz*=Math.pow(.10,dt);if(!A.hit&&k<.62){const fx=p.x+F[0]*.75,fz=p.z+F[1]*.75,o=B.owner;
-            if(o&&o.team!==p.team&&(len(fx-B.x,fz-B.z)<.85||D(p,o)<.8)&&!inTrick(o)&&!(o.keeper)){A.hit=true;if(R()<clamp(.66+(p.d.def-o.d.skl)*.05,.3,.93)){B.owner=null;B.last=p;B.age=0;B.vx=F[0]*7+rand(-2,2);B.vz=F[1]*7+rand(-2,2);B.vy=2.6;o.cd=.7;act(o,R()<.55?'fall':'stumble');M.combo[o.team]=0;M.stats[p.team].tackles++;meter(p.team,13);ev('tackle',{p,o});}else{act(p,'stumble');ev('miss',{p,o});}}
+            if(o&&o.team!==p.team&&(len(fx-B.x,fz-B.z)<.85||D(p,o)<.8)&&!inTrick(o)&&!(o.keeper)){A.hit=true;if(M.train||R()<clamp(.66+(p.d.def-o.d.skl)*.05,.3,.93)){B.owner=null;B.last=p;B.age=0;B.vx=F[0]*7+rand(-2,2);B.vz=F[1]*7+rand(-2,2);B.vy=2.6;o.cd=.7;act(o,R()<.55?'fall':'stumble');M.combo[o.team]=0;M.stats[p.team].tackles++;meter(p.team,13);ev('tackle',{p,o});}else{act(p,'stumble');ev('miss',{p,o});}}
             else if(!o&&!B.mag&&len(fx-B.x,fz-B.z)<.8&&B.y<.8){A.hit=true;B.last=p;B.vx=F[0]*9;B.vz=F[1]*9;B.vy=2;B.age=0;}}break;
         case'steal':go(F[0]*4.2*(1-k),F[1]*4.2*(1-k));if(!A.hit&&k>.28){A.hit=true;const o=B.owner;if(o&&o.team!==p.team&&!o.keeper&&len(p.x+F[0]*.5-B.x,p.z+F[1]*.5-B.z)<1.05){if(inTrick(o)){act(p,'stumble');}
-            else if(R()<clamp(.46+(p.d.def-o.d.skl)*.05,.15,.85)){act(o,'stumble',{k:.6});o.cd=.5;own_(p);M.combo[o.team]=0;M.stats[p.team].tackles++;meter(p.team,9);ev('steal',{p,o});}else p.cd=.45;}}break;
+            else if(M.train||R()<clamp(.46+(p.d.def-o.d.skl)*.05,.15,.85)){act(o,'stumble',{k:.6});o.cd=.5;own_(p);M.combo[o.team]=0;M.stats[p.team].tackles++;meter(p.team,9);ev('steal',{p,o});}else p.cd=.45;}}break;
         case'dive':p.vx*=Math.pow(.2,dt);if(k>.42)p.vz*=Math.pow(.004,dt);break;
         case'spin':go(d.ix*5.4,d.iz*5.4);p.a=d.a0+(Math.atan2(d.ix,d.iz)-d.a0)*0;break;
         case'elastico':{const q=k<.4?-.35:1,sx=F[1]*d.dir,sz=-F[0]*d.dir;go(F[0]*4.4+sx*6.4*q,F[1]*4.4+sz*6.4*q,16);break;}
@@ -237,8 +237,8 @@ export function createMatch(defs,o){
     M.T+=dt;if(M.lockSel>0)M.lockSel-=dt;
     if(M.state==='kickoff'){M.st-=dt;if(M.st<=0){M.state='play';ev('go');}}
     if(M.state==='goal'){M.st-=dt;if(M.st<=0&&!M.wait){if(M.golden||M.time<=0&&M.score[0]!==M.score[1]){end();}else kickoff(M.conceded);}}
-    if(M.state==='play'&&!M.golden){const w=M.time;M.time-=dt;if(w>10&&M.time<=10)ev('ten');if(M.time<=0){M.time=0;if(!B.mag&&!(B.kind!=='pass'&&!B.owner&&B.age<.8)){if(M.score[0]===M.score[1]){M.golden=true;ev('golden');}else end();}}}
-    if(M.state==='play'){for(const p of P)p.cmd=[0,0,false];humans.forEach((_,h)=>control(h,inp[h],dt));for(const p of P)if(!humans.some((_,h)=>M.sel[h]===p))p.cmd=bot(p,dt)||[0,0,false];}
+    if(M.state==='play'&&!M.golden&&!M.train){const w=M.time;M.time-=dt;if(w>10&&M.time<=10)ev('ten');if(M.time<=0){M.time=0;if(!B.mag&&!(B.kind!=='pass'&&!B.owner&&B.age<.8)){if(M.score[0]===M.score[1]){M.golden=true;ev('golden');}else end();}}}
+    if(M.state==='play'){for(const p of P)p.cmd=[0,0,false];humans.forEach((_,h)=>control(h,inp[h],dt));for(const p of P)if(!humans.some((_,h)=>M.sel[h]===p))p.cmd=M.train?(M.train(p)||[0,0,false]):bot(p,dt)||[0,0,false];}
     else for(const p of P){p.cmd=[0,0,false]; // scorers run to the crowd, team-mates follow
       if(M.state==='goal'&&M.scorer&&p.team===1-M.conceded&&!p.keeper){const c=M.scorer,X=clamp(c.x*.75,-9,9),Z=-HW+1.5;p.cmd=p===c?to(p,X,Z,true):to(p,c.x+(p.i===1?-1.1:1.1)*(p.i===2&&c.i===2?-1:1),c.z+.35,true);}}
     if(M.state==='play'||M.state==='goal'){for(const p of P)step(p,dt);
@@ -247,5 +247,5 @@ export function createMatch(defs,o){
     if(M.state==='play'&&B.kind&&B.last&&!B.owner&&['shoot','volley','salto','header','jurus'].includes(B.kind))B.shooter=B.last;
   };
   function end(){M.state='end';B.owner=null;for(const p of P){p.vx=p.vz=0;p.act=null;}ev('end');}
-  M.kickoff=kickoff;kickoff(o.first??(R()<.5?0:1));return M;
+  M.give=p=>{own_(p);B.x=p.x+Math.sin(p.a)*.5;B.z=p.z+Math.cos(p.a)*.5;B.y=BR;};M.kickoff=kickoff;kickoff(o.first??(R()<.5?0:1));return M;
 }
