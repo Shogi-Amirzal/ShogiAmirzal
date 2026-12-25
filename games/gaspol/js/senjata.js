@@ -103,7 +103,7 @@ export function kejadian(e){const k=kart(e.f),me=R.me;
  else if(w===9){if(!o||!e.A||!e.B)return;for(const z of[k,o]){P.burst(z.x,z.y+1,z.z,['#c79bff','#ff8fd0','#ffffff'],24,1.2);cincin(z,ringM2)}taruh(k,e.B);taruh(o,e.A);o.inv=Math.max(o.inv,1.5);for(const z of[k,o])P.puffs(z.x,z.y+.5,z.z,'#d9b8ff',12,1.6);suara(k,()=>sfx.tukar());if(k===me||o===me){R.ui.lompat();R.ui.msg('SWAPPED!',1.2,'#d9b8ff');FX.flash=Math.max(FX.flash,.25);if(o===me)R.ui.feed(`Swap by ${R.ui.nama(k)}`,-1)}}
  else if(w===10){k.inv=Math.max(k.inv,BL.shield);k.shd=BL.shield;cincin(k,ringM);suara(k,()=>sfx.perisai())}}
 /* lama skill (detik) dan kekuatannya: hasil penyetelan lewat simulasi */
-export const BL={nitro:1.6,ghost:2.2,glide:2.2,mega:3,shield:2.6,grap:2.2,h:{3:2.4,4:.6,6:.75,8:1}};
+export const BL={nitro:1.6,ghost:2.2,glide:2.12,mega:3,shield:2.6,grap:2.4,h:{3:2.7,4:.6,6:.75,8:1}};
 const cinc=[];function cincin(k,mt,dl=0){const m=new THREE.Mesh(ringG,mt.clone());m.visible=false;m.renderOrder=6;scene.add(m);cinc.push({m,k,t:-dl})}
 export function bersihS(){for(const c of cinc)scene.remove(c.m);cinc.length=0;for(const k of R.K)for(const n of['tl','bl'])if(k[n]){scene.remove(k[n]);k[n]=null}}
 const hilang=id=>kirim({k:'gone',id});

@@ -3,7 +3,7 @@ import {TAU,clamp,U,LOWQ} from './engine.js';
 import {angDiff,RL,RH} from './track.js';
 import {CH,makeKart,poseDriver} from './kart.js';
 import {scene,FX} from './gfx.js';
-import * as P from './fx.js';import {sfx} from './audio.js';import {NET} from './net.js';import {SJ,pukul,tembak,layak,sasaranP,tickS,tampilS,bersihS,kejadian,skillK} from './senjata.js';
+import * as P from './fx.js';import {sfx} from './audio.js';import {NET} from './net.js';import {fase,awas} from './volkano.js';import {SJ,pukul,tembak,layak,sasaranP,tickS,tampilS,bersihS,kejadian,skillK} from './senjata.js';
 export {pukul,tembak,layak,sasaranP,kejadian as event,SJ,skillK};
 const PI=Math.PI,rf=(a,b)=>a+(b-a)*Math.random();
 export const LAPS=3,NR=8;
@@ -35,7 +35,7 @@ function bot(k,dt){const M=R.W.tr,B=M.B,L=k.bot?LV[R.diff]:LV[1];k.lt-=dt;if(k.l
  /* pilih jalan pintas atau tidak, sekali tiap putaran */if(B&&!k.B){if(k.s<B.s0-40||k.s>B.s1)k.jl=0;else if(!k.jl&&k.s>B.s0-40&&k.s<B.s0)k.jl=Math.random()<[.12,.35,.6][k.bot?R.diff:1]?1:-1;else if(k.s>B.m0+6)k.jl=-1}
  const la=(8+k.v*.34)*(k.B||k.jl>0&&k.s>B.s0?.72:1),tr=k.B?k.B:k.jl>0&&k.s+la>B.s0?B:M,sq=k.B||tr===M?TR(k).maju(k.s,la):k.s<B.s0?B.maju(B.s0,k.s+la-B.s0):B.maju(k.s,la),q=tr.q(sq),W2=q.cb?B.HW:M.HW;let d=clamp(q.ln+k.ln*(q.cb?.35:1),-W2+1.3,W2-1.3);
  const elak=(s,x0,r)=>{const a=M.w(s-k.s);if(a<3||a>34)return;const w=r+k.V.r*.8+.5,x=x0-d;if(Math.abs(x)<w){let sd=x>0?-1:1;if(Math.abs(x0+sd*w)>W2-.6)sd=-sd;d=clamp(x0+sd*w,-W2+.9,W2-.9)}};
- if(k.hd!==false){for(const t of R.shots)if(t.w===3&&t.kn&&t.f!==k.slot)elak(t.s,t.d,3.4);for(const o of R.W.ob.L)if(!(o.t>0)&&!o.B===!q.cb&&o.J.kel!=='tidur'&&o.J.kel!=='pental')elak(o.s,o.d,o.J.r)}
+ if(k.hd!==false){for(const t of R.shots)if(t.w===3&&t.kn&&t.f!==k.slot)elak(t.s,t.d,3.4);for(const o of R.W.ob.L)if(!(o.t>0)&&!o.B===!q.cb&&o.J.kel!=='tidur'&&o.J.kel!=='pental'&&(o.J.kel!=='sembur'||awas(o,R.t+Math.max(0,M.w(o.s-k.s))/Math.max(12,k.v)/(k.B?1.6:1))))elak(o.s,o.d,o.J.r);R.W.kereta&&R.W.kereta.hindar&&R.W.kereta.hindar(k,elak)}
  const p=tr.at(sq,d),a=angDiff(Math.atan2(p.x-k.x,p.z-k.z),k.vh);let st=clamp(-a*3,-1,1);
  /* menyerang */if(k.bot&&!k.fin&&R.st==='race'){k.ai-=dt;if(k.ai<=0){const bp=k.cp<=0&&sasaranP(k),bs=!bp&&k.cw<=0&&layak(k);if(bp||bs){if(Math.random()<L.ag)bp?pukul(k):tembak(k);k.ai=rf(...L.re)}else k.ai=.12}}
  let kk=0;for(let j=4;j<=6+k.v*.75;j+=4)kk=Math.max(kk,Math.abs(tr.q(k.B||tr===M?TR(k).maju(k.s,j):k.s+j).ks));/* menunggu kereta */const K=R.W.kereta,sp=K&&!k.B&&!(k.gh>0||k.fly>0)&&(L.hin>=.8||(k.slot+k.lap)%3)?K.jaga(k):0;if(sp)return{st,ga:k.v<sp-1?undefined:false,br:k.v>sp+.5};return{st,ga:!(k.sl>0),br:!k.air&&kk>.012&&k.v>Math.sqrt(k.gr*L.use*(M.def.lv?.[k.bot?R.diff:1]??1)/kk)+1.5}}
@@ -45,6 +45,7 @@ const kelT=o=>o.J.kel==='tidur';
 function rintang(k){if(k.gh>0||k.fly>0)return;const O=R.W.ob;for(const o of O.L){if(o.t>0||Math.abs(o.s-k.s)>14||kelT(o)&&!o.B!==!k.B)continue;const J=o.J,kel=J.kel;
  if(kel==='tidur'){if(!k.air&&Math.abs(o.s-k.s)<.9&&!(k.bp>0)&&k.v>9){k.bp=.4;k.air=true;k.vy=2.6+k.v*.05;k.v*=.95;if(isMe(k)){sfx.land();buzz(25)}}continue}
  const dx=o.x-k.x,dz=o.z-k.z,rr=J.r+k.V.r*.72;if(dx*dx+dz*dz>rr*rr||k.y-o.y>(kel==='licin'?.4:1.3))continue;
+ if(kel==='sembur'){/* hanya berbahaya saat menyembur */const f=fase(o,R.t);if(f>0&&f<.9&&hit(k,{dur:1.0,slow:.5,up:5})&&isMe(k))FX.hit=1;continue}
  if(kel==='licin'){{k.lic=.45;if(k.v>22)k.v*=.985;if(Math.random()<.5)P.smoke(k.x+rf(-1,1),k.y+.2,k.z+rf(-1,1),R.W.def.id==='forest'?'#7d5a3f':'#bfe4f5',{vx:rf(-3,3),vy:rf(2,5),vz:rf(-3,3),g:-14,l:.5,s:.35,gr:.6,a:.8});if(isMe(k)&&!(k.lw>R.t)){k.lw=R.t+.8;sfx.land()}}continue}
  if(kel==='tendang'){/* kena bola: mobil terdorong sedikit, bola mental */if(k.y+1.8<o.y+(o.up||0))continue;if(!(k.mega>0)){k.psh+=(o.dv>0?1:-1)*7;k.v*=.86;if(!(k.spin>0)&&k.inv<=0){k.spin=k.sp0=.45;k.inv=.8}}O.lempar(o,k);if(isMe(k)){sfx.hit();buzz(50);msg('BALL!',.8,'#fff3d6')}continue}
  if(kel==='pental'){if(!k.air||k.vy<0){k.air=true;k.y=Math.max(k.y,gyOf(k)+.1);k.vy=11.5;o.v=1;if(isMe(k)){sfx.hop();buzz(30)}P.puffs(o.x,o.y+1,o.z,'#ffd0e4',8,1.1)}continue}
@@ -67,7 +68,7 @@ export function drive(k,dt){let tr=TR(k);const L=tr.LEN;if(R.st!=='race'&&R.st!=
  // kecepatan
  const off=!k.air&&!(k.fly>0)&&Math.abs(k.d)>tr.HW+.9&&!T.br&&!T.lp&&!(T.eo&&k.d*T.es>0);k.off=off;let top=k.top;
  /* bot yang jauh di depan menunggu sedikit; tidak ada bot yang melebihi kecepatan pemain */if(k.bot&&!k.fin){let ld=-1e9;for(const o of R.K)if(!o.bot&&!o.fin)ld=Math.max(ld,o.prog);if(ld>-1e8)top*=1-clamp((k.prog-ld-8)/220,0,.24)*LV[R.diff].tg}
- if(off&&k.bo<=0)top*=.6;top*=1-.24*k.sat;/* keluar tikungan setelah mengerem: tarikan lebih kuat */k.xr=I.br&&k.v>14&&Math.abs(T.ks||0)>.008?1.1:Math.max(0,k.xr-dt);
+ if(off&&k.bo<=0)top*=.6;if(k.B&&T.br)top*=.76;/* papan jembatan gantung menahan laju */top*=1-.24*k.sat;/* keluar tikungan setelah mengerem: tarikan lebih kuat */k.xr=I.br&&k.v>14&&Math.abs(T.ks||0)>.008?1.1:Math.max(0,k.xr-dt);
  if(k.bo>0){k.bo-=dt;top=Math.max(top,k.top)+9.5;if(k.v<top)k.v=Math.min(top,k.v+62*dt)}else if(k.gh>0||k.fly>0){top+=5;if(k.v<top)k.v=Math.min(top,k.v+40*dt)}
  if(I.br)k.v=Math.max(-9,k.v-(k.v>0?27:14)*dt);else if(I.ga===false)k.v=Math.max(Math.min(k.v,12),k.v-7*dt);else if(k.spin<=0&&k.v<top)k.v=Math.min(top,k.v+k.acc*(k.xr>0?2.1:1)*dt*(1.45-.75*clamp(k.v/top,0,1)));if(k.v>top)k.v=Math.max(top,k.v-(off?30:k.sat>.2?15:10)*dt);k.v-=T.sl*9*dt;if(k.spin>0)k.v*=1-.8*dt;
  const os=k.s,ol=lift(os,k);k.x+=Math.sin(k.vh)*k.v*dt;k.z+=Math.cos(k.vh)*k.v*dt;if(k.psh){const c=tr.T[k.i];k.x+=c.rx*k.psh*dt;k.z+=c.rz*k.psh*dt;k.psh*=Math.exp(-4.5*dt);if(Math.abs(k.psh)<.3)k.psh=0}tr.locate(k);{const B=R.W.tr.B;if(B){B.pindah(k);tr=TR(k)}}

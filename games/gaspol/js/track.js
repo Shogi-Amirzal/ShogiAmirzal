@@ -19,7 +19,13 @@ export const MAPS=[
  {id:'snow',n:'Snowy Peak',sub:'Slick ice, crystal cave, canyon jump',hard:3,hw:7,
   p:[[0,0,0],[0,0,85],[26,1,142],[84,5,156],[120,10,108],[86,15,62],[92,20,14],[146,24,6],[192,24,-34],[182,18,-96],[124,12,-100],[92,8,-134],[42,4,-162],[0,1,-132],[0,0,-66]],
   br:[[.555,.635]],gap:[.580,15],ramp:[.05,.735,.90],hump:[[.115,2.3,15],[.495,2.8,17],[.962,2.3,15]],pad:[[.548,0],[.875,0]],
-  ob:[[.105,-3.4,'es'],[.15,0,'pinguin',0],[.162,0,'pinguin',2.4],[.185,3.6,'es'],[.22,-3.6,'kerucut'],[.235,0,'salju',1],[.285,-3.4,'kerucut'],[.34,0,'pinguin',2],[.40,0,'salju',0],[.445,3.4,'es'],[.47,3.4,'es'],[.53,0,'pinguin',1],[.645,0,'salju',2],[.70,-3.8,'es'],[.715,3.6,'kerucut'],[.79,0,'salju',1],[.835,0,'pinguin',0]],tun:[[.655,.705]],ice:[[.30,.365],[.80,.875]]}];
+  ob:[[.105,-3.4,'es'],[.15,0,'pinguin',0],[.162,0,'pinguin',2.4],[.185,3.6,'es'],[.22,-3.6,'kerucut'],[.235,0,'salju',1],[.285,-3.4,'kerucut'],[.34,0,'pinguin',2],[.40,0,'salju',0],[.445,3.4,'es'],[.47,3.4,'es'],[.53,0,'pinguin',1],[.645,0,'salju',2],[.70,-3.8,'es'],[.715,3.6,'kerucut'],[.79,0,'salju',1],[.835,0,'pinguin',0]],tun:[[.655,.705]],ice:[[.30,.365],[.80,.875]]},
+ {id:'volcano',n:'Volcano Pass',sub:'Tea hills, lava bridge, final-lap eruption',hard:3,hw:7,lv:[.90,.95,1],
+  p:[[0,0,0],[0,0,80],[-14,1.5,128],[-58,4,154],[-108,7.5,146],[-134,10.5,112],[-122,13,78],[-98,15,52],[-97,17,20],[-122,19,-4],[-156,20,-26],[-172,20,-64],[-158,18.5,-102],[-124,16.5,-120],[-88,14,-114],[-54,10.5,-126],[-38,6.8,-154],[-15,3.6,-172],[8,1.4,-148],[6,.8,-122],[0,.2,-88],[0,0,-44]],
+  /* jembatan gantung di atas kawah */cb:{a:.415,b:.725,sd:1,hw:3.0,tipe:'gantung',br:[.30,.72],p:[[-93,17.4,-6],[-97,16.8,-28],[-101,16.2,-50],[-98,15.4,-72],[-87,14.6,-90]]},
+  /* danau lava: x, z, jari-jari, tinggi */lava:[[-122,-52,27,7.5]],gn:[-44,-36,36,52],
+  br:[],gap:null,ramp:[.05,.20,.845],hump:[[.135,2.3,15],[.31,2.4,15],[.79,2.4,15]],pad:[[.385,0],[.88,0]],
+  ob:[[.105,-3.2,'kerucut'],[.16,3.2,'lumpur'],[.245,0,'ayam',1],[.285,-3.4,'kerucut'],[.355,0,'batu',1],[.465,-2.6,'sembur',0],[.505,2.8,'sembur',1.5],[.545,-2.2,'sembur',3.0],[.60,0,'batu',0],[.655,0,'batu',2.2],[.76,3.4,'kerucut'],[.93,-3.2,'lumpur'],[.36,.9,'sembur',.8,1],[.50,-.9,'sembur',2.2,1],[.63,.9,'sembur',3.6,1]],tun:[],ice:[]}];
 export class Track{
  constructor(def){this.def=def;const c=new THREE.CatmullRomCurve3(def.p.map(p=>new THREE.Vector3(...p)),true,'centripetal');c.arcLengthDivisions=1200;const L=this.LEN=c.getLength(),N=this.N=Math.round(L/1.2),DS=this.DS=L/N,T=this.T=[];
   for(let i=0;i<N;i++){const u=i/N,p=c.getPointAt(u),t=c.getTangentAt(u),h=Math.atan2(t.x,t.z);T.push({x:p.x,y:p.y,z:p.z,h,rx:-Math.cos(h),rz:Math.sin(h),sl:t.y,k:0,br:0,ed:0,ln:0,ic:0})}
@@ -50,7 +56,7 @@ export class Track{
 class Cabang{
  constructor(M,def){this.M=M;const L=M.LEN,sd=this.sd=def.sd,a=this.s0=def.a*L,b=this.s1=def.b*L,V=(s,d)=>{const p=M.at(s,d);return new THREE.Vector3(p.x,p.y,p.z)};this.HW=def.hw;this.LEN=L;
   const c=new THREE.CatmullRomCurve3([V(a,sd*3.2),V(a+9,sd*4.6),V(a+17,sd*8.4),...def.p.map(p=>new THREE.Vector3(...p)),V(b-17,sd*8.4),V(b-9,sd*4.6),V(b,sd*3.2)],false,'centripetal');c.arcLengthDivisions=800;const l=this.LB=c.getLength(),N=this.N=Math.round(l/1.2),T=this.T=[];this.DS=l/N;this.S=b-a;
-  for(let i=0;i<=N;i++){const u=i/N,p=c.getPointAt(u),t=c.getTangentAt(u),h=Math.atan2(t.x,t.z);T.push({x:p.x,y:p.y,z:p.z,h,rx:-Math.cos(h),rz:Math.sin(h),sl:0,k:0,ks:0,br:0,tn:0,ic:0,lp:0,ln:0,ed:def.hw+.75,cb:1})}
+  for(let i=0;i<=N;i++){const u=i/N,p=c.getPointAt(u),t=c.getTangentAt(u),h=Math.atan2(t.x,t.z);T.push({x:p.x,y:p.y,z:p.z,h,rx:-Math.cos(h),rz:Math.sin(h),sl:0,k:0,ks:0,tn:0,ic:0,lp:0,ln:0,ed:def.hw+.75,cb:1,br:def.br&&u>=def.br[0]&&u<=def.br[1]?1:0})}
   for(let q=0;q<2;q++){const y=T.map(t=>t.y);for(let i=1;i<N;i++){let s=0,n=0;for(let j=-5;j<=5;j++)if(y[i+j]!==undefined){s+=y[i+j];n++}T[i].y=s/n}}
   for(let i=0;i<=N;i++){const p=T[Math.max(0,i-2)],n=T[Math.min(N,i+2)],w=Math.min(N,i+2)-Math.max(0,i-2);T[i].sl=(n.y-p.y)/(w*this.DS);T[i].k=angDiff(n.h,p.h)/(w*this.DS)}
   T.forEach((t,i)=>{let s=0,n=0;for(let j=-3;j<=3;j++)if(T[i+j]){s+=T[i+j].k;n++}t.ks=s/n;t.ln=clamp(-t.ks*30,-def.hw+1.6,def.hw-1.6)});
