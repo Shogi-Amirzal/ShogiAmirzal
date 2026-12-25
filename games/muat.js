@@ -29,7 +29,7 @@ var G={
   ok:function(){return has('homeF','on')||(D.readyState==='complete'&&$('start')&&!$('homeF')&&performance.now()>4000)},lagi:function(){return has('prep','on')}},
  gaspol:{j:'GASPOL! Rem Blong',jh:'GASPOL! <span>Rem Blong</span>',c:['#2f9bf0','#d9f1ff'],i:'#2a1450',a:'#ffd23d',fs:9.4,penuh:1,dn:{k:'gp',r:1.003716,w:2320,d:2.7,b:'#7bc924'},
   s:function(){var L=[5.2,5,5.6,6.4,7.2,5.8,5.2,4.6,5.4,5.6],v=pick([0,1,2,3,4,5,6,7,8,9],3);return dunia(this,[[180,428],[610,462],[375,514]].map(function(q,n){return sp('gp-v'+v[n],4,L[v[n]]*58,q[0],q[1],.2,'ngebut g'+n,.115)}))},
-  t:['Engkol mesin dulu, sekali lagi…','Isi bensin eceran, dua liter bang…','Mencari kunci di saku celana…','Minggirin ayam dari lintasan…','Memompa ban pakai mulut…','Nego sama tukang parkir…','Klakson dites: tiiin tiiiiin…','Pasang helm, yang ini kebesaran…'],
+  lm:'The internet is walking today, hang on…',ul:'Reload',t:['Kick-starting it, one more time…','Buying fuel by the bottle…','Looking for the keys…','Shooing chickens off the track…','Pumping tyres by mouth…','Haggling with the parking guy…','Testing the horn: beep beeeep…','This helmet is two sizes too big…'],
   ok:function(){return!!window.__ok&&!has('load','on')},lagi:function(){return has('load','on')}},
  life:{j:'LIFE! Simulation',jh:'LIFE! <span>Simulation</span>',c:['#35b8de','#35b8de'],i:'#3a2417',a:'#e0262e',tj:'#ffd34f',fs:10.6,penuh:1,dn:{k:'lf',r:1.003899,w:2212,d:5.6,b:'#91e34e'},
   s:function(){var v=pick([0,1,2,3],2);return dunia(this,[sp('lf-m'+v[0],4,318,250,452,.4,'santai g0',.11),sp('lf-m'+v[1],4,318,590,470,.4,'santai g2',.11)],[0,1,2,3].map(function(k){return'<div class="rd" style="left:'+(k*2212+956)+'px;top:258px"><div>'+img('lf-roda')+'</div>'+img('lf-jarum')+'</div>'}).join(''))},
@@ -102,7 +102,7 @@ function ukur(){if(L&&G.penuh){var k=Math.min(innerHeight/640,1.55);if(innerWidt
 var baru=0,batas=0;
 /* tampil(ms): dipanggil game sebelum pekerjaan berat; tunda() = true untuk beberapa frame pertama supaya layar ini sempat tergambar dulu */
 function tampil(ms){batas=ms||0;baru=3;if(!L){L=D.createElement('div');L.id='muat';L.setAttribute('role','status');L.setAttribute('aria-label','Memuat '+G.j);H.appendChild(L);addEventListener('resize',ukur)}
- var t=pick(G.t,8);L.innerHTML='<div class="jd">'+(G.jh||G.j)+'</div><div class="pg">'+G.s()+'</div><div class="tx">'+t.map(function(x,i){return'<span style="animation-delay:'+(i*2.4)+'s">'+x+'</span>'}).join('')+'</div><div class="br"><i></i></div><div class="lm">Internetnya lagi jalan kaki, sabar ya…<button>Muat ulang</button></div>';
+ var t=pick(G.t,8);L.innerHTML='<div class="jd">'+(G.jh||G.j)+'</div><div class="pg">'+G.s()+'</div><div class="tx">'+t.map(function(x,i){return'<span style="animation-delay:'+(i*2.4)+'s">'+x+'</span>'}).join('')+'</div><div class="br"><i></i></div><div class="lm">'+(G.lm||'Internetnya lagi jalan kaki, sabar ya…')+'<button>'+(G.ul||'Muat ulang')+'</button></div>';
  [].forEach.call(L.querySelectorAll('img'),function(m){m.onerror=function(){m.style.visibility='hidden'}});L.querySelector('button').onclick=function(){location.reload()};L.className='';ukur();mulai=performance.now();tahap=1;clearTimeout(lT);lT=setTimeout(function(){if(tahap===1)L.classList.add('lama')},45000)}
 /* siap: tunggu sampai gambar game stabil (frame berturut-turut lancar), baru dibuka */
 function buka(){if(tahap!==1)return;tahap=2;var a=performance.now(),l=0,n=0,sisa=pertama?3500:batas||G.s2||500,min=pertama?1100:batas?900:500;pertama=false;
