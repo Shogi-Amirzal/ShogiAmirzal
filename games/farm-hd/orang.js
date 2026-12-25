@@ -1,7 +1,7 @@
 // Karakter bersendi dengan pegas: tiap pose dituju secara halus, ada ancang-ancang dan sisa gerak
 import {THREE,LOWQ,TAU,Bd,VC,VD,box,cyl,sph,cap,tor,lathe,lump,clamp,lerp,sst} from './lib.js';
 import {U} from './lib.js';
-import {mkChar,blink,face} from './balok.js';
+import {mkChar,blink,face,riang} from './balok.js';
 const G=(p,x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
 const sm=(b,p,sh=true)=>{const m=b.mesh(VC,sh);p.add(m);return m};
 // saluran: 0 pinggulY 1 condongX 2 miringZ 3-5 badan xyz 6-8 kepala xyz 9 kiriX 10 kiriZ 11 sikuK 12 kananX 13 kananZ 14 sikuN 15 pahaK 16 lututK 17 pahaN 18 lututN 19 kembang
@@ -69,7 +69,17 @@ BL={ayu:{sty:'half',hair:'#a2542e',shirt:'#9fd8de',skirt:'#4f7ba8',coat:1,eye:'#
  tina:{sty:'pony',hair:'#2c1b19',shirt:'#ffffff',skirt:'#e5703a',apron:'#fff4dc',eye:'#8a4a22',boot:'#7a4326',collar:'#e5703a',rib:'#e8493c'},
  flora:{sty:'wavy',hair:'#e6a856',shirt:'#ffc4d2',skirt:'#ff9fb8',trim:'#ffffff',crown:1,eye:'#4a9a52',boot:'#a8694a',neck:'#ffffff',collar:'#ffffff'},
  joy:{sty:'hime',hair:'#1f1824',shirt:'#7a4cc0',skirt:'#5d3a9c',trim:'#f2c14e',eye:'#7a55c8',boot:'#3a2a4a',neck:'#e8493c',pin:'#ff5b7a',ear:'#e8493c'}};
-function spec(p){const k=KEY.get(p),c={shirt:p.shirt,pants:p.pants,hair:p.hair,skin:new THREE.Color(p.skin).lerp(new THREE.Color('#ffd2a6'),.25).getStyle(),boot:'#6b4128',slv:'#fffaf0'};{let h=0;for(const q of k||'')h=(h*31+q.charCodeAt(0))%997;c.v=h%8;c.fem=STY[k]?1:0}
+// ---- hero pemain: satu cowok dan satu cewek, masing-masing tiga setelan ----
+export const HERO={l:{n:'Cowok',b:{hair:'#4b2b1b',skin:'#f0bf95',sty:'ikal',v:3,bintik:1,ht:1.03},o:[
+  {n:'Petani',bg:'#8ec5f0',s:{hat:'straw',hc:'#f0cc6a',rib:'#d9493c',shirt:'#d8432f',kotak:'#b02f22',bib:'#3f66b0',pants:'#3f66b0',slv:'#fff3e2',boot:'#6b4128'}},
+  {n:'Koboi',bg:'#f3a65a',s:{hat:'koboi',hc:'#8a5230',hb:'#d9493c',shirt:'#fff1d8',vest:'#7a4727',scarf:'#d9352f',belt:1,pants:'#41577d',slv:'#fffaf0',boot:'#7a4526'}},
+  {n:'Nelayan',bg:'#7fd0c0',s:{hat:'bucket',hc:'#f6c02c',hb:'#d99a14',shirt:'#f6c02c',jaket:'#a8652c',pants:'#2c4a7a',slv:'#2c4a7a',boot:'#e0483a'}}]},
+ p:{n:'Cewek',b:{bl:1,fem:1,ht:1.05,bare:1,long:1,slv:0,hair:'#7a3a22',skin:'#fbd3ac',eye:'#7a4a22',sty:'braid',rib:'#ff7fa6'},o:[
+  {n:'Petani',bg:'#ffb3c6',s:{hat:'straw',hc:'#f3d27a',rib:'#ff7fa6',topibunga:1,shirt:'#fff4ea',trim:'#ff9fb8',skirt:'#4f7fc4',apron:'#6f9bdc',boot:'#8a4f34',collar:'#ff9fb8'}},
+  {n:'Koboi',bg:'#ffd166',s:{hat:'koboi',hc:'#d8a666',hb:'#b5472f',shirt:'#4f7fc0',jaket:'#f2c14e',trim:'#fff1d8',skirt:'#b5693a',scarf:'#d9352f',boot:'#6a3a22'}},
+  {n:'Bunga',bg:'#c3aef0',s:{crown:1,shirt:'#9ccf9a',trim:'#ffffff',skirt:'#7fbd88',collar:'#ffffff',neck:'#ffd34f',boot:'#a8694a'}}]}};
+function heroSpec(p){const H=HERO[p.h]||HERO.l,O=H.o[p.o|0]||H.o[0],c={boot:'#6b4128',slv:'#fffaf0',...H.b,...O.s},x=p.x||{};if(x.shirt){c.shirt=p.shirt;delete c.vest;delete c.jaket;delete c.kotak;delete c.apron}if(x.pants){c.pants=p.pants;if(c.bib)c.bib=p.pants;if(c.skirt){c.skirt=p.pants;delete c.apron}}if(x.hair)c.hair=p.hair;if(x.hat){for(const k of['hat','hc','hb','crown','topibunga'])delete c[k];if(p.hat){c.hat=HC[p.hat]||'cap';c.hc=p.hat==='#e6c35a'?'#f0cc6a':p.hat;c.rib='#d9493c'}}return c}
+function spec(p){if(p.h)return heroSpec(p);const k=KEY.get(p),c={shirt:p.shirt,pants:p.pants,hair:p.hair,skin:new THREE.Color(p.skin).lerp(new THREE.Color('#ffd2a6'),.25).getStyle(),boot:'#6b4128',slv:'#fffaf0'};{let h=0;for(const q of k||'')h=(h*31+q.charCodeAt(0))%997;c.v=h%8;c.fem=STY[k]?1:0}
  Object.assign(c,BODY[k]||{});if(BL[k]){Object.assign(c,BL[k],{bl:1,ht:1.05,bare:1,long:1,slv:0,skin:BL[k].skin||'#ffdcbf'});c.sty=BL[k].sty;return c}
  if(p.hat){c.hat=k?HT[k]||'cap':HC[p.hat]||'cap';c.hc=p.hat==='#e6c35a'?'#f0cc6a':p.hat;if(k==='udin'||k==='anto'||k==='ned'){c.logo='#f2c14e';c.badge=1}if(k==='gita')c.rib='#6a8a3a';if(k==='chuck')c.rib='#4a5a7a';if(k==='finn')c.hb='#f0c23c'}
  if(!k){c.bib=p.pants;c.slv='#ffffff'}else{c.sty=STY[k];if(SK.has(k)){c.skirt=p.pants;c.bare=1;c.boot='#5a3a2e'}if(k==='dedi')c.tie='#f2c14e';if(k==='lucy')c.skirt=p.shirt}
@@ -81,6 +91,8 @@ function ensure(o){const js=JSON.stringify(o.pal);if(o.K&&o.js===js)return o.K;c
 // rakit warga satu per satu di awal, sebelum pertama kali terlihat
 export const siap=R=>{for(const g of live.values())if(!g.K){const K=ensure(g);for(const s of[0,1])R.initTexture(face(K.c,s).map);return true}return false};
 export const outfit=(o,pal)=>{o.pal=pal};
+export const senyum=(o,v)=>{if(o.K)riang(o.K,v)};
+export const rakit=o=>ensure(o);
 export function npc(pal,sc){const o=make(pal,sc);o.g.scale.setScalar(1.04*(sc||1));o.g.userData.org=o;live.add(o);return{g:o.g,ch:o}}
 export function step(o,pose,dt,ry,opt={}){const K=ensure(o);o.man=1;K.ayun=o.ayun||0;const sn=K.new;K.new=0;K.mvv=opt.mv;if(opt.ph!=null)K.ph=opt.ph;else if(opt.mv)K.ph+=dt*(opt.rate||5.4);K.at=opt.at||0;anim(K,pose,Math.min(dt,.05),ry,{eyes:pose==='lie'||pose==='tidur'||opt.shut?'shut':0,snap:sn});o.ry=K.ry;return K}
 // warga di dalam ruangan & perenang
