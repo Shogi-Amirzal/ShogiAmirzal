@@ -25,11 +25,15 @@
   <div id="bi" class="pad"></div><div id="bb" class="pad">REM</div>
   <button id="pause" aria-label="Jeda"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
 </div>
-<main id="home" class="scr on">
-  <header><h1><span>GAS</span><span>POL!</span></h1>
-    <nav><button id="bSnd" class="ic" aria-label="Suara"></button><button id="bQ" class="ic" aria-label="Kualitas grafis"><svg viewBox="0 0 24 24"><path d="M4 18h3v-5H4zM10.5 18h3V9h-3zM17 18h3V5h-3z"/></svg></button><button id="bHelp" class="ic" aria-label="Cara main"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4 2.8c-.8.4-1 .9-1 1.7M12 17.5v.1"/></svg></button></nav></header>
-  <section id="modes"><button class="go" id="mGP"><b>Grand Prix</b><small>3 sirkuit, kumpulkan poin</small></button><button class="alt" id="mSolo"><b>Balapan</b><small>Pilih 1 sirkuit</small></button><button class="alt on2" id="mNet"><b>Online</b><small>2 sampai 4 pemain, kode room</small></button></section>
-  <footer><div id="info"><h2 id="hn"></h2><div id="gy" role="radiogroup" aria-label="Pilih gaya kendaraan"></div><div id="hs"></div></div><div id="hero" role="radiogroup" aria-label="Pilih pembalap"></div></footer>
+<main id="home" class="scr on" data-s="0">
+  <section class="s0"><h1><span>GAS</span><span>POL!</span></h1>
+    <button id="mulai" class="go big">Mulai</button>
+    <nav><button id="mNet" class="nb"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3.5 12h17M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Online</button><button id="bQ" class="nb"><svg viewBox="0 0 24 24"><path d="M4 18h3v-5H4zM10.5 18h3V9h-3zM17 18h3V5h-3z"/></svg>Grafis</button><button id="bHelp" class="nb"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4 2.8c-.8.4-1 .9-1 1.7M12 17.5v.1"/></svg>Panduan</button><button id="bSnd" class="nb"></button></nav></section>
+  <section class="s1"><div class="kop"><button class="bk" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Pilih kendaraan</h2><i id="rm"></i></div>
+    <div id="gy" role="radiogroup" aria-label="Pilih gaya kendaraan"></div><div id="hs"></div>
+    <div class="nav2"><button id="acak" class="alt gl">Acak</button><button id="lanjut" class="go">Pilih Sirkuit ›</button></div></section>
+  <section class="s1b"><h2 id="hn"></h2><p id="ht"></p><div id="hero" role="radiogroup" aria-label="Pilih kendaraan"></div></section>
+  <section class="s2"><div class="kop"><button class="bk" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Pilih sirkuit</h2></div><div id="peta"></div><div class="nav2"><button id="go" class="go">Mulai Balapan ›</button></div></section>
 </main>
 <div id="sheet" class="scr"><div class="card"><button class="x" aria-label="Tutup">×</button><h2 id="shT"></h2><div id="shB"></div></div></div>
 <div id="end" class="scr"><div class="card"><h2 id="enT"></h2><div id="enB"></div><div class="row" id="enF"></div></div></div>
