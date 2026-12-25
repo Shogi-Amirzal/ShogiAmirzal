@@ -42,7 +42,7 @@
 <div id="setup" class="scr dim hid"><div class="cloth card"><h2>Atur</h2><div id="sets"></div><button class="big red" id="setX">OKE</button></div></div>
 
 <div id="help" class="scr dim hid"><div class="cloth card">
-  <h2>Cara main</h2><p>Cetak gol lebih banyak dari lawan. Bola tidak pernah keluar lapangan.</p>
+  <h2>Cara main</h2><p>Cetak gol lebih banyak dari lawan. Bola tidak pernah keluar lapangan. Di Gang Bohlam, kalau jalur operan ditutup lawan, bola otomatis dipantulkan lewat tembok.</p>
   <div id="how"></div>
   <div class="row"><button class="big green" id="hTrain">COBA LATIHAN</button><button class="big red" id="closeHelp">OKE</button></div>
 </div></div>
@@ -61,9 +61,10 @@
   <div id="lb-host"><p id="lbSee"></p><div class="row"><button class="big green" id="lbShare">KIRIM UNDANGAN</button><button class="opt" id="lbHide"></button></div></div>
   <div id="lb-join"><p>Sebentar, menyambungkan ke temanmu…</p></div>
   <div id="lb-room"><div class="duel"><div><small id="lbMeN"></small><span id="lbMe"></span><div class="row"><button class="arr" id="lbP" aria-label="Tim sebelumnya">‹</button><button class="arr" id="lbN" aria-label="Tim berikutnya">›</button></div></div><strong>VS</strong><div><small id="lbYouN"></small><span id="lbYou"></span></div></div>
-    <div class="row" id="lbSet"><button class="opt" id="lbSecs"></button><button class="opt" id="lbTime"></button></div><button class="big red" id="lbGo">MULAI</button><p id="lbWait"></p><small id="lbPing"></small></div>
+    <div class="row" id="lbSet"><button class="opt" id="lbMap"></button><button class="opt" id="lbSecs"></button><button class="opt" id="lbTime"></button></div><button class="big red" id="lbGo">MULAI</button><p id="lbWait"></p><small id="lbPing"></small></div>
   <button class="opt" id="lbX">Kembali</button>
 </div></div>
+<div id="swap" class="hid"><p>Menyalakan lampu gang…</p></div>
 <div id="wait" class="hid"><p id="waitT"></p></div>
 
 <div id="hud" class="hid">
@@ -83,7 +84,7 @@
 <div id="rep" class="hid"><span>TAYANGAN ULANG</span><small>ketuk untuk lewati</small></div>
 
 <div id="pause" class="scr dim hid"><div class="cloth card small"><h2>Istirahat</h2><button class="big red" id="resume">Lanjut</button><button class="opt" id="pHelp">Cara main</button><button class="opt" id="quit">Keluar ke menu</button></div></div>
-<div id="end" class="scr hid"><div class="cloth card"><h2 id="eT"></h2><div id="eS"></div><div id="eX"></div><div class="row"><button class="big red" id="again"></button><button class="opt" id="toMenu">Menu</button></div></div></div>
+<div id="end" class="scr hid"><div class="cloth card"><h2 id="eT"></h2><div id="eS"></div><div id="eN" class="hid"></div><div id="eX"></div><div class="row"><button class="big red" id="again"></button><button class="opt" id="toMenu">Menu</button></div></div></div>
 <div id="rot"><b>↻</b>Putar HP ke posisi mendatar</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="/games/tarkam/js/game.js"></script>
