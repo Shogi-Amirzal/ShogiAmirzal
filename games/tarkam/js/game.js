@@ -257,8 +257,8 @@ function drawLobby(){const up=net.up,st=!net.code?'list':up?'room':net.host?'hos
     $('lbGo').classList.toggle('hid',!net.host);$('lbGo').disabled=!ok;$('lbGo').textContent=ok?'MULAI':'MENYAMBUNG…';$('lbWait').classList.toggle('hid',net.host);$('lbWait').textContent=`Menunggu ${theirName||'temanmu'} menekan MULAI`;$('lbSet').classList.toggle('hid',!net.host);$('lbSecs').textContent=SLAB[cfg.secs];$('lbTime').textContent=TLAB[cfg.time];
     $('lbPing').textContent=net.direct?`Tersambung langsung${net.rtt?' · '+Math.round(net.rtt)+' ms':''}`:net.settled?'Tersambung lewat server (gerakan bisa sedikit tertunda)':'Mencari jalur tercepat…';}}
 // stay on the list while in the menu; my room shows only while it waits for someone
-function listTick(){const want=mode==='menu'&&!document.hidden;if(want&&(list.state==='off'||list.state==='err'&&!$('lobby').classList.contains('hid')&&(listRetry=(listRetry+1)%8)===0)){if(list.state==='err')list.off();list.on();}
-  if(mode!=='menu'&&list.state!=='off')list.off();if(list.state!=='off')list.offer(net.host&&net.code&&!net.up&&!secret&&mode==='menu'?{c:net.code,n:myName(),t:cfg.team,s:cfg.secs,at:roomAt}:null);
+function listTick(){const want=mode==='menu'&&(!document.hidden||net.host&&net.code);if(want&&(list.state==='off'||list.state==='err'&&!$('lobby').classList.contains('hid')&&(listRetry=(listRetry+1)%8)===0)){if(list.state==='err')list.off();list.on();}
+  if(!want&&list.state!=='off')list.off();if(list.state!=='off')list.offer(net.host&&net.code&&!net.up&&!secret&&mode==='menu'?{c:net.code,n:myName(),t:cfg.team,s:cfg.secs,at:roomAt}:null);
   const n=list.rooms.length,b=$('online'),h='MAIN ONLINE'+(n?`<i>${n}</i>`:'');if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h;}}
 let listRetry=0,roomAt=0;list.onchange=()=>{listTick();if(!$('lobby').classList.contains('hid')&&!net.code)drawLobby();};
 const tell=()=>net.up&&net.send({k:'team',t:cfg.team,n:myName()});
