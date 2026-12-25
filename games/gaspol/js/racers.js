@@ -172,3 +172,4 @@ export function odong(loft){const P='#ff5fa2',V_='#7a5ce0',Yl='#ffd23f',T_='#27c
  setir(b,0,Y,Z);G.add(M(b));G.add(di(plate('ODONG-ODONG TEH INA',1.46,.22,0,0,0,0,{bg:'#ffd23f',c:'#d92f7a',b:'#d92f7a',z:80}),0,.96,-1.735,PI));for(const s of[-1,1])G.add(di(plate('NAIK 5 RIBU',.98,.24,0,0,0,0,{bg:'#ff5fa2',c:'#fff',s:'#8a1f5a',z:100}),s*.945,.72,-.30,s*PI/2));
  return{...duduk(G,0,Y,Z,'ina','#5e3218'),r:1.40,cam:1.16,ty:.24,wheels:[[-.72,1.12,.72,.7],[.72,1.12,.72,.7],[-.86,-1.10,.80,.8],[.86,-1.10,.80,.8]],fire:[[-.46,.62,-2.18,1],[.46,.62,-2.18,1]],lean:.04}}
 const R1='#e2372f';
+export{duduk,setir,palem,lukis,di,kaca,plate};
