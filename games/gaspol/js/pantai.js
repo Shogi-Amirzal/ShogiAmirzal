@@ -22,7 +22,7 @@ export class Pantai{
   /* layang-layang */this.L=[];for(const[u,d,y]of[[.02,-46,30],[.09,40,38],[.78,46,34],[.86,-40,27]]){const p=tr.at(u*tr.LEN,d),g=new Bd();const c=[M,'#c8983e','#1f5560','#efe2c6'][this.L.length];g.add(cyl(1.5,1.5,.05,4),c,0,0,0,{rx:PI/2,s:[1,1,1.25]});g.add(cyl(.72,.72,.07,4),KR,0,0,0,{rx:PI/2,s:[1,1,1.25]});for(let i=0;i<6;i++)g.add(box(.5,.22,.04),i%2?KR:c,Math.sin(i)*.25,-2.2-i*.75,0,{rz:Math.sin(i*2)*.5});const m=g.mesh(VC,false);m.position.set(p.x,y,p.z);W.g.add(m);this.L.push([m,p.x,y,p.z])}
   this.bl=0;this.tick(0,0)}
  jaga(){return 0}
- /* kedalaman air di atas jalan */dalam(k){return k.air||k.fly>0?0:Math.max(0,muka(R.t)-this.W.H(k.x,k.z)-.2-Math.max(0,k.y-(k.B||this.W.tr).y(k.s)))}
+ /* kedalaman air di atas jalan */dalam(k){return k.air||k.fly>0||(k.B||this.W.tr).q(k.s).br?0:Math.max(0,muka(R.t)-this.W.H(k.x,k.z)-.2-Math.max(0,k.y-(k.B||this.W.tr).y(k.s)))}
  /* laju di air: jalur gundukan pasir jauh lebih berat saat pasang */laju(k){const w=this.dalam(k);return w<.05?1:1-Math.min(k.B?.62:.24,w*(k.B?1.25:.45))}
  /* bot memilih gundukan hanya kalau akan surut saat dilewati */pintas(t){return muka(t+3.5)<-.05}
  muka_(u){return lerp(D0,D1,u)}
