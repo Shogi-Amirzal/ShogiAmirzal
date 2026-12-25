@@ -788,7 +788,7 @@ var KIND={balon:{em:'🎈',nm:'Hot-Air Balloon',tp:'ladder'},angin:{em:'🌪️'
  meriam:{em:'💥',nm:'Pirate Cannon',tp:'ladder',d:'Ditembakkan maju ke petak tujuan'},lumba:{em:'🐬',nm:'Dolphin Ride',tp:'ladder',d:'Lumba-lumba mengantarmu maju'},gurita:{em:'🐙',nm:'Kraken',tp:'snake',d:'Ditangkap tentakel dan dilempar mundur'},pusar:{em:'🌀',nm:'Whirlpool',tp:'snake',d:'Tersedot pusaran dan muncul di belakang'},
  geyser:{em:'♨️',nm:'Geyser',tp:'ladder',d:'Semburan air panas melontarkanmu naik'},ptero:{em:'🦅',nm:'Ptero Lift',tp:'ladder',d:'Pterodactyl menerbangkanmu naik'},batu:{em:'🪨',nm:'Rolling Boulder',tp:'snake',d:'Batu besar menggelindingkanmu turun'},bom:{em:'☄️',nm:'Lava Bomb',tp:'snake',d:'Bola api dari kawah melemparmu turun'}};
 var WET=['sungai','badai','gurita','pusar','bom'],SNK=Object.keys(KIND).filter(function(k){return KIND[k].tp==='snake'});
-var boardLen=48,presetLayout=null;
+var boardLen=32,presetLayout=null;
 function genLinks(ty,extra,KD){KD=KD||{up:['balon','angin'],down:['sungai','longsor','badai']};
   if(presetLayout)return{links:presetLayout.links.map(function(l){return{from:l[0],to:l[1],type:KIND[l[2]].tp,kind:l[2]}}),cards:presetLayout.cards.slice()};
   var N=ty.length,LST=N-1,f=N/64,used=[0,LST].concat(extra||[]),L=[],R=function(x){return Math.max(2,Math.round(x*f))};
@@ -1852,7 +1852,7 @@ function drawStart(){var GU=NET.mode==='guest',HO=NET.mode==='host';
   fillPicks();if(actSlot>=count)actSlot=count-1;
   $('start').setAttribute('data-step',step);
   var mp=$('maps');mp.innerHTML='';MAPS.forEach(function(m){var b=document.createElement('button'),on=m.id===okMap(selMap);b.className='mc'+(on?' on':'');b.setAttribute('aria-pressed',on);b.innerHTML='<span class="im" style="background-image:url(img/map-'+m.id+'.jpg)"></span><span class="tx"><b>'+m.n+'</b><span class="win">'+m.w+'</span><small>'+m.d+'</small></span><span class="ok">✓</span>';b.onclick=function(){AU.click();if(selMap!==m.id){selMap=m.id;drawStart()}};mp.appendChild(b)});
-  var ls=$('lenSel');ls.innerHTML='';[[48,'🏔️ Normal','48 petak'],[32,'⚡ Quick','32 petak, lebih cepat']].forEach(function(o){var b=document.createElement('button');b.innerHTML=o[1]+'<small>'+o[2]+'</small>';b.className=boardLen===o[0]?'on':'';b.onclick=function(){AU.click();boardLen=o[0];drawStart()};ls.appendChild(b)});
+  var ls=$('lenSel');ls.innerHTML='';[[32,'⚡ Quick','32 petak'],[48,'🏔️ Normal','48 petak, lebih lama']].forEach(function(o){var b=document.createElement('button');b.innerHTML=o[1]+'<small>'+o[2]+'</small>';b.className=boardLen===o[0]?'on':'';b.onclick=function(){AU.click();boardLen=o[0];drawStart()};ls.appendChild(b)});
   function optRow(id,key,opts,def,onch){var el=$(id);el.innerHTML='';opts.forEach(function(o){var b=document.createElement('button');b.textContent=o[1];var cur=OPT[key]===undefined?def:OPT[key];b.className=cur===o[0]?'on':'';b.onclick=function(){AU.click();OPT[key]=o[0];saveOpt();if(onch)onch();drawStart()};el.appendChild(b)})}
   optRow('themeSel','theme',[['auto','✨ Otomatis'],['xmas','🎄 Natal'],['normal','☀️ Normal']],'auto',function(){var x=isXmas();if(x!==XMAS){XMAS=x;if(HOME.w)HOME.w.xmas(x)}});
   optRow('dnSel','dn',[['on','🌗 Siang-malam'],['off','☀️ Selalu siang']],'on');
