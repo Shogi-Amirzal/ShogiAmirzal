@@ -75,7 +75,8 @@ function fight(pi,qi,sh,own){var p=E.players()[pi],q=E.players()[qi];if(!p||!q)r
   if(sh){AU.tone(880,.5,'triangle',.16,0,0,860);ringAt(new V3(qa.x,qa.y+.7*s,qa.z),'#5ee7ff',.4*s,1.9*s,.7)}
   return run(function(dt,el){var t=Math.min(1,el/.3);if(own){set(p.g,pt,pb,t,Math.sin(Math.PI*t)*(sh?.9:.4)*s);set(q.g,qt,qa,t,Math.sin(Math.PI*t)*.3*s)}return t>=1})})
  .then(function(){E.zoom(1);bd.forEach(function(b){b.material.opacity=1});if(own&&sh){up.sadT=1.2}})}
-function abil(pi,tis,own){var p=E.players()[pi];if(!p||!FX[p.ch.k])return wait(.3);if(own)NET.ui1('abil',[pi,tis]);E.zoom(.66);var tg=(tis||[]).map(function(i){return E.players()[i]}).filter(Boolean),u=p.g.userData;if(own){voice(p.ch.k,'abil');if(u.sk&&p.ch.k!=='elephant'&&p.ch.k!=='turtle')u.rdyT=1.4}return wait(.25).then(function(){return FX[p.ch.k](p,tg,E.map().pawnScale*1.12,own)}).then(function(){E.zoom(1)})}
+/* kind: gerak efek hero lain, dipakai saat Attack berubah jadi Shield */
+function abil(pi,tis,own,kind){var p=E.players()[pi],k=kind||(p&&p.ch.k);if(!p||!FX[k])return wait(.3);if(own)NET.ui1('abil',[pi,tis,kind||'']);E.zoom(.66);var tg=(tis||[]).map(function(i){return E.players()[i]}).filter(Boolean),u=p.g.userData;if(own){voice(p.ch.k,'abil');if(u.sk&&k!=='elephant'&&k!=='turtle')u.rdyT=1.4}return wait(.25).then(function(){return FX[k](p,tg,E.map().pawnScale*1.12,own)}).then(function(){E.zoom(1)})}
 
 /* ---------- suara khas tiap hero (disintesis, tanpa berkas audio) ---------- */
 var shp=null;
