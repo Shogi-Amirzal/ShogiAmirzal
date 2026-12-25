@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><script src="/games/muat.js" data-g="farm"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Harvest Town</title>
+<title>HARVEST! Town</title>
 <style>
 html,body{margin:0;height:100%;background:#8fc7ee;overflow:hidden;font-family:system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -1214,7 +1214,7 @@ function hbMasuk(){HB.on=1;paused=true;closeDlgDiam();document.body.classList.ad
 function closeDlgDiam(){dlgE.style.display='none';pvOff()}
 function hbTutup(){HB.on=0;PV.on=false;if(PV.pod)PV.pod.visible=false;if(PV.cv)$('pv').prepend(PV.cv);document.body.classList.remove('awal');$('hb').style.display='none';$('hb').replaceChildren();Snd.film(null);paused=false;snapCam=true;if(HB.fov){cam.fov=HB.fov;HB.fov=0;cam.updateProjectionMatrix()}}
 function hbJudul(msg){hbMasuk();HB.m='judul';const r=$('hb');r.className='judul';r.replaceChildren();PV.on=false;const nm=LS('lfhd-name')||LS('lfhd2-name')||'',q=(new URLSearchParams(location.search).get('w')||'').toUpperCase().replace(/[^A-Z0-9]/g,''),sv=(LS('lfhd-world')||LS('lfhd2-world')||'').toUpperCase().replace(/[^A-Z0-9]/g,''),kd=q.length>=8?q:sv,lama=LS('lfhd-save');
- const k=hbE('div','hj');k.append(hbE('b','','HARVEST TOWN'),hbE('span','','Rawat ranch, nyalakan mercusuar, main bersama'));r.append(k);const a=hbE('div','ha');if(msg)a.append(hbE('p','hm',msg));
+ const k=hbE('div','hj');k.append(hbE('b','','HARVEST! Town'),hbE('span','','Rawat ranch, nyalakan mercusuar, main bersama'));r.append(k);const a=hbE('div','ha');if(msg)a.append(hbE('p','hm',msg));
  if(kd.length>=8&&nm&&(kd===sv||!q)){let i=null;try{i=JSON.parse(LS('lfhd-kartu')||'null')}catch(e){}const b=hbB('hl','',()=>hbBuka(kd,nm,kd!==sv));if(i&&i.f&&HERO[i.f.h])b.append(elG(avaFit(i.f,1),'hav'));const d=hbE('div');d.append(hbE('b','','▶ Lanjut main'),hbE('small','',nm+(i&&i.r&&i.k===kd?' · '+i.r:' · dunia '+kd)));b.append(d);a.append(b)}
  else if(q.length>=8)a.append(hbB('hl','▶ Gabung ke dunia '+q,()=>hbHero('gabung',q)));
  const b2=hbE('div','h2');b2.append(hbB('hk','🌱 Main baru',()=>hbHero('baru')),hbB('hk','🔑 Gabung kode',()=>{closeDlg();askText('Gabung dunia','Masukkan kode dunia dari temanmu.','KODE',c=>{const v=c.toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length<8)return hbJudul('Kode tidak valid.');hbHero('gabung',v)});dlgE.style.zIndex=75}));a.append(b2);
@@ -1247,7 +1247,7 @@ function askText(title,text,ph,cb,def){paused=true;$('dt').textContent=title;$('
 function startMenu(msg){if(!LS('lfhd-uji'))return hbJudul(msg);const legacy=LS('lfhd-save');const btns=[{t:'Buat dunia baru',f:()=>askName(n=>createWorld(n,null))},{t:'Gabung dengan kode dunia',f:()=>askText('Gabung dunia','Masukkan kode dunia dari temanmu (8 sampai 24 huruf/angka).','KODE',c=>askName(n=>joinWorld(c.toUpperCase().replace(/[^A-Z0-9]/g,''),n)))}];
  if(legacy)btns.splice(1,0,{t:'Buat dunia dari simpanan lama (di perangkat ini)',f:()=>askName(n=>createWorld(n,legacy))});
  {const c=LS('lfhd2-world');if(c&&c!==LS('lfhd-world'))btns.unshift({t:'Buka dunia percobaan '+c,f:()=>askName(n=>enterWorld(c,n,true))})}
- dlg('Harvest Town: Main Bareng',(msg?msg+'\n\n':'')+'Dunia dan simpananmu disimpan di server. Teman dan keluarga bisa bergabung kapan saja dengan kode dunia, kapan pun permainan sedang berjalan.',btns)}
+ dlg('HARVEST! Town: Main Bareng',(msg?msg+'\n\n':'')+'Dunia dan simpananmu disimpan di server. Teman dan keluarga bisa bergabung kapan saja dengan kode dunia, kapan pun permainan sedang berjalan.',btns)}
 function askName(cb){const d=LS('lfhd-name')||LS('lfhd2-name')||'';askText('Namamu','Nama ini tampil di atas karaktermu. Pakai nama yang sama di perangkat lain untuk melanjutkan karaktermu.','Nama',n=>{n=n.replace(/[^\p{L}\p{N} ]/gu,'').trim().slice(0,14)||'Pemain';LS('lfhd-name',n);cb(n)},d)}
 function legacyWire(s){const w={coins:s.coins||0,capL:s.capL||0,plots:{},cleared:{},an:{ayam:{},sapi:{},domba:{}},done:s.done||{},mine:{},clock:{day:s.day||1,min:s.min||480}};
  (s.plots||[]).forEach(([k,st,wet,g])=>{if(st||wet||g)w.plots[k]=[st,wet,g]});(s.cleared||[]).forEach(k=>w.cleared[k]=1);SPEC.forEach(sp=>((s.an||{})[sp]||[]).forEach(a=>{w.an[sp][a.id||rid(6)]={fed:a.fed|0,ready:a.ready|0,c:a.c|0}}));if(s.horse)w.horse=s.horse;if(s.cat)w.cat=s.cat;if(s.dog)w.dog=s.dog;return w}

@@ -52,7 +52,7 @@
   .lang{color:var(--ink-soft);margin-top:10px!important}
   .pick{display:none}
   .js .game{display:none;margin:0}.js .game.on{display:grid}
-  .js .pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 24px}
+  .js .pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:0 0 24px}
   .pick button{all:unset;box-sizing:border-box;cursor:pointer;color:var(--ink-soft);font-weight:600;font-size:14px;line-height:1.3}
   .pick button:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:10px}
   .pick img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:3px solid transparent;transition:border-color .15s;margin-bottom:6px}
@@ -69,12 +69,12 @@
 <div class="wrap">
   <a class="back" href="/">‹ Shogi Amirzal</a>
   <header class="top"><h1>Games</h1><p class="sub">Small games I build for fun, to play together with friends or family. They run in the browser on a phone, tablet or laptop.</p></header>
-  <nav class="pick" aria-label="Choose a game"><button type="button" data-g="zombietown"><img src="/games/poster/zombietown-800.webp" width="800" height="450" alt=""><span>Zombie Town</span></button><button type="button" data-g="farm-hd"><img src="/games/poster/farm-hd-800.webp" width="800" height="450" alt=""><span>Harvest Town</span></button><button type="button" data-g="life"><img src="/games/poster/life-800.webp" width="800" height="450" alt=""><span>LIFE! Simulation</span></button><button type="button" data-g="gaspol"><img src="/games/poster/gaspol-800.webp" width="800" height="450" alt=""><span>GASPOL!</span></button><button type="button" data-g="cloudhop"><img src="/games/poster/cloudhop-800.webp" width="800" height="450" alt=""><span>Cloud Hop!</span></button><button type="button" data-g="tarkam"><img src="/games/poster/tarkam-800.webp" width="800" height="450" alt=""><span>Tarkam Street</span></button></nav>
+  <nav class="pick" aria-label="Choose a game"><button type="button" data-g="zombietown"><img src="/games/poster/zombietown-800.webp" width="800" height="450" alt=""><span>ZOMBIE! Town</span></button><button type="button" data-g="farm-hd"><img src="/games/poster/farm-hd-800.webp" width="800" height="450" alt=""><span>HARVEST! Town</span></button><button type="button" data-g="life"><img src="/games/poster/life-800.webp" width="800" height="450" alt=""><span>LIFE! Simulation</span></button><button type="button" data-g="gaspol"><img src="/games/poster/gaspol-800.webp" width="800" height="450" alt=""><span>GASPOL! Rem Blong</span></button><button type="button" data-g="cloudhop"><img src="/games/poster/cloudhop-800.webp" width="800" height="450" alt=""><span>CLOUD! Hop</span></button><button type="button" data-g="tarkam"><img src="/games/poster/tarkam-800.webp" width="800" height="450" alt=""><span>TARKAM! Street</span></button></nav>
   <main>
     <article class="game" id="zombietown" aria-labelledby="t-zombietown">
       <a class="poster" href="/games/zombietown/" tabindex="-1" aria-hidden="true"><img src="/games/poster/zombietown.webp" srcset="/games/poster/zombietown-800.webp 800w, /games/poster/zombietown.webp 1600w" sizes="(min-width:960px) 720px, 100vw" width="1600" height="900" alt="" fetchpriority="high"></a>
       <div class="info">
-        <h2 id="t-zombietown">Zombie Town</h2>
+        <h2 id="t-zombietown">ZOMBIE! Town</h2>
         <p class="tag">Search the town by day. Hold the base by night.</p>
         <p class="meta">Co-op survival · solo or online · each day lasts 2.5 minutes</p>
         <a class="play" href="/games/zombietown/"><svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><path d="M0 0l12 7-12 7z" fill="currentColor"/></svg>Play now</a>
@@ -88,7 +88,7 @@
     <article class="game" id="farm-hd" aria-labelledby="t-farm-hd">
       <div class="slides"><a class="poster" href="/games/farm-hd/" tabindex="-1" aria-hidden="true"><img src="/games/poster/farm-hd.webp" srcset="/games/poster/farm-hd-800.webp 800w, /games/poster/farm-hd.webp 1600w" sizes="(min-width:960px) 720px, 100vw" width="1600" height="900" alt="" class="on" loading="lazy"><img src="/games/poster/farm-hd-2.webp" srcset="/games/poster/farm-hd-2-800.webp 800w, /games/poster/farm-hd-2.webp 1600w" sizes="(min-width:960px) 720px, 100vw" width="1600" height="900" alt="" loading="lazy"><img src="/games/poster/farm-hd-3.webp" srcset="/games/poster/farm-hd-3-800.webp 800w, /games/poster/farm-hd-3.webp 1600w" sizes="(min-width:960px) 720px, 100vw" width="1600" height="900" alt="" loading="lazy"></a><div class="dots" role="group" aria-label="Pictures"><button type="button" aria-label="Harbour" aria-pressed="true"></button><button type="button" aria-label="Farm" aria-pressed="false"></button><button type="button" aria-label="Lighthouse at dusk" aria-pressed="false"></button></div></div>
       <div class="info">
-        <h2 id="t-farm-hd">Harvest Town</h2>
+        <h2 id="t-farm-hd">HARVEST! Town</h2>
         <p class="tag">Bring Grandpa&#x27;s old farm back to life.</p>
         <p class="meta">Cozy farming · solo or online · play at your own pace</p>
         <a class="play" href="/games/farm-hd/"><svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><path d="M0 0l12 7-12 7z" fill="currentColor"/></svg>Play now</a>
@@ -116,7 +116,7 @@
     <article class="game" id="gaspol" aria-labelledby="t-gaspol">
       <a class="poster" href="/games/gaspol/" tabindex="-1" aria-hidden="true"><img src="/games/poster/gaspol.webp" srcset="/games/poster/gaspol-800.webp 800w, /games/poster/gaspol.webp 1600w" sizes="(min-width:960px) 720px, 100vw" width="1600" height="900" alt="" loading="lazy"></a>
       <div class="info">
-        <h2 id="t-gaspol">GASPOL!</h2>
+        <h2 id="t-gaspol">GASPOL! Rem Blong</h2>
         <p class="tag">Bajaj, trucks, an off-roader and a meatball cart race through an Independence Day kampung.</p>
         <p class="meta">Kart racing · 1 to 4 players online, with bots</p>
         <a class="play" href="/games/gaspol/"><svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><path d="M0 0l12 7-12 7z" fill="currentColor"/></svg>Play now</a>
@@ -130,7 +130,7 @@
     <article class="game" id="cloudhop" aria-labelledby="t-cloudhop">
       <a class="poster" href="/games/cloudhop/" tabindex="-1" aria-hidden="true"><img src="/games/poster/cloudhop.webp" srcset="/games/poster/cloudhop-800.webp 800w, /games/poster/cloudhop.webp 1600w" sizes="(min-width:960px) 720px, 100vw" width="1600" height="900" alt="" loading="lazy"></a>
       <div class="info">
-        <h2 id="t-cloudhop">Cloud Hop!</h2>
+        <h2 id="t-cloudhop">CLOUD! Hop</h2>
         <p class="tag">Race across floating islands to the snowy peak.</p>
         <p class="meta">Board game · 2 to 4 players · one device or online, with bots</p>
         <a class="play" href="/games/cloudhop/"><svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><path d="M0 0l12 7-12 7z" fill="currentColor"/></svg>Play now</a>
@@ -144,7 +144,7 @@
     <article class="game" id="tarkam" aria-labelledby="t-tarkam">
       <a class="poster" href="/games/tarkam/" tabindex="-1" aria-hidden="true"><img src="/games/poster/tarkam.webp" srcset="/games/poster/tarkam-800.webp 800w, /games/poster/tarkam.webp 1600w" sizes="(min-width:960px) 720px, 100vw" width="1600" height="900" alt="" loading="lazy"></a>
       <div class="info">
-        <h2 id="t-tarkam">Tarkam Street</h2>
+        <h2 id="t-tarkam">TARKAM! Street</h2>
         <p class="tag">Kampung street football. First prize: a goat.</p>
         <p class="meta">4-a-side football · solo, or online for 2 on separate devices · 90 seconds to 4 minutes</p>
         <a class="play" href="/games/tarkam/"><svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><path d="M0 0l12 7-12 7z" fill="currentColor"/></svg>Play now</a>

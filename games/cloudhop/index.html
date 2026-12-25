@@ -9,8 +9,8 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 </script>
-<meta name="description" content="Cloud Hop! A 3D snakes-and-ladders style race across floating islands: four zones, cards, character abilities and bots. 2-4 players on one device.">
-<meta property="og:title" content="Cloud Hop!">
+<meta name="description" content="CLOUD! Hop A 3D snakes-and-ladders style race across floating islands: four zones, cards, character abilities and bots. 2-4 players on one device.">
+<meta property="og:title" content="CLOUD! Hop">
 <meta property="og:description" content="A 3D board-game race across floating islands. Play together on one device.">
 <link rel="canonical" href="https://www.shogiamirzal.com/games/cloudhop/">
 <link rel="icon" href="/games/cloudhop/icon-192.png">
@@ -19,9 +19,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Cloud Hop!">
+<meta name="apple-mobile-web-app-title" content="CLOUD! Hop">
 <meta name="theme-color" content="#3a47c2">
-<title>Cloud Hop! · Shogi Amirzal</title>
+<title>CLOUD! Hop · Shogi Amirzal</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
 :root{--ink:#2b2257;--cream:#fff8ea;--gold:#ffd166;--pink:#ff7aa8}
@@ -257,7 +257,7 @@ body.cam-map #zbar{display:none}
 <div class="screen" id="start">
   <div class="hsh"></div>
   <div id="hinf"><div class="hfor" id="hFor"></div><div class="hname" id="hName"></div><div class="habil" id="hAbil"></div><div id="roster" role="group" aria-label="Pilih hero"></div></div>
-  <div id="hpan"><h1 class="logo" aria-label="Cloud Hop!"><span>Cloud</span><span class="b">Hop!</span></h1>
+  <div id="hpan"><h1 class="logo" aria-label="CLOUD! Hop"><span>CLOUD!</span><span class="b">Hop</span></h1>
     <button class="go" id="play">Start</button><button class="go resume" id="resume" style="display:none"></button>
     <div class="st-links"><button id="netBtn"><b>🌐</b><span>Online</span></button><button id="setBtn"><b>⚙️</b>Settings</button><button id="guide2"><b>📖</b>Guide</button><button id="tutAgain"><b>🎓</b><span>Tutorial</span></button></div>
   </div>
@@ -1623,7 +1623,7 @@ async function botTurn(p){
 var tutForce=false;
 function tutSeen(){try{return localStorage.getItem('pulauAwanTut')==='1'}catch(e){return true}}
 function runTutorial(){return new Promise(function(res){
-  var S=[[null,'Selamat datang di Cloud Hop! ☁️ Tujuanmu: '+(curMap.gold?'kumpulkan koin sambil menuju petak terakhir.':'jadi yang pertama sampai di petak terakhir.')],
+  var S=[[null,'Selamat datang di CLOUD! Hop ☁️ Tujuanmu: '+(curMap.gold?'kumpulkan koin sambil menuju petak terakhir.':'jadi yang pertama sampai di petak terakhir.')],
     ['#chips','Ini para pemain. Yang bersinar kuning sedang giliran. Ketuk karakter untuk melihat ability dan kartunya.'],
     ['#roll','Tekan tombol ini untuk melempar dadu. Dapat angka 6? Lempar lagi!'],
     ['#hand .cd:not(.ab)','Ini kartu di tanganmu. Ketuk untuk membaca kegunaannya, lalu tekan Pakai. Maksimal 1 kartu sebelum melempar. Kartu baru didapat di petak 🃏. Di petak 🎮, semua pemain adu mini game!'],
@@ -1682,7 +1682,7 @@ function awardsHtml(){var A=(curMap&&curMap.gold?[['steal','🏴‍☠️','Coin
   return out.length?'<div class="awards">'+out.join('')+'</div>':''}
 function makePhoto(p){return new Promise(function(res){var t0=performance.now();(function chk(){if(shotData||performance.now()-t0>1500){var d=shotData;shotData=null;if(!d)return res(null);var img=new Image();img.onload=function(){try{var iw=img.width,ih=img.height,sw=Math.min(iw,ih*1.5),sh=Math.min(ih,iw*1.02),w=Math.min(1200,Math.round(sw)),h=Math.round(sh*w/sw),c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.drawImage(img,(iw-sw)/2,(ih-sh)*.5,sw,sh,0,0,w,h);
       var gr=x.createLinearGradient(0,h*.72,0,h);gr.addColorStop(0,'rgba(43,34,87,0)');gr.addColorStop(1,'rgba(43,34,87,.85)');x.fillStyle=gr;x.fillRect(0,0,w,h);x.fillStyle='#ffd166';x.textAlign='left';x.font='800 '+Math.round(w*.045)+'px "Baloo 2",system-ui,sans-serif';
-      x.fillText((p.ch.txt!==undefined?p.ch.txt+(p.ch.txt?' ':''):p.ch.em+' ')+p.ch.n+' menang!',w*.04,h*.9);x.fillStyle='#fff';x.font='600 '+Math.round(w*.022)+'px "Baloo 2",system-ui,sans-serif';x.fillText('Cloud Hop! · '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),w*.04,h*.955);res(c.toDataURL('image/jpeg',.88))}catch(e){res(d)}};img.onerror=function(){res(null)};img.src=d}else setTimeout(chk,60)})()})}
+      x.fillText((p.ch.txt!==undefined?p.ch.txt+(p.ch.txt?' ':''):p.ch.em+' ')+p.ch.n+' menang!',w*.04,h*.9);x.fillStyle='#fff';x.font='600 '+Math.round(w*.022)+'px "Baloo 2",system-ui,sans-serif';x.fillText('CLOUD! Hop · '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),w*.04,h*.955);res(c.toDataURL('image/jpeg',.88))}catch(e){res(d)}};img.onerror=function(){res(null)};img.src=d}else setTimeout(chk,60)})()})}
 
 /* ---------- camera ---------- */
 var camYaw=0,camYawT=0,camZoom=1,camYawS=0,dragging=false,lx=0,camPos=new V3(0,30,40),camLook=new V3(0,1,0);
@@ -1820,7 +1820,7 @@ var NET={mode:null,code:'',ch:null,client:null,me:Math.random().toString(36).sli
   ui:function(){var el=$('netStat');if(!el)return;var b=$('netBtn');
     if(!this.mode){el.innerHTML='';$('netMain').style.display='block';if(b)b.lastChild.textContent='Online';return}
     $('netMain').style.display='none';var n=Object.keys(this.guests).length;
-    el.innerHTML=this.mode==='host'?'<div class="ncode">'+this.code+'</div><p>Bagikan kode ini. Pemain lain buka Cloud Hop!, pilih 🌐 Online → Gabung, lalu masukkan kode.</p><p>'+n+' pemain online bergabung. Tutup jendela ini untuk mengatur pemain dan memilih peta.</p><button class="go resume" id="netLeave">Tutup room</button>'
+    el.innerHTML=this.mode==='host'?'<div class="ncode">'+this.code+'</div><p>Bagikan kode ini. Pemain lain buka CLOUD! Hop, pilih 🌐 Online → Gabung, lalu masukkan kode.</p><p>'+n+' pemain online bergabung. Tutup jendela ini untuk mengatur pemain dan memilih peta.</p><button class="go resume" id="netLeave">Tutup room</button>'
       :'<div class="ncode">'+this.code+'</div><p>Terhubung! Tutup jendela ini, pilih hero-mu, lalu tunggu host mulai.</p><button class="go resume" id="netLeave">Keluar room</button>';
     $('netLeave').onclick=function(){AU.click();NET.leave();setStep(0)};if(b)b.lastChild.textContent=this.code}};
 NET.onSnd=function(k,args){if(this.mode==='host'&&this.started&&k!=='hit')this.send('snd',{k:k,a:[].slice.call(args)})};
@@ -1833,7 +1833,7 @@ function heroKey(i){return HERO[CH[i].k].r}
 window.homeBand=function(){var a=document.querySelector(step?'#who .sth':'#start .logo').getBoundingClientRect().bottom+4,b=$(step?'hinf':'hpan').getBoundingClientRect().top-4;if(step===2)return[innerHeight*.17,innerHeight*.53];return b-a>60?[a,b]:[innerHeight*.17,innerHeight*.53]};
 window.homeReady=function(w){if(!HOME.f||w!==HOME.f.contentWindow)return;HOME.w=w.HomeScene;HOME.w.xmas(XMAS);HOME.w.choose(heroKey(picks[actSlot]),true);var f=HOME.f;requestAnimationFrame(function(){f.classList.add('on')})};
 window.homeFail=function(){closeHome()};
-function openHome(){if(HOME.f||$('start').style.display==='none')return;HOME.cls=pageCls();var f=document.createElement('iframe');f.id='homeF';f.title='Latar Cloud Hop';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.src='home/?hero='+heroKey(picks[actSlot])+(XMAS?'&xmas':'')+(window.__HQ||'');$('start').insertBefore(f,$('start').firstChild);HOME.f=f}
+function openHome(){if(HOME.f||$('start').style.display==='none')return;HOME.cls=pageCls();var f=document.createElement('iframe');f.id='homeF';f.title='Latar CLOUD! Hop';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.src='home/?hero='+heroKey(picks[actSlot])+(XMAS?'&xmas':'')+(window.__HQ||'');$('start').insertBefore(f,$('start').firstChild);HOME.f=f}
 function closeHome(){if(!HOME.f)return;try{HOME.w&&HOME.w.stop()}catch(e){}HOME.f.remove();HOME.f=null;HOME.w=null}
 var bandT=0;function homeLayout(){document.documentElement.style.setProperty('--panH',$(step?'who':'hpan').offsetHeight+'px');clearTimeout(bandT);bandT=setTimeout(function(){if(HOME.f&&HOME.cls!==pageCls()){closeHome();openHome()}else if(HOME.w){var b=window.homeBand();HOME.w.band(b[0],b[1])}},120)}
 function showHero(i){if(HOME.w)HOME.w.choose(heroKey(i));preloadPicks()}
@@ -1900,7 +1900,7 @@ function row(em,t,d){return'<div class="row"><span class="em">'+em+'</span><div>
 function openInfo(h){$('infop').innerHTML='<button class="close" id="infoX" aria-label="Tutup">✕</button>'+h;$('info').style.display='flex';$('infoX').onclick=function(){$('info').style.display='none'}}
 $('info').onclick=function(e){if(e.target.id==='info')$('info').style.display='none'};
 function guideHtml(){var id=okMap(curMap&&players.length&&mode!=='intro'?curMap.id:selMap),Z=ZSET[id],EV=ZEVS[id],MN=MAPS.filter(function(m){return m.id===id})[0].n,LK={lembah:['balon','angin','sungai','longsor','badai'],bajak:['meriam','lumba','gurita','pusar'],lava:['geyser','ptero','batu','bom']}[id],LD={balon:'Naik maju ke petak tujuan',angin:'Terbang maju ke petak tujuan',sungai:'Hanyut mundur mengikuti arus',longsor:'Meluncur mundur',badai:'Tersambar dan terlempar mundur'};
-  var h='<h2>📖 Panduan Cloud Hop!</h2><p style="margin:0;font-size:14px;opacity:.88;line-height:1.35">'+(id==='bajak'?'Lempar dadu, kumpulkan koin emas, dan sampai di petak terakhir. Koin terbanyak menang! ':'Lempar dadu dan jadilah yang pertama sampai di petak terakhir. ')+(id==='lava'?'Di peta ini angka dadu tidak harus pas untuk finish.':'Angka dadu harus pas untuk finish; kelebihan langkah memantul mundur.')+' Dapat 6 = lempar lagi. Sebelum melempar, kamu boleh memakai 1 kartu dan ability karakter (kalau sudah siap).</p>';
+  var h='<h2>📖 Panduan CLOUD! Hop</h2><p style="margin:0;font-size:14px;opacity:.88;line-height:1.35">'+(id==='bajak'?'Lempar dadu, kumpulkan koin emas, dan sampai di petak terakhir. Koin terbanyak menang! ':'Lempar dadu dan jadilah yang pertama sampai di petak terakhir. ')+(id==='lava'?'Di peta ini angka dadu tidak harus pas untuk finish.':'Angka dadu harus pas untuk finish; kelebihan langkah memantul mundur.')+' Dapat 6 = lempar lagi. Sebelum melempar, kamu boleh memakai 1 kartu dan ability karakter (kalau sudah siap).</p>';
   h+='<h3>Peta: '+MN+'</h3>'+(id==='bajak'?row('🪙','Koin emas','Lewati petak berkoin untuk mengambilnya. Setelah semua sampai, koin terbanyak menang')+row('🏁','Bonus sampai','Pertama +5 koin, kedua +3, ketiga +1')+row('💥','Curi koin','Senggol lawan untuk mencuri sampai 2 koinnya')+row('🏝️','Air surut','Jalan pasir muncul: jalan pintas dengan peti harta berisi 3 koin')+row('🌊','Air pasang','Setiap 2 ronde air naik dan jalan pasir tenggelam. Ombak membawa koin baru, tapi yang masih di pasir hanyut balik. Tide Rider malah berenang maju!'):id==='lava'?row('🌋','Lava naik','Mulai ronde ke-3 lava naik dari pantai setiap ronde. Kalau petakmu tertutup lava, kamu melompat ke petak aman di atasnya dan istirahat 1 giliran')+row('🧗','Panjat tebing','Jalan pintas berisiko: dadu 4-6 naik ke atas, dadu 1-3 merosot 3 petak. Perisai mencegah merosot')+row('🛡️','Selamat dari lava','Perisai menahan panas, dan naga kebal lava'):row('⚡','Jalur pintas','Lebih dekat, tapi ada badai di tengahnya'));
   var r=[0,0,0,0].map(function(){return[]});if(curMap&&curMap.id===id&&curMap.zones)curMap.nodes.forEach(function(n){if(!n.shortcut)r[n.zone].push(n.num)});h+='<h3>Zona</h3>'+Z.map(function(z,i){return row(z.em,z.n,r[i].length?'Petak '+r[i][0]+'–'+r[i][r[i].length-1]:'')}).join('');
   h+='<h3>Petak</h3>'+row('🃏','Petak kartu','Mendarat di sini = ambil 1 kartu (maksimal 3 di tangan)')+(miniOn&&OPT.mini!==false?row('🎮','Petak mini game','Semua pemain adu cepat 5 detik. Pemenang dapat kartu atau maju 2 petak'):'')+row('💥','Adu di petak yang sama','Berhenti di petak yang ada lawannya? Kamu menyerang dan dia terpental 1–2 petak. Perisai bisa menahan')+LK.map(function(k){return row(KIND[k].em,KIND[k].nm,KIND[k].d||LD[k])}).join('')+'<p style="font-size:12.5px;opacity:.75;margin:4px 0">Ketuk petak hijau atau merah untuk melihat jalur dan tujuannya.</p>';

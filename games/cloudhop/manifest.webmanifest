@@ -1,6 +1,6 @@
 {
-  "name": "Cloud Hop!",
-  "short_name": "Cloud Hop!",
+  "name": "CLOUD! Hop",
+  "short_name": "CLOUD! Hop",
   "description": "A 3D board-game race across floating islands. 2-4 players on one device.",
   "start_url": "/games/cloudhop/",
   "scope": "/games/cloudhop/",

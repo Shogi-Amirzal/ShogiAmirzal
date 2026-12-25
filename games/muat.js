@@ -18,29 +18,29 @@ function dunia(G,a){var w=img(G.dn.k+'-bg'),aw=img('ch-aw');return(G.dn.malam?el
 /* ---------- tiap game: judul, warna, adegan, teks, tanda siap / tanda memuat lagi ---------- */
 var P='/games/';
 var G={
- cloudhop:{j:'Cloud Hop!',jh:'Cloud <span>Hop!</span>',s2:1200,c:['#8ccdf6','#e4f4ff'],i:'#3a1f4d',a:'#ffc42e',
+ cloudhop:{j:'CLOUD! Hop',jh:'CLOUD! <span>Hop</span>',s2:1200,c:['#8ccdf6','#e4f4ff'],i:'#3a1f4d',a:'#ffc42e',
   penuh:1,s:function(){var h=pick(['lion','dragon','whale','wolf','bear','mammoth','turtle','owl'],3),I=function(n){return'<img src="'+P+'muat-img/ch-'+n+'.webp" alt="">'};
    return el('sr')+el('jauh j1',I('i1'))+el('jauh j2',I('i2'))+el('jauh j3',I('bl'))+el('aws',I('aw')+I('aw')+I('aw')+I('aw'))+
     el('pgg',el('trk',[1,2,3,4,1,2,3,4].map(function(n){return el('ptk',I('p'+n))}).join(''))+h.map(function(k,n){return el('hr n'+n,'<div class="by"></div><div class="lt"><div class="gp"><div class="fr">'+I(k)+'</div></div></div>')}).join('')+el('dd',I('dd')))+el('dpn',I('aw')+I('aw')+I('aw')+I('aw')+I('aw')+I('aw'))},
   t:['Meniup awan biar empuk…','Naga pemanasan dulu, jangan dekat-dekat…','Kura-kura masih di jalan…','Menyuapi paus, porsinya banyak…','Mencuci dadu biar enteng…','Merapikan surai singa…','Membangunkan burung hantu, ini masih siang…','Mammoth mencoba naik awan… hati-hati…'],
   ok:function(){return has('homeF','on')||(D.readyState==='complete'&&$('start')&&!$('homeF')&&performance.now()>4000)},lagi:function(){return has('prep','on')}},
- gaspol:{j:'GASPOL!',jh:'GAS<span>POL!</span>',c:['#2f9bf0','#d9f1ff'],i:'#2a1450',a:'#ffd23d',fs:19,penuh:1,dn:{k:'gp',r:1.003835,w:2248,d:2.6,b:'#7bc924'},
+ gaspol:{j:'GASPOL! Rem Blong',jh:'GASPOL! <span>Rem Blong</span>',c:['#2f9bf0','#d9f1ff'],i:'#2a1450',a:'#ffd23d',fs:9.4,penuh:1,dn:{k:'gp',r:1.003835,w:2248,d:2.6,b:'#7bc924'},
   s:function(){var L=[5.2,5,5.6,6.4,7.2,5.8,5.2,4.6,5.4,5.6],v=pick([0,1,2,3,4,5,6,7,8,9],3);return dunia(this,[[110,448],[355,478],[598,526]].map(function(q,n){return sp('gp-v'+v[n],4,L[v[n]]*60,q[0],q[1],.2,'ngebut g'+n,.115)}))},
   t:['Engkol mesin dulu, sekali lagi…','Isi bensin eceran, dua liter bang…','Mencari kunci di saku celana…','Minggirin ayam dari lintasan…','Memompa ban pakai mulut…','Nego sama tukang parkir…','Klakson dites: tiiin tiiiiin…','Pasang helm, yang ini kebesaran…'],
   ok:function(){return!!window.__ok&&!has('load','on')},lagi:function(){return has('load','on')}},
- life:{j:'LIFE!',c:['#46b4ec','#dff4ff'],i:'#3a2417',a:'#e0262e',tj:'#ffd34f',fs:24,penuh:1,dn:{k:'lf',r:1.004004,w:2152,d:4.8,b:'#91e34e'},
+ life:{j:'LIFE! Simulation',jh:'LIFE! <span>Simulation</span>',c:['#46b4ec','#dff4ff'],i:'#3a2417',a:'#e0262e',tj:'#ffd34f',fs:10.6,penuh:1,dn:{k:'lf',r:1.004004,w:2152,d:4.8,b:'#91e34e'},
   s:function(){var v=pick([0,1,2,3],2);return dunia(this,[sp('lf-m'+v[0],4,330,205,447,.4,'santai g0',.11),sp('lf-m'+v[1],4,380,590,506,.4,'santai g2',.11)])},
   t:['Bangun pagi, telat sekolah lagi…','Revisi skripsi ke-7…','Mengantre KPR…','Mencari jodoh, sabar ya…','Menunggu gajian, masih tanggal 12…','Ditanya "kapan nikah?" sama tante…','Membujuk si kecil mandi…','Mencicil masa depan…'],
   ok:function(){return has('load','off')},skip:/[?&]lanjut/.test(Q)},
- tarkam:{j:'Tarkam Street',jh:'Tarkam <span>Street</span>',c:['#3fa9ee','#ffeccb'],i:'#2a1c14',a:'#e8434f',tj:'#ffd23f',f:'"Titan One",',fs:12.5,penuh:1,dn:{k:'tk',r:1.004038,w:2134,d:3.7,b:'#f2b65b'},
+ tarkam:{j:'TARKAM! Street',jh:'TARKAM! <span>Street</span>',c:['#3fa9ee','#ffeccb'],i:'#2a1c14',a:'#e8434f',tj:'#ffd23f',f:'"Titan One",',fs:9.6,penuh:1,dn:{k:'tk',r:1.004038,w:2134,d:3.7,b:'#f2b65b'},
   s:function(){var h=pick(['ucok','sari','putri','jago','ayu','reno','mamat','dimas'],3);return dunia(this,[sp('tk-kambing',1,190,20,470,.5,'lompat g0'),sp('tk-h-'+h[2],8,262,215,474,.5),sp('tk-h-'+h[1],8,272,375,532,.5,'g1'),sp('tk-h-'+h[0],8,272,560,502,.5,'g2'),el('bola','<div><div>'+img('tk-bola')+'</div></div>'),sp('tk-ayam',1,104,800,512,.24,'lompat cepat')])},
   t:['Mengusir ayam dari lapangan…','Mencari bola di selokan…','Pinjam sandal buat gawang…','Memanggil kiper, lagi disuruh ibunya…','Menggelar garis pakai kapur…','Wasit masih ngopi…','Bola nyangkut di genteng Pak RT…','Pembagian tim: gambreng dulu…'],
   ok:function(){return!$('load')||has('load','off')}},
- farm:{j:'Harvest Town',jh:'Harvest <span>Town</span>',c:['#4fb2ee','#fff0c9'],i:'#3a2a18',a:'#5fae45',tj:'#ffd34f',fs:13,penuh:1,dn:{k:'fm',r:1.004032,w:2139,d:5.4,b:'#9c6028'},
+ farm:{j:'HARVEST! Town',jh:'HARVEST! <span>Town</span>',c:['#4fb2ee','#fff0c9'],i:'#3a2a18',a:'#5fae45',tj:'#ffd34f',fs:11.4,penuh:1,dn:{k:'fm',r:1.004032,w:2139,d:5.4,b:'#9c6028'},
   s:function(){var a=pick([0,1,2],2);return dunia(this,[sp('fm-domba',8,236,-40,470,.62,'g1'),sp('fm-sapi',8,330,150,462,.74,'g0'),sp('fm-o-p'+a[0],8,262,385,496,.54,'g1'),sp('fm-o-l'+a[1],8,266,560,484,.54,'g2'),sp('fm-anjing',8,176,730,506,.46,'g0'),sp('fm-ayam',8,140,850,494,.34,'g1')])},
   t:['Membangunkan ayam jago…','Menyiram tomat satu per satu…','Mencari sandal Kakek…','Sapinya minta digaruk dulu…','Menghitung telur… lupa, ulang lagi…','Mengusir gagak dari ladang…','Menunggu jagung tumbuh, dikit lagi…','Kakek sudah mulai cerita, siap-siap lama…'],
   ok:function(){return!!window.__m}},
- zombie:{j:'Zombie Town',jh:'Zombie <span>Town</span>',c:['#141a4a','#b8557a'],i:'#120a14',a:'#8fe05a',tj:'#8fe05a',gelap:1,fs:13.5,penuh:1,dn:{k:'zt',r:1.004004,w:2153,d:5.4,b:'#1b3e31',malam:1},
+ zombie:{j:'ZOMBIE! Town',jh:'ZOMBIE! <span>Town</span>',c:['#141a4a','#b8557a'],i:'#120a14',a:'#8fe05a',tj:'#8fe05a',gelap:1,fs:12.6,penuh:1,dn:{k:'zt',r:1.004004,w:2153,d:5.4,b:'#1b3e31',malam:1},
   s:function(){var h=pick(['benzi','bara','ayah','mama'],2),z=pick(['n0','n5','r2','f1','n10'],3);return dunia(this,[sp('zt-z-'+z[0],8,272,-70,486,0,'g1',.8),sp('zt-z-'+z[1],8,282,95,526,0,'g0',.9),sp('zt-z-'+z[2],8,276,245,494,0,'g2',.74),sp('zt-o-'+h[0],8,262,470,520,0,'g1',.5),sp('zt-o-'+h[1],8,262,625,498,0,'g2',.54)])},
   t:['Zombie lagi dandan sebentar…','Sudah kunci pintu belum ya?','Mengisi peluru… eh, ini permen…','Zombie kehilangan sandal kirinya…','Menyuruh anjing diam dulu…','Sembunyi di bawah meja…','Zombie bilang "otaaak", dikasih bakso…','Mengganti baterai senter…'],
   ok:function(){return!!window.__zt}}
@@ -51,7 +51,7 @@ if(!G||G.skip)return;
 var CH=g==='cloudhop'?(function(){var D9=270,T9=.92,k='',f='',b='',i,N=4,p=function(x){return(x*100).toFixed(2)+'%'};
  /* petak hanya bergeser saat hero di udara */
  for(i=0;i<N;i++){k+=p((i+.24)/N)+'{transform:translateX('+(-i*D9)+'px);animation-timing-function:cubic-bezier(.4,.05,.6,.95)}'+p((i+.86)/N)+'{transform:translateX('+(-(i+1)*D9)+'px)}'}
- return'#muat{display:block;color:#3a1f4d;background:linear-gradient(#4fb0f5,#a5dcff 48%,#ffe9d2 88%)}#muat .jd{position:absolute;left:0;right:0;top:max(4.500vh,18px);z-index:5;font-size:min(17vw,14.500vh,120px);line-height:.86;-webkit-text-stroke:.15em #3a1f4d;filter:drop-shadow(0 .05em 0 #e8622a) drop-shadow(0 .1em .08em rgba(40,16,50,.35))}#muat .jd span{color:#ffc42e}'+
+ return'#muat{display:block;color:#3a1f4d;background:linear-gradient(#4fb0f5,#a5dcff 48%,#ffe9d2 88%)}#muat .jd{position:absolute;left:0;right:0;top:max(4.500vh,18px);z-index:5;font-size:min(14.5vw,14.500vh,120px);line-height:.86;-webkit-text-stroke:.15em #3a1f4d;filter:drop-shadow(0 .05em 0 #e8622a) drop-shadow(0 .1em .08em rgba(40,16,50,.35))}#muat .jd span{color:#ffc42e}'+
  '#muat .pg{position:absolute;left:50%;top:50%;width:1000px;height:600px;margin:-300px 0 0 -500px;zoom:1;transform:scale(var(--s,1));border-radius:0;overflow:visible;-webkit-mask:none;mask:none;contain:none}#muat .pg img{width:100%;height:auto}'+
  '#muat .sr{left:500px;top:250px;width:0;height:0}#muat .sr:before{content:"";position:absolute;left:-1100px;top:-1100px;width:2200px;height:2200px;border-radius:50%;background:radial-gradient(rgba(255,255,255,.75),rgba(255,255,255,0) 58%)}'+
  '#muat .jauh{animation:mja 3.400s infinite ease-in-out}#muat .j1{left:856px;top:-24px;width:206px}#muat .j2{left:-52px;top:-14px;width:196px;animation-delay:-1.500s}#muat .j3{left:774px;top:58px;width:66px;animation:mja 4.600s infinite ease-in-out -2s}@keyframes mja{50%{transform:translateY(-14px)}}'+
