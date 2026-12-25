@@ -40,7 +40,6 @@ export const wakil=(i,g=0)=>PN==='lama'?null:KD[PN][i][g][0];
 /* ---- suasana peta ---- */
 const S={a:{beach:{},volcano:{air:['#b5cbb4','#4d8587']},
  kampung:{sky:['#ffdcaa',3.5,[9,7.2,-7],'#dde6e6','#c2a26c',1.55,'#f6e3c2','#86b1bf','#fffaf2',1.12,'#ffe6bf',0],g:['#728338','#bdb35c'],d:['#94603a','#c79a66'],r:['#6e5a4a','#a58c6c'],curb:['#a8452f','#efe2c6'],fol:['#8a9a48','#a3aa5a','#738a45'],sat:1.0,air:['#b5cbb4','#4d8587']},
- forest:{sky:['#ffb877',2.7,[-12,7,5],'#a9aec4','#5d5048',1.75,'#b08a84','#3a4468','#fff6ec',1.22,'#ffd9a8',.55],g:['#3a5a40','#7f8f56'],d:['#5a4236','#97755a'],r:['#4a4148','#7f7070'],curb:['#8a4a34','#f0dfba'],fol:['#4c7560','#5f8262','#7d8c5a'],sat:1.0,air:['#8fc4b0','#2f5a66']},
  snow:{sky:['#ffd2a0',3.0,[-11,6.6,7],'#dfe2ea','#c0bfc8',1.95,'#f1dcc8','#7d9fc0','#fffaf4',1.0,'#ffe2c0',.10],g:['#e8e6e6','#fffaf2'],d:['#c3c4cc','#ece8e6'],r:['#6a6a78','#a3a2ac'],curb:['#8f3a30','#f6ecd8'],fol:['#fffaf4','#ece8e4','#dcdcdc'],sat:.98}},
  b:{kampung:{sky:['#ffc27c',3.4,[10,5,-7],'#b9b6b4','#7a5a3a',1.15,'#e8c594','#5f7486','#fff3e2',1.32,'#ffd9a0',0],g:['#4e5228','#94833f'],d:['#74482a','#a97c4e'],r:['#5a4636','#8f7656'],curb:['#5a2c1c','#ead9b4'],fol:['#4f5a2c','#68693a','#434f2a'],sat:1.0,air:['#8fa58c','#2f5660']}},
  c:{kampung:{sky:['#fff0d6',3.2,[8,9,-5],'#e2ebea','#c2b490',1.45,'#efe9dc','#a6c6cc','#fffdf8',1.03,'#ffffff',0],g:['#8a9a62','#c6c48c'],d:['#b98d68','#dcbf9a'],r:['#8f8274','#bfae98'],curb:['#c98a6a','#f7f0e2'],fol:['#8ea070','#a3ad80','#7f9468'],sat:.96,air:['#cfe0d6','#86b3b3']}}};

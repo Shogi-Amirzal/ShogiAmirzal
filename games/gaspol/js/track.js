@@ -12,14 +12,14 @@ export const MAPS=[
   cb:{a:.614,b:.948,sd:-1,hw:3.3,p:[[100,2.9,-91],[80,2.6,-95],[59,2.2,-104],[40,1.7,-98],[23,1.2,-85],[12.5,.8,-71]]},
   br:[[.442,.512]],gap:null,ramp:[.052,.71,.868],hump:[[.145,2.2,15],[.315,2.4,14],[.785,2.6,16]],pad:[[.285,0],[.835,0]],
   ob:[[.118,-3.2,'kerucut'],[.126,3.2,'kerucut'],[.186,-3,'pemain',0],[.198,3.5,'pemain',1.6],[.212,0,'bola',.6],[.226,-2.5,'pemain',3.2],[.240,3,'pemain',4.4],[.252,-2,'pemain',5.5],[.345,0,'tidur'],[.372,0,'ayam',1],[.462,-3.2,'genangan'],[.545,3.4,'genangan'],[.745,-4,'gerobak'],[.768,4,'gerobak'],[.81,0,'ayam',2],[.25,-1.5,'drum',0,1],[.42,1.6,'kerucut',0,1],[.545,0,'ayam',1,1],[.70,-1.6,'kerucut',0,1]],tun:[[.955,.982]],ice:[]},
- {id:'forest',n:'Mushroom Forest',sub:'Dusk among giant glowing caps',hard:2,hw:7,
-  p:[[0,0,0],[0,0,58],[-22,0,108],[-74,2,126],[-122,6,96],[-116,10,40],[-66,13,2],[0,14,-26],[62,13,-44],[118,10,-34],[150,6,14],[134,3,66],[88,1,62],[66,0,18],[60,0,-44],[54,0,-98],[34,0,-134],[6,0,-134],[-4,0,-98],[0,0,-52]],
-  br:[[.33,.57]],gap:null,ramp:[.045,.385,.71,.94],hump:[[.145,2.2,15],[.285,2.8,17],[.825,2.4,15]],pad:[[.36,0],[.915,0]],
-  ob:[[.105,-3,'lumpur'],[.115,3.2,'jamur'],[.185,-3.6,'kerucut'],[.185,3.6,'kerucut'],[.195,0,'kerucut'],[.225,0,'gelondong',0],[.255,-3.4,'jamur'],[.315,0,'gelondong',2],[.345,3.4,'jamur'],[.43,-3.2,'jamur'],[.445,3.2,'jamur'],[.46,-3.2,'jamur'],[.475,0,'gelondong',1],[.52,3.6,'kerucut'],[.60,3,'lumpur'],[.625,-4.2,'jamur'],[.665,0,'gelondong',0],[.755,-3,'lumpur'],[.855,3.8,'jamur'],[.89,-3.4,'jamur']],tun:[[.165,.21],[.765,.81]],ice:[]},
- {id:'snow',n:'Snowy Peak',sub:'Slick ice, crystal cave, canyon jump',hard:3,hw:7,
-  p:[[0,0,0],[0,0,85],[26,1,142],[84,5,156],[120,10,108],[86,15,62],[92,20,14],[146,24,6],[192,24,-34],[182,18,-96],[124,12,-100],[92,8,-134],[42,4,-162],[0,1,-132],[0,0,-66]],
-  br:[[.555,.635]],gap:[.580,15],ramp:[.05,.735,.90],hump:[[.115,2.3,15],[.495,2.8,17],[.962,2.3,15]],pad:[[.548,0],[.875,0]],
-  ob:[[.105,-3.4,'es'],[.15,0,'pinguin',0],[.162,0,'pinguin',2.4],[.185,3.6,'es'],[.22,-3.6,'kerucut'],[.235,0,'salju',1],[.285,-3.4,'kerucut'],[.34,0,'pinguin',2],[.40,0,'salju',0],[.445,3.4,'es'],[.47,3.4,'es'],[.53,0,'pinguin',1],[.645,0,'salju',2],[.70,-3.8,'es'],[.715,3.6,'kerucut'],[.79,0,'salju',1],[.835,0,'pinguin',0]],tun:[[.655,.705]],ice:[[.30,.365],[.80,.875]]},
+ {id:'snow',n:'Snowy Peak',sub:'Downhill run: avalanche, ice cave, crevasse jump',hard:3,hw:9.5,off:1,lv:[.88,.94,.98],
+  p:[[0,0,0],[0,0,85],[20,1,138],[72,5,162],[122,11,142],[134,15,98],[126,19,54],[148,23,18],[196,25,0],[222,24,-42],[204,18.5,-92],[156,13,-114],[112,9,-140],[62,4.5,-170],[14,1.4,-158],[0,.4,-112],[0,0,-56]],
+  /* gua es di kaki gunung: pintu masuk sebelum puncak */cb:{a:.37,b:.725,sd:-1,hw:3.4,tipe:'gua',lj:.64,gua:[.16,.84],p:[[121,20,18],[119,18.8,-16],[118,17,-50],[114,13.4,-88]]},
+  /* puncak gunung: x, z, jari-jari, tinggi */pk:[[62,-46,62,66],[172,100,36,36],[60,-116,46,40]],
+  /* longsoran: u awal, u akhir, fase; yang ketiga hanya di putaran terakhir */lsr:[[.745,.812,0],[.300,.352,5.5,1]],
+  zn:[[.090,.125,-10,-1,'bubuk'],[.175,.225,-10,10,'es'],[.255,.285,0,10,'bubuk'],[.430,.460,-10,-1.5,'bubuk'],[.47,.52,-10,10,'es'],[.615,.645,1,10,'bubuk'],[.822,.850,-10,-1,'bubuk'],[.905,.935,0,10,'bubuk']],
+  br:[[.574,.592]],gap:[.576,13],ramp:[.05],hump:[[.142,1.3,8],[.158,1.3,8],[.345,2.2,15],[.862,1.3,8],[.879,1.3,8],[.896,1.3,8]],pad:[[.555,0],[.955,0]],
+  ob:[[.105,4,'es'],[.150,0,'pinguin',0],[.19,-4,'pinguin',2],[.21,4,'pinguin',.6],[.24,-4,'es'],[.27,-3.5,'kerucut'],[.375,0,'salju',1],[.415,4,'es'],[.445,0,'salju',2.4],[.49,0,'pinguin',1],[.535,-5,'kerucut'],[.63,-4,'es'],[.66,0,'salju',0],[.835,4.5,'es'],[.69,3,'es'],[.945,0,'pinguin',2],[.36,1.6,'es',0,1],[.52,-1.6,'es',0,1],[.68,1.6,'es',0,1]],tun:[],ice:[]},
  {id:'volcano',n:'Volcano Pass',sub:'Off-road: mud, river, canyon jump, eruption',hard:3,hw:10,off:1,lv:[.88,.94,.98],
   p:[[0,0,0],[0,0,80],[-16,1.5,130],[-60,4,154],[-110,7.5,146],[-138,10.5,112],[-126,13,76],[-100,15,50],[-99,17,18],[-124,19,-6],[-158,20,-28],[-175,20,-66],[-160,18.5,-106],[-124,16.5,-124],[-90,14,-118],[-64,11.5,-131],[-49,7.6,-160],[-36,4.6,-184],[-16,2.7,-200],[7,1.7,-194],[18,1.3,-172],[14,1,-140],[5,.4,-104],[0,0,-44]],
   /* jembatan gantung di atas kawah */cb:{a:.385,b:.695,sd:1,hw:3.2,tipe:'gantung',br:[.27,.73],lj:.64,p:[[-92,17.2,-10],[-96,16.7,-30],[-100,16.1,-52],[-98,15.4,-74],[-90,14.7,-96]]},
@@ -63,9 +63,9 @@ export class Track{
 }
 /* jalan pintas: garis tengah sendiri, tetapi s-nya memakai ukuran jalan utama supaya posisi balapan tetap sebanding */
 class Cabang{
- constructor(M,def){this.M=M;const L=M.LEN,sd=this.sd=def.sd,a=this.s0=def.a*L,b=this.s1=def.b*L,V=(s,d)=>{const p=M.at(s,d);return new THREE.Vector3(p.x,p.y,p.z)};this.HW=def.hw;this.lj=def.lj||.76;this.LEN=L;
+ constructor(M,def){this.M=M;const L=M.LEN,sd=this.sd=def.sd,a=this.s0=def.a*L,b=this.s1=def.b*L,V=(s,d)=>{const p=M.at(s,d);return new THREE.Vector3(p.x,p.y,p.z)};this.HW=def.hw;this.lj=def.lj||.76;this.gua=def.gua;this.LEN=L;
   const c=new THREE.CatmullRomCurve3([V(a,sd*3.2),V(a+9,sd*4.6),V(a+17,sd*8.4),...def.p.map(p=>new THREE.Vector3(...p)),V(b-17,sd*8.4),V(b-9,sd*4.6),V(b,sd*3.2)],false,'centripetal');c.arcLengthDivisions=800;const l=this.LB=c.getLength(),N=this.N=Math.round(l/1.2),T=this.T=[];this.DS=l/N;this.S=b-a;
-  for(let i=0;i<=N;i++){const u=i/N,p=c.getPointAt(u),t=c.getTangentAt(u),h=Math.atan2(t.x,t.z);T.push({x:p.x,y:p.y,z:p.z,h,rx:-Math.cos(h),rz:Math.sin(h),sl:0,k:0,ks:0,tn:0,ic:0,lp:0,ln:0,ed:def.hw+.75,cb:1,br:def.br&&u>=def.br[0]&&u<=def.br[1]?1:0})}
+  for(let i=0;i<=N;i++){const u=i/N,p=c.getPointAt(u),t=c.getTangentAt(u),h=Math.atan2(t.x,t.z);T.push({x:p.x,y:p.y,z:p.z,h,rx:-Math.cos(h),rz:Math.sin(h),sl:0,k:0,ks:0,tn:def.gua&&u>=def.gua[0]-.01&&u<=def.gua[1]+.01?1:0,ic:def.gua&&u>=def.gua[0]&&u<=def.gua[1]?1:0,lp:0,ln:0,ed:def.hw+.75,cb:1,br:def.br&&u>=def.br[0]&&u<=def.br[1]?1:0})}
   for(let q=0;q<2;q++){const y=T.map(t=>t.y);for(let i=1;i<N;i++){let s=0,n=0;for(let j=-5;j<=5;j++)if(y[i+j]!==undefined){s+=y[i+j];n++}T[i].y=s/n}}
   for(let i=0;i<=N;i++){const p=T[Math.max(0,i-2)],n=T[Math.min(N,i+2)],w=Math.min(N,i+2)-Math.max(0,i-2);T[i].sl=(n.y-p.y)/(w*this.DS);T[i].k=angDiff(n.h,p.h)/(w*this.DS)}
   T.forEach((t,i)=>{let s=0,n=0;for(let j=-3;j<=3;j++)if(T[i+j]){s+=T[i+j].k;n++}t.ks=s/n;t.ln=clamp(-t.ks*30,-def.hw+1.6,def.hw-1.6)});
