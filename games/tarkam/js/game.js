@@ -313,7 +313,7 @@ await load(30,'Memanggil warga kampung…');world=await buildWorld(scene,coarse?
 trophy=trophyMesh();trophy.scale.setScalar(1.05);goat=goatMesh();trophy.visible=goat.visible=false;scene.add(trophy,goat);fx.ball.position.set(3.2,.21,4.4);world.setTime(TIME[cfg.time]);applyGfx();lineup();drawMenu();cut=true;await load(88,'Meniup peluit…');frame(.016);R.compile(scene,cam);draw();await load(100);
 show('menu');$('load').classList.add('off');setTimeout(()=>$('load').remove(),600);
 let last=performance.now(),manual=false,odd=0;
-function loop(n){if(manual)return;requestAnimationFrame(loop);const d=(n-last)/1000;last=n;frame(Math.min(.05,d));odd^=1;R.shadowMap.autoUpdate=(gfx>1&&!coarse)||odd===0;if(!paused)draw();if(d<.25)watch(d);}
+function loop(n){if(manual)return;requestAnimationFrame(loop);const d=Math.max(0,(n-last)/1000);last=n;frame(Math.min(.05,d));odd^=1;R.shadowMap.autoUpdate=(gfx>1&&!coarse)||odd===0;if(!paused)draw();if(d<.25)watch(d);}
 requestAnimationFrame(loop);
 {const c=cleanCode(new URLSearchParams(location.search).get('room'));if(c.length===6)joinRoom(c);}
 window.__t={list,stop(){manual=true;},step(n,dt=1/60){for(let i=0;i<n;i++)frame(dt);},draw,get M(){return M;},get mode(){return mode;},set gfx(v){gfx=v;resize();},keys,tap,cfg,begin,info:R.info,net,get online(){return online;},get tr(){return tr;},get delay(){return delay;},get lead(){return[ox,oz];}};

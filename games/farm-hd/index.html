@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8">
+<html lang="id"><head><meta charset="utf-8"><script src="/games/muat.js" data-g="farm"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Harvest Town</title>
 <style>
@@ -1660,7 +1660,7 @@ Object.assign(HD,{teropong:()=>toggleMap(),kotakk:()=>{if(G.own.kk===G.day)retur
  gambang:()=>{dlg('🎵 Gambang','Ketuk bilahnya, atau tekan angka 1 sampai 8.',[{t:'Tutup'}]);const w=document.createElement('div');w.className='gmb';const F=[262,294,330,349,392,440,494,523],C=['#e8493c','#f08a2e','#f0b93c','#6fae48','#3fa89a','#4a8fd0','#6a6ad0','#b060c0'];F.forEach((f,i)=>{const b=document.createElement('button');b.textContent=i+1;b.style.background=C[i];b.style.height=(100-i*6)+'%';const m=()=>{Snd.nada(f);b.classList.add('on');setTimeout(()=>b.classList.remove('on'),130)};b.onpointerdown=e=>{e.preventDefault();m()};b.bunyi=m;w.appendChild(b)});$('dx').appendChild(w)}});
 addEventListener('keydown',e=>{if(!/^[1-8]$/.test(e.key)||e.repeat)return;const b=document.querySelectorAll('.gmb button')[e.key-1];if(b&&dlgE.style.display==='flex'){e.stopImmediatePropagation();b.bunyi()}},true);
 const v3=new THREE.Vector3(),TG=new THREE.Vector3(10.5,0,36.3);let camD=24,camYaw=0,camYawT=0,last=performance.now(),phT=0,ph=0,fc=0,ft=0,hudT=0,saveT=0,evSt={},lastZ2='';
-let rwS=.0167,rwE=0;function frame(nw){const rw=Math.min(.05,(nw-last)/1000);last=nw;rwE+=rw;rwS+=(rw-rwS)*(Math.abs(rw-rwS)>.022?.6:.12);const raw=Math.max(.001,Math.min(.055,rwS+(rwE-rwS)*.08));rwE-=raw;if(Math.abs(rwE)>.08)rwE=0;const dt=paused?0:raw;
+let rwS=.0167,rwE=0;function frame(nw){const rw=Math.max(0,Math.min(.05,(nw-last)/1000));last=nw;rwE+=rw;rwS+=(rw-rwS)*(Math.abs(rw-rwS)>.022?.6:.12);const raw=Math.max(.001,Math.min(.055,rwS+(rwE-rwS)*.08));rwE-=raw;if(Math.abs(rwE)>.08)rwE=0;const dt=paused?0:raw;
  if(tt>0){tt-=raw;if(tt<=0)toast.style.opacity=0}if(bt>0){bt-=raw;if(bt<=0)bannerE.style.opacity=0}
  let ax=0,ay=0;
  if(!paused&&!busy&&mode!=='race'){ax=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+jx;ay=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+jy;if(camYaw){const cs=Math.cos(camYaw),sn=Math.sin(camYaw),a0=ax,b0=ay;ax=a0*cs+b0*sn;ay=-a0*sn+b0*cs}}
