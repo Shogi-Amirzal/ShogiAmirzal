@@ -258,7 +258,7 @@ function buildLava(){
    var n=Math.max(0,Math.min(KNOCK,p.node.id-Math.max(0,idx+1)));E.emit(top,['#ffe14d','#ffffff','#ffd166'],16,1.6,1.2,1.5,.3,.9);p.g.userData.sadT=2;p.st.down++;E.toast('🪨 '+p.ch.n+' kejatuhan batu! '+(n?'Mundur '+n+' petak':'Untung tidak mundur'));await E.wait(.55);if(n)await E.back(p,n);await E.wait(.5)}}
  var smT=0,M=K.out({exact:false,cy:K.HT*.45,bounds:[new V3(cone.x,cone.h+.3,cone.z)],
   setRound:function(r,inst){idx=idxAt(r);tgt=idx<0?-2.2:nodes[idx].ty+.30;if(inst)lvl=tgt;M.rd=r;setMarks(marksFor(r))},
-  rain:function(r){rain(r,false)},hot:function(n){return marks.indexOf(n.id)>=0},marksFor:marksFor,
+  rain:function(r){rain(r,false)},hotV:function(n){return marks.indexOf(n.id)>=0?-1.6:0},hotT:function(n){return marks.indexOf(n.id)>=0?'☄️ Ronde depan batu jatuh di petak '+n.num+'. Yang kena mundur 2':''},marksFor:marksFor,
   round:async function(r){var o=idx;M.setRound(r);await rainRound(r);if(marks.length&&idx===o&&r!==R0-1)E.toast('☄️ Petak merah akan kejatuhan batu ronde depan!');if(idx===o&&r!==R0-1)return;if(r===R0-1){E.AU.rumble();E.shake(.35);E.toast('🌋 Gunung bergemuruh! Ronde depan lava naik dan batu jatuh di petak merah');erupt(24);await E.wait(1.7);return}
    E.AU.rumble();if(o<0){E.shake(.7);erupt(60);E.toast('🌋 Gunung meletus! Laut berubah jadi lava!');await E.wait(2.6)}else{E.toast('🔥 Lava naik sampai petak '+nodes[idx].num+'!');await E.wait(1.5)}},
   /* pemain yang petaknya sudah tertutup lava: melompat beberapa petak di atas lava, lalu istirahat satu giliran */
@@ -298,4 +298,37 @@ var ride={
   await E.run(function(dt,el){var t=Math.min(el/(1.1+d*.07),1),e=t*t*(1.4-.4*t),q=pt(e,.55*s+Math.abs(Math.sin(t*18))*.25),r=pt(Math.max(0,e-.06),.6*s+Math.abs(Math.sin(t*18+1))*.2);p.g.position.copy(q);o.position.copy(r);p.g.rotation.x+=dt*8;p.g.rotation.z+=dt*6;o.rotation.x+=dt*12;if(R()<.8)E.emit(r,['#b58b5c','#8a7a8f','#e2cfa5'],2,1.4,1.2,5,.4*s,.6);return t>=1});E.emit(o.position,['#8a7a8f','#5c5266','#b58b5c'],22,3,2,6,.36*s,.7);E.scene.remove(o);o.geometry.dispose();if(L.obj)L.obj.visible=true;L.busy=false},
  bom:async function(p,L,A,B,d,s){E.toast('☄️ Lava Bomb! Terlempar ke '+L.to.num);E.AU.rumble();var M=E.map(),c=M.crater,o=mesh(E.sphG,new T3.MeshBasicMaterial({color:C('#ff7a1a'),toneMapped:false}),0,0,0,.34*s),f=c?new V3(c.x,c.h,c.z):A.clone().add(new V3(3,8,-4)),cv=E.arcCurve(f,A);E.scene.add(o);p.g.userData.cr=true;await E.run(function(dt,el){var t=Math.min(el/1.0,1);o.position.copy(cv.getPoint(t*t*.4+t*.6));E.emit(o.position,['#ff9a3c','#ffd166','#6d6072'],2,.4,.2,0,.4*s,.6);return t>=1});p.g.userData.cr=false;E.scene.remove(o);E.AU.zap();E.shake(.6);E.hap(70);E.emit(new V3(A.x,A.y+.4,A.z),['#ff5d3c','#ff9a3c','#ffd166','#ffffff'],44,4,2.8,6,.44*s,.8);await flyTo(p,A,B,1.0+d*.045,function(t,dt){p.g.rotation.z+=dt*11;p.g.rotation.y+=dt*6;if(R()<.7)E.emit(p.g.position,['#ff9a3c','#6d6072'],1,.6,.3,0,.36*s,.6)})}};
 function run2(o,s,A){var y0=o.position.y;E.run(function(dt,el){var t=Math.min(el/.6,1);o.position.y=y0-t*t*2.2*s;if(t>=1){E.scene.remove(o);o.geometry.dispose()}return t>=1})}
-return{bajak:buildPirate,lava:buildLava,ride:ride}};
+/* ---------- angin kencang di Cloud Valley ----------
+   Ronde genap menandai 3 jalur angin, ronde berikutnya angin bertiup dan mendorong yang berdiri di sana 2 petak.
+   Jalur dan arah dihitung dari ronde + susunan petak, jadi sama di semua perangkat dan saat permainan dilanjutkan */
+function wind(M){
+ var nodes=M.nodes,LST=M.mainLen-1,PUSH=2,PR=nodes[1].pg?nodes[1].pg.scale.x:1,seed0=M.links.reduce(function(a,L){return(a*31+L.from.id*7+L.to.id)%99991},17),now=null,ti0=M.tick;
+ function gust(r){if(r<2||r%2)return null;var q=seed0*1013+r*7919;function rnd(){q=(q*16807+11)%2147483647;return q/2147483647}rnd();rnd();
+  var dir=rnd()<.6?1:-1,len=Math.max(4,Math.round(LST*.15)),third=(LST-1)/3,seg=[];for(var k=0;k<3;k++){var a=1+Math.round(k*third+rnd()*Math.max(0,third-len)),o=[];for(var j=0;j<len&&a+j<LST;j++)o.push(a+j);seg.push(o)}return{dir:dir,seg:seg,ids:[].concat.apply([],seg)}}
+ var rg=new T3.RingGeometry(.6,.84,32),ch=new T3.Shape();ch.moveTo(-.3,-.16);ch.lineTo(0,.16);ch.lineTo(.3,-.16);ch.lineTo(.3,.06);ch.lineTo(0,.38);ch.lineTo(-.3,.06);ch.closePath();var cg=new T3.ShapeGeometry(ch);cg.rotateX(-Math.PI/2);
+ function mt(c){return new T3.MeshBasicMaterial({color:C(c),transparent:true,opacity:.95,depthWrite:false,toneMapped:false,side:T3.DoubleSide})}
+ var mF=mt('#0b8df0'),mB=mt('#8b2fe0');
+ function mark(n){if(!n.wdM){var g=new T3.Group(),t=new T3.Group(),a=new T3.Mesh(rg);a.rotation.x=-Math.PI/2;a.renderOrder=3;g.add(a);g.add(t);[-1.1].forEach(function(z){var c=new T3.Mesh(cg);c.position.set(0,.012,z);c.scale.set(1.25,1,1.25);c.renderOrder=4;t.add(c)});g.position.y=.262;n.bob.add(g);n.wdM=g;n.wdT=t}return n.wdM}
+ function show(o){if(now)now.ids.forEach(function(i){nodes[i].wdM.visible=false});now=o;if(o)o.ids.forEach(function(i){var n=nodes[i],g=mark(n),b=o.dir>0?n.next[0]:n.prev,m=o.dir>0?mF:mB;g.visible=true;g.traverse(function(q){if(q.isMesh)q.material=m});n.wdT.rotation.y=Math.atan2(-(b.pos.x-n.pos.x),-(b.pos.z-n.pos.z))})}
+ /* gambar angin: garis-garis putih melesat sepanjang jalur */
+ function blow(r){var o=gust(r);if(!o)return Promise.resolve();var m=new T3.MeshBasicMaterial({color:C('#ffffff'),transparent:true,opacity:.85,depthWrite:false,toneMapped:false}),bg=new T3.BoxGeometry(.1,.07,1),all=[];E.shake(.25);
+  o.seg.forEach(function(ids){var P=ids.map(function(i){return new V3(nodes[i].pos.x,nodes[i].ty+.8,nodes[i].pos.z)});if(o.dir<0)P.reverse();var cv=new T3.CatmullRomCurve3(P);
+   for(var k=0;k<14;k++)(function(k){var b=new T3.Mesh(bg,m),d=k*.13,ox=(R()-.5)*1.5*PR,oy=R()*1.3,ln=(1+R()*1.1)*PR,A=new V3(),D=new V3();b.visible=false;M.group.add(b);
+    all.push(E.run(function(dt,el){var t=(el-d)/.75;if(t<0)return false;if(t>=1){M.group.remove(b);return true}cv.getPointAt(t,A);cv.getTangentAt(t,D);b.visible=true;b.position.set(A.x-D.z*ox,A.y+oy+Math.sin(t*9+k)*.12,A.z+D.x*ox);b.scale.set(1,1,ln*Math.sin(Math.PI*Math.min(1,t+.08)));b.rotation.y=Math.atan2(D.x,D.z);if(R()<.35)E.emit(b.position,['#ffffff','#d8f3ff','#ffd0e4'],1,.5,.2,.2,.24,.7);return false}))})(k)});
+  return Promise.all(all).then(function(){bg.dispose();m.dispose()})}
+ async function blowRound(r){var o=gust(r-1);if(!o)return;E.toast(o.dir>0?'💨 Angin kencang mendorong maju!':'💨 Angin kencang meniup mundur!');E.ui('wind',[r-1]);E.AU.wind();var bl=blow(r-1);await E.wait(.9);E.AU.wind();
+  var P=E.players().filter(function(p){return!p.done&&o.ids.indexOf(p.node.id)>=0}).sort(function(a,b){return(b.node.id-a.node.id)*o.dir});
+  for(var k=0;k<P.length;k++){var p=P[k];
+   if(o.dir<0&&p.shield){var top=p.g.position.clone();top.y+=1.1;p.shield=false;p.g.userData.bubble.visible=false;E.emit(top,['#9ff0ff','#ffffff'],24,2.4,1.5,0,.4,.7);E.toast('🛡️ Perisai '+p.ch.n+' menahan angin!');E.hud();await E.wait(1);continue}
+   var n=o.dir>0?Math.min(PUSH,LST-1-p.node.id):Math.min(PUSH,p.node.id);if(n<1)continue;E.toast('💨 '+p.ch.n+(o.dir>0?' terdorong maju ':' tertiup mundur ')+n+' petak');
+   if(o.dir<0){p.st.down++;await E.back(p,n)}else for(var j=0;j<n;j++){var to=p.node.next[0];await E.hop(p,p.node,to,true);p.node=to;E.hud()}await E.wait(.45)}
+  await bl}
+ M.setRound=function(r){M.rd=r;show(gust(r))};
+ M.wind=blow;M.gust=gust;
+ M.hotV=function(n){return now&&now.ids.indexOf(n.id)>=0?now.dir*1.2:0};
+ M.hotT=function(n){return M.hotV(n)?'💨 Ronde depan angin '+(now.dir>0?'mendorong maju':'meniup mundur')+' 2 petak dari sini':''};
+ M.info=function(){return now?'💨 <b>Ronde depan angin '+(now.dir>0?'mendorong MAJU 2 di petak biru':'meniup MUNDUR 2 di petak ungu')+'</b>':'🍃 Angin sedang tenang'};
+ M.round=async function(r){if(now)now.ids.forEach(function(i){nodes[i].wdM.visible=true});await blowRound(r);M.setRound(r);if(now){E.toast(now.dir>0?'💨 Angin datang! Petak biru akan terdorong maju':'💨 Angin datang! Petak ungu akan tertiup mundur');await E.wait(1.2)}};
+ M.tick=function(T,dt){if(now){var u=(T*1.1)%1;mF.opacity=mB.opacity=.72+.28*Math.sin(T*5);now.ids.forEach(function(i){var t=nodes[i].wdT;t.position.set(-Math.sin(t.rotation.y)*u*.16,0,-Math.cos(t.rotation.y)*u*.16)})}ti0(T,dt)};
+ M.setRound(0);return M}
+return{wind:wind,bajak:buildPirate,lava:buildLava,ride:ride}};

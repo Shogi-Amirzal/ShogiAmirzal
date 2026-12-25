@@ -1,6 +1,6 @@
 // Cloud Hop! offline cache. Halaman & kode game: jaringan dulu (selalu versi terbaru), cadangan cache saat offline.
 // Pustaka, model, gambar, font: cache dulu.
-const CACHE = 'cloudhop-v27', ROOT = '/games/cloudhop/';
+const CACHE = 'cloudhop-v28', ROOT = '/games/cloudhop/';
 const CORE = ['', 'rig.js', 'bake.js', 'play.js', 'village.js', 'maps2.js', 'img/map-lembah.jpg', 'img/map-bajak.jpg', 'img/map-lava.jpg', 'village.bin', 'home/', 'home/scene.js', 'home/core.js', 'home/world.js', 'home/hero.js', 'home/poster-l.jpg', 'home/poster-p.jpg',
   'vendor/three-r128.min.js', 'vendor/GLTFLoader-r128.js', 'vendor/three160/three.module.min.js', 'vendor/three160/jsm/GLTFLoader.js',
   'vendor/three160/jsm/BufferGeometryUtils.js', 'vendor/three160/jsm/RoundedBoxGeometry.js', 'icon-192.png', 'apple-touch-icon.png'].map(p => ROOT + p);
