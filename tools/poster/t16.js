@@ -1,0 +1,32 @@
+await sampai(()=>window.__t&&__E['game.js']('typeof world')!=='undefined'&&__E['game.js']('world')&&__t.mode==='menu');await tunggu(1500);const t=__t,m=__E['game.js'];t.stop();t.gfx=3;const cam=m('cam'),fx=m('fx'),scene=m('scene'),F=m('F'),RG=__E['rig.js']('({animate,makePlayer})'),TM=__E['teams.js']('TEAMS');
+const css=document.createElement('style');document.head.append(css);const POS='body>*:not(canvas):not(#LG){visibility:hidden!important}#LG{position:fixed;z-index:99;pointer-events:none}#LG .logo{visibility:visible}';
+const lg=(z,st)=>{document.getElementById('LG')?.remove();const e=document.createElement('div');e.id='LG';e.style.cssText=st;e.innerHTML=`<div class="logo" style="position:static;font-size:${z}px"><span>TARKAM</span><b>STREET</b></div>`;document.body.append(e)};
+css.textContent=POS;const orang=[];const buat=(tm,i,x,z,a,o)=>{const T=TM[tm],c=RG.makePlayer(T,T.players[i],[10,7,4,1][i],i===3);scene.add(c.root);c.root.position.set(x,o.y||0,z);c.root.rotation.y=a;c.t=o.t||0;for(let k=0;k<160;k++){c.bl=9;RG.animate(c,{speed:0,look:0,...o},.016)}orang.push(c);return c};const hapus=()=>{orang.splice(0).forEach(c=>{scene.remove(c.root);c.dispose?.()})};
+m('line').forEach(c=>c.root.visible=false);m('hud,0');const foto=async(n,p,l,f,b,dof=.35)=>{cam.fov=f;cam.position.set(...p);cam.lookAt(...l);cam.updateProjectionMatrix();if(b)fx.ball.position.set(...b);m('dof='+dof);t.draw();t.draw();await snap(n)};
+m("show('menu',false)");m('trophy.visible=goat.visible=false');m('rings.forEach(r=>r.visible=false),nextRing.visible=false,fx.aim.visible=false,fx.blobs([])');
+m('world.setTime("sore")');
+// 1 salto
+const V3=cam.position.constructor,GR=scene.constructor===undefined?null:Object.getPrototypeOf(Object.getPrototypeOf(scene)).constructor;
+for(const[n,u,w]of[['Lilita One','lilita','400'],['Black Ops One','ops','400'],['Baloo 2','baloo','800']]){const f=new FontFace(n,`url(/o/${u}.woff2)`,{weight:w});await f.load().catch(()=>{});document.fonts.add(f)}
+const STU=(T3,sc,bx,by,bz,ex=[])=>{const lama=new Set(sc.children.filter(o=>!o.isLight)),S=new T3.Group(),ok=new Set(ex),tg=new Set();sc.add(S);sc.children.forEach(o=>{if(o.isLight&&o.target)tg.add(o.target)});const srgb=t=>{if('colorSpace'in t)t.colorSpace='srgb';else t.encoding=T3.sRGBEncoding;return t};
+const sembunyi=()=>lama.forEach(o=>{if(!ok.has(o)&&!tg.has(o))o.visible=false});
+const latar=(a,b,kata,o={})=>{S.clear?S.clear():S.remove(...S.children);const c=document.createElement('canvas');c.width=8;c.height=512;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,a);g.addColorStop(.5,b);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,8,512);const M=q=>{const m=new T3.MeshBasicMaterial({fog:false,...q});m.toneMapped=false;return m};
+const s=new T3.Mesh(new T3.SphereGeometry(o.R||60,32,24),M({map:srgb(new T3.CanvasTexture(c)),side:T3.BackSide}));s.position.set(bx,by,bz);s.frustumCulled=false;S.add(s);
+if(!o.tanpaLantai){const sm=new T3.ShadowMaterial({opacity:o.sh??.26,color:'#140a12'});sm.fog=false;const f=new T3.Mesh(new T3.CircleGeometry((o.R||60)*.97,48),sm);f.rotation.x=-Math.PI/2;f.position.set(bx,by,bz);f.receiveShadow=true;S.add(f)}
+const k=document.createElement('canvas');k.width=2048;k.height=640;const y=k.getContext('2d');y.font=`${o.fw||400} 520px '${o.font||'Lilita One'}'`;y.textAlign='center';y.textBaseline='middle';y.fillStyle=o.w||'#fff6e6';const l=Math.min(o.kmax||1,1980/y.measureText(kata).width);y.translate(1024,330);y.scale(l,l);y.fillText(kata,0,0);const t=srgb(new T3.CanvasTexture(k));t.anisotropy=8;const L=o.lebar||13.4,q=new T3.Mesh(new T3.PlaneGeometry(L,L*640/2048),M({map:t,transparent:true,depthWrite:false}));q.position.set(bx+(o.x||0),by+(o.y??3.55),bz-(o.z??4.6));q.renderOrder=-1;S.add(q);sembunyi()};
+return{S,latar,sembunyi}};
+
+const {THREE:TX}=__E['rig.js']('({THREE})');const [HL,GW,GH]=__E['match.js']('[HL,GW,GH]');console.log('@',HL,GW,GH);const g0=scene.children[0];const st=STU(TX,scene,10,0,0,[fx.ball,g0]);const s0=st.sembunyi;const sem=()=>{s0();g0.visible=true;g0.traverse(o=>{if(o.isMesh||o.isPoints||o.isSprite||o.isLine)o.visible=false});m('goat').visible=m('trophy').visible=false};
+const BM=(c)=>{const q=new TX.MeshBasicMaterial({color:c,fog:false});q.toneMapped=false;return q},LM=c=>new TX.MeshLambertMaterial({color:c,fog:false});const tb=(g,mt,x,y,z,r=[0,0,0],sh=1)=>{const q=new TX.Mesh(g,mt);q.position.set(x,y,z);q.rotation.set(...r);q.castShadow=q.receiveShadow=!!sh;st.S.add(q);return q};
+
+const arR="ACT.angkat=(g,k,R)=>{arms(g,-2.95,.30,-.12,-2.95,-.30,-.12);g[7]=-.15;leg(g,LL,.12,0,.04);leg(g,LR,-.12,0,-.04)}";__E['rig.js'](arR);
+const lantai=(c)=>tb(new TX.PlaneGeometry(240,120),LM(c),10,.0,0,[-Math.PI/2,0,0]);
+const gawang=(cx,z,W,H)=>{const bb=LM('#fff3df'),R=.08;for(const x of[-W,W])tb(new TX.CylinderGeometry(R,R,H,14),bb,cx+x,H/2,z);tb(new TX.CylinderGeometry(R,R,W*2+.16,14),bb,cx,H,z,[0,0,Math.PI/2]);const P=[],D=(a,b)=>P.push(...a,...b);for(let i=0;i<=24;i++){const x=cx-W+2*W*i/24;D([x,H,z],[x,H*.86,z-1.2]);D([x,H*.86,z-1.2],[x,0,z-1.4])}for(let j=0;j<=10;j++){const y=H*.86*j/10;D([cx-W,y,z-1.3],[cx+W,y,z-1.3]);D([cx-W,y,z],[cx-W,y,z-1.3]);D([cx+W,y,z],[cx+W,y,z-1.3])}const G=new TX.BufferGeometry();G.setAttribute('position',new TX.Float32BufferAttribute(P,3));const lm=new TX.LineBasicMaterial({color:'#fff6e6',transparent:true,opacity:.4,fog:false});lm.toneMapped=false;st.S.add(new TX.LineSegments(G,lm))};
+hapus();st.latar('#0c4a5a','#1c8a8c','',{tanpaLantai:1});lantai('#1b7f80');gawang(10.9,-1.2,4.1,2.75);
+{const c=buat(1,3,10.35,.4,0,{act:'dive',k:.27,d:{h:.8,dir:1},face:F.fierce});c.root.scale.setScalar(1.55)};fx.ball.scale.setScalar(1.5);sem();await foto('tV1',[10,1.25,9.4],[10,1.6,0],30,[12.8,2.12,.75],0);
+fx.ball.scale.setScalar(1);hapus();st.latar('#d9812a','#ffce62','',{tanpaLantai:1});lantai('#f0b24a');
+buat(0,0,11.3,.6,.05,{act:'angkat',face:F.smug});buat(0,1,9.85,-.3,.3,{act:'jump',t:.24,face:F.smug});buat(0,2,12.75,-.3,-.25,{act:'jump',t:.05,face:F.smug});
+sem();{const tr=m('trophy'),gt=m('goat');tr.visible=true;tr.position.set(11.3,2.02,.72);tr.scale.setScalar(1.0);gt.visible=true;gt.position.set(8.55,0,.9);gt.rotation.y=.7}
+await foto('tV2',[10.1,1.15,9.4],[10.1,1.62,0],26,[30,.2,.9],0);
+hapus();st.latar('#b3241c','#e2532f','',{tanpaLantai:1});lantai('#c23a24');
+buat(0,0,11.15,1.9,-.12,{act:'shoot',k:.30,face:F.fierce,s:1});sem();await foto('tV3',[10,.62,7.2],[10,1.32,0],38,[9.88,.72,5.35],0);
