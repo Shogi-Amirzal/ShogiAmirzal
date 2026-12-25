@@ -57,13 +57,22 @@ button{font:inherit;cursor:pointer;border:0}
 #mute{right:8px}#cam{right:8px;top:max(52px,calc(env(safe-area-inset-top) + 44px))}
 #bottom{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px}
 #msg{font-size:16px;font-weight:700;text-shadow:0 2px 8px rgba(30,20,80,.9);text-align:center;padding:0 14px;min-height:22px}
-#hand{display:flex;gap:6px;justify-content:center;padding:0 6px;width:100%;max-width:560px}
-.cd{pointer-events:auto;flex:1 1 0;min-width:0;max-width:130px;padding:6px 7px;border-radius:14px;background:var(--cream);color:var(--ink);text-align:left;box-shadow:0 4px 0 #c9b98f;line-height:1.1;font-weight:700;font-size:12px}
-.cd:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #c9b98f}
-.cd small{display:block;font-weight:500;font-size:10.5px;opacity:.78;margin-top:2px;line-height:1.15}
-.cd .em{font-size:18px}
-.cd:disabled{opacity:.42;filter:grayscale(.5);box-shadow:none}
-.cd.ab{background:linear-gradient(180deg,#e2d4ff,#b79bff);box-shadow:0 4px 0 #6d4fd6}
+#hand{display:flex;gap:9px;justify-content:center;align-items:flex-end;padding:0 8px;width:100%;margin-bottom:6px}
+/* kartu: warna = jenis (biru melangkah, merah menyerang, hijau melindungi, ungu ability hero) */
+.cd{--k:#2f7fe0;--k2:#1c4f9a;position:relative;pointer-events:auto;flex:0 1 112px;min-width:0;height:128px;padding:0;border-radius:18px;background:#fffaf0;color:var(--ink);text-align:center;box-shadow:0 0 0 3px var(--k),0 6px 0 3px var(--k2),0 12px 20px rgba(20,10,40,.35);font-weight:800;display:flex;flex-direction:column;overflow:hidden;transition:transform .15s}
+.cd.atk{--k:#e8434f;--k2:#97202a}.cd.def{--k:#27a567;--k2:#12683d}.cd.ab{--k:#7a4fe0;--k2:#482a97}
+.cd .em{flex:1;display:grid;place-items:center;font-size:52px;line-height:1;background:linear-gradient(#fff,color-mix(in srgb,var(--k) 26%,#fff))}.cd .em img{width:78px;height:78px;display:block}
+.cd .nm{flex:none;display:grid;place-items:center;height:42px;padding:2px 4px 0;background:var(--k);color:#fff;font-size:16px;line-height:1}
+.cd:hover:not(:disabled){transform:translateY(-6px)}.cd:active:not(:disabled){transform:translateY(3px)}.cd.no{filter:saturate(.35) brightness(.86);opacity:.82}
+.cd .rd{position:absolute;top:6px;right:6px;padding:3px 7px 1px;border-radius:9px;background:#ffd23d;color:#3a1f4d;font-size:11.5px;line-height:1.1}.cd .w8{position:absolute;inset:0 0 42px;display:grid;place-items:center;background:rgba(40,24,80,.6);color:#fff;font-size:34px;line-height:1}
+.cd.ab.ok .em img{animation:abg 1.5s infinite alternate ease-in-out}@keyframes abg{to{transform:translateY(-5px)}}
+@media (max-width:640px){#hand{gap:8px}.cd{height:106px;border-radius:16px;flex-basis:92px}.cd .em{font-size:42px}.cd .em img{width:62px;height:62px}.cd .nm{height:36px;font-size:14px}.cd .w8{bottom:36px;font-size:28px}}
+@media (max-height:520px){#bottom{left:calc(max(8px,env(safe-area-inset-left)) + 322px);right:56px}#hand{gap:7px;width:auto;position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));padding:0}.cd{height:80px;width:74px;flex:none;border-radius:13px;box-shadow:0 0 0 2px var(--k),0 4px 0 2px var(--k2)}.cd .em{font-size:30px}.cd .em img{width:44px;height:44px}.cd .nm{height:30px;font-size:12px}.cd .w8{bottom:30px;font-size:22px}.cd .rd{font-size:9.5px;top:4px;right:4px;padding:2px 5px 0}}
+/* kartu besar: penjelasan sebelum dipakai */
+#cdet{position:fixed;inset:0;z-index:6;display:none;place-items:center;padding:14px;background:rgba(24,12,50,.62);pointer-events:auto}#cdet.on{display:grid}
+.big{--k:#2f7fe0;--k2:#1c4f9a;width:min(340px,88vw);max-height:94vh;overflow:auto;border-radius:30px;background:#fffaf0;color:var(--ink);text-align:center;box-shadow:0 0 0 6px var(--k),0 12px 0 6px var(--k2),0 26px 50px rgba(0,0,0,.45)}.big.atk{--k:#e8434f;--k2:#97202a}.big.def{--k:#27a567;--k2:#12683d}.big.ab{--k:#7a4fe0;--k2:#482a97}
+.big .tp{padding:16px 10px 10px;background:linear-gradient(#fff,color-mix(in srgb,var(--k) 28%,#fff));font-size:96px;line-height:1}.big .tp img{width:150px;height:150px}.big h3{margin:0;padding:9px 12px 6px;background:var(--k);color:#fff;font-size:28px;line-height:1.05;font-weight:800}.big p{margin:14px 20px 4px;font-size:19px;line-height:1.3;font-weight:700}.big .nt{margin:8px 20px 0;font-size:15.5px;line-height:1.3;font-weight:600;opacity:.85}.big .bb{display:flex;gap:10px;padding:16px 18px 20px}.big .bb button{flex:1;height:56px;padding:3px 0 0;border-radius:18px;font-weight:800;font-size:19px;background:#e9dfcd;color:var(--ink)}.big .bb .yes{flex:1.35;background:linear-gradient(#ffdf6e,#ffb21c);box-shadow:0 5px 0 #c4600f;font-size:22px}
+@media (max-height:520px){.big{width:min(600px,92vw);display:grid;grid-template-columns:210px 1fr;grid-template-rows:auto 1fr auto auto}.big .tp{grid-row:1/5;font-size:92px;display:grid;place-items:center}.big h3{font-size:24px}.big p{font-size:17px;margin-top:10px}.big .nt{font-size:14px}.big .bb{padding:10px 16px 14px}.big .bb button{height:48px}}
 #roll{pointer-events:auto;padding:11px 34px;font-size:21px;font-weight:800;border-radius:999px;color:var(--ink);background:linear-gradient(180deg,#ffe27a,#ffb300);box-shadow:0 6px 0 #b45309,0 12px 24px rgba(0,0,0,.3)}
 #roll:active{transform:translateY(4px);box-shadow:0 2px 0 #b45309}
 #roll:disabled{filter:grayscale(.7) brightness(.8);opacity:.55;box-shadow:0 2px 0 #7c4a09;transform:translateY(3px)}
@@ -78,9 +87,10 @@ button{font:inherit;cursor:pointer;border:0}
 #big{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);font-size:clamp(80px,22vw,150px);font-weight:800;color:#fff;text-shadow:0 6px 0 var(--pink),0 0 40px rgba(255,255,255,.6);opacity:0;line-height:1;white-space:nowrap}
 #big.show{animation:big 1.1s both}
 @keyframes big{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-14deg)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.2) rotate(4deg)}40%{transform:translate(-50%,-50%) scale(1) rotate(0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
-#cardpop{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%);width:210px;padding:18px 14px;border-radius:22px;background:linear-gradient(160deg,#fff,#efe9ff);color:var(--ink);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45);display:none;pointer-events:auto;border:3px solid var(--gold)}
+#cardpop{--k:#2f7fe0;position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);width:min(290px,78vw);padding:18px 16px 16px;border-radius:28px;background:linear-gradient(#fff,#fff6e2);color:var(--ink);text-align:center;box-shadow:0 0 0 6px var(--k),0 22px 50px rgba(0,0,0,.45);display:none;pointer-events:auto}#cardpop.atk{--k:#e8434f}#cardpop.def{--k:#27a567}#cardpop.ev{--k:var(--zc,#b79bff)}
 #cardpop.show{display:block;animation:flip .5s both}
-#cardpop .e{font-size:54px;line-height:1}#cardpop b{display:block;font-size:20px;margin:6px 0 2px}#cardpop span{font-size:14px;opacity:.8;line-height:1.2;display:block}#cardpop em{display:block;font-style:normal;font-size:11px;margin-top:8px;opacity:.55}
+#cardpop .e{font-size:92px;line-height:1.05}#cardpop b{display:block;font-size:28px;line-height:1.05;margin:8px 0 6px;font-weight:800}#cardpop span{font-size:18px;font-weight:600;line-height:1.28;display:block}#cardpop em{display:block;font-style:normal;font-size:15px;font-weight:700;margin-bottom:6px;opacity:.8}#cardpop em .ic{width:1.7em;height:1.7em;vertical-align:-.5em}
+@media (max-height:520px){#cardpop{width:330px;padding:10px 14px}#cardpop .e{font-size:58px}#cardpop b{font-size:22px;margin:4px 0}#cardpop span{font-size:15px}#cardpop em{font-size:13px;margin-bottom:2px}}
 @keyframes flip{0%{transform:translate(-50%,-50%) rotateY(90deg) scale(.6);opacity:0}100%{transform:translate(-50%,-50%) rotateY(0) scale(1);opacity:1}}
 .screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:radial-gradient(900px 600px at 50% 40%,rgba(43,34,87,.1),rgba(43,34,87,.65));z-index:5;overflow:auto}
 .panel{width:min(540px,100%);text-align:center;padding:22px 18px;border-radius:28px;background:rgba(43,34,87,.74);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(0,0,0,.4)}
@@ -142,7 +152,6 @@ h1{margin:0;font-size:clamp(38px,10vw,60px);line-height:1;color:var(--gold);text
 .tb2 span{flex:1;font-size:12px;opacity:.6;font-weight:700}
 .tb2 button{padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;background:#e7defa;color:var(--ink)}
 #tutNext{background:var(--gold)!important}
-#cardpop.ev{border-color:var(--zc,#b79bff);background:linear-gradient(160deg,#fff,#f1fbff)}
 #cardpop small.tag{display:inline-block;margin-bottom:6px;padding:2px 10px;border-radius:999px;color:#fff;font-weight:800;font-size:11.5px;background:var(--zc,#6a5fb0)}
 .photo{width:100%;border-radius:16px;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.35);margin:10px 0 4px;display:block}
 .dl{display:inline-block;margin:2px 0 6px;color:var(--gold);font-weight:700;font-size:14px}
@@ -238,7 +247,7 @@ body.cam-map #zbar{display:none}
   <button id="help" class="tb" aria-label="Panduan">❓</button><button id="cam" class="tb" aria-label="Kamera">🎥</button>
   <button id="mute" class="tb" aria-label="Suara">🔊</button><div id="zbar"><button id="zin" aria-label="Perbesar">＋</button><button id="zout" aria-label="Perkecil">－</button><button id="zreset" aria-label="Atur ulang kamera">⟲</button></div>
   <div id="zone"></div><div id="turnCard"></div><div id="camMenu"></div><div id="toast"></div><div id="big"></div>
-  <div id="cardpop"></div>
+  <div id="cardpop"></div><div id="cdet"></div>
   <div id="choice"></div>
   <div id="bottom"><div id="msg"></div><div id="hand"></div><button id="roll">🎲 Roll Dice</button></div>
 </div>
@@ -503,24 +512,24 @@ function ribbon(curve,w,segs,uScale,mat,yOff){
 /* ---------- characters, abilities, cards ---------- */
 var CH=[{n:'King Lion',em:'<img class="ic" alt="" src="models/h3-lion.png">',txt:'',col:'#f2b544',k:'cat'},{n:'Dragon King',em:'<img class="ic" alt="" src="models/h3-dragon.png">',txt:'',col:'#f28a2e',k:'dragon'},{n:'Captain Whale',em:'<img class="ic" alt="" src="models/h3-whale.png">',txt:'',col:'#4fd1c5',k:'whale'},{n:'Snow Wolf',em:'<img class="ic" alt="" src="models/h3-wolf.png">',txt:'',col:'#8fb0e8',k:'wolf'},{n:'Warlord Bear',em:'<img class="ic" alt="" src="models/h3-bear.png">',txt:'',col:'#dfe8ff',k:'bear'},{n:'Mammoth',em:'<img class="ic" alt="" src="models/h3-mammoth.png">',txt:'',col:'#a3a9c9',k:'elephant'},{n:'Turbo Turtle',em:'<img class="ic" alt="" src="models/h3-turtle.png">',txt:'',col:'#7bd66a',k:'turtle'},{n:'Night Owl',em:'<img class="ic" alt="" src="models/h3-owl.png">',txt:'',col:'#8b7be0',k:'owl'}];
 var ABIL={
- cat:{n:'Swift Claw',em:'🐾',d:'Lempar 2x, ambil yang terbaik',cd:3,fx:function(p){p.fx.best=true}},
+ cat:{n:'Swift Claw',em:'🐾',d:'Lempar dadu 2x, angka terbesar yang dipakai. Lawan yang kamu serang di giliran ini mundur 3 petak!',cd:3,fx:function(p){p.fx.best=true;p.fx.claw=true}},
  robot:{n:'Turbo Boost',em:'⚙️',d:'+3 pada lemparan ini',cd:3,fx:function(p){p.fx.plus=3}},
- whale:{n:'Tide Rider',em:'🌊',d:'Kebal petak air dan badai giliran ini',cd:3,fx:function(p){p.imm=WET}},
- dragon:{n:'Fire Breath',em:'🔥',d:'Lawan terdekat di depan mundur 2',cd:4,flame:true},
- wolf:{n:'Wolf Sprint',em:'💨',d:'+3 pada lemparan ini',cd:3,fx:function(p){p.fx.plus=3}},
- bear:{n:'Iron Guard',em:'🛡️',d:'Dapat perisai: tolak 1 rintangan mundur',cd:4,fx:function(p){p.shield=true;p.g.userData.bubble.visible=true}},
- elephant:{n:'Stampede',em:'🐾',d:'Semua lawan di 4 petak depanmu mundur 1',cd:3,stomp:true},
- turtle:{n:'Shell Guard',em:'🐢',d:'+1 langkah dan kebal semua petak turun giliran ini',cd:4,fx:function(p){p.fx.plus=1;p.imm=SNK}},
- owl:{n:'Night Vision',em:'🌙',d:'Lempar 2x, pilih sendiri angkanya',cd:3,fx:function(p){p.fx.pick=true}}};
+ whale:{n:'Tide Rider',em:'🌊',d:'Kebal petak air, badai, dan bola lava di giliran ini',cd:3,fx:function(p){p.imm=WET}},
+ dragon:{n:'Fire Breath',em:'🔥',d:'Sembur api ke lawan terdekat di depanmu, dia mundur 2 petak',cd:4,flame:true},
+ wolf:{n:'Wolf Sprint',em:'💨',d:'Lari kencang! Lemparan dadu ini ditambah 3 langkah',cd:3,fx:function(p){p.fx.plus=3}},
+ bear:{n:'Iron Guard',em:'🛡️',d:'Pasang perisai: menahan 1 rintangan atau serangan',cd:4,fx:function(p){p.shield=true;p.g.userData.bubble.visible=true}},
+ elephant:{n:'Stampede',em:'🐾',d:'Hentakkan kaki! Semua lawan di 4 petak depanmu mundur 2 petak',cd:4,stomp:true},
+ turtle:{n:'Shell Guard',em:'🐢',d:'Lemparan ini ditambah 1 langkah, dan kebal semua petak turun',cd:4,fx:function(p){p.fx.plus=1;p.imm=SNK}},
+ owl:{n:'Night Vision',em:'🌙',d:'Lempar dadu 2x, lalu pilih sendiri angka yang dipakai',cd:3,fx:function(p){p.fx.pick=true}}};
 var CARDS=[
- {id:'dual',n:'Double Dice',em:'🎲',d:'Lempar 2 dadu, jumlahkan',w:3},
- {id:'gold',n:'Golden Dice',em:'🌟',d:'Pilih sendiri angka dadu',w:2},
+ {id:'dual',n:'Double Dice',em:'🎲',d:'Lempar 2 dadu, lalu angkanya dijumlahkan',w:3},
+ {id:'gold',n:'Golden Dice',em:'🌟',d:'Pilih sendiri angka dadumu, 1 sampai 6',w:2},
  {id:'leap',n:'Leap',em:'🦘',d:'Langsung maju 4 petak',w:3},
- {id:'shield',n:'Cloud Shield',em:'🛡️',d:'Tolak 1 rintangan berikutnya',w:3},
- {id:'swap',n:'Swap',em:'🔄',d:'Tukar posisi dengan lawan',w:2,tgt:true},
- {id:'extra',n:'Extra Turn',em:'⚡',d:'Lempar lagi setelah ini',w:2},
- {id:'freeze',n:'Freeze Cloud',em:'❄️',d:'Lawan lewat 1 giliran',w:2,tgt:true},
- {id:'gust',n:'Gust',em:'🌬️',d:'Lawan mundur 3 petak',w:3,tgt:true}];
+ {id:'shield',n:'Cloud Shield',em:'🛡️',d:'Menahan 1 rintangan atau serangan berikutnya',w:3},
+ {id:'swap',n:'Swap',em:'🔄',d:'Tukar tempat dengan lawan pilihanmu',w:2,tgt:true},
+ {id:'extra',n:'Extra Turn',em:'⚡',d:'Dapat 1 giliran lagi setelah ini',w:2},
+ {id:'freeze',n:'Freeze Cloud',em:'❄️',d:'Bekukan 1 lawan, dia tidak jalan 1 giliran',w:2,tgt:true},
+ {id:'gust',n:'Gust',em:'🌬️',d:'Tiup 1 lawan pilihanmu, dia mundur 3 petak',w:3,tgt:true}];
 function pickCard(){var tot=0;CARDS.forEach(function(c){tot+=c.w});var r=Math.random()*tot;for(var i=0;i<CARDS.length;i++){r-=CARDS[i].w;if(r<=0)return CARDS[i]}return CARDS[0]}
 
 /* ---------- pawns ---------- */
@@ -778,7 +787,7 @@ function signTex(txt,bg){var c=document.createElement('canvas');c.width=512;c.he
 var KIND={balon:{em:'🎈',nm:'Hot-Air Balloon',tp:'ladder'},angin:{em:'🌪️',nm:'Updraft',tp:'ladder'},sungai:{em:'🌊',nm:'Rapid River',tp:'snake'},longsor:{em:'⛰️',nm:'Landslide',tp:'snake'},badai:{em:'⛈️',nm:'Thunderstorm',tp:'snake'},
  meriam:{em:'💥',nm:'Pirate Cannon',tp:'ladder',d:'Ditembakkan maju ke petak tujuan'},lumba:{em:'🐬',nm:'Dolphin Ride',tp:'ladder',d:'Lumba-lumba mengantarmu maju'},gurita:{em:'🐙',nm:'Kraken',tp:'snake',d:'Ditangkap tentakel dan dilempar mundur'},pusar:{em:'🌀',nm:'Whirlpool',tp:'snake',d:'Tersedot pusaran dan muncul di belakang'},
  geyser:{em:'♨️',nm:'Geyser',tp:'ladder',d:'Semburan air panas melontarkanmu naik'},ptero:{em:'🦅',nm:'Ptero Lift',tp:'ladder',d:'Pterodactyl menerbangkanmu naik'},batu:{em:'🪨',nm:'Rolling Boulder',tp:'snake',d:'Batu besar menggelindingkanmu turun'},bom:{em:'☄️',nm:'Lava Bomb',tp:'snake',d:'Bola api dari kawah melemparmu turun'}};
-var WET=['sungai','badai','gurita','pusar'],SNK=Object.keys(KIND).filter(function(k){return KIND[k].tp==='snake'});
+var WET=['sungai','badai','gurita','pusar','bom'],SNK=Object.keys(KIND).filter(function(k){return KIND[k].tp==='snake'});
 var boardLen=48,presetLayout=null;
 function genLinks(ty,extra,KD){KD=KD||{up:['balon','angin'],down:['sungai','longsor','badai']};
   if(presetLayout)return{links:presetLayout.links.map(function(l){return{from:l[0],to:l[1],type:KIND[l[2]].tp,kind:l[2]}}),cards:presetLayout.cards.slice()};
@@ -1359,14 +1368,25 @@ function zoneName(n){return n.zone!==undefined&&curMap.zones?ZONES[n.zone].em+' 
 function turnMsg(p){var z=zoneName(p.node);return'Giliran '+p.ch.em+' '+p.ch.n+(z&&!curMap.info?' · '+z:'')+fxText(p)+(curMap.info?'<br><small class="rinfo">'+curMap.info()+'</small>':'')}
 function renderHand(){var p=players[turn],h=$('hand');h.innerHTML='';if(!p||over)return;
   var G=NET.mode==='guest',can=G?(p.owner===NET.me&&phase==='pre'&&!NET.hostBusy&&!over):(!busy&&phase==='pre'&&!p.bot&&!p.owner);
-  p.hand.forEach(function(c,i){var b=document.createElement('button');b.className='cd';b.disabled=!(can&&!p.cardUsed);b.innerHTML='<span class="em">'+c.em+'</span> '+c.n+'<small>'+c.d+'</small>';b.onclick=function(){if(G){b.disabled=true;NET.act('card',i)}else playCard(i)};h.appendChild(b)});
-  var ab=ABIL[p.ch.k],b=document.createElement('button');b.className='cd ab';var ready=p.cd===0&&!p.abilUsed;b.disabled=!(can&&ready);
-  b.innerHTML='<span class="em">'+ab.em+'</span> '+ab.n+(p.cd>0?' ⏳'+p.cd:'')+'<small>'+ab.d+(p.abilUsed?' (sudah dipakai)':'')+'</small>';b.onclick=function(){if(G){b.disabled=true;NET.act('abil')}else useAbility()};h.appendChild(b)}
+  p.hand.forEach(function(c,i){var b=document.createElement('button');var ok=can&&!p.cardUsed;b.className='cd '+(CT[c.id]||'')+(ok?'':' no');b.setAttribute('aria-label',c.n+': '+c.d);b.innerHTML='<span class="em">'+c.em+'</span><span class="nm">'+c.n+'</span>';b.onclick=function(){AU.click();showDet(CT[c.id],c.em,c.n,c.d,p.cardUsed?'Kamu sudah memakai 1 kartu di giliran ini.':ok?'':'Kartu dipakai sebelum melempar dadu, saat giliranmu.',ok&&function(){if(G)NET.act('card',i);else playCard(i)})};h.appendChild(b)});
+  var ab=ABIL[p.ch.k],b=document.createElement('button');var ready=p.cd===0&&!p.abilUsed,tn=ready?abNote(p):null,go=can&&ready&&!(tn&&tn.no);b.className='cd ab'+(go?' ok':' no');b.setAttribute('aria-label',ab.n+': '+ab.d);
+  b.innerHTML='<span class="em">'+p.ch.em.replace('class="ic" ','')+'</span><span class="nm">'+ab.n+'</span>'+(ready?(go?'<span class="rd">SIAP</span>':''):'<span class="w8">⏳'+(p.cd||ab.cd)+'</span>');
+  b.onclick=function(){AU.click();showDet('ab',p.ch.em.replace('class="ic" ',''),ab.em+' '+ab.n,ab.d,(p.abilUsed?'Sudah dipakai. Siap lagi '+p.cd+' giliranmu berikutnya.':p.cd>0?'⏳ Siap lagi dalam '+p.cd+' giliran.':tn?tn.t:'')+(ready&&!can?'<br>Ability dipakai sebelum melempar dadu, saat giliranmu.':ready?'<br>Setelah dipakai, tunggu '+ab.cd+' giliran.':''),go&&function(){if(G)NET.act('abil');else useAbility()})};h.appendChild(b)}
+/* jenis kartu, keterangan sasaran ability, dan kartu besar */
+var CT={swap:'atk',freeze:'atk',gust:'atk',shield:'def'};
+function ahead(p,k){var L=(curMap.mainLen||64)-1;return players.filter(function(q){var d=Math.round((q.node.prog-p.node.prog)*L);return q!==p&&!q.done&&d>=1&&d<=(k||99)}).sort(function(a,b){return a.node.prog-b.node.prog})}
+function abNote(p){var a=ABIL[p.ch.k];if(a.flame){var t=ahead(p)[0];return t?{t:'🎯 Sasaran: '+t.ch.em+' <b>'+t.ch.n+'</b> di petak '+t.node.num}:{no:1,t:'Belum bisa: tidak ada lawan di depanmu.'}}
+  if(a.stomp){var n=ahead(p,4);return n.length?{t:'🎯 Kena: '+n.map(function(q){return q.ch.em+' <b>'+q.ch.n+'</b>'}).join(', ')}:{no:1,t:'Belum bisa: tidak ada lawan di 4 petak depanmu.'}}
+  return null}
+function showDet(k,em,n,d,note,yes){var el=$('cdet');el.innerHTML='<div class="big '+(k||'')+'"><div class="tp">'+em+'</div><h3>'+n+'</h3><p>'+d+'</p>'+(note?'<div class="nt">'+note+'</div>':'<div></div>')+'<div class="bb"><button class="no9">'+(yes?'Nanti':'Tutup')+'</button>'+(yes?'<button class="yes">Pakai!</button>':'')+'</div></div>';el.classList.add('on');
+  function off(){el.classList.remove('on')}el.onclick=function(e){if(e.target===el)off()};el.querySelector('.no9').onclick=function(){AU.click();off()};if(yes)el.querySelector('.yes').onclick=function(){off();yes()}}
+async function popCard(c,p,t,sec){var pop=$('cardpop');pop.className=CT[c.id]||'';pop.innerHTML='<em>'+p.ch.em+' '+t+'</em><div class="e">'+c.em+'</div><b>'+c.n+'</b><span>'+c.d+'</span>';void pop.offsetWidth;pop.classList.add('show');await new Promise(function(res){pop.onclick=res;wait(sec).then(res)});pop.classList.remove('show');pop.onclick=null}
 var turnCardOn=false;
 function showTurnCard(p){NET.ui1('turn',[players.indexOf(p)]);var tc=$('turnCard');tc.style.setProperty('--pc',p.ch.col);var mine=NET.mode==='guest'&&p.owner===NET.me;tc.innerHTML='<div class="tcE">'+p.ch.em+'</div><span>'+(mine?'Giliran kamu!':'Giliran')+'</span><b>'+p.ch.n+(p.bot?' 🤖':p.owner&&!mine?' 🌐':'')+'</b>';
   turnCardOn=true;tc.classList.remove('show');void tc.offsetWidth;tc.classList.add('show');AU.arp([523,659,784],.07,'triangle',.09);
   return wait(1.45).then(function(){tc.classList.remove('show');turnCardOn=false})}
 async function beginTurn(){
+  $('cdet').classList.remove('on');
   if(over)return;if(players[turn].done)turn=nextTurn();busy=true;
   if(curMap.round){if(!exT&&turn<=lastT){RND++;updateHud();$('msg').textContent='';zoomExtraT=1.7;await curMap.round(RND);if(over)return}exT=false;lastT=turn;if(curMap.sweep)await curMap.sweep()}
   var p=players[turn];p.fx={};p.imm=null;p.cardUsed=false;p.abilUsed=false;if(p.cd>0)p.cd--;zoomExtraT=1;lookYT=1.2;
@@ -1475,9 +1495,10 @@ function turnTo(a,b,k){var d=((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-M
 async function pushBack(tg,n){for(var i=0;i<n;i++){var pv=tg.node.prev;if(!pv)break;await hop(tg,tg.node,pv,true);tg.node=pv;updateHud()}if(n){tg.g.userData.sadT=2;AU.voice(tg.ch.k,'sad')}}
 /* mendarat di petak yang ada lawannya: lawan tersenggol mundur 1-2 petak (kecuali di Start & Finish) */
 async function bump(p){if(over||p.done||OPT.bump===false||p.node===curMap.start||p.node===curMap.finish)return;var V=players.filter(function(q){return q!==p&&!q.done&&q.node===p.node});
-  for(var i=0;i<V.length;i++){var q=V[i],at=standPos(q,q.node).add(new V3(0,.7*curMap.pawnScale,0));p.hold=performance.now()+1500;p.yaw=p.yawT=Math.atan2(q.g.position.x-p.g.position.x,q.g.position.z-p.g.position.z);await wait(.35);p.so=-.3;p.sv=0;q.so=.3;q.sv=0;AU.hit(1);hap(50);shake(.25);emit(at,['#ffffff','#ffd166','#ff8a5c'],26,3.4,1.6,2.5,.3*curMap.pawnScale,.6);
-    if(q.shield){q.shield=false;q.g.userData.bubble.visible=false;toast('🛡️ Perisai '+q.ch.n+' menahan senggolan!');AU.up();updateHud();await wait(1.1);continue}
-    var n=1+Math.floor(Math.random()*2),cu=curMap.gold?Math.min(2,q.coin):0;if(cu){q.coin-=cu;p.coin+=cu;p.st.steal=(p.st.steal||0)+cu;AU.card();updateHud()}toast('💥 '+p.ch.n+' menyenggol '+q.ch.n+(cu?' dan mencuri '+cu+' koin!':'! Mundur '+n));await wait(.75);await pushBack(q,n);await wait(.5)}}
+  for(var i=0;i<V.length;i++){var q=V[i],sh=!!q.shield;$('msg').textContent=p.ch.n+' melawan '+q.ch.n+'!';p.busy=q.busy=true;await PLAY.fight(players.indexOf(p),players.indexOf(q),sh,true);
+    if(sh){q.shield=false;q.g.userData.bubble.visible=false;p.busy=q.busy=false;toast('🛡️ Perisai '+q.ch.n+' menahan serangan!');AU.up();updateHud();await wait(1.1);continue}
+    var n=p.fx&&p.fx.claw?3:1+Math.floor(Math.random()*2),cu=curMap.gold?Math.min(2,q.coin):0,to=q.node;for(var k=0;k<n&&to.prev;k++)to=to.prev;if(cu){q.coin-=cu;p.coin+=cu;p.st.steal=(p.st.steal||0)+cu;AU.card();updateHud()}toast('💥 '+p.ch.n+' menang!'+(cu?' Mencuri '+cu+' koin,':'')+' '+q.ch.n+' terpental '+n+' petak');
+    p.busy=false;p.g.userData.cheer=true;var g=q.g,s=curMap.pawnScale;await moveTo(q,to,function(t,dt){g.rotation.x-=dt*11;if(Math.random()<.6)emit(g.position,['#ffffff','#ffd166','#e9dcc8'],1,.6,.4,2,.3*s,.5)});g.rotation.x=0;q.so=-.5;q.sv=0;g.userData.sadT=2;p.g.userData.cheer=false;AU.voice(q.ch.k,'sad');await wait(.6)}}
 var autoPath=false,miniOn=true;
 async function playMini(){await wait(.35);toast('🎮 Mini game!');await wait(.9);var r=await PLAY.mini(window.__mg);if(!r)return;var w=players[r.w];if(!w||w.done)return;updateHud();if(r.prize==='card')await drawCard(w);else{autoPath=true;try{await movePlayer(w,2)}finally{autoPath=false}if(!over)await land(w,3)}}
 
@@ -1544,13 +1565,12 @@ async function rideLink(p,L){
 
 /* ----- cards & abilities ----- */
 async function drawCard(p){
-  $('cardpop').classList.remove('ev');var c=pickCard();if(p.hand.length>=3){p.hand.shift();toast('Tangan penuh, kartu tertua dibuang');await wait(.9)}p.hand.push(c);updateHud();AU.card();
-  var pop=$('cardpop');pop.innerHTML='<div class="e">'+c.em+'</div><b>'+c.n+'</b><span>'+c.d+'</span><em>Kartu baru untuk '+p.ch.n+'</em>';pop.classList.remove('show');void pop.offsetWidth;pop.classList.add('show');
-  await new Promise(function(res){pop.onclick=res;wait(2.2).then(res)});pop.classList.remove('show');pop.onclick=null}
+  var c=pickCard();if(p.hand.length>=3){p.hand.shift();toast('Tangan penuh, kartu tertua dibuang');await wait(.9)}p.hand.push(c);updateHud();AU.card();
+  await popCard(c,p,p.ch.n+' dapat kartu baru!',2.4)}
 async function playCard(i,tgB,vB){
   if(busy||over||phase!=='pre')return;var p=players[turn],c=p.hand[i];if(!c||p.cardUsed)return;busy=true;renderHand();var tg=null;
   if(c.tgt&&tgB)tg=tgB;else if(c.tgt){var opp=players.filter(function(q){return q!==p&&!q.done});tg=await ask('Pilih lawan untuk '+c.n,opp.map(function(q){return{label:q.ch.em+' '+q.ch.n,sub:'petak '+q.node.num,val:q}}),true);if(!tg){busy=false;$('msg').innerHTML=turnMsg(p);renderHand();return}}
-  p.hand.splice(i,1);p.cardUsed=true;p.st.cards++;AU.card();toast(c.em+' '+c.n);updateHud();
+  p.hand.splice(i,1);p.cardUsed=true;p.st.cards++;AU.card();updateHud();if(p.bot||p.owner)await popCard(c,p,p.ch.n+' memakai kartu',1.7);else toast(c.em+' '+c.n);
   if(c.id==='dual')p.fx.dual=true;
   else if(c.id==='gold'){var v=vB||await ask('Pilih angka dadu',[1,2,3,4,5,6].map(function(n){return{label:String(n),val:n}}));p.fx.gold=v}
   else if(c.id==='extra')p.fx.extra=true;
@@ -1571,7 +1591,7 @@ async function useAbility(){
   else if(ab.stomp){var near=players.filter(function(q){if(q===p||q.done)return false;var d=Math.round((q.node.prog-p.node.prog)*((curMap.mainLen||64)-1));return d>=1&&d<=4});
     if(!near.length){toast('Tidak ada lawan di 4 petak depanmu');busy=false;renderHand();return false}
     p.abilUsed=true;p.cd=ab.cd;p.st.abil++;toast('🦣 Stampede! '+near.map(function(q){return q.ch.n}).join(', ')+' mundur');await PLAY.abil(turn,near.map(function(q){return players.indexOf(q)}),true);
-    for(var ni=0;ni<near.length;ni++)await pushBack(near[ni],1)}
+    for(var ni=0;ni<near.length;ni++)await pushBack(near[ni],2)}
   else{p.abilUsed=true;p.cd=ab.cd;p.st.abil++;toast(ab.em+' '+ab.n+'!');await PLAY.abil(turn,[],true);ab.fx(p);if(ab.card){await wait(.5);await drawCard(p)}}
   busy=false;updateHud();$('msg').innerHTML=turnMsg(p);renderHand()}
 
@@ -1606,8 +1626,8 @@ function runTutorial(){return new Promise(function(res){
   var S=[[null,'Selamat datang di Cloud Hop! ☁️ Tujuanmu: '+(curMap.gold?'kumpulkan koin sambil menuju petak terakhir.':'jadi yang pertama sampai di petak terakhir.')],
     ['#chips','Ini para pemain. Yang bersinar kuning sedang giliran. Ketuk karakter untuk melihat ability dan kartunya.'],
     ['#roll','Tekan tombol ini untuk melempar dadu. Dapat angka 6? Lempar lagi!'],
-    ['#hand .cd:not(.ab)','Ini kartu di tanganmu. Pakai maksimal 1 kartu sebelum melempar. Kartu baru didapat di petak 🃏. Di petak 🎮, semua pemain adu mini game!'],
-    ['#hand .ab','Ini ability khusus karaktermu. Setelah dipakai, tunggu beberapa giliran (⏳) sebelum bisa dipakai lagi.'],
+    ['#hand .cd:not(.ab)','Ini kartu di tanganmu. Ketuk untuk membaca kegunaannya, lalu tekan Pakai. Maksimal 1 kartu sebelum melempar. Kartu baru didapat di petak 🃏. Di petak 🎮, semua pemain adu mini game!'],
+    ['#hand .ab','Kartu ungu ini ability khusus hero-mu. Setelah dipakai, tunggu beberapa giliran (⏳) sebelum bisa dipakai lagi.'],
     [null,'Di papan: petak hijau ↑ membawamu maju. Petak merah ↓ membuatmu mundur. Tiap zona juga punya kejadian kejutan!'],
     [curMap.round?'#msg':'.none9',curMap.id==='lava'?'Awas, lava naik setiap ronde! Kalau petakmu tertutup lava, kamu melompat ke petak aman dan kehilangan 1 giliran. Kabar lava selalu ada di sini.':'Kumpulkan koin emas, yang terbanyak menang! Air laut pasang dan surut tiap 2 ronde. Saat surut, jalan pasir terbuka jadi jalan pintas. Saat pasang, yang masih di pasir hanyut balik!'],
     ['#cam','Atur kamera di sini: 🎯 Fokus pion (ikuti yang jalan), 🗺️ Peta penuh (terkunci), atau ✋ Bebas.'],
@@ -1792,7 +1812,7 @@ var NET={mode:null,code:'',ch:null,client:null,me:Math.random().toString(36).sli
     else if(t==='start'){this.startGuest(d)}
     else if(t==='st'){if(this.started)this.applySt(d)}
     else if(t==='tf'){if(this.started){var arr=JSON.parse(d);if(!this.tgt){this.tgt=arr;this.applyTf(1)}else this.tgt=arr}}
-    else if(t==='ui'){var F={toast:toast,bigNum:bigNum,flash:function(){flash=1},turn:function(i){var p=players[i];if(p)showTurnCard(p)},abil:function(a,b){PLAY.abil(a,b,false)},podium:function(o){over=true;PLAY.podium(o,false)},wipe:wipe,link:function(id,sec){var n=curMap.nodes[id];if(n&&n.link)n.link.shU=T+sec}}[d.fn];if(F)F.apply(null,d.a||[])}
+    else if(t==='ui'){var F={toast:toast,bigNum:bigNum,flash:function(){flash=1},turn:function(i){var p=players[i];if(p)showTurnCard(p)},abil:function(a,b){PLAY.abil(a,b,false)},fight:function(a,b,c){PLAY.fight(a,b,c,false)},podium:function(o){over=true;PLAY.podium(o,false)},wipe:wipe,link:function(id,sec){var n=curMap.nodes[id];if(n&&n.link)n.link.shU=T+sec}}[d.fn];if(F)F.apply(null,d.a||[])}
     else if(t==='snd'){if(AU[d.k])AU[d.k].apply(AU,d.a||[]);if(d.k==='zap')flash=1}
     else if(t==='pop'){var pop=$('cardpop');pop.className=d.c;pop.innerHTML=d.h;if(d.zc)pop.style.setProperty('--zc',d.zc)}
     else if(t==='ask'){askLocal(d.title,d.opts.map(function(o,i){return{label:o.label,sub:o.sub,val:i}}),d.cancel).then(function(v){self.send('ans',{id:d.id,v:v==null?-1:v})})}
@@ -1883,7 +1903,7 @@ function guideHtml(){var id=okMap(curMap&&players.length&&mode!=='intro'?curMap.
   var h='<h2>📖 Panduan Cloud Hop!</h2><p style="margin:0;font-size:14px;opacity:.88;line-height:1.35">'+(id==='bajak'?'Lempar dadu, kumpulkan koin emas, dan sampai di petak terakhir. Koin terbanyak menang! ':'Lempar dadu dan jadilah yang pertama sampai di petak terakhir. ')+(id==='lava'?'Di peta ini angka dadu tidak harus pas untuk finish.':'Angka dadu harus pas untuk finish; kelebihan langkah memantul mundur.')+' Dapat 6 = lempar lagi. Sebelum melempar, kamu boleh memakai 1 kartu dan ability karakter (kalau sudah siap).</p>';
   h+='<h3>Peta: '+MN+'</h3>'+(id==='bajak'?row('🪙','Koin emas','Lewati petak berkoin untuk mengambilnya. Setelah semua sampai, koin terbanyak menang')+row('🏁','Bonus sampai','Pertama +5 koin, kedua +3, ketiga +1')+row('💥','Curi koin','Senggol lawan untuk mencuri sampai 2 koinnya')+row('🏝️','Air surut','Jalan pasir muncul: jalan pintas dengan peti harta berisi 3 koin')+row('🌊','Air pasang','Setiap 2 ronde air naik dan jalan pasir tenggelam. Ombak membawa koin baru, tapi yang masih di pasir hanyut balik. Tide Rider malah berenang maju!'):id==='lava'?row('🌋','Lava naik','Mulai ronde ke-3 lava naik dari pantai setiap ronde. Kalau petakmu tertutup lava, kamu melompat ke petak aman di atasnya dan istirahat 1 giliran')+row('🧗','Panjat tebing','Jalan pintas berisiko: dadu 4-6 naik ke atas, dadu 1-3 merosot 3 petak. Perisai mencegah merosot')+row('🛡️','Selamat dari lava','Perisai menahan panas, dan naga kebal lava'):row('⚡','Jalur pintas','Lebih dekat, tapi ada badai di tengahnya'));
   var r=[0,0,0,0].map(function(){return[]});if(curMap&&curMap.id===id&&curMap.zones)curMap.nodes.forEach(function(n){if(!n.shortcut)r[n.zone].push(n.num)});h+='<h3>Zona</h3>'+Z.map(function(z,i){return row(z.em,z.n,r[i].length?'Petak '+r[i][0]+'–'+r[i][r[i].length-1]:'')}).join('');
-  h+='<h3>Petak</h3>'+row('🃏','Petak kartu','Mendarat di sini = ambil 1 kartu (maksimal 3 di tangan)')+(miniOn&&OPT.mini!==false?row('🎮','Petak mini game','Semua pemain adu cepat 5 detik. Pemenang dapat kartu atau maju 2 petak'):'')+row('💥','Senggol','Berhenti di petak yang ada lawannya? Dia mundur 1–2 petak. Perisai bisa menahan')+LK.map(function(k){return row(KIND[k].em,KIND[k].nm,KIND[k].d||LD[k])}).join('')+'<p style="font-size:12.5px;opacity:.75;margin:4px 0">Ketuk petak hijau atau merah untuk melihat jalur dan tujuannya.</p>';
+  h+='<h3>Petak</h3>'+row('🃏','Petak kartu','Mendarat di sini = ambil 1 kartu (maksimal 3 di tangan)')+(miniOn&&OPT.mini!==false?row('🎮','Petak mini game','Semua pemain adu cepat 5 detik. Pemenang dapat kartu atau maju 2 petak'):'')+row('💥','Adu di petak yang sama','Berhenti di petak yang ada lawannya? Kamu menyerang dan dia terpental 1–2 petak. Perisai bisa menahan')+LK.map(function(k){return row(KIND[k].em,KIND[k].nm,KIND[k].d||LD[k])}).join('')+'<p style="font-size:12.5px;opacity:.75;margin:4px 0">Ketuk petak hijau atau merah untuk melihat jalur dan tujuannya.</p>';
   h+='<h3>Kejadian zona (kadang muncul di petak biasa)</h3>'+EV.map(function(e,i){return e.map(function(v){return row(v.em,Z[i].em+' '+v.n,v.d)}).join('')}).join('');
   h+='<h3>Kartu</h3>'+CARDS.map(function(c){return row(c.em,c.n,c.d)}).join('');
   h+='<h3>Ability karakter</h3>'+CH.map(function(c){var a=ABIL[c.k];return row(c.em,c.n+' · '+a.em+' '+a.n,a.d+' (jeda '+a.cd+' giliran)')}).join('');h+='';return h}
