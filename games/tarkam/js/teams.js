@@ -22,12 +22,12 @@ export const TEAMS=[
   P('Rian','Belut',8,6,8,5,{skin:S.kuning,hair:'curly',hc:'#5a321e',shoe:'#ffffff'}),
   P('Butet','Tekel Besi',7,6,6,9,{skin:S.sawo,hair:'pony',hc:'#241712',band:'#ffcb2e',fem:true,shoe:'#ff8a1e'}),
   P('Koh Aming','Refleks',6,6,5,9,{skin:S.terang,hair:'cap',hc:'#241712',cap:'#ff8a1e',shoe:'#30303c'})]},
- {short:'HIU PANTAI',name:'Hiu Pantai RT 05',desc:'Anak nelayan, napas panjang',shirt:'#19b5c9',alt:'#ffffff',kit:'waves',shorts:'#ffffff',sock:'#19b5c9',jurus:'OMBAK SELATAN',jc:['#c9fbff','#17a7e0'],curl:6,players:[
+ {short:'HIU PANTAI',name:'Hiu Pantai RT 05',desc:'Anak nelayan, larinya paling awet',sta:1.6,shirt:'#19b5c9',alt:'#ffffff',kit:'waves',shorts:'#ffffff',sock:'#19b5c9',jurus:'OMBAK SELATAN',jc:['#c9fbff','#17a7e0'],curl:6,players:[
   P('Made','Ombak',8,8,7,5,{skin:S.gelap,hair:'long',hc:'#6b4423',band:'#ffffff'}),
   P('Kadek','Ikan Terbang',9,7,7,4,{skin:S.sawo,hair:'mohawk',hc:'#241712'}),
   P('Bima','Jangkar',5,7,5,9,{skin:S.gelap,hair:'bald',hc:'#241712',big:1.2,beard:true}),
   P('Nyoman','Jala',6,5,6,8,{skin:S.sawo,hair:'bucket',hc:'#241712',cap:'#fff2cf',shoe:'#30303c'})]},
- {short:'BANTENG',name:'Banteng Lapangan RT 06',desc:'Maju terus, badan kuat',shirt:'#8a1c2b',alt:'#f6d9a0',kit:'chest',shorts:'#1d1a22',sock:'#8a1c2b',jurus:'SERUDUKAN BANTENG',jc:['#ff9a8a','#e01f3d'],curl:0,players:[
+ {short:'BANTENG',name:'Banteng Lapangan RT 06',desc:'Maju terus, badan kuat',shirt:'#7b3fb5',alt:'#ffd98a',kit:'chest',shorts:'#2a1840',sock:'#7b3fb5',jurus:'SERUDUKAN BANTENG',jc:['#e3b8ff','#8a3fe0'],curl:0,players:[
   P('Slamet','Seruduk',6,9,5,8,{skin:S.sawo,hair:'fade',hc:'#1c1412',big:1.16,mus:true,shoe:'#1f1f28'}),
   P('Agus','Turbo',8,7,6,6,{skin:S.kuning,hair:'short',hc:'#33201a',shoe:'#ffffff'}),
   P('Tejo','Tanduk',6,7,5,8,{skin:S.gelap,hair:'spike',hc:'#1c1412',band:'#e2382f'}),

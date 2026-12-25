@@ -1,5 +1,7 @@
 // The football itself: rules, physics and bots. No graphics here, so it also runs in Node for balance tests.
-export const HL=14,HW=8.5,GW=2.2,GH=2.15,BR=.21,GRAV=18;
+// the pitch: the beach is wide open, the alley is narrower with lively walls
+export let HW=8.5,WALL=0;export const setField=(w,wall)=>{HW=w;WALL=wall;};
+export const HL=14,GW=2.2,GH=2.15,BR=.21,GRAV=18;
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,len=Math.hypot,sgn=v=>v<0?-1:1;
 export const LEVELS=[
   {name:'Santai',spd:.86,react:.55,aim:1.7,def:.55,save:.80,trick:.25,think:.5},
@@ -37,9 +39,12 @@ export function createMatch(defs,o){
       let v=human?al*9-d*.10-lane(p,q.x,q.z)*1.0:(q.x-p.x)*s*.32-lane(p,q.x,q.z)*4-Math.abs(d-7)*.16+Math.min(4,press(q))*.9+al*.6;
       if(q.keeper)v-=human?3:6;if(down(q))v-=9;if(v>bs){bs=v;best=q;}}return[best,bs];}
   function letGo(p,vx,vy,vz){B.owner=null;B.last=p;B.mag=null;B.curl=0;B.vx=vx;B.vy=vy;B.vz=vz;B.age=0;p.cd=.28;for(const q of P)q.seen=0;}
+  // in the alley a blocked pass can go round the opponent off a side wall
+  function offWall(p,tx,tz){let best=null;for(const s of[-1,1]){const zw=s*(HW-BR),d1=Math.abs(zw-B.z),d2=Math.abs(zw-tz)/.93,dx=tx-B.x,k=d1/(d1+d2||1),hx=B.x+dx*k,d=len(dx,d1+d2);if(d>17||d1<.8||Math.abs(hx)>HL-1)continue;const n=lane(p,hx,zw)+lane({x:hx,z:zw,team:p.team},tx,tz);if(n<.35&&(!best||d<best.d))best={d,dx,dz:s*(d1+d2)};}return best;}
   function doPass(p,q,lob){
     const d0=D(p,q),T=lob?clamp(d0/10.5,.62,1.15):d0/clamp(9+d0*.75,11,19);const tx=clamp(q.x+q.vx*T*.75,-HL+.6,HL-.6),tz=clamp(q.z+q.vz*T*.75,-HW+.5,HW-.5);
-    const dx=tx-B.x,dz=tz-B.z,d=len(dx,dz)||1,near=Math.abs(gx(p.team)-tx)<8;p.a=Math.atan2(dx,dz);
+    const dx=tx-B.x,dz=tz-B.z,d=len(dx,dz)||1,near=Math.abs(gx(p.team)-tx)<8;const W=WALL&&!lob&&!p.keeper&&!M.train&&lane(p,tx,tz)>.4?offWall(p,tx,tz):null;
+    if(W){const sp=clamp(10+W.d*.75,12,20);p.a=Math.atan2(W.dx,W.dz);letGo(p,W.dx/W.d*sp,.4,W.dz/W.d*sp);B.target=q;B.assist=p;B.kind='pass';M.stats[p.team].passes++;ev('kick',{p,kind:'pass',power:.3,via:1});const h=humans.indexOf(p.team);if(h>=0&&!q.keeper){M.sel[h]=q;M.charge[h]=-1;}return;}p.a=Math.atan2(dx,dz);
     const y1=lob?(near?1.35:.5):BR,sp=lob?d/T:clamp(9+d*.75,11,19);
     letGo(p,dx/d*sp,lob?(y1-B.y)/T+GRAV*T/2:.4,dz/d*sp);B.target=q;B.assist=p;B.kind=lob?'lob':'pass';M.stats[p.team].passes++;ev('kick',{p,kind:lob?'lob':'pass',power:.3});
     const h=humans.indexOf(p.team);if(h>=0&&!q.keeper){M.sel[h]=q;M.charge[h]=-1;}
@@ -99,7 +104,7 @@ export function createMatch(defs,o){
       if(A.t>=A.dur){if(A.n==='spin'||A.n==='elastico')p.a=Math.atan2(p.vx,p.vz);if(A.n==='drag'){p.a+=Math.PI;p.boost=.4;}if(A.n==='slide'||A.n==='dive')p.cd=.12;p.act=null;}
       if(own){p.x+=p.vx*dt;p.z+=p.vz*dt;bound(p);p.stam=Math.min(1,p.stam+.08*dt);return;}
     }
-    const mv=len(mx,mz)>.08;run=run&&mv&&p.stam>.04;p.run=run;p.stam=clamp(p.stam+(run?-.17:.17)*dt,0,1);
+    const mv=len(mx,mz)>.08;run=run&&mv&&p.stam>.04;p.run=run;p.stam=clamp(p.stam+(run?-.17/(defs[p.team].sta||1):.17)*dt,0,1);
     let top=(4.1+p.d.spd*.20)*lvl;if(run)top*=1.36;if(B.owner===p)top*=.93;if(p.boost>0)top*=1.18;if(p.keeper)top=4.4+p.d.def*.12;
     const ox=p.vx,oz=p.vz,q=Math.min(1,dt*(B.owner===p?8.5:10.5));p.vx+=(mx*top-p.vx)*q;p.vz+=(mz*top-p.vz)*q;p.x+=p.vx*dt;p.z+=p.vz*dt;bound(p);
     let want=null;const o=B.owner,jock=o!==p&&!run&&(o?o.team!==p.team:true)&&D(p,B)<5.5;
@@ -128,13 +133,13 @@ export function createMatch(defs,o){
       B.x=clamp(B.x,-HL+.12,HL-.12);B.z=clamp(B.z,-HW+BR,HW-BR);B.vx=(B.x-px)/dt;B.vz=(B.z-pz)/dt;B.vy=0;return;}
     B.vy-=GRAV*dt;if(B.curl&&B.age<.9){B.vz+=B.curl*dt;}const px=B.x;B.x+=B.vx*dt;B.y+=B.vy*dt;B.z+=B.vz*dt;
     if(B.y<BR){B.y=BR;if(B.vy<-2.2){ev('bounce',{v:-B.vy});B.vy*=-.56;}else B.vy=0;const f=Math.pow(.50,dt);B.vx*=f;B.vz*=f;}
-    if(Math.abs(B.z)>HW-BR){B.z=sgn(B.z)*(HW-BR);B.vz*=-.76;B.curl=0;if(Math.abs(B.vz)>1.5)ev('wall',{v:Math.abs(B.vz)});}
+    if(Math.abs(B.z)>HW-BR){B.z=sgn(B.z)*(HW-BR);B.vz*=WALL?-.93:-.76;B.curl=0;if(Math.abs(B.vz)>1.5)ev('wall',{v:Math.abs(B.vz)});}
     const ax=Math.abs(B.x),az=Math.abs(B.z),s=sgn(B.x);
     if(ax>HL-.05){
       if(Math.abs(px)<=HL-.05){
         if(az<GW-.12&&B.y<GH-.10){if(M.state==='play')goal(s>0?0:1);else if(M.state==='goal')0;}
         else if(az<GW+.24&&B.y<GH+.22){B.x=s*(HL-.1);B.vx*=-.62;B.vz+=rand(-3,3);if(B.y>GH-.2)B.vy=Math.abs(B.vy)*.6+1;B.curl=0;B.fire=0;ev('post',{});}
-        else{B.x=s*(HL-.05);B.vx*=-.58;B.curl=0;if(Math.abs(B.vx)>1.5)ev('wall',{v:Math.abs(B.vx),end:s});}
+        else{B.x=s*(HL-.05);B.vx*=WALL?-.82:-.58;B.curl=0;if(Math.abs(B.vx)>1.5)ev('wall',{v:Math.abs(B.vx),end:s});}
       }
       if(Math.abs(B.x)>HL-.05){const dep=HL+1.25-Math.max(0,B.y-.4)*.28;if(Math.abs(B.x)>dep){const v=len(B.vx,B.vz);if(v>1)ev('net',{s,z:B.z,y:B.y,v});B.x=s*dep;B.vx*=-.10;B.vz*=.35;B.vy*=.4;}
         if(Math.abs(B.z)>GW-BR){B.z=sgn(B.z)*(GW-BR);B.vz*=-.2;}if(B.y>GH-BR&&Math.abs(B.x)>HL){B.y=GH-BR;B.vy=Math.min(0,B.vy);}}
@@ -166,7 +171,8 @@ export function createMatch(defs,o){
 
   // ---------- bots ----------
   const to=(p,x,z,run)=>{const dx=x-p.x,dz=z-p.z,d=len(dx,dz);if(d<.22)return[0,0,false];const k=Math.min(1,d/.9)/d;return[dx*k,dz*k,run&&d>1.6];};
-  function meet(p){let T=.05;for(;T<1.6;T+=.08){const f=Math.pow(.6,T),x=clamp(B.x+B.vx*T*f,-HL,HL),z=clamp(B.z+B.vz*T*f,-HW,HW),y=B.y+B.vy*T-9*T*T;if(len(x-p.x,z-p.z)<(4.1+p.d.spd*.2)*1.25*T+.4&&y<1.9)return[x,z];}return[clamp(B.x+B.vx*.6,-HL,HL),clamp(B.z+B.vz*.6,-HW,HW)];}
+  const fold=z=>clamp(WALL&&Math.abs(z)>HW?sgn(z)*2*HW-z:z,-HW,HW);
+  function meet(p){let T=.05;for(;T<1.6;T+=.08){const f=Math.pow(.6,T),x=clamp(B.x+B.vx*T*f,-HL,HL),z=fold(B.z+B.vz*T*f),y=B.y+B.vy*T-9*T*T;if(len(x-p.x,z-p.z)<(4.1+p.d.spd*.2)*1.25*T+.4&&y<1.9)return[x,z];}return[clamp(B.x+B.vx*.6,-HL,HL),clamp(B.z+B.vz*.6,-HW,HW)];}
   function keeper(p,dt){
     const s=side(p.team),own=-s*HL,o=B.owner,l=L(p.team);
     if(o===p&&isH(p.team)){ // people choose who gets it; see keeperPick

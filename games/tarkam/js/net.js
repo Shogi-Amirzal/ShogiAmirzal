@@ -22,7 +22,7 @@ let lc=null,mine='';
 export const list={state:'off',rooms:[],onchange(){},
   async on(){if(this.state==='wait'||this.state==='ok')return;this.state='wait';try{await connect();}catch(e){this.state='err';this.onchange();return;}if(this.state!=='wait')return;
     const me=rid(),c=lc=client.channel('tarkam-lobi',{config:{presence:{key:me}}});mine='';
-    const read=()=>{if(c!==lc)return;const m=new Map(),st=c.presenceState();for(const k in st)if(k!==me)for(const q of st[k]){const id=cleanCode(q.c);if(id.length===6)m.set(id,{c:id,n:cleanName(q.n)||'Pemain',t:Math.max(0,Math.min(7,q.t|0)),s:Math.max(0,Math.min(2,q.s|0)),at:+q.at||0});}
+    const read=()=>{if(c!==lc)return;const m=new Map(),st=c.presenceState();for(const k in st)if(k!==me)for(const q of st[k]){const id=cleanCode(q.c);if(id.length===6)m.set(id,{c:id,n:cleanName(q.n)||'Pemain',t:Math.max(0,Math.min(7,q.t|0)),s:Math.max(0,Math.min(2,q.s|0)),m:Math.max(0,Math.min(2,q.m|0)),at:+q.at||0});}
       list.rooms=[...m.values()].sort((a,b)=>b.at-a.at).slice(0,20);list.onchange();};
     c.on('presence',{event:'sync'},read);c.subscribe(s=>{if(c!==lc)return;if(s==='SUBSCRIBED'){list.state='ok';const w=mine;mine='';if(w)list.offer(JSON.parse(w));setTimeout(read,400);list.onchange();}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){list.state='err';list.onchange();}});},
   offer(o){const k=o?JSON.stringify(o):'';if(k===mine)return;mine=k;if(this.state!=='ok'||!lc)return;const r=o?lc.track(o):lc.untrack();r?.catch?.(()=>{mine='?';});},
