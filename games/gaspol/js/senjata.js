@@ -1,5 +1,5 @@
 // Tempur: pukulan jarak dekat untuk semua, dan satu senjata bawaan per kendaraan (cooldown murni)
-import {THREE,TAU,clamp,Bd,box,sph,cyl,tor,tube,VC} from './engine.js';
+import {THREE,TAU,clamp,Bd,box,sph,cyl,tor,tube,VC,denganNada} from './engine.js';import {dunia} from './palet.js';
 import {scene,FX} from './gfx.js';
 import * as P from './fx.js';import {sfx} from './audio.js';import {NET} from './net.js';
 import {R,mine,hit,boost,buzz} from './race.js';
@@ -44,7 +44,7 @@ const SK=[
  b=>{b.add(cyl(.2,.2,1.1,18),'#ffffff',0,.25,0,{rx:PI/2});b.add(cyl(0,.2,.42,18),M,0,.25,.76,{rx:PI/2});b.add(tor(.2,.03,TAU,18),'#2a6fdb',0,.25,.3);for(let i=0;i<4;i++){const a=i/4*TAU+PI/4;b.add(box(.05,.34,.34,.02),M,Math.cos(a)*.26,.25+Math.sin(a)*.26,-.42,{rz:a-PI/2})}b.add(cyl(.13,.17,.12,14),B,0,.25,-.6,{rx:PI/2})},
  b=>{b.add(box(.5,.18,.34,.05),B,0,.09,0);b.add(tor(.46,.09,TAU,30),'#9b5cff',0,.70,0);b.add(cyl(.38,.38,.04,28),'#ff8fd0',0,.70,0,{rx:PI/2,em:1.2});for(const x of[-1,1]){b.add(box(.36,.09,.08,.02),'#ffffff',0,.70+x*.13,.05);b.add(cyl(0,.13,.20,10),'#ffffff',x*.24,.70+x*.13,.05,{rz:-x*PI/2,s:[1,1,.4]})}},
  b=>{b.add(cyl(.72,.72,.10,6),'#2f9bf0',0,.8,0,{rx:PI/2});b.add(cyl(.58,.58,.14,6),'#7fd4ff',0,.8,0,{rx:PI/2,g:1});b.add(tor(.70,.07,TAU,6),'#ffffff',0,.8,0,{rz:PI/6});for(let i=0;i<5;i++){const a=i/5*TAU+PI/2;b.add(cyl(0,.12,.34,4),Y,Math.cos(a)*.17,.8+Math.sin(a)*.17,.10,{rz:a-PI/2,s:[1,1,.5]})}b.add(cyl(.17,.17,.08,5),Y,0,.8,.10,{rx:PI/2})}];
-const gc={},buat=(L,i,t)=>gc[t+i]??=(()=>{const b=new Bd();L[i](b);return b.geo()})();
+const ND={f:dunia},gc={},buat=(L,i,t)=>gc[t+i]??=denganNada(ND,()=>{const b=new Bd();L[i](b);return b.geo()});
 export const geoP=i=>buat(PK,i,'p'),geoS=i=>buat(SK,i,'s');
 const baksoG=()=>gc.bk??=(()=>{const b=new Bd();b.add(sph(.42,16),'#b98a62',0,0,0);for(let i=0;i<7;i++){const y=1-2*(i+.5)/7,r=Math.sqrt(1-y*y),a=i*2.4;b.add(sph(.08,6),'#a37550',Math.cos(a)*r*.37,y*.37,Math.sin(a)*r*.37)}return b.geo()})();
 const ringG=new THREE.TorusGeometry(1,.05,8,48).rotateX(PI/2),glow=(r,g,b,o)=>new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b),transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false}),ringM=glow(.4,2.2,3.2,.8),ringM2=glow(2.0,.8,3.2,.8);
@@ -66,7 +66,7 @@ export function sasaranP(k){if(k.fly>0)return null;let b=null,m=1e9;for(const o 
 const depan=k=>R.K.filter(o=>o!==k&&!o.fin&&o.prog>k.prog).sort((a,b)=>a.prog-b.prog),jr=(o,k)=>o.prog-k.prog;
 /* skill yang berlaku sekarang: Attack dan Utility menjadi Shield saat memimpin, Copycat meniru yang di depan */
 export function skillK(k){if(SJ[k.c].k==='boost')return k.c;const f=depan(k);if(!f.length)return 10;if(k.c!==2)return k.c;const o=f.find(o=>o.c!==2);return o?o.c:0}
-const lurus=k=>{const tr=R.W.tr;for(let j=4;j<46;j+=6)if(Math.abs(tr.q(k.s+j).ks)>.021)return false;return true};
+const lurus=k=>{const tr=k.B||R.W.tr;for(let j=4;j<46;j+=6)if(Math.abs(tr.q(tr.maju(k.s,j)).ks)>.021)return false;return true};
 /* apakah memakainya sekarang ada gunanya: dipakai bot dan nyala tombol */
 export function layak(k){const w=skillK(k),f=depan(k),o=f.find(bisa),a=o?jr(o,k):1e9;
  return w===0||w===1?lurus(k):w===7?!k.air:w===3?bisa(f[f.length-1]):w===4?R.K.some(z=>z!==k&&bisa(z)&&ds(z,k)>-5&&ds(z,k)<13):w===5?a>7&&a<52&&lurus(k):w===6?a<60:w===8?a<105:w===9?a>9&&a<60:R.shots.some(t=>t.to===k.slot)||R.K.some(z=>z!==k&&!z.fin&&ds(z,k)<-3&&ds(z,k)>-16)}
@@ -74,7 +74,7 @@ export function layak(k){const w=skillK(k),f=depan(k),o=f.find(bisa),a=o?jr(o,k)
 const siap=k=>R.st==='race'&&!k.fin&&!(k.fall>0)&&!(k.spin>.35);
 const kirim=e=>{kejadian(e);NET.send('ev',e)};
 export function pukul(k){if(!siap(k)||k.cp>0||k.fly>0)return false;const o=sasaranP(k),e={k:'pukul',f:k.slot,to:o?o.slot:-1,sd:o?Math.sign(o.d-k.d)||1:(k.slot%2?1:-1)};k.cp=o?CDP:.55;kirim(e);return true}
-const foto=k=>[k.x,k.y,k.z,k.ang,k.vh,k.v,k.s,k.d,k.lap].map(v=>Math.round(v*1000)/1000);
+const foto=k=>[k.x,k.y,k.z,k.ang,k.vh,k.v,k.s,k.d,k.lap,k.B?1:0].map(v=>Math.round(v*1000)/1000);
 export function tembak(k){const me=k===R.me;if(!siap(k)||k.cw>0||k.air&&skillK(k)===7&&!k.bp)return false;const w=skillK(k),f=depan(k),g=f.filter(bisa),e={k:'sj',w,f:k.slot,id:k.slot+'-'+(R.nid++),s:k.s,d:k.d,v:k.v,to:-1};
  const dekat=m=>g[0]&&jr(g[0],k)<m?g[0]:null;let gagal=false;
  if(w===3){const o=f[f.length-1];if(o)e.to=o.slot;else gagal=true}
@@ -84,7 +84,7 @@ export function tembak(k){const me=k===R.me;if(!siap(k)||k.cw>0||k.air&&skillK(k
  k.cw=k.cm=w===10?SJ[10].cd:SJ[k.c].cd;kirim(e);if(me)buzz(25);return true}
 const kart=i=>R.K[i],suara=(k,f)=>{const m=R.me;if(m&&(k===m||Math.abs(ds(k,m))<45))f()};
 const peluru=o=>{o.m.castShadow=true;scene.add(o.m);R.shots.push(o)};
-const taruh=(k,a)=>{const tr=R.W.tr;Object.assign(k,{x:a[0],y:a[1],z:a[2],ang:a[3],vh:a[4],v:a[5],s:a[6],d:a[7],lap:a[8],i:tr.ix(Math.round(a[6]/tr.DS)),air:a[1]>tr.y(a[6])+.6,vy:0,pv:0,psh:0,fall:0,net:null});k.prog=k.lap*tr.LEN+k.s};
+const taruh=(k,a)=>{const M=R.W.tr,tr=a[9]&&M.B?M.B:M;k.B=tr===M?null:tr;Object.assign(k,{x:a[0],y:a[1],z:a[2],ang:a[3],vh:a[4],v:a[5],s:a[6],d:a[7],lap:a[8],i:tr.ix(Math.round(k.B?tr.f(a[6]):a[6]/tr.DS)),air:a[1]>tr.y(a[6])+.6,vy:0,pv:0,psh:0,fall:0,net:null});k.prog=k.lap*tr.LEN+k.s};
 /* satu pintu untuk semua kejadian, dijalankan sama di tiap perangkat */
 export function kejadian(e){const k=kart(e.f),me=R.me;
  if(e.k==='gone'){const i=R.shots.findIndex(t=>t.id===e.id);if(i>=0){const q=R.shots[i].m.position;R.shots[i].w===6?P.puffs(q.x,q.y,q.z,'#d8b48c',9,1):(P.burst(q.x,q.y+.5,q.z,['#ff7a1c','#ffd23f','#ffffff'],30,1.3),P.puffs(q.x,q.y,q.z,'#ffb27a',12,1.8));scene.remove(R.shots[i].m);R.shots.splice(i,1)}return}
@@ -130,11 +130,11 @@ export function tickS(dt){const tr=R.W.tr;
  for(let i=cinc.length-1;i>=0;i--){const c=cinc[i];c.t+=dt;if(c.t<0)continue;const u=c.t/.6;c.m.visible=u<1;c.m.position.set(c.k.x,c.k.y+.7,c.k.z);c.m.scale.set(1+u*7,1,1+u*7);c.m.material.opacity=.9*(1-u);if(u>=1){scene.remove(c.m);c.m.material.dispose();cinc.splice(i,1)}}
  for(const t of R.shots.slice()){const buang=()=>{scene.remove(t.m);R.shots.splice(R.shots.indexOf(t),1)},k=kart(t.f),g=kart(t.to);
   /* Air Strike: tanda mengikuti sasaran 1,3 detik, lalu terkunci di jalan di depannya; masih bisa dihindari */
-  if(t.w===3){t.t+=dt;const LK=1.3,JT=2.3;if(t.t<LK){t.s=g.s+g.v*.95;t.d+=(clamp(g.d,-5.5,5.5)-t.d)*Math.min(1,dt*5)}else if(!t.kn){t.kn=1;t.s=g.s+g.v*(JT-t.t);if(g===R.me){R.ui.warn('MOVE!');sfx.awas()}}
-   const p=tr.at(t.s,t.d),u=clamp((t.t-LK)/(JT-LK),0,1),z=4.4*(t.kn?1:1.25+.15*Math.sin(t.t*18));t.m.position.set(p.x,p.y+.12,p.z);t.m.rotation.set(-Math.atan(tr.sl(t.s)),p.h,0,'YXZ');t.a.scale.setScalar(z);t.b.scale.setScalar(z*(t.kn?u:1));t.q.visible=!!t.kn;t.q.position.y=34*(1-u*u)+.2;t.q.rotation.set(t.t*3,t.t*2,0);
+  if(t.w===3){t.t+=dt;const LK=1.3,JT=2.3,jt=g.B||R.W.tr;if(t.t<LK){t.s=jt.maju(g.s,g.v*.95);t.B=g.B;t.d+=(clamp(g.d,-5.5,5.5)-t.d)*Math.min(1,dt*5)}else if(!t.kn){t.kn=1;t.s=jt.maju(g.s,g.v*(JT-t.t));t.B=g.B;if(g===R.me){R.ui.warn('MOVE!');sfx.awas()}}
+   const p=(t.B||tr).at(t.s,t.d),u=clamp((t.t-LK)/(JT-LK),0,1),z=4.4*(t.kn?1:1.25+.15*Math.sin(t.t*18));t.m.position.set(p.x,p.y+.12,p.z);t.m.rotation.set(-Math.atan(tr.sl(t.s)),p.h,0,'YXZ');t.a.scale.setScalar(z);t.b.scale.setScalar(z*(t.kn?u:1));t.q.visible=!!t.kn;t.q.position.y=34*(1-u*u)+.2;t.q.rotation.set(t.t*3,t.t*2,0);
    if(t.t>=JT){P.burst(p.x,p.y+.8,p.z,['#c98f52','#e8c290','#ff7a1c','#ffffff'],44,1.7);P.puffs(p.x,p.y,p.z,'#e2c7a2',18,2.6);suara(g,()=>sfx.ledak());for(const v of R.K)if(v!==k&&mine(v)&&bisa(v)&&Math.abs(v.y-p.y)<4&&(v.x-p.x)**2+(v.z-p.z)**2<(4.3+v.V.r*.7)**2)kena(v,k,3,{dur:1.2,slow:.42,up:4});buang()}continue}
   if(t.dl>0){t.dl-=dt;t.s=k.s+2.6;t.d=k.d;t.m.visible=t.dl<=0;continue}
-  t.l-=dt;t.s+=t.sp*dt;if(g){const a=ds(g,{s:t.s});if(Math.abs(a)<30)t.d+=clamp(g.d-t.d,-t.h*dt*1.6,t.h*dt*1.6)}const p=tr.at(t.s,t.d),up=g&&g.fly>0?2.6:0;t.m.position.set(p.x,p.y+(t.w===8?.75:1)+up,p.z);
+  t.l-=dt;t.s=t.B?t.B.maju(t.s,t.sp*dt):t.s+t.sp*dt;if(g){const a=ds(g,{s:t.s});if(Math.abs(a)<30)t.d+=clamp(g.d-t.d,-t.h*dt*1.6,t.h*dt*1.6);t.B=g.B&&t.s>g.B.s0?g.B:null}const p=(t.B||tr).at(t.s,t.d),up=g&&g.fly>0?2.6:0;t.m.position.set(p.x,p.y+(t.w===8?.75:1)+up,p.z);
   if(t.w===8){t.m.rotation.set(0,p.h,0);for(let i=0;i<2;i++)P.glow(p.x-Math.sin(p.h)*.9+rf(-.2,.2),p.y+1+up,p.z-Math.cos(p.h)*.9+rf(-.2,.2),i?'#ffd23f':'#ff6a1c',{l:rf(.25,.45),s:rf(.6,1),gr:-1,hot:1.4})}else t.m.rotation.x+=dt*8;
   let h=false;for(const v of R.K)if(v!==k&&(t.w===8||v===g)&&mine(v)&&!(v.fall>0)&&!(v.gh>0)&&!v.fin&&(v.x-p.x)**2+(v.z-p.z)**2<((t.w===8?1.2:1)+v.V.r)**2&&Math.abs(v.y-p.y-up)<2.8){kena(v,k,t.w,t.w===8?{dur:1.2,slow:.42,up:3}:{dur:.6,slow:.76});h=true;break}
   if(h)hilang(t.id);else if(t.l<=0){P.puffs(p.x,p.y+.5,p.z,'#e8d8c8',5);buang()}}}

@@ -1,5 +1,5 @@
 // Daftar pembalap, kendaraan, dan pose mengemudi
-import {THREE,LOWQ,U,KP} from './engine.js';
+import {THREE,LOWQ,U,KP,denganNada} from './engine.js';import {kendaraan,wakil} from './palet.js';
 import {rinci,ringan,sedang,suv} from './bodi.js';import {bajaj,motor,angkot,odong,bakso,becak,gokart} from './kampungan.js';import {person,preload} from './people.js';import {KACA} from './racers.js';import {pasang} from './senjata.js';
 const PI=Math.PI,dua=(x,y,z,s)=>[[-x,y,z,s],[x,y,z,s]];
 /* semua kendaraan setara dalam kecepatan dan kendali; g: nama 3 gaya; r jari-jari tabrak; cam, ty: jarak dan tinggi kamera */
@@ -14,13 +14,14 @@ export const CH=[
  {n:'Go-Kart',mk:gokart,g:['Orange Crate','Bathtub','Cardboard Plane'],c:'#e8352e',k:'dodo',t:'Tiny, homemade and somehow airborne',r:.92,cam:.88,ty:-.08,fire:[dua(.2,.86,-1.36,.6),dua(.24,.62,-1.36,.7),dua(.30,.52,-1.30,.7)],lean:.08},
  {n:'Pedicab',mk:becak,g:['Rocket','City Tour','DJ'],c:'#2a6fdb',k:'karyo',t:'Pedal power with a warhead',r:1.12,cam:1.04,ty:.05,fire:[dua(.46,.74,-1.55,1),[[0,.5,-1.7,.8]],dua(.40,.68,-1.46,.8)],lean:.10},
  {n:'Party Train',mk:odong,g:['Locomotive','Dragon','Duck'],c:'#ff5fa2',k:'ina',t:'One moment behind you, the next in front',r:1.38,cam:1.16,ty:.28,fire:dua(.6,.44,-1.86,1),lean:.04}];
+CH.forEach((h,i)=>{h.c=wakil(i)||h.c});
 const FV='varying vec2 v;varying float z;void main(){v=uv;z=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const fireM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{t:U.uT,n:U.uNt},vertexShader:FV,fragmentShader:'varying vec2 v;uniform float t;uniform sampler2D n;void main(){float k=texture2D(n,vec2(v.x*.5,v.y*.35+t*1.6)).b;float a=smoothstep(0.,.35,1.-v.y-k*.55);vec3 c=mix(vec3(1.,.22,.03),vec3(1.,.85,.35),smoothstep(.2,.9,1.-v.y-k*.4))*2.6;gl_FragColor=vec4(c*a,a);}'});
 const fireG=new THREE.ConeGeometry(.17,1.5,12,6,true).rotateX(-PI/2).translate(0,0,-.75);
 const bubM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:U.uT,n:U.uNt},vertexShader:'varying vec3 N,V,p;void main(){p=position;N=normalMatrix*normal;vec4 m=modelViewMatrix*vec4(position,1.);V=-m.xyz;gl_Position=projectionMatrix*m;}',fragmentShader:'varying vec3 N,V,p;uniform float t;uniform sampler2D n;void main(){float f=1.-abs(dot(normalize(N),normalize(V)));float k=texture2D(n,p.xy*.12+t*.05).g;vec3 c=mix(vec3(.25,.75,1.),vec3(.8,1.,1.),f)*1.6;gl_FragColor=vec4(c,pow(f,2.6)*.6+k*k*.10);}'});
 const bubG=new THREE.SphereGeometry(2.15,28,20);
 /* cetakan tiap kendaraan dan gaya dibuat sekali, lalu disalin (bentuk dan bahan dipakai bersama) */
-const cet={};function cetak(i,g,hi){const k=i+'_'+g+(hi?'h':'l');if(!cet[k]){rinci(hi?1:0);cet[k]=CH[i].mk(g)}return cet[k]}
+const cet={};function cetak(i,g,hi){const k=i+'_'+g+(hi?'h':'l');if(!cet[k]){rinci(hi?1:0);cet[k]=denganNada(kendaraan(i,g),()=>CH[i].mk(g))}return cet[k]}
 export const siapkan=(i,g,hi)=>cetak(i,g,hi&&!LOWQ);
 function makeRide(scene,i,g,hi){KACA.envMap=KP.envMap;const h=CH[i],root=new THREE.Group(),tilt=new THREE.Group(),body=new THREE.Group(),hull=new THREE.Group();scene.add(root);root.add(tilt);tilt.add(body);body.add(hull);const t=cetak(i,g,hi),inn=t.G.clone(true),q={G:inn,D:inn.getObjectByName('D'),H:inn.getObjectByName('H'),who:t.who,iris:t.iris,lean:h.lean,r:h.r,cam:h.cam,ty:h.ty};if(i===1&&g===2)q.lean=.06;hull.add(inn);
  const wheels=[];for(const m of inn.children.filter(o=>o.name==='W')){const w=new THREE.Group();w.position.copy(m.position);m.position.set(0,0,0);w.add(m);body.add(w);wheels.push({w,sp:m,f:m.userData.f,r:m.userData.r,y:m.userData.r})}

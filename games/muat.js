@@ -27,7 +27,7 @@ var G={
     el('pgg',el('trk',[1,2,3,4,1,2,3,4].map(function(n){return el('ptk',I('p'+n))}).join(''))+h.map(function(k,n){return el('hr n'+n,'<div class="by"></div><div class="lt"><div class="gp"><div class="fr">'+I(k)+'</div></div></div>')}).join('')+el('dd',I('dd')))+el('dpn',I('aw')+I('aw')+I('aw')+I('aw')+I('aw')+I('aw'))},
   t:['Meniup awan biar empuk…','Naga pemanasan dulu, jangan dekat-dekat…','Kura-kura masih di jalan…','Menyuapi paus, porsinya banyak…','Mencuci dadu biar enteng…','Merapikan surai singa…','Membangunkan burung hantu, ini masih siang…','Mammoth mencoba naik awan… hati-hati…'],
   ok:function(){return has('homeF','on')||(D.readyState==='complete'&&$('start')&&!$('homeF')&&performance.now()>4000)},lagi:function(){return has('prep','on')}},
- gaspol:{j:'GASPOL! Rem Blong',jh:'GASPOL! <span>Rem Blong</span>',c:['#2f9bf0','#d9f1ff'],i:'#2a1450',a:'#ffd23d',fs:9.4,penuh:1,dn:{k:'gp',r:1.003716,w:2320,d:2.7,b:'#7bc924'},
+ gaspol:{j:'GASPOL! Rem Blong',jh:'GASPOL! <span>Rem Blong</span>',c:['#c8983e','#f1e4c8'],i:'#2b1a12',a:'#efc56c',fs:9.4,penuh:1,dn:{k:'gp',r:1.003716,w:2320,d:2.7,b:'#9aa24a'},
   s:function(){var L=[5.2,5,5.6,6.4,7.2,5.8,5.2,4.6,5.4,5.6],v=pick([0,1,2,3,4,5,6,7,8,9],3);return dunia(this,[[180,428],[610,462],[375,514]].map(function(q,n){return sp('gp-v'+v[n],4,L[v[n]]*58,q[0],q[1],.2,'ngebut g'+n,.115)}))},
   lm:'The internet is walking today, hang on…',ul:'Reload',t:['Kick-starting it, one more time…','Buying fuel by the bottle…','Looking for the keys…','Shooing chickens off the track…','Pumping tyres by mouth…','Haggling with the parking guy…','Testing the horn: beep beeeep…','This helmet is two sizes too big…'],
   ok:function(){return!!window.__ok&&!has('load','on')},lagi:function(){return has('load','on')}},
