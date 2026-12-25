@@ -1,1 +1,30 @@
-{"name":"GASPOL! Rem Blong","short_name":"GASPOL!","start_url":"/games/gaspol/","scope":"/games/gaspol/","display":"fullscreen","orientation":"any","background_color":"#e9d3ad","theme_color":"#2b1a12","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+ "name": "GASPOL! Rem Blong",
+ "short_name": "GASPOL!",
+ "start_url": "/games/gaspol/",
+ "scope": "/games/gaspol/",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#e9d3ad",
+ "theme_color": "#2b1a12",
+ "icons": [
+  {
+   "src": "/games/gaspol/ikon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/games/gaspol/ikon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/games/gaspol/ikon-aman-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,8 +1,8 @@
 // ZOMBIE! Town: simpan file game di perangkat.
 // Halaman game: jaringan dulu supaya selalu versi terbaru; kalau internet mati atau lebih dari 3 detik, pakai simpanan.
 // Pustaka, ikon, gambar layar muat: simpanan dulu.
-const CACHE='zombietown-v1',ROOT='/games/zombietown/';
-const CORE=['','manifest.webmanifest','icon-192.png','icon-512.png','vendor/supabase.js','vendor/three.module.min.js','vendor/RoundedBoxGeometry.js'].map(p=>ROOT+p)
+const CACHE='zombietown-v2',ROOT='/games/zombietown/';
+const CORE=['','manifest.webmanifest','ikon-192.png','ikon-512.png','vendor/supabase.js','vendor/three.module.min.js','vendor/RoundedBoxGeometry.js'].map(p=>ROOT+p)
  .concat('/games/muat.js','/favicon.png',['zt-jal','zt-k-ayah','zt-k-bara','zt-k-benzi','zt-k-mama','zt-z-b3','zt-z-f1','zt-z-n0','zt-z-n10','zt-z-n5','zt-z-r2'].map(n=>'/games/muat-img/'+n+'.webp'));
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(CORE.map(u=>c.add(u)))));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('zombietown-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));

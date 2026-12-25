@@ -24,7 +24,7 @@ async def srv(r):
     if f.endswith('cloudhop/index.html'):
         t=open(f).read();i=t.rindex('})();\n</script>');return await r.fulfill(body=t[:i]+"\nwindow.__C=c=>eval(c);\n"+t[i:],content_type='text/html')
     if f.endswith('zombietown/index.html') or f.endswith('farm-hd/index.html'):
-        t=open(f).read();t=re.sub(r'new THREE\.WebGLRenderer\(\{','new THREE.WebGLRenderer({preserveDrawingBuffer:true,',t);i=t.rindex('</script>');return await r.fulfill(body=t[:i]+"\n;(window.__E??={})['z']=c=>eval(c);\n"+t[i:],content_type='text/html')
+        t=open(f).read();t=re.sub(r'new THREE\.WebGLRenderer\(\{','new THREE.WebGLRenderer({preserveDrawingBuffer:true,',t);t=t.replace("rr(b,'#c8281e',0,1.18,.705,.44,.13,.02,.005);rr(b,'#c8281e',0,1.18,.705,.13,.44,.02,.005);","rr(b,'#c8281e',-.15,1.18,.705,.11,.44,.02,.005);rr(b,'#c8281e',.15,1.18,.705,.11,.44,.02,.005);rr(b,'#c8281e',0,1.18,.705,.3,.11,.02,.005);") if os.environ.get('HELI_H') else t;i=t.rindex('</script>');return await r.fulfill(body=t[:i]+"\n;(window.__E??={})['z']=c=>eval(c);\n"+t[i:],content_type='text/html')
     await r.fulfill(path=f,content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
 async def main():
     async with async_playwright() as p:

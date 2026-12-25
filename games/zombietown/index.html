@@ -10,12 +10,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ZOMBIE! Town">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="/games/zombietown/ikon-180.png">
 <meta name="description" content="ZOMBIE! Town: Last Stand. Satu regu, satu markas, satu kota yang terbelah sungai. Jelajahi siang hari, bertahan saat malam, main online bareng teman dari HP masing-masing. 6 karakter dengan peran berbeda.">
 <link rel="canonical" href="https://www.shogiamirzal.com/games/zombietown/">
 <meta property="og:title" content="ZOMBIE! Town">
 <meta property="og:description" content="Last Stand: bertahan bareng regumu di kota yang dikuasai zombie.">
-<link rel="icon" href="/favicon.png">
+<link rel="icon" href="/games/zombietown/ikon-192.png">
 <meta name="theme-color" content="#11151c">
 <style>
 :root{--panel:rgba(16,20,26,.92);--line:rgba(160,200,140,.32);--acc:#a6e07a;--acc2:#e4ffcc;--txt:#eef2ea;--dim:#9aa69a;--bad:#ff6a5a;--good:#8fe6a0}
@@ -1653,7 +1653,7 @@ const standalone=matchMedia('(display-mode: fullscreen), (display-mode: standalo
 /* pasang ke layar utama */
 let DI=null;const pasUp=()=>{$('bPas').style.display=!standalone&&(DI||touch)?'':'none'};addEventListener('beforeinstallprompt',e=>{e.preventDefault();DI=e;pasUp()});addEventListener('appinstalled',()=>{DI=null;$('bPas').style.display='none';toast('✅ Ikon ZOMBIE! Town sudah ada di layar utama.',3000)});
 function pasGuide(){if(DI){const d=DI;DI=null;d.prompt();d.userChoice&&d.userChoice.finally(pasUp);return}
- const sh='<svg viewBox="0 0 48 48"><path d="M15 19h-4v23h26V19h-4M24 30V6M16 13l8-8 8 8" fill="none" stroke="#4aa3ff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',ad='<svg viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" rx="8" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M24 16v16M16 24h16" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>',dt='<svg viewBox="0 0 48 48"><g fill="#fff"><circle cx="24" cy="10" r="4"/><circle cx="24" cy="24" r="4"/><circle cx="24" cy="38" r="4"/></g></svg>',ic='<img src="icon-192.png" alt="">',st=(i,p,t)=>'<div><i>'+i+'</i><span class="pg">'+p+'</span><p>'+t+'</p></div>',saf=isIOS&&!inApp&&!/CriOS|FxiOS|EdgiOS|OPT\/|GSA/.test(UA);
+ const sh='<svg viewBox="0 0 48 48"><path d="M15 19h-4v23h26V19h-4M24 30V6M16 13l8-8 8 8" fill="none" stroke="#4aa3ff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',ad='<svg viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" rx="8" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M24 16v16M16 24h16" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>',dt='<svg viewBox="0 0 48 48"><g fill="#fff"><circle cx="24" cy="10" r="4"/><circle cx="24" cy="24" r="4"/><circle cx="24" cy="38" r="4"/></g></svg>',ic='<img src="ikon-192.png" alt="">',st=(i,p,t)=>'<div><i>'+i+'</i><span class="pg">'+p+'</span><p>'+t+'</p></div>',saf=isIOS&&!inApp&&!/CriOS|FxiOS|EdgiOS|OPT\/|GSA/.test(UA);
  const cp=isIOS?!saf:inApp,br=isIOS?'Safari':'Chrome';
  dlg('📲 Pasang di HP',(cp?'<p class="pw">Kamu sedang tidak memakai <b>'+br+'</b>. Salin alamatnya, buka <b>'+br+'</b>, lalu tempel di sana.</p>':'')+'<div class="pas">'+(isIOS?st(1,sh,'Di Safari, ketuk <b>Bagikan</b>. Tidak terlihat? Ketuk <b>•••</b> dulu.')+st(2,ad,'Gulir ke bawah, pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b>.'):st(1,dt,'Ketuk menu <b>⋮</b> di pojok Chrome.')+st(2,ad,'Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.'))+st(3,ic,'Buka dari <b>ikon baru</b>. Layarnya langsung penuh.')+'</div><p class="small dim">Bukan unduhan dari toko aplikasi. Permainan sendiri dan bintangmu bisa mulai dari nol di ikon baru, jadi pasang dulu sebelum main jauh.</p>',[...(cp?[{t:'📋 Salin alamat',p:1,f:()=>{const u=location.origin+location.pathname;const ok=()=>toast('Alamat tersalin. Tempel di '+br+'.',3000),no=()=>dlg('Alamat game','<b style="user-select:text;-webkit-user-select:text">'+u+'</b>',[{t:'Oke',p:1}]);try{navigator.clipboard.writeText(u).then(ok,no)}catch(e){no()}}}]:[]),{t:'Mengerti',p:!cp}])}
 $('bPas').onclick=()=>{au();pasGuide()};pasUp();
