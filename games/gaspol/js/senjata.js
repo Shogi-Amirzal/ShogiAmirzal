@@ -7,15 +7,15 @@ const PI=Math.PI,rf=(a,b)=>a+(b-a)*Math.random();
 /* urutan sama dengan CH di kart.js. p: pukulan, n: skill, k: kategori, d: keterangan, cd: cooldown (detik), ps: letak alat di kendaraan [dari, x, z atau y, skala]. Nomor 10: Shield, pengganti saat memimpin */
 export const SJ=[
  {p:'Club',k:'boost',n:'Nitro',d:'Turbo burst. The flames hit anyone right behind you',cd:12,ps:['belakang',0,.95,.9]},
- {p:'Chain',k:'boost',n:'Ghost Dash',d:'Speed up and pass straight through rivals and obstacles',cd:16,ps:['atas',0,-1.0,.62]},
+ {p:'Chain',k:'boost',n:'Ghost Dash',d:'Speed up and pass straight through rivals and obstacles',cd:17,ps:['atas',0,-1.0,.62]},
  {p:'Route Sign',k:'utility',n:'Copycat',d:'Use the skill of the vehicle ahead of you',cd:12,ps:['atas',0,.1,.95]},
- {p:'Timber',k:'attack',n:'Air Strike',d:'Drops cargo on whoever is in 1st place',cd:13,ps:['atas',0,-1.5,.8]},
- {p:'Wheel Wrench',k:'attack',n:'Mega Wrecker',d:'Grow huge and swing a wrecking ball. Flatten everyone you touch',cd:16,ps:['atas',0,1.0,.8]},
- {p:'Golf Club',k:'utility',n:'Grapple',d:'Hook the vehicle ahead: it slows down, you fly forward',cd:11,ps:['atas',0,.2,.85]},
+ {p:'Timber',k:'attack',n:'Air Strike',d:'Drops cargo on whoever is in 1st place',cd:14,ps:['atas',0,-1.5,.8]},
+ {p:'Wheel Wrench',k:'attack',n:'Mega Wrecker',d:'Grow huge and swing a wrecking ball. Flatten everyone you touch',cd:14,ps:['atas',0,1.0,.8]},
+ {p:'Golf Club',k:'utility',n:'Grapple',d:'Hook the vehicle ahead: it slows down, you fly forward',cd:12,ps:['atas',0,.2,.85]},
  {p:'Ladle',k:'attack',n:'Meatball Cannon',d:'One meatball each for the 3 nearest rivals ahead',cd:10,ps:['atas',0,.7,.85]},
  {p:'Racket',k:'boost',n:'Glider',d:'Take off and fly over rivals, obstacles and rough ground',cd:17,ps:['belakang',0,.95,.55]},
  {p:'Umbrella',k:'attack',n:'Homing Rocket',d:'Chases the rival right in front of you. Hits hard',cd:12,ps:['atas',0,.55,.75]},
- {p:'Squeaky Hammer',k:'utility',n:'Swap',d:'Trade places with the vehicle ahead',cd:22,ps:['atas',0,-.1,.9]},
+ {p:'Squeaky Hammer',k:'utility',n:'Swap',d:'Trade places with the vehicle ahead',cd:16,ps:['atas',0,-.1,.9]},
  {k:'utility',n:'Shield',d:'Blocks every hit. Attack and utility skills turn into this while you lead',cd:10}];
 export const CDP=1.5;
 // ---- bentuk ----
@@ -104,7 +104,7 @@ export function kejadian(e){const k=kart(e.f),me=R.me;
  else if(w===9){if(!o||!e.A||!e.B)return;for(const z of[k,o]){P.burst(z.x,z.y+1,z.z,['#c79bff','#ff8fd0','#ffffff'],24,1.2);cincin(z,ringM2)}taruh(k,e.B);taruh(o,e.A);o.inv=Math.max(o.inv,1.5);for(const z of[k,o])P.puffs(z.x,z.y+.5,z.z,'#d9b8ff',12,1.6);suara(k,()=>sfx.tukar());if(k===me||o===me){R.ui.lompat();R.ui.msg('SWAPPED!',1.2,'#d9b8ff');FX.flash=Math.max(FX.flash,.25);if(o===me)R.ui.feed(`Swap by ${R.ui.nama(k)}`,-1)}}
  else if(w===10){k.inv=Math.max(k.inv,BL.shield);k.shd=BL.shield;cincin(k,ringM);suara(k,()=>sfx.perisai())}}
 /* lama skill (detik) dan kekuatannya: hasil penyetelan lewat simulasi */
-export const BL={nitro:1.6,ghost:2.2,glide:2.12,mega:3,shield:2.6,grap:2.4,h:{3:2.7,4:.6,6:.75,8:1}};
+export const BL={nitro:1.45,ghost:2.1,glide:2.12,mega:3.4,shield:2.6,grap:2.15,h:{3:2.3,4:.6,6:.75,8:1.25}};
 const cinc=[];function cincin(k,mt,dl=0){const m=new THREE.Mesh(ringG,mt.clone());m.visible=false;m.renderOrder=6;scene.add(m);cinc.push({m,k,t:-dl})}
 export function bersihS(){for(const c of cinc)scene.remove(c.m);cinc.length=0;for(const k of R.K)for(const n of['tl','bl'])if(k[n]){scene.remove(k[n]);k[n]=null}}
 const hilang=id=>kirim({k:'gone',id});

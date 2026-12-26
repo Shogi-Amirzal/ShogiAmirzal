@@ -9,7 +9,7 @@ const PI=Math.PI,rf=(a,b)=>a+(b-a)*Math.random();
 export const LAPS=3,NR=8;
 /* tingkat lawan: kecepatan maksimal selalu sama dengan pemain, bedanya di kepintaran.
    use: berani menikung, jeda: detik antar kelalaian, sl: lama lalai, ln: garis goyang, hin: peluang menghindar, re: jeda menyerang, ag: peluang menyerang, tg: menunggu saat jauh di depan, sb: selisih nyali jagoan dan yang santai, p0/p1: laju dikurangi (jagoan / tambahan untuk yang santai) */
-export const LV=[{n:'Normal',use:.54,sb:.20,p0:.055,p1:.09,jeda:[2,4.4],sl:1.2,ln:2.6,hin:.45,re:[4,9],ag:.4,tg:1},{n:'Hard',use:.72,sb:.24,p0:.042,p1:.09,jeda:[3,6],sl:1.1,ln:1.7,hin:.8,re:[1.4,3.6],ag:.75,tg:.8},{n:'Extreme',use:.82,sb:.30,p0:.065,p1:.12,jeda:[8,15],sl:.7,ln:1.2,hin:1,re:[.8,2.4],ag:.85,tg:.8}];
+export const LV=[{n:'Normal',use:.54,sb:.20,p0:.063,p1:.095,jeda:[2,4.4],sl:1.2,ln:2.6,hin:.45,re:[4,9],ag:.4,pk:.2,tg:1},{n:'Hard',use:.66,sb:.24,p0:.075,p1:.12,jeda:[2.6,5.2],sl:1.15,ln:2,hin:.62,re:[2,4.6],ag:.7,pk:.25,tg:.8},{n:'Extreme',use:.82,sb:.30,p0:.065,p1:.12,jeda:[8,15],sl:.7,ln:1.2,hin:1,re:[.8,2.4],ag:.85,pk:.4,tg:.8}];
 /* semua kendaraan setara; pembedanya senjata dan ukuran badan */
 const TOP=36.4,ACC=17.5,HND=1.52,GRIP=37;
 export const R={on:false,st:'menu',K:[],me:null,t:0,cd:0,shots:[],nid:1,first:0,diff:0,W:null,ui:{}};
@@ -29,7 +29,7 @@ export function setup(list,my){clearRace();BQ=Math.random()*8|0;R.K=list.map((e,
 export function ranking(){return R.K.slice().sort((a,b)=>a.fin&&b.fin?a.fin-b.fin:a.fin?-1:b.fin?1:b.prog-a.prog)}
 export function boost(k,t,big){if(isMe(k)&&k.bo<=.15){sfx.boost(big?1.1:.8);buzz(20)}k.bo=Math.max(k.bo,t)}
 /* kena serangan: oleng dan melambat, lalu kebal sebentar supaya tidak dikeroyok */
-export function hit(k,o={}){const dur=o.dur||.9;if(k.spin>0||k.fin||k.fall>0||k.inv>0||k.mega>0)return false;k.spin=k.sp0=dur;k.inv=dur+2.4;k.v*=o.slow||.6;k.bo=0;if(o.push)k.psh=o.push;if(o.up){k.vy=o.up;k.air=true;k.pv=0}P.burst(k.x,k.y+1,k.z,['#ffd23f','#ff7a3c','#ffffff'],18);P.puffs(k.x,k.y,k.z,'#ffffff',8,1.3);if(isMe(k)){sfx.hit();buzz([90,30,90]);FX.hit=1}return true}
+export function hit(k,o={}){const dur=o.dur||.9;if(k.spin>0||k.fin||k.fall>0||k.inv>0||k.mega>0)return false;k.spin=k.sp0=dur;k.inv=dur+3.1;k.v*=o.slow||.6;k.bo=0;if(o.push)k.psh=o.push;if(o.up){k.vy=o.up;k.air=true;k.pv=0}P.burst(k.x,k.y+1,k.z,['#ffd23f','#ff7a3c','#ffffff'],18);P.puffs(k.x,k.y,k.z,'#ffffff',8,1.3);if(isMe(k)){sfx.hit();buzz([90,30,90]);FX.hit=1}return true}
 // ---- bot: mengikuti garis balap, lalai sesekali sesuai tingkat ----
 function bot(k,dt){const M=R.W.tr,B=M.B,L=k.bot?LV[R.diff]:LV[1];k.lt-=dt;if(k.lt<0){k.lt=rf(1.2,3);k.ln=rf(-L.ln,L.ln);k.hd=Math.random()<L.hin}
  k.nl-=dt;if(k.nl<0){k.nl=rf(...L.jeda);k.sl=rf(.6,1.2)*L.sl;if(R.diff<2&&Math.random()<.5){k.ln=rf(3,4.2)*(Math.random()<.5?-1:1);k.lt=k.sl+.4}}if(k.sl>0)k.sl-=dt;
@@ -39,14 +39,14 @@ function bot(k,dt){const M=R.W.tr,B=M.B,L=k.bot?LV[R.diff]:LV[1];k.lt-=dt;if(k.l
  const elak=(s,x0,r)=>{const a=M.w(s-k.s);if(a<3||a>34)return;const w=r+k.V.r*.8+.5,x=x0-d;if(Math.abs(x)<w){let sd=x>0?-1:1;if(Math.abs(x0+sd*w)>W2-.6)sd=-sd;d=clamp(x0+sd*w,-W2+.9,W2-.9)}};
  if(k.hd!==false){for(const t of R.shots)if(t.w===3&&t.kn&&t.f!==k.slot)elak(t.s,t.d,3.4);for(const o of R.W.ob.L)if(!(o.t>0)&&!o.H&&!(o.J.kel==='seruduk'&&(R.t-o.t0<.2||R.t-o.t0>5.2))&&!o.B===!q.cb&&o.J.kel!=='tidur'&&o.J.kel!=='pental'&&(o.J.kel!=='sembur'||awas(o,R.t+Math.max(0,M.w(o.s-k.s))/Math.max(12,k.v)/(k.B?1.6:1))))elak(o.s,o.d,o.J.r);R.W.kereta&&R.W.kereta.hindar&&R.W.kereta.hindar(k,elak);if(!q.cb)d=R.W.ob.celah(k,d,W2)}
  const p=tr.at(sq,d),a=angDiff(Math.atan2(p.x-k.x,p.z-k.z),k.vh);let st=clamp(-a*3,-1,1);
- /* menyerang */if(k.bot&&!k.fin&&R.st==='race'){k.ai-=dt;if(k.ai<=0){const bp=k.cp<=0&&sasaranP(k),bs=!bp&&k.cw<=0&&layak(k);if(bp||bs){if(Math.random()<L.ag)bp?pukul(k):tembak(k);k.ai=rf(...L.re)}else k.ai=.12}}
+ /* menyerang */if(k.bot&&!k.fin&&R.st==='race'){k.ai-=dt;if(k.ai<=0){/* skill didahulukan; memukul hanya sesekali (pk) */const bs=k.cw<=0&&layak(k),bp=!bs&&k.cp<=0&&sasaranP(k);if(bs){if(Math.random()<L.ag)tembak(k);k.ai=rf(...L.re)}else if(bp){if(Math.random()<L.pk)pukul(k);k.ai=rf(1,2.2)}else k.ai=.12}}
  let kk=0;for(let j=4;j<=6+k.v*.75;j+=4)kk=Math.max(kk,Math.abs(tr.q(k.B||tr===M?TR(k).maju(k.s,j):k.s+j).ks));/* menunggu kereta */const K=R.W.kereta,sp=K&&!k.B&&!(k.gh>0||k.fly>0)&&(L.hin>=.8||(k.slot+k.lap)%3)?K.jaga(k):0;if(sp)return{st,ga:k.v<sp-1?undefined:false,br:k.v>sp+.5};return{st,ga:!(k.sl>0),br:!k.air&&kk>.012&&k.v>Math.sqrt(k.gr*(L.use-(L.sb||0)*k.bq)*(M.def.lv?.[k.bot?R.diff:1]??1)/kk)+1.5}}
 const lift=(s,k)=>{if(k&&k.B)return 0;for(const r of R.W.rampS){const a=s-r+RL/2;if(a>0&&a<RL)return a/RL*RH}return 0};
 // ---- rintangan ----
 const kelT=o=>o.J.kel==='tidur';
 /* tabrakan dengan benda atau hewan: badan mobil terangkat dan oleng, serpihan beterbangan. Sedang turbo atau raksasa: terobos tanpa melambat */
 const KB={ringan:[.86,.30,0,.5],jalan:[.70,.55,2.6,.9],keras:[.48,.80,3.6,1.25],seruduk:[.55,.95,4.6,1.4],kokoh:[.36,.95,4.4,1.5]};
-function tabrakan(k,o,dx,dz){const J=o.J,O=R.W.ob,bal=k.bo>0||k.mega>0,terjang=J.kel==='seruduk'&&R.t-o.t0>.3&&R.t-o.t0<1.2,jn=J.kokoh?'kokoh':terjang?'seruduk':J.kel==='keras'||J.berat?'keras':J.kel==='ringan'?'ringan':'jalan',[lv,sp,vy,gc]=KB[jn];if(k.tb>0&&(J.kokoh||terjang))return;
+function tabrakan(k,o,dx,dz){/* satu rombongan cukup sekali: sesudah kena satu, sisanya bubar dan tidak menahan lagi */if(o.H){if(k.hk===o.H&&R.t<k.ht&&R.t>=k.ht-2)return;k.hk=o.H;k.ht=R.t+2}const J=o.J,O=R.W.ob,bal=k.bo>0||k.mega>0,terjang=J.kel==='seruduk'&&R.t-o.t0>.3&&R.t-o.t0<1.2,jn=J.kokoh?'kokoh':terjang?'seruduk':J.kel==='keras'||J.berat?'keras':J.kel==='ringan'?'ringan':'jalan',[lv,sp,vy,gc]=KB[jn];if(k.tb>0&&(J.kokoh||terjang))return;
  const sd=dx*Math.cos(k.vh)-dz*Math.sin(k.vh)>0?-1:1,me=isMe(k);if(J.kokoh&&!(k.mega>0)){/* hewan besar tidak bergeser, mobilnya yang terpental */o.gt=R.t;pecah(o,k,.7)}else O.lempar(o,k,jn==='ringan'?.6:1);
  if(!(bal&&!J.kokoh)&&!(k.mega>0)){if(!(k.tb>0)){k.v*=lv;if(vy&&!k.air){k.air=true;k.vy=vy;k.pv=0}if(!(k.spin>0)&&k.inv<=0){k.spin=k.sp0=sp;k.inv=sp}}
   if(terjang)k.psh=o.dv*17;else if(jn==='kokoh'||jn==='keras'){const s_=Math.sign(k.d-o.d)||1;k.psh=s_*(jn==='kokoh'?13:6)}k.tb=jn==='kokoh'||terjang?.9:.45}
