@@ -3,7 +3,7 @@ import {THREE,TAU,LOWQ,Bd,VC,box,cyl,sph,cap,tor,lathe,lump,tube,rnd,rr} from '.
 import {lamps,lantern,rope,barrel,crate,windowAt,door,flower,W1,W2,W3,DK,CR,YL} from './pantai.js';
 import {JENIS,ROOF,turn,shade,pelana,papan,isi,alas,sudut,cerobong,teras,pot,sak} from './kebun.js';
 // tribun lapangan lomba
-export const SOLID=[];for(let y=52;y<=53;y++)for(let x=39;x<=51;x++)SOLID.push([x,y]);
+export const SOLID=[];for(let y=52;y<=53;y++)for(let x=110;x<=122;x++)SOLID.push([x,y]);
 const PI=Math.PI,B=()=>new Bd(),FC=['#ff7fa0','#ffd34f','#ffffff'];
 Object.assign(ROOF,{ungu:['#7a5aa0','#6e4f94','#8868ae','#74559a'],toska:['#3f9c92','#378d84','#4caba0','#3b958b'],mawar:['#d86a94','#cb5d87','#e47ba3','#d2638d'],arang:['#5c6068','#52565e','#686c75','#575b63'],jerami:['#dcb858','#d0ab4a','#e6c56a','#d6b150'],marun:['#9a4438','#8d3c31','#a85045','#944036'],laut:['#3f7fa0','#387390','#4a8cae','#3c7998']});
 const geser=(b,i,x,y,z)=>{const m=new THREE.Matrix4().makeTranslation(x,y,z);for(;i<b.a.length;i++)b.a[i].m.premultiply(m)};
@@ -84,7 +84,13 @@ Object.assign(JENIS,{
    b.add(tor(.24,.075,TAU,18),'#ffffff',1.55,1.45,z+.1);for(let k=0;k<4;k++)b.add(box(.17,.12,.17,.05),'#e0503f',1.55+Math.cos(k*PI/2)*.24,1.45+Math.sin(k*PI/2)*.24,z+.1);for(const s of[0,.16])b.add(cyl(.025,.025,1.5,6),W3,-W/2+.2+s,.78,z+.22,{rx:-.12,rz:s?-.06:.04}).add(box(.16,.4,.04,.03),W3,-W/2+.2+s-(s?-.04:.02),1.52,z+.13,{rx:-.12});
    // jemuran ikan
    const X=W/2+.15;for(const q of[-1.0,.5])b.add(box(.08,1.3,.08,.02),W1,X,.65,q);rope(b,[X,1.25,-1.0],[X,1.25,.5],.05);for(let k=0;k<4;k++)b.add(box(.05,.3,.12,.03),k&1?'#9fb8c6':'#e8a078',X,1.02,-.75+k*.33).add(box(.04,.08,.17,.01),k&1?'#8aa5b4':'#d88a62',X,.84,-.75+k*.33);barrel(b,-.05,0,z+.4,.75);lantern(b,dx+.7,1.55,z+.2,.75)})},
- LilyTua(b,w,D,dx){return rumah(b,w,D,dx,{d:2.3,h:1.6,ov:.44,batu:1,wall:['#b9b2a6','#aaa397','#c6bfb2'],roof:'arang',tr:'#7a6f62',gb:'#aaa397',door:'#6f6a5c',win:[-.95],sh:'#7d7a86'},(z,y,W)=>{for(const[q,r]of[[.75,.16],[1.15,-.12]])b.add(box(1.25,.15,.06,.02),'#8f7a60',dx,q+.2,z+.24,{rz:r});b.add(box(.24,.3,.24,.05),'#ffe2a0',-.95,1.16,z+.22,{em:1}).add(box(.32,.07,.32,.02),'#5a4a40',-.95,1.35,z+.22);for(let i=0;i<9;i++)b.add(lump(1,1,.15,i),['#6f8a45','#7f9a50'][i&1],-W/2+.2+i*W/9,.16,z+.25,{s:[.24,.16+.1*(i%3),.2],lf:1})})},
+ LilyTua(b,w,D,dx){return rumah(b,w,D,dx,{d:2.3,h:1.6,ov:.44,batu:1,wall:['#a8a298','#98928a','#b5afa5'],roof:'arang',tr:'#6d6256',gb:'#98928a',door:'#5d584c',win:[],fl:0},(z,y,W)=>{
+  for(const[q,r]of[[.55,.16],[.95,-.12],[1.3,.08]])b.add(box(1.3,.16,.07,.02),['#8f7a60','#7d6a52','#9a856a'][q*2|0],dx,q+.2,z+.22,{rz:r});
+  // jendela gelap dipalang, atap bolong, semak liar
+  b.add(box(.74,.7,.08,.02),'#6d6256',-.95,1.4,z+.03).add(box(.6,.56,.1,.01),'#1d1a1c',-.95,1.4,z+.04).add(box(.9,.12,.06,.02),'#8f7a60',-.95,1.4,z+.13,{rz:.5}).add(box(.9,.12,.06,.02),'#7d6a52',-.95,1.42,z+.14,{rz:-.42});
+  for(const[x,s]of[[.9,.5],[-.4,.36]])b.add(box(s,.06,s*1.2,.01),'#1d1a1c',x,2.62,z-.36,{rx:.95,ry:.15}).add(box(s*1.3,.05,.12,.01),'#6b5138',x,2.68,z-.34,{rx:.95,rz:.3});
+  b.add(box(.9,.07,.3,.02),'#7d6a52',W/2+.35,.06,z+.35,{ry:.6}).add(box(.7,.07,.24,.02),'#8f7a60',W/2+.2,.12,z+.15,{ry:-.4});
+  for(let i=0;i<14;i++)b.add(lump(1,1,.18,i),['#6f8a45','#7f9a50','#5f7a3c'][i%3],-W/2+.1+i*W/13,.2,z+.25+(i%3)*.1,{s:[.26,.2+.16*(i%4),.22],lf:1});for(let i=0;i<9;i++)b.add(lump(1,1,.15,i),['#5f7a3c','#6f8a45'][i&1],W/2-.12,.4+i*.2,z-.1-(i%3)*.16,{s:[.13,.16,.16],lf:1})})},
  Lily(b,w,D,dx){return rumah(b,w,D,dx,{d:2.3,h:1.6,ov:.44,batu:1,wall:['#e6dcc8','#dbcfb8','#efe6d4'],roof:'jerami',tr:W2,tr2:W2,gb:'#e6dcc8',door:'#7a9a5a',win:[-.95],sh:'#b98ac0',fl:1},(z,y,W)=>{cerobong(b,-W/2+.7,-.45,2.4,1.35);// mawar rambat di pintu
    for(let k=0;k<11;k++){const a=PI*k/10;b.add(lump(.16,1,.2,k%4),'#ffffff',dx-Math.cos(a)*.74,.5+Math.sin(a)*1.52,z+.14,{lf:1,sw:.015});if(k&1)b.add(lump(.07,0,0,0),k%4>1?'#ff8fb4':'#fff4f7',dx-Math.cos(a)*.76,.55+Math.sin(a)*1.55,z+.28)}for(const[x,c]of[[-1.7,['#c070e0','#ffffff']],[-1.25,FC],[1.55,['#ff9a4f','#ffd34f']]])pot(b,x,0,z+.42,c,.95);
    // kursi rajut
