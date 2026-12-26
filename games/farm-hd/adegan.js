@@ -44,8 +44,8 @@ export const buat=A=>{const{CR,PF,Snd,fx,hAt,main,jalan,keluarga,lampu,kapal,ber
   {d:4.4,jam:9.7,a:[31.6,2.2,41],b:[31.2,2,40.4],la:[29.6,1.3,36.9],w:'Rancher Elias',c:'"Badai! Kembali! Aduh... <b>kudaku lepas dari rancho!</b>"',on:()=>main([['elias',29.6,36.9,'tired',.6]]),tk:()=>0},
   {d:4.6,jam:9.8,a:[26,2.2,41.4],b:[26.4,1.9,40.8],la:[28.4,1.1,37.2],w:'Rancher Elias',c:'"Dia cuma percaya pada yang lembut. Tolong <b>antar dia pulang</b>. Naik saja!"',on:()=>bersih(),tk:t=>A.badai(28.4,37.2,2.6,t,0)}]},
  elias2:{n:'Badai pulang',ic:'🐴',cr:1,lagu:'haru',shots:[
-  {d:4.8,jam:11,a:[99.2,2.1,13.9],b:[98.9,1.9,13.4],la:[98,1.15,9.4],w:'Rancher Elias',c:'"Kamu menungganginya?! Badai tidak pernah mau dengan orang baru."',on:()=>{main([['elias',96.4,9.6,'cheer',.5]]);keluarga(98.2,10.6,'cheer',-.6)},tk:t=>A.badai(100.2,8.9,2.5,t,0)},
-  {d:4.8,jam:11.1,a:[98.8,1.9,13.2],b:[98.4,1.8,12.8],la:[96.8,1.25,9.7],w:'Rancher Elias',c:'"Sering-seringlah main ke sini. Kalau kita sudah akrab... <b>ada anak kuda untukmu</b>."',on:()=>{main([['elias',96.4,9.6,'talk',.6]]);keluarga(97.8,10.4,'idle',-.7)}}]},
+  {d:4.8,jam:11,a:[115.2,2.1,20.9],b:[114.9,1.9,20.4],la:[114,1.15,16.4],w:'Rancher Elias',c:'"Kamu menungganginya?! Badai tidak pernah mau dengan orang baru."',on:()=>{main([['elias',112.4,16.6,'cheer',.5]]);keluarga(114.2,17.6,'cheer',-.6)},tk:t=>A.badai(116.2,15.9,2.5,t,0)},
+  {d:4.8,jam:11.1,a:[114.8,1.9,20.2],b:[114.4,1.8,19.8],la:[112.8,1.25,16.7],w:'Rancher Elias',c:'"Sering-seringlah main ke sini. Kalau kita sudah akrab... <b>ada anak kuda untukmu</b>."',on:()=>{main([['elias',112.4,16.6,'talk',.6]]);keluarga(113.8,17.4,'idle',-.7)}}]},
  jejak:{n:'Jejak kaki mungil',ic:'👣',cr:1,lagu:'pulau',shots:[
   {d:4.4,jam:7.2,a:[18.6,3,43],b:[18,2.7,42.2],la:[14.6,.7,38.4],w:'Kamu',c:'"Jejak kaki di dekat kebun? Kecil sekali..."',on:()=>keluarga(13.4,38.2,'bump',.9)},
   {d:4.4,jam:7.3,a:[16.2,2.4,41],b:[16.1,2.1,40.6],la:[15.6,.1,38.2],c:'Ada <b>permen</b> tertinggal di tanah. Siapa yang semalam ke sini?',on:()=>bersih(),tk:t=>{if(Math.random()<.3)A.debu(15.5+(Math.random()-.5),.3,38.1+(Math.random()-.5)*.6,'#ff9fc0')}}]},
