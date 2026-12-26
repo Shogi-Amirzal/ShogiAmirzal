@@ -41,7 +41,7 @@ export const POSE={
  sitg(p,k){const t=k.t;p[0]=-.47;p[1]=-.06;p[3]=.02+Math.sin(t*1.9)*.02;p[15]=-1.52;p[17]=-1.46;p[16]=.12;p[18]=.3;p[9]=.45;p[12]=.45;p[10]=-.35;p[13]=.35;p[11]=-.12;p[14]=-.12;p[7]=Math.sin(t*.4+k.ph0)*.4;p[6]=-.05},
  soak(p,k){const t=k.t;p[0]=-.3+Math.sin(t*1.5)*.02;p[9]=-.95;p[12]=-.95;p[10]=-.75;p[13]=.75;p[11]=-.25;p[14]=-.25;p[6]=-.18+Math.sin(t*.8)*.04;p[7]=Math.sin(t*.35)*.3;p[15]=-1.1;p[17]=-1.0;p[16]=.9;p[18]=.8},
  row(p,k){const s=Math.sin(k.t*2.4),c=Math.cos(k.t*2.4);p[0]=-.4;p[1]=.1+s*.22;p[15]=-1.45;p[17]=-1.45;p[16]=.7;p[18]=.7;p[9]=-1.15-s*.35;p[12]=-1.15-s*.35;p[11]=-.7+s*.5;p[14]=-.7+s*.5;p[10]=.1+c*.1;p[13]=-.1-c*.1},
- ride(p,k){const s=k.mvv?Math.sin(k.ph*1.2):Math.sin(k.t*2)*.15;p[0]=-.2+Math.abs(s)*.07;p[1]=.06+(k.mvv?.1:0);p[15]=-1.05;p[17]=-1.05;p[16]=1.2;p[18]=1.2;p[9]=-.95+s*.1;p[12]=-.95+s*.1;p[11]=-.55;p[14]=-.55;p[10]=.18;p[13]=-.18},
+ ride(p,k){const s=k.mvv?Math.sin(k.ph*1.2):Math.sin(k.t*2)*.15;p[0]=.045+Math.abs(s)*.06;p[1]=.06+(k.mvv?.08:0);p[15]=-.32;p[17]=-.32;p[16]=.34+s*.1;p[18]=.34+s*.1;p[9]=-.95+s*.1;p[12]=-.95+s*.1;p[11]=-.55;p[14]=-.55;p[10]=.18;p[13]=-.18},
  swim(p,k){const a=k.t*7;p[9]=-1.6-Math.sin(a)*1.5;p[12]=-1.6+Math.sin(a)*1.5;p[11]=-.3;p[14]=-.3;p[15]=Math.sin(a*2)*.35;p[17]=-Math.sin(a*2)*.35;p[16]=.2;p[18]=.2;p[6]=-.75;p[4]=Math.sin(a)*.25},
  talk(p,k){const t=k.t;POSE.idle(p,k);p[7]=Math.sin(t*1.1)*.1;p[6]=Math.sin(t*3.1)*.05;const a=.5+.5*Math.sin(t*1.7+k.ph0),b=.5+.5*Math.sin(t*1.3+2);p[12]=-.35-.65*a;p[14]=-1.0-.4*a+Math.sin(t*5)*.1;p[13]=.12;p[9]=-.2-.4*b;p[11]=-.7*b-.3},
  tidur(p,k){const b=Math.sin(k.t*1.5);p[3]=b*.03;p[9]=.05;p[12]=.05;p[10]=-.2;p[13]=.2;p[11]=-.15;p[14]=-.15;p[7]=.12},
@@ -70,7 +70,8 @@ export function anim(K,pose,dt,ry,o={}){K.ph0??=Math.random()*9;K.t+=dt;if(ry!=n
  K.R.rotation.y=K.ry;K.B.position.y=.6+p[0];K.B.rotation.set(p[1],0,p[2]);K.T.rotation.set(p[3],p[4],p[5]);K.H.rotation.set(p[6],p[7],p[8]);const e=1+p[19]-p[0]*.12;K.T.scale.set(2-e>0?1+(1-e)*.6:1,e,1+(1-e)*.6);
  K.a[0].rotation.set(p[9],0,p[10]);K.f[0].rotation.x=p[11];K.a[1].rotation.set(p[12],0,p[13]);K.f[1].rotation.x=p[14];
  // paha ikut dilawan condong pinggul supaya kaki tetap menapak
- const c=pose==='lie'||pose==='swim'||pose==='sitg'?0:p[1];K.l[0].rotation.set(p[15]-c,0,-.03);K.k[0].rotation.x=Math.max(0,p[16]);K.l[1].rotation.set(p[17]-c,0,.03);K.k[1].rotation.x=Math.max(0,p[18]);
+ const c=pose==='lie'||pose==='swim'||pose==='sitg'?0:p[1];{// menunggang: paha dibuka ke samping mengapit punggung kuda, betis menggantung lurus di luar pelana
+  const q=K.sp=(K.sp||0)+((pose==='ride'?1.32:0)-(K.sp||0))*(o.snap?1:Math.min(1,dt*12)),u=q/1.32;for(let i=0;i<2;i++){const w=i?1:-1,l=K.l[i];l.userData.x0??=l.position.x;l.position.x=l.userData.x0+w*.075*u;l.rotation.set(p[15+i*2]-c,0,w*(.03+q));K.k[i].rotation.set(Math.max(0,p[16+i*2]),0,-w*q)}}
  K.bl-=dt;const cl=o.eyes==='shut'?1:K.bl<.13?1:0;if(K.bl<0)K.bl=Math.random()<.2?.3:2+Math.random()*3.5;blink(K,cl)}
 // ---- alat ----
 export function mkRod(){const g=new THREE.Group(),b=new Bd(.5).bare();b.add(cyl(.028,.034,.4,8),'#5b3a22',0,.05,0).add(cyl(.045,.045,.07,10),'#d9493c',.05,.12,0,{rz:Math.PI/2}).add(cyl(.012,.026,1.1,7),'#c98d4e',0,.75,0);const m=b.mesh();g.add(m);const tp=G(g,0,1.28,0),c=new Bd(.5).bare();c.add(cyl(.005,.012,.95,6),'#e9c48a',0,.47,0);tp.add(c.mesh());const tip=G(tp,0,.95,0);g.rotation.x=2.2;return{g,tp,tip}}
