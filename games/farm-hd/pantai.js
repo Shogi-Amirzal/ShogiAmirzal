@@ -5,7 +5,7 @@ const W1='#8a5a34',W2='#a87243',W3='#c28f58',DK='#5b3a22',CR='#f6ecd6',RD='#d949
 export const MH={},DECK=.2,lamps=[],PALM=[[27.5,64.5,1.05,2.4],[28.5,62.5,1.15,1.2],[53.5,68.5,1,.4],[53.5,64.5,.9,2.1],[34.5,61.5,.95,2.7],[64.5,70.5,.9,.5],[70.5,67.5,1.05,1.6]],FIRE=[28.2,68.2];
 // petak yang jadi padat: kursi, meja, istana pasir, api unggun, kelapa
 export const SOLID=[[47,74],[52,74],[50,74],[38,71],[28,68],...PALM.map(p=>[p[0]|0,p[1]|0])];
-export const AOX=[[21,32,2,2],[159,33,2,1.6],[135,30,2,1.4],[24,47,.9,.9],[78,8,8,3],[30.8,63.6,3.3,4.8],[47.0,73.8,1,1.9],[51.8,73.6,1,1.9],[49.7,74.2,.6,.6],[37.6,71,1.2,1],[27.6,67.7,1.1,1.1],...PALM.map(p=>[p[0]-.3,p[1]-.3,.6,.6])];
+export const AOX=[[21,32,2,2],[159,26,2,1.6],[135,30,2,1.4],[24,47,.9,.9],[78,8,8,3],[30.8,63.6,3.3,4.8],[47.0,73.8,1,1.9],[51.8,73.6,1,1.9],[49.7,74.2,.6,.6],[37.6,71,1.2,1],[27.6,67.7,1.1,1.1],...PALM.map(p=>[p[0]-.3,p[1]-.3,.6,.6])];
 // bahan sendiri supaya dermaga & kapal boleh melewati batas peta pulau
 const MS=patch(new THREE.MeshLambertMaterial({vertexColors:true}),'vc'),MD=patch(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),'vc');
 export const deckH=(x,z)=>{if(z>120)return DECK*clamp((z-148.55)/.55,0,1)+.05;if(z>80&&x<57)return DECK*clamp((87.1-z)/.55,0,1)+.05;const z0=x>50?70:74;return DECK*clamp((z-z0+.45)/.55,0,1)+.05};

@@ -1,4 +1,4 @@
-import{palet}from'./warna.js';const P1=c=>'#'+palet(c).getHexString();
+import{palet}from'./warna.js';import{PETA}from'./lib.js';const YA=PETA.Y0;const P1=c=>'#'+palet(c).getHexString();
 // Peta bergambar: garis pantai halus, laut luas di semua sisi, bukit, pohon, rumah
 export const MX=20,MY=15;// laut di sekeliling (petak)
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k,sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
@@ -8,27 +8,27 @@ const C={0:'#8fcb62',1:'#e6c48c',2:'#5fc3d8',3:'#f4dfa6',4:'#a8a094',5:'#a87848'
 const SEA=[hex(P1('#a9e6df')),hex(P1('#62c9d6')),hex(P1('#3a9fc6')),hex(P1('#2b7fb2'))];
 // o:{t,W,H,HF,RV,objs,blds,y0,y1,kota,k}
 export function lukis(o){const{t,W,H,HF,RV,objs,blds,x0=0,x1=o.W,y0,y1,k,mana}=o,kota=mana!=='island',KT=mana==='kota',w=(x1-x0+MX*2)*k,h=(y1-y0+MY*2)*k,cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d'),im=g.createImageData(w,h),D=im.data;
- const X=x=>(x-x0+MX)*k,Y=y=>(y-y0+MY)*k,T=(x,y)=>t[clamp(y,0,H-1)*W+clamp(x,0,W-1)];
- const jr=(x,z)=>{const cx=clamp(x,.3,W-.3),cz=clamp(z,KT?y0+4:kota?y0:.3,kota?y1-.3:y1-2.2);const e=Math.hypot(x-cx,z-cz);let d=HF.d0(cx,cz);if(e>0){const k2=Math.min(1,e/3);d=d>0?Math.min(d,3+(1-k2)*20)-e*1.15+(ns(x*.35,z*.35,3)-.5)*3*k2:d-e*lerp(.35,.8,k2)}return d};
+ const X=x=>(x-x0+MX)*k,Y=y=>(y-y0+MY)*k,T=(x,y)=>t[(clamp(y,YA,H+YA-1)-YA)*W+clamp(x,0,W-1)];
+ const jr=(x,z)=>{const cx=clamp(x,.3,W-.3),cz=clamp(z,KT?y0+4:kota?y0:YA+.3,kota?y1-.3:y1-2.2);const e=Math.hypot(x-cx,z-cz);let d=HF.d0(cx,cz);if(e>0){const k2=Math.min(1,e/3);d=d>0?Math.min(d,3+(1-k2)*20)-e*1.15+(ns(x*.35,z*.35,3)-.5)*3*k2:d-e*lerp(.35,.8,k2)}return d};
  const sc=1/k,gd=new Float32Array((w+1)*(h+1));for(let j=0;j<=h;j+=2)for(let i=0;i<=w;i+=2)gd[j*(w+1)+i]=jr((i+.5)*sc-MX+x0,(j+.5)*sc-MY+y0);
  const dd=(i,j)=>{const a=i&~1,b=j&~1,a2=Math.min(a+2,w&~1),b2=Math.min(b+2,h&~1),u=(i-a)/2,v=(j-b)/2;return lerp(lerp(gd[b*(w+1)+a],gd[b*(w+1)+a2],u),lerp(gd[b2*(w+1)+a],gd[b2*(w+1)+a2],u),v)};
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=(i+.5)*sc-MX+x0,z=(j+.5)*sc-MY+y0,d=dd(i,j)+(ns(x*1.3,z*1.3,1)-.5)*.35,q=(j*w+i)*4;let r,G,b;const n=ns(x*.16,z*.16,5);
-  if(d<=0){const ix=clamp(x|0,0,W-1),iz=clamp(z|0,0,H-1),rv=RV[iz*W+ix]&&x>=0&&x<W&&(kota?z>86:z<70)?1:0,e=-d,p=rv?.55+Math.min(.5,e*.25):e<1.1?e/1.1:e<4.5?1+(e-1.1)/3.4:e<13?2+(e-4.5)/8.5:3;const a=Math.min(2,Math.floor(p)),f=Math.min(1,p-a),c0=SEA[a],c1=SEA[a+1];r=lerp(c0[0],c1[0],f);G=lerp(c0[1],c1[1],f);b=lerp(c0[2],c1[2],f);
+  if(d<=0){const ix=clamp(x|0,0,W-1),iz=clamp(Math.floor(z),YA,H+YA-1),rv=RV[(iz-YA)*W+ix]&&x>=0&&x<W&&(kota?z>86:z<70)?1:0,e=-d,p=rv?.55+Math.min(.5,e*.25):e<1.1?e/1.1:e<4.5?1+(e-1.1)/3.4:e<13?2+(e-4.5)/8.5:3;const a=Math.min(2,Math.floor(p)),f=Math.min(1,p-a),c0=SEA[a],c1=SEA[a+1];r=lerp(c0[0],c1[0],f);G=lerp(c0[1],c1[1],f);b=lerp(c0[2],c1[2],f);
    if(!rv){const l=e+(n-.5)*1.1,s=Math.max(0,1-Math.abs(l-2.1)*k*.42)*.5,s2=Math.max(0,1-Math.abs(l-3.9)*k*.45)*.26,ss=Math.max(s,s2);r=lerp(r,255,ss);G=lerp(G,255,ss);b=lerp(b,255,ss)}if(e<.34){const f2=.9*(1-e/.34)+.1;r=lerp(r,255,f2);G=lerp(G,255,f2);b=lerp(b,255,f2)}}
-  else{const jx=(ns(x*1.7,z*1.7,7)-.5)*.9,jz=(ns(x*1.7,z*1.7,8)-.5)*.9,fx=clamp(x,.01,W-.01)+jx-.5,fz=clamp(z,.01,H-.01)+jz-.5,ax=Math.floor(fx),az=Math.floor(fz),u=sst(.18,.82,fx-ax),v=sst(.18,.82,fz-az);let sw=0;r=G=b=0;for(let m=0;m<4;m++){const tx=ax+(m&1),tz=az+(m>>1);let c=T(tx,tz);if(c===2||c===8)c=d<1.3&&!RV[clamp(tz,0,H-1)*W+clamp(tx,0,W-1)]?3:0;const wg=(m&1?u:1-u)*(m>>1?v:1-v),cc=C[c]||C[0];r+=cc[0]*wg;G+=cc[1]*wg;b+=cc[2]*wg;sw+=wg}
+  else{const jx=(ns(x*1.7,z*1.7,7)-.5)*.9,jz=(ns(x*1.7,z*1.7,8)-.5)*.9,fx=clamp(x,.01,W-.01)+jx-.5,fz=clamp(z,YA+.01,H+YA-.01)+jz-.5,ax=Math.floor(fx),az=Math.floor(fz),u=sst(.18,.82,fx-ax),v=sst(.18,.82,fz-az);let sw=0;r=G=b=0;for(let m=0;m<4;m++){const tx=ax+(m&1),tz=az+(m>>1);let c=T(tx,tz);if(c===2||c===8)c=d<1.3&&!RV[(clamp(tz,YA,H+YA-1)-YA)*W+clamp(tx,0,W-1)]?3:0;const wg=(m&1?u:1-u)*(m>>1?v:1-v),cc=C[c]||C[0];r+=cc[0]*wg;G+=cc[1]*wg;b+=cc[2]*wg;sw+=wg}
    const ox=x<0||x>W?1:0,sd=(ox?1:0)*sst(1.6,.8,d);if(sd){r=lerp(r,244,sd);G=lerp(G,223,sd);b=lerp(b,166,sd)}
-   const cx=clamp(x,.6,W-.6),cz=clamp(z,.6,H-.6),hy=HF.at(cx,cz),sl=(HF.at(cx-.5,cz-.5)-HF.at(cx+.5,cz+.5)),sh=clamp(1-sl*-.16+(n-.5)*.1,.72,1.22);r*=sh;G*=sh;b*=sh;if(d<.22){const f2=.35*(1-d/.22);r=lerp(r,150,f2);G=lerp(G,110,f2);b=lerp(b,60,f2)}}
+   const cx=clamp(x,.6,W-.6),cz=clamp(z,YA+.6,H+YA-.6),hy=HF.at(cx,cz),sl=(HF.at(cx-.5,cz-.5)-HF.at(cx+.5,cz+.5)),sh=clamp(1-sl*-.16+(n-.5)*.1,.72,1.22);r*=sh;G*=sh;b*=sh;if(d<.22){const f2=.35*(1-d/.22);r=lerp(r,150,f2);G=lerp(G,110,f2);b=lerp(b,60,f2)}}
   D[q]=r;D[q+1]=G;D[q+2]=b;D[q+3]=255}
  g.putImageData(im,0,0);g.lineCap=g.lineJoin='round';
  const vis=y=>kota?y>=y0+(KT?4:0)&&y<y1:y<y1-1;
  // jembatan & dermaga
- for(let y=0;y<H;y++){if(!vis(y))continue;for(let x=0;x<W;x++)if(T(x,y)===9){const br=RV[y*W+x];g.fillStyle='#b67d48';g.fillRect(X(x),Y(y),k+.6,k+.6);g.fillStyle='#8a5a34';if(br){g.fillRect(X(x),Y(y),1,k);if(T(x,y-1)!==9)g.fillRect(X(x),Y(y),k+.6,1.4);if(T(x,y+1)!==9)g.fillRect(X(x),Y(y+1)-1.4,k+.6,1.4)}else{g.fillRect(X(x),Y(y),k+.6,1);if(T(x-1,y)!==9)g.fillRect(X(x),Y(y),1.4,k+.6);if(T(x+1,y)!==9)g.fillRect(X(x+1)-1.4,Y(y),1.4,k+.6)}}}
+ for(let y=YA;y<H+YA;y++){if(!vis(y))continue;for(let x=0;x<W;x++)if(T(x,y)===9){const br=RV[(y-YA)*W+x];g.fillStyle='#b67d48';g.fillRect(X(x),Y(y),k+.6,k+.6);g.fillStyle='#8a5a34';if(br){g.fillRect(X(x),Y(y),1,k);if(T(x,y-1)!==9)g.fillRect(X(x),Y(y),k+.6,1.4);if(T(x,y+1)!==9)g.fillRect(X(x),Y(y+1)-1.4,k+.6,1.4)}else{g.fillRect(X(x),Y(y),k+.6,1);if(T(x-1,y)!==9)g.fillRect(X(x),Y(y),1.4,k+.6);if(T(x+1,y)!==9)g.fillRect(X(x+1)-1.4,Y(y),1.4,k+.6)}}}
  // kebun
- for(let y=0;y<H;y++)if(vis(y))for(let x=0;x<W;x++){const c=T(x,y);if(c===5||c===11||(c===6&&x>=10&&x<=21&&y>=40&&y<=47)){g.fillStyle='rgba(110,70,34,.5)';g.fillRect(X(x),Y(y)+k*.2,k,k*.22);g.fillRect(X(x),Y(y)+k*.7,k,k*.22)}}
+ for(let y=YA;y<H+YA;y++)if(vis(y))for(let x=0;x<W;x++){const c=T(x,y);if(c===5||c===11||(c===6&&x>=10&&x<=21&&y>=40&&y<=47)){g.fillStyle='rgba(110,70,34,.5)';g.fillRect(X(x),Y(y)+k*.2,k,k*.22);g.fillRect(X(x),Y(y)+k*.7,k,k*.22)}}
  // alun-alun: ubin dan air mancur
  if(!kota){g.strokeStyle='rgba(120,100,80,.2)';g.lineWidth=1;for(let y=24;y<=40;y+=2){g.beginPath();g.moveTo(X(80.5),Y(y));g.lineTo(X(106.5),Y(y));g.stroke()}for(let x=82;x<=106;x+=2){g.beginPath();g.moveTo(X(x),Y(23.5));g.lineTo(X(x),Y(41));g.stroke()}for(const[c,q]of[['#a5523a',3.1],['#efe3cc',2.6],['#62c9d6',2.1],['#d8f6f8',1.1],['#efe3cc',.7]]){g.fillStyle=c;g.beginPath();g.ellipse(X(93.5),Y(35.5),q*k,q*k*.72,0,0,7);g.fill()}}
  // gambar tegak: gunung, pohon, rumah diurutkan dari utara
- const L=[];if(!kota)for(const[x,y,s]of[[30,7,1.15],[37,5,1.5],[45,4.5,1.75],[53,5,1.35],[73,6,1.1],[80,6.5,.9]])L.push([y+2.5,()=>gunung(X(x),Y(y+2.5),k*4.4*s)]);
+ const L=[];if(!kota)for(const[x,y,s]of[[15,1,1.2],[21,-8,1.5],[32,-13,1.8],[44,-15,1.6],[56,-15.5,1.9],[68,-12,1.6],[78,-5,1.4],[84,3,1]])L.push([y+2.5,()=>gunung(X(x),Y(y+2.5),k*4.4*s)]);
  for(const e of objs)if(e.k==='tree'&&vis(e.y))L.push([e.y,()=>pohon(X(e.x+.5),Y(e.y+.9),k*(1+.35*hs(e.x,e.y,4)),e.x,e.y,(e.y<12&&e.x<100)||T(e.x,e.y)===13&&e.y<16)]);
  for(const b of blds)if(vis(b.y+.5))L.push([b.y+b.h-.4,()=>rumah(b)]);
  L.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]());

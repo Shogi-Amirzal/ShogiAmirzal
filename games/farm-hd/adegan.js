@@ -2,7 +2,7 @@
 // potongan: {d detik, a/b kamera awal/akhir, la/lb titik pandang, jam, w pembicara, c teks, big judul, on(), tk(t,k)}
 export const buat=A=>{const{CR,PF,Snd,fx,hAt,main,jalan,keluarga,lampu,kapal,bersih,cincin,lentera,paus,bintang}=A,M=CR.MS,K='kakek',PI2=Math.PI/2,KD={};
  const semua=v=>{for(const k in M)lampu(k,v)};
- const suar=(k,t1,t2,ungkap)=>{const[mx,mz]=M[k],x=mx+.5,z=mz+.5,y=hAt(x,z),O=k==='gunung'||k==='desa'?{a:[-9.6,2.5,3.9],b:[-8.2,2.7,3.5],a2:[-11,5.6,6],b2:[-14,8,8.5],f:[-3,2.3,Math.PI/2+.5,-.7]}:{a:[4.8,2.5,10.4],b:[3.8,2.7,9.2],a2:[7,6,12],b2:[10,8.5,16],f:k==='laut'?[-1.7,1.9,2.5,.35]:[3.1,2.2,-2.3,-.35]},q=v=>[x+v[0],y+v[1],z+v[2]];let on=0;const nyala=()=>{if(on)return;on=1;lampu(k,1);Snd.sfx('win');for(let i=0;i<5;i++)setTimeout(()=>fx(x,y+4.4,z,22,['#fff1a8','#ffd34f','#ffffff','#ff9fb8'],1.8,3),i*420)};return[
+ const suar=(k,t1,t2,ungkap)=>{const[mx,mz]=M[k],x=mx+.5,z=mz+.5,y=hAt(x,z),O=k==='desa'?{a:[-9.6,2.5,3.9],b:[-8.2,2.7,3.5],a2:[-11,5.6,6],b2:[-14,8,8.5],f:[-3,2.3,Math.PI/2+.5,-.7]}:{a:[4.8,2.5,10.4],b:[3.8,2.7,9.2],a2:[7,6,12],b2:[10,8.5,16],f:k==='laut'||k==='gunung'?[-1.7,1.9,2.5,.35]:[3.1,2.2,-2.3,-.35]},q=v=>[x+v[0],y+v[1],z+v[2]];let on=0;const nyala=()=>{if(on)return;on=1;lampu(k,1);Snd.sfx('win');for(let i=0;i<5;i++)setTimeout(()=>fx(x,y+4.4,z,22,['#fff1a8','#ffd34f','#ffffff','#ff9fb8'],1.8,3),i*420)};return[
   {d:4.4,jam:19.2,a:q(O.a),b:q(O.b),la:q([-.3,1.9,.4]),lb:q([0,2.4,.2]),c:t1,on:()=>{on=0;lampu(k,0);keluarga(x+O.f[0],z+O.f[1],'idle',O.f[2])},tk:t=>{if(t>2.1&&!on){nyala();keluarga(x+O.f[0],z+O.f[1],'cheer',O.f[3])}}},
   {d:4.6,jam:20.2,a:q(O.a2),b:q(O.b2),la:q([0,2.6,0]),c:t2,on:()=>nyala()},...ungkap]};
  return{
@@ -41,7 +41,7 @@ export const buat=A=>{const{CR,PF,Snd,fx,hAt,main,jalan,keluarga,lampu,kapal,ber
   {d:4.4,jam:20.6,a:[61.6,1.8,80.6],b:[61.3,1.7,80],la:[60,1.2,77.2],w:'Kamu',c:'"Kakek... apa itu pertanda darimu?"',on:()=>{lampu('laut',0);keluarga(60,77.4,'wave',.5)}}]},
  kudalepas:{n:'Kuda lepas!',ic:'🐎',cr:1,lagu:'pulau',shots:[
   {d:4,jam:9.6,a:[27.6,1.9,41.2],b:[26.2,2.2,41.4],la:[34,1,36.9],lb:[22,1,36.9],c:'Tik tak tik tak tik tak...',on:()=>{bersih();for(let i=0;i<9;i++)setTimeout(()=>Snd.sfx('wood',.5),i*230)},tk:(t,k)=>A.badai(37-k*17,36.9,Math.PI,t)},
-  {d:4.4,jam:9.7,a:[38.4,2.2,41],b:[38,2,40.4],la:[36.4,1.3,36.9],w:'Rancher Elias',c:'"Badai! Kembali! Aduh... <b>kudaku lepas dari rancho!</b>"',on:()=>main([['elias',36.4,36.9,'tired',-.6]]),tk:()=>0},
+  {d:4.4,jam:9.7,a:[31.6,2.2,41],b:[31.2,2,40.4],la:[29.6,1.3,36.9],w:'Rancher Elias',c:'"Badai! Kembali! Aduh... <b>kudaku lepas dari rancho!</b>"',on:()=>main([['elias',29.6,36.9,'tired',.6]]),tk:()=>0},
   {d:4.6,jam:9.8,a:[26,2.2,41.4],b:[26.4,1.9,40.8],la:[28.4,1.1,37.2],w:'Rancher Elias',c:'"Dia cuma percaya pada yang lembut. Tolong <b>antar dia pulang</b>. Naik saja!"',on:()=>bersih(),tk:t=>A.badai(28.4,37.2,2.6,t,0)}]},
  elias2:{n:'Badai pulang',ic:'🐴',cr:1,lagu:'haru',shots:[
   {d:4.8,jam:11,a:[85.2,2.1,24.9],b:[84.9,1.9,24.4],la:[84,1.15,20.4],w:'Rancher Elias',c:'"Kamu menungganginya?! Badai tidak pernah mau dengan orang baru."',on:()=>{main([['elias',82.4,20.6,'cheer',.5]]);keluarga(84.2,21.6,'cheer',-.6)},tk:t=>A.badai(86.2,19.8,2.5,t,0)},
