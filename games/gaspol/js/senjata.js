@@ -17,7 +17,7 @@ export const SJ=[
  {p:'Umbrella',k:'attack',n:'Homing Rocket',d:'Chases the rival right in front of you. Hits hard',cd:12,ps:['atas',0,.55,.75]},
  {p:'Squeaky Hammer',k:'utility',n:'Swap',d:'Trade places with the vehicle ahead',cd:16,ps:['atas',0,-.1,.9]},
  {k:'utility',n:'Shield',d:'Blocks every hit. Attack and utility skills turn into this while you lead',cd:10}];
-export const CDP=1.5;
+/* jeda pukulan (detik): kena sasaran, atau meleset */export const CDP=4,CDM=2;const PD=.60,PI_K=.47;/* lama ayunan dan titik kenanya */
 // ---- bentuk ----
 const W='#8a5a34',B='#2b2838',S='#cfd6e2',M='#e0242c',Y='#ffc42e';
 const gagang=(b,h=1,c=W)=>b.add(cyl(.055,.06,h,10),c,0,h/2,0);
@@ -54,10 +54,11 @@ const bolaG=()=>gc.bola??=(()=>{const b=new Bd();b.add(sph(1,22),'#4a4f63',0,0,0
 const taliG=new THREE.CylinderGeometry(.07,.07,1,8).rotateX(PI/2).translate(0,0,.5),taliM=new THREE.MeshBasicMaterial({color:'#d8dde8'});
 export const contoh=()=>[...SJ.flatMap((q,i)=>[new THREE.Mesh(geoS(i),VC),...(q.p?[new THREE.Mesh(geoP(i),VC)]:[])]),new THREE.Mesh(baksoG(),VC),new THREE.Mesh(bolaG(),VC),new THREE.Mesh(ringG,ringM),new THREE.Mesh(taliG,taliM),new THREE.Mesh(bidG,bidM),new THREE.Mesh(bidI,bidN),new THREE.Mesh(baksoG(),hantuM)];
 /* pasang senjata di badan kendaraan: letaknya dicari dengan sinar supaya pas di 30 bentuk */
+/* jejak ayunan: juring yang memudar ke belakang */const jejakG=(()=>{const n=18,P_=[],C=[],I=[];for(let i=0;i<=n;i++){const u=i/n,a=PI/2-u*1.25;for(const r of[.50,1]){P_.push(Math.cos(a)*r,Math.sin(a)*r,0);const f=(1-u)**1.6*(r===1?1:.15);C.push(1.1*f,.95*f,.62*f)}if(i){const e=i*2;I.push(e-2,e-1,e,e-1,e+1,e)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);return g})(),jejakM=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
 const pc={},ray=new THREE.Raycaster();
 export function pasang(V,i,g,tpl){const s=SJ[i].ps,key=i+'_'+g;if(!pc[key]){tpl.updateMatrixWorld(true);const o=new THREE.Vector3(),d=new THREE.Vector3();s[0]==='atas'?(o.set(s[1],9,s[2]),d.set(0,-1,0)):(o.set(s[1],s[2],s[0]==='depan'?9:-9),d.set(0,0,s[0]==='depan'?-1:1));ray.set(o,d);const h=ray.intersectObject(tpl,true)[0];pc[key]=h?[h.point.x,h.point.y,h.point.z]:s[0]==='atas'?[0,1.5,s[2]]:[0,s[2],s[0]==='depan'?2:-2]}
  const m=new THREE.Mesh(geoS(i),VC),p=pc[key];m.position.set(p[0],p[1]-(s[0]==='atas'?.03:0),p[2]);m.scale.setScalar(s[3]);m.castShadow=true;V.hull.add(m);V.sj=m;
- const a=new THREE.Group(),w=new THREE.Mesh(geoP(i),VC);w.scale.setScalar(1.25);w.castShadow=true;a.add(w);a.visible=false;V.hull.add(a);V.pk=a}
+ /* pentungan mengikuti ukuran kendaraan: sepanjang kira-kira tinggi badannya */const kb=key+'b';if(!pc[kb]){tpl.updateMatrixWorld(true);const q=new THREE.Box3().setFromObject(tpl);pc[kb]=[clamp(q.max.y,1.3,3.6),clamp((q.max.x-q.min.x)/2,.55,1.6)]}const[H,B_]=pc[kb],a=new THREE.Group(),w=new THREE.Mesh(geoP(i),VC);w.castShadow=true;V.pu={sc:clamp(.62+H*.52,1.35,2.35),y:H*.50,x:B_*.80};const j=new THREE.Mesh(jejakG,jejakM);j.renderOrder=3;j.visible=false;V.hull.add(j);V.pj=j;a.add(w);a.visible=false;V.hull.add(a);V.pk=a}
 // ---- sasaran ----
 const L2=()=>R.W.tr.LEN/2,ds=(o,k)=>{const a=R.W.tr.w(o.s-k.s);return a>L2()?a-2*L2():a};
 const bisa=o=>!o.fin&&!(o.fall>0)&&!(o.inv>0)&&!(o.gh>0)&&!(o.mega>0);
@@ -73,7 +74,7 @@ export function layak(k){const w=skillK(k),f=depan(k),o=f.find(bisa),a=o?jr(o,k)
 // ---- aksi ----
 const siap=k=>R.st==='race'&&!k.fin&&!(k.fall>0)&&!(k.spin>.35);
 const kirim=e=>{kejadian(e);NET.send('ev',e)};
-export function pukul(k){if(!siap(k)||k.cp>0||k.fly>0)return false;const o=sasaranP(k),e={k:'pukul',f:k.slot,to:o?o.slot:-1,sd:o?Math.sign(o.d-k.d)||1:(k.slot%2?1:-1)};k.cp=o?CDP:.55;kirim(e);return true}
+export function pukul(k){if(!siap(k)||k.cp>0||k.fly>0)return false;const o=sasaranP(k),e={k:'pukul',f:k.slot,to:o?o.slot:-1,sd:o?Math.sign(o.d-k.d)||1:(k.slot%2?1:-1)};k.cp=k.cq=o?CDP:CDM;kirim(e);return true}
 const foto=k=>[k.x,k.y,k.z,k.ang,k.vh,k.v,k.s,k.d,k.lap,k.B?1:0].map(v=>Math.round(v*1000)/1000);
 export function tembak(k){const me=k===R.me;if(!siap(k)||k.cw>0||k.air&&skillK(k)===7&&!k.bp)return false;const w=skillK(k),f=depan(k),g=f.filter(bisa),e={k:'sj',w,f:k.slot,id:k.slot+'-'+(R.nid++),s:k.s,d:k.d,v:k.v,to:-1};
  const dekat=m=>g[0]&&jr(g[0],k)<m?g[0]:null;let gagal=false;
@@ -91,7 +92,7 @@ export function kejadian(e){const k=kart(e.f),me=R.me;
  if(e.k==='gone'){const i=R.shots.findIndex(t=>t.id===e.id);if(i>=0){const q=R.shots[i].m.position;R.shots[i].w===6?P.puffs(q.x,q.y,q.z,'#d8b48c',9,1):(P.burst(q.x,q.y+.5,q.z,['#ff7a1c','#ffd23f','#ffffff'],30,1.3),P.puffs(q.x,q.y,q.z,'#ffb27a',12,1.8));scene.remove(R.shots[i].m);R.shots.splice(i,1)}return}
  if(e.k==='kena'){const v=kart(e.to);if(!v||!k)return;/* serangan yang kena memberi dorongan ke depan */if(BL.h[e.w]&&mine(k)&&!k.fin)boost(k,Math.min(2.4,Math.max(0,k.bo)+BL.h[e.w]),1);const nm=e.w<0?SJ[k.c].p:SJ[e.w].n;if(k===me){me.kena=(me.kena||0)+1;R.ui.feed(`${nm} hit ${R.ui.nama(v)}!`,1);sfx.kena()}else if(v===me)R.ui.feed(`${nm} by ${R.ui.nama(k)}`,-1);return}
  if(!k)return;
- if(e.k==='pukul'){k.pn=.36;k.ps=e.sd;suara(k,()=>sfx.ayun());/* pukulan mengagetkan rombongan hewan di depan */if(!k.B){const h=R.W.ob.kaget(k.s,22);if(h&&k===me)setTimeout(()=>sfx.bunyi(h.J.bn,.7),120)}const o=kart(e.to);if(o)k.po=o;return}
+ if(e.k==='pukul'){k.pn=PD;k.ps=e.sd;suara(k,()=>sfx.ayun());/* pukulan mengagetkan rombongan hewan di depan */if(!k.B){const h=R.W.ob.kaget(k.s,22);if(h&&k===me)setTimeout(()=>sfx.bunyi(h.J.bn,.7),120)}const o=kart(e.to);if(o)k.po=o;return}
  if(e.k!=='sj')return;const tr=R.W.tr,w=e.w,o=kart(e.to);k.sb=.4;if(k===me&&k.c===2&&w!==10)R.ui.feed(`Copied ${SJ[w].n}!`,1);
  if(w===0){k.wa={w,t:BL.nitro,m:BL.nitro,id:e.id};if(mine(k))boost(k,BL.nitro,1);suara(k,()=>sfx.api())}
  else if(w===1){k.gh=BL.ghost;k.V.hantu(hantuM);cincin(k,ringM);suara(k,()=>sfx.hantu())}
@@ -116,7 +117,7 @@ export function tickS(dt){const tr=R.W.tr;
   if(k.gh>0){k.gh-=dt;if(k.gh<=0)k.V.hantu(null);else if(Math.random()<.7)P.glow(k.x+rf(-1,1),k.y+rf(.2,1.6),k.z+rf(-1,1),'#7fe9ff',{l:.45,s:.7,hot:1.3})}
   if(k.fly>0){k.fly-=dt;if(k.fly<=0){k.V.sayap(null);if(mine(k)){k.air=true;k.vy=0}}}
   /* pukulan mengenai lawan di tengah ayunan */
-  if(k.pn>0){const a=k.pn;k.pn-=dt;if(a>.22&&k.pn<=.22&&k.po){const o=k.po;k.po=null;P.burst((k.x+o.x)/2,k.y+1.1,(k.z+o.z)/2,['#fff2b0','#ffffff','#ffc42e'],12,.7);suara(k,()=>sfx.pukul());if(mine(o))kena(o,k,-1,{dur:.75,slow:.70,push:k.ps*7.5})}}
+  if(k.pn>0){const a=k.pn;k.pn-=dt;const tk=PD*(1-PI_K);if(a>tk&&k.pn<=tk&&k.po){const o=k.po;k.po=null;P.burst((k.x+o.x)/2,k.y+1.1,(k.z+o.z)/2,['#fff2b0','#ffffff','#ffc42e'],12,.7);suara(k,()=>sfx.pukul());if(mine(o))kena(o,k,-1,{dur:.8,slow:.64,push:k.ps*9.5})}}
   /* Mega Wrecker: badan besar membuat gepeng, bola berputar mementalkan */
   if(k.mega>0){k.mega-=dt;k.mb+=dt*7.5;const b=k.bl??=(()=>{const g=new THREE.Group(),m=new THREE.Mesh(bolaG(),VC),t=new THREE.Mesh(taliG,taliM);m.castShadow=true;g.add(m,t);scene.add(g);g.bola=m;g.tali=t;return g})(),q=Math.min(1,k.mega*4,(BL.mega-k.mega)*3),rd=6.2*q,/* sisi belakang dipendekkan supaya bola tidak menabrak kamera */fw=Math.cos(k.mb)*rd*(Math.cos(k.mb)<0?.42:1.1),sm=Math.sin(k.mb)*rd,bx=k.x+Math.sin(k.ang)*fw+Math.cos(k.ang)*sm,bz=k.z+Math.cos(k.ang)*fw-Math.sin(k.ang)*sm,by=k.y+1.1;b.visible=q>.05;b.bola.position.set(bx,by,bz);b.bola.scale.setScalar(1.15*q+.01);b.bola.rotation.y=k.mb;b.tali.position.set(k.x,k.y+3.2*q,k.z);b.tali.lookAt(bx,by,bz);b.tali.scale.set(1.6,1.6,Math.hypot(bx-k.x,bz-k.z,3.2*q-1.1));
    for(const v of R.K){if(v===k||!mine(v)||!bisa(v)||Math.abs(v.y-k.y)>4)continue;const dx=v.x-k.x,dz=v.z-k.z,h=Math.hypot(dx,dz),sd=Math.sign(v.d-k.d)||1;if(h<k.V.r*1.75+v.V.r*.8){if(kena(v,k,4,{dur:1.0,slow:.55,push:sd*6}))v.gep=1.7}else if((v.x-bx)**2+(v.z-bz)**2<(1.3+v.V.r)**2)kena(v,k,4,{dur:1.0,slow:.62,push:sd*13,up:4})}
@@ -141,5 +142,5 @@ export function tickS(dt){const tr=R.W.tr;
   let h=false;for(const v of R.K)if(v!==k&&(t.w===8||v===g)&&mine(v)&&!(v.fall>0)&&!(v.gh>0)&&!v.fin&&(v.x-p.x)**2+(v.z-p.z)**2<((t.w===8?1.2:1)+v.V.r)**2&&Math.abs(v.y-p.y-up)<2.8){kena(v,k,t.w,t.w===8?{dur:1.2,slow:.42,up:3}:{dur:.6,slow:.76});h=true;break}
   if(h)hilang(t.id);else if(t.l<=0){P.puffs(p.x,p.y+.5,p.z,'#e8d8c8',5);buang()}}}
 /* ayunan senjata pukul dan hentakan alat skill */
-export function tampilS(k,dt){const a=k.V.pk;if(!a)return;a.visible=k.pn>0;if(a.visible){const u=1-k.pn/.36,s=-k.ps,r=u<.4?u/.4:1-(u-.4)/.6*.75;a.position.set(s*k.V.r*.62,.85,.25);a.rotation.set(.15,0,-s*(-.35+r*r*2.1));a.scale.setScalar(Math.min(1,u*8)*Math.min(1,k.pn*14))}
+export function tampilS(k,dt){const a=k.V.pk;if(!a)return;const j=k.V.pj,q=k.V.pu;a.visible=k.pn>0;j.visible=false;if(a.visible){/* ancang-ancang ke atas kepala, sabetan cepat ke samping, ikut terbawa, lalu ditarik kembali */const u=1-k.pn/PD,s=-k.ps,h=(x,a_,b_)=>{x=clamp((x-a_)/(b_-a_),0,1);return x*x*(3-2*x)};let r=-.15-.75*h(u,0,.30)+2.75*h(u,.27,.50)+.22*h(u,.50,.64)-1.75*h(u,.66,1);const z=h(u,0,.14)*(1+.10*Math.sin(clamp(u/.3,0,1)*PI))*(1-h(u,.84,1));a.position.set(s*q.x,q.y+.18*h(u,0,.3)-.18*h(u,.3,.5),.15);a.rotation.set(.10-.38*h(u,.05,.30)+.62*h(u,.28,.50)-.3*h(u,.7,1),0,-s*r);a.scale.setScalar(Math.max(.001,q.sc*z));if(u>.33&&u<.62){j.visible=true;const e=h(u,.33,.44)*(1-h(u,.50,.62));j.position.copy(a.position);j.rotation.set(a.rotation.x,0,-s*r);const l=q.sc*1.52;j.scale.set(-s*l*(.35+.65*e),l*(.55+.45*e),1)}/* badan ikut terdorong ayunan */k.rollA+=s*(u<.3?-.9:u<.55?1.6:0)*dt}
  if(k.sb>0)k.sb-=dt;const m=k.V.sj;if(m)m.scale.setScalar(SJ[k.c].ps[3]*(1+(k.sb>0?Math.sin(k.sb*8)*.5:0)))}

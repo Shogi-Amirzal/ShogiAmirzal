@@ -1,7 +1,7 @@
 // Volcano Pass: gunung, danau lava, jembatan gantung, semburan, dan letusan di lap terakhir.
 // Semburan dan batu jatuh dihitung dari waktu balapan, jadi sama di semua perangkat.
-import {THREE,TAU,clamp,lerp,rnd,rr,LOWQ,U,PARS,VC,Bd,box,cyl,sph,cap,tor,tube,lathe,lump} from './engine.js';
-import {R,LAPS,hit,buzz} from './race.js';import * as P from './fx.js';import {sfx} from './audio.js';import {papan} from './kampung.js';
+import {THREE,TAU,clamp,lerp,sst,rnd,rr,LOWQ,U,PARS,VC,Bd,box,cyl,sph,cap,tor,tube,lathe,lump} from './engine.js';
+import {R,LAPS,hit,buzz} from './race.js';import * as P from './fx.js';import {sfx} from './audio.js';import {FX} from './gfx.js';import {papan} from './kampung.js';
 const PI=Math.PI,cone=(r,h,n=12)=>cyl(0,r,h,n),rf=(a,b)=>a+(b-a)*Math.random();
 export const lavaM=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{...U,al:{value:1}},vertexShader:'varying vec3 w;varying float z;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;vec4 v=viewMatrix*p;z=-v.z;gl_Position=projectionMatrix*v;}',
  fragmentShader:PARS.replace(/varying[^;]*;/g,'')+`varying vec3 w;varying float z;uniform float al;void main(){vec2 p=w.xz*.9+vec2(w.y*.6,w.y*.3);float t=uT;float n=texture2D(uNt,p*.018+vec2(t*.004,-t*.003)).r,m=texture2D(uNt,p*.05+n*.12+vec2(-t*.006,t*.005)).g,k=texture2D(uNt,p*.11+vec2(t*.01)).b;
@@ -12,6 +12,7 @@ const JD=[4.6,3.9,3.3],SW=1.15,SA=.95;export const fase=(o,t)=>{const SP=JD[R.di
 /* berbahaya kalau dilewati dalam dt detik lagi */export const awas=(o,t)=>{for(const e of[-.3,0,.3])if(fase(o,t+e)>0)return true;return false};
 const ac=x=>{const v=Math.sin(x*127.1+11.7)*43758.5453;return v-Math.floor(v)};
 const NB=LOWQ?18:26,BP=4.6,BW=1.5;
+const GW=1.2,GL=2.9;
 export class Gunung{
  constructor(W){this.W=W;const tr=W.tr,d=W.def,[gx,gz,gr,gh]=d.gn,y0=W.H(gx,gz)-3,b=W.st;this.pk=[gx,y0+gh,gz];
   /* kerucut gunung dengan alur-alur */{const n=LOWQ?36:64,m=LOWQ?12:22,Q=[],K=[],F=[],I=[],c0=new THREE.Color('#4b3a34'),c1=new THREE.Color('#7b5a48'),c2=new THREE.Color('#2c211e'),q=new THREE.Color();for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const u=j/m,a=i/n*TAU,rg=Math.sin(a*9+Math.sin(u*5)*1.2)*.5+Math.sin(a*17+u*4)*.3,r=gr*(Math.pow(1-u,1.55)*.86+.14)*(1+.07*rg*(1-u*.5)),h=gh*u-(u>.93?0:rg*.8);Q.push(gx+Math.cos(a)*r,y0+h,gz+Math.sin(a)*r);q.copy(c0).lerp(c1,clamp(.5+rg*.6,0,1)).lerp(c2,u*u*.8);K.push(q.r,q.g,q.b);F.push(0,0,0)}
@@ -33,6 +34,11 @@ export class Gunung{
    /* kabel utama melengkung dari menara */const L=[];const n=14;for(let k=0;k<=n;k++){const u=k/n,i=Math.round(lerp(i0,i1,u)),y=1.5+4.9*Math.pow(Math.abs(u*2-1),2);L.push(pt(i,s*(h+.55),y));if(k%1===0&&k&&k<n){const a=pt(i,s*(h+.5),y/2);b.add(cyl(.02,.02,y,4),TL,a[0],a[1],a[2])}}b.add(tube(L,.09,42,6),'#5a3f2a')}
   for(const i of[i0,i1]){const t=T[i],m=new THREE.Matrix4().makeRotationY(t.h).setPosition(t.x,t.y,t.z);for(const s of[-1,1]){b.add(cyl(.26,.34,9.2,10),'#5a3f2a',s*(h+.6),2.2,0,{m});for(const y of[1.2,3.4,5.6])b.add(tor(.3,.06,TAU,12),TL,s*(h+.6),y,0,{m,rx:PI/2});b.add(sph(.3,10),'#ffd28a',s*(h+.6),7.0,0,{m,em:2.4})}b.add(box(h*2+2.4,.34,.34,.05),'#5a3f2a',0,6.2,0,{m});const o=papan('JEMBATAN GANTUNG',h*2,.95,{bg:'#e0242c',c:'#fff',z:.7});o.applyMatrix4(new THREE.Matrix4().multiplyMatrices(m,new THREE.Matrix4().makeRotationY(i===i0?PI:0).setPosition(0,5.45,i===i0?-.2:.2)));W.g.add(o)}}
  get lap3(){const tr=this.W.tr;return R.on&&R.K.some(k=>tr.akhir(k,LAPS))}
+ /* ---- gempa: gemuruh, lalu dataran bergelombang menjauhi gunung. Dihitung dari waktu balapan ---- */
+ /* detik sejak gemuruh gempa terakhir, atau null */mulai(t){const P=[16,13,10.5][R.diff|0];return t<9?null:(t-9)%P}
+ kuat(t){const e=this.mulai(t);return e===null||e<GW||e>GW+GL?0:sst(0,.5,e-GW)*sst(0,.7,GW+GL-e)}
+ fasa(x,z,t){return Math.hypot(x-this.pk[0],z-this.pk[2])*.26-t*6.6}
+ /* tiap puncak gelombang lewat, mobil terlonjak; yang sedang turbo terlempar jauh */getar(k,t){const A=this.kuat(t),n=Math.floor(this.fasa(k.x,k.z,t)/TAU-.25);k.gpa=A;if(n!==k.gn){const b=k.gn!==undefined;k.gn=n;if(b&&A>.35&&!k.air&&!(k.fly>0)&&!(k.fall>0)&&k.v>4){k.air=true;k.pv=0;k.vy=2.9+2.3*A+(k.bo>0?3.6:0);k.psh+=(Math.random()-.5)*5*A;if(k.bo>0)k.bo+=.45;P.puffs(k.x,k.y+.1,k.z,'#a08a7a',5,1.1);if(k===R.me){sfx.gedebuk(.5);buzz(25)}}}}
  /* rintangan disusun ulang */ulang(){this.S=this.W.ob.L.filter(o=>o.J.kel==='sembur')}
  jaga(){return 0}
  /* batu letusan ke-i pada waktu t */batu(i,t){const T=t+i*BP/NB,c=Math.floor(T/BP),u=T-c*BP,o=this.L[i];if(o.c!==c){o.c=c;o.h=0;const a=ac(i*3.7+c*1.31),tr=this.W.tr;o.s=tr.satu?(.615+a*.33)*tr.LEN:tr.w((.04+a*.92)*tr.LEN);o.d=(ac(i*9.1+c*2.17)-.5)*10.5;const p=tr.at(o.s,o.d);o.x=p.x;o.y=p.y;o.z=p.z}o.u=u;return o}
@@ -40,6 +46,7 @@ export class Gunung{
  tabrak(k){if(!this.lap||k.B||k.fly>0)return;for(const o of this.L){if(o.u<BW||o.u>BW+.22||Math.abs(o.s-k.s)>9)continue;if((o.x-k.x)**2+(o.z-k.z)**2<(2.1+k.V.r*.6)**2&&k.y-o.y<3)hit(k,{dur:1.0,slow:.55,up:4})}}
  tick(t,dt){const O=this.O,me=R.me,cx=me?me.x:1e9,cz=me?me.z:1e9;
   this.S.forEach((o,i)=>{const f=fase(o,t),dk=Math.hypot(o.x-cx,o.z-cz)<85,k=o.B?.8:1.1;let h=.001,w=.001;if(f<0){h=.35+.25*Math.sin(t*23+i);w=.55-.5*f*.6;if(dk&&dt>0&&Math.random()<.35)P.glow(o.x+rf(-1,1),o.y+.3,o.z+rf(-1,1),'#ff9a3c',{vy:rf(2,5),g:-7,l:.5,s:.3,hot:1.6})}else if(f>0){const e=Math.sin(Math.min(1,f*1.05)*PI);h=1+7*Math.pow(e,.6);w=.8+.5*e;if(dk&&dt>0){if(!o.sb){sfx.api();o.sb=1}for(let q=0;q<2;q++)P.glow(o.x+rf(-.5,.5),o.y+rf(1,h),o.z+rf(-.5,.5),q?'#ffcf7a':'#ff6a1c',{vx:rf(-4,4),vy:rf(3,9),vz:rf(-4,4),g:-20,l:rf(.4,.8),s:rf(.3,.6),hot:1.6})}}else o.sb=0;O.position.set(o.x,o.y+.05,o.z);O.rotation.set(0,t*3+i,0);O.scale.set(w*1.5*k,h,w*1.5*k);O.updateMatrix();this.K.setMatrixAt(i,O.matrix)});this.K.instanceMatrix.needsUpdate=true;
+  {const A=R.on?this.kuat(t):0,e=R.on?this.mulai(t):null;U.uGp.value.set(A*1.05,t*6.6,this.pk[0],this.pk[2]);if(e!==null&&e<GW+GL&&dt>0){if(!this.gs&&e<1){this.gs=1;if(R.st==='race'&&me&&!me.fin){sfx.gempa();R.ui.msg&&R.ui.msg('EARTHQUAKE!',1.6,'#ffb45e');buzz([60,40,60,40,180])}}FX.hit=Math.max(FX.hit,e<GW?.10:.10+.22*A);if(me&&Math.random()<.5){const a=Math.random()*TAU,q=rf(6,34);const x=me.x+Math.cos(a)*q,z=me.z+Math.sin(a)*q;P.smoke(x,this.W.H(x,z)+.4,z,'#a5907f',{vy:rf(2,5),vx:rf(-1,1),vz:rf(-1,1),g:-6,l:rf(.6,1.1),s:rf(.5,1.1),gr:2.2,a:.5})}}else if(e===null||e>GW+GL)this.gs=0}
   const lp=this.lap3;if(lp&&!this.lap){this.lap=1;if(R.st==='race'){R.ui.msg&&R.ui.msg('ERUPTION!',2,'#ffb45e');sfx.ledak();buzz([200,80,200])}}else if(!lp&&this.lap&&!R.on)this.lap=0;if(!R.on||R.t<1)this.lap=0;
   this.mel+=((this.lap?1:0)-this.mel)*(1-Math.exp(-dt*.8));lavaM.uniforms.al.value=1+this.mel*1.6;
   const N=this.lap?NB:0;this.BT.count=this.TD.count=this.TI.count=N;for(let i=0;i<N;i++){const o=this.batu(i,t),u=o.u,j=u/BW,ps=(m,x,y,z,s,r)=>{O.position.set(x,y,z);O.rotation.set(r,r*.7,0);O.scale.setScalar(Math.max(.0001,s));O.updateMatrix();m.setMatrixAt(i,O.matrix)},a=u<BW;
