@@ -4,7 +4,7 @@ import {THREE,TAU,clamp,lerp,sst,rnd,rr,LOWQ,U,PARS,VC,VD,Bd,box,cyl,sph,cap,tor
 import {R,buzz} from './race.js';import * as P from './fx.js';import {sfx} from './audio.js';import {papan} from './kampung.js';
 const PI=Math.PI,cone=(r,h,n=12)=>cyl(0,r,h,n),rf=(a,b)=>a+(b-a)*Math.random(),M='#a8402f',KR='#efe2c6',KY='#8a5f3c';
 /* ---- pasang surut ---- */const PT=36,A0=.05,A1=.50;export const muka=t=>A0+A1*Math.sin((t/PT+.55)*TAU);
-/* ombak: tiap OP detik, melintas dari laut (d>0) ke darat dalam OD detik */const OP=8.5,OD=3.0,D0=24,D1=-15;const ombak=t=>{const p=((t+3)%OP+OP)%OP;return p<OD?p/OD:-1};
+/* ombak: tiap OP detik, melintas dari laut (d>0) ke darat dalam OD detik */const JD=[8.5,7.2,6.2],OD=3.0,D0=24,D1=-15;const ombak=t=>{const OP=JD[R.diff|0],p=((t+3)%OP+OP)%OP;return p<OD?p/OD:-1};
 const lautV='attribute float h;uniform float lv,uT;varying vec3 w;varying float z,dp;void main(){vec4 p=modelMatrix*vec4(position,1.);p.y+=sin(p.x*.21+uT*1.1)*.045+sin(p.z*.17-uT*.9)*.045;w=p.xyz;dp=lv-h;vec4 v=viewMatrix*p;z=-v.z;gl_Position=projectionMatrix*v;}';
 const lautM=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...U,lv:{value:0}},vertexShader:lautV,fragmentShader:PARS.replace(/varying[^;]*;/g,'')+`varying vec3 w;varying float z,dp;void main(){vec2 p=w.xz;float t=uT;float a=texture2D(uNt,p*.035+vec2(t*.010,t*.006)).r,b=texture2D(uNt,p*.09-vec2(t*.013,-t*.008)).b,c=texture2D(uNt,p*.23+vec2(-t*.02,t*.025)).r;
  float d=max(0.,dp);vec3 col=mix(wS,wD,smoothstep(.0,3.2,d+(a-.5)*.9));vec3 V=normalize(cameraPosition-w);vec3 N=normalize(vec3((a-.5)*.55+(c-.5)*.30,1.,(b-.5)*.55+(c-.5)*.25));float f=pow(1.-max(0.,dot(V,vec3(0.,1.,0.))),3.);col=mix(col,mix(uFg,uSk,.25),f*.55);

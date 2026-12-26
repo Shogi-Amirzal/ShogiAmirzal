@@ -124,3 +124,23 @@ body.kb :is(#kl,#kr,#zl,#zr,#bb){display:none}body.kb #bi{left:auto;right:calc(v
 @media(max-aspect-ratio:1/1){#sheet .lb .maps button{display:grid;grid-template-columns:38% 1fr}#sheet .lb .maps img{aspect-ratio:1.35;height:auto}.lb .maps span{padding:2px 6px 2px 9px}.lb .maps b{font-size:15px}.lb .pl span{min-height:40px}.lb+.st+.row .alt{flex:1;padding:8px 8px;font-size:17px;white-space:nowrap}.tk1 img{aspect-ratio:4/1}}
 #nms b{position:absolute;left:0;top:0;padding:1px 9px;border-radius:9px;background:#2b1a12c4;color:#fff;font:700 14px/1.35 var(--f);white-space:nowrap;will-change:transform}
 @media(max-aspect-ratio:1/1){#sheet .lb+.st+.row .go{flex:1 1 100%}}
+/* ---- tingkat kesulitan dan layar akhir ---- */
+.ld{font-size:14px;line-height:1.25;margin-top:5px;opacity:.85}.lw .ld{flex:1 1 160px;margin:0;font-weight:600}
+.sisa{font-weight:600;margin-bottom:8px}.res .jln{opacity:.72}.res .jln em{font-weight:600;font-style:italic}.res em small{display:block;font-size:12px;opacity:.7;line-height:1}.res .me em small{opacity:.85}#enF .go:disabled,#enF .alt:disabled{filter:grayscale(.8);opacity:.6}
+@media(max-height:460px){.ld{font-size:12px;margin-top:3px}.sisa{font-size:14px;margin-bottom:4px}.res em small{display:inline;margin-left:5px}}
+.res s:empty{display:none}.res em{text-align:right}@media(max-aspect-ratio:1/1){#enF .alt{flex:1}}
+/* ---- kartu peta besar 2x2: foto penuh, tulisan di atasnya ---- */
+#peta .maps{grid-template-columns:1fr 1fr;gap:var(--mg);--mg:14px}
+.s2{--sisa:330px;width:min(64vw,1240px,calc((100vh - var(--sisa))*2.05));min-width:min(860px,62vw)}
+#peta .maps button{position:relative;display:block;height:clamp(64px,calc((100vh - var(--sisa))/2),310px);border-radius:22px;border:4px solid #fbf4e6;background:#2b1a12;box-shadow:0 5px 0 #0003}
+#peta .maps img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;background:none}
+#peta .maps span{position:absolute;inset:auto 0 0 0;padding:34px 16px 11px;color:#fff;font-size:clamp(13px,1.05vw,17px);line-height:1.25;background:linear-gradient(#2b1a1200,#2b1a12d9 55%,#2b1a12f2)}
+#peta .maps b{font:800 clamp(20px,1.7vw,30px)/1.1 var(--f);color:#fff}
+#peta .maps button[aria-pressed=true]{border-color:var(--sun);background:#2b1a12;box-shadow:0 0 0 4px var(--sun),0 5px 0 4px #0003}
+#peta .maps button[aria-pressed=true]::after{content:'Selected';position:absolute;right:10px;top:10px;padding:3px 12px;border-radius:12px;background:var(--sun);color:var(--ink);font:800 15px/1.4 var(--f)}
+.s2:has(.gpn){--sisa:400px}
+@media(max-height:460px){.s2{--sisa:232px;min-width:0;width:min(76vw,700px)}.s2:has(.gpn){--sisa:275px}#peta{gap:8px}#peta .maps{--mg:8px}#peta .maps button{height:clamp(46px,calc((100vh - var(--sisa))/2),110px);border-radius:15px;border-width:3px}#peta .maps span{font-size:0;padding:16px 12px 6px}#peta .maps b{font-size:18px}#peta .maps button[aria-pressed=true]::after{font-size:12px;top:6px;right:6px;padding:2px 9px}.gpn{padding:5px 12px;font-size:13px}}
+@media(max-aspect-ratio:1/1){.s2{--sisa:352px;width:auto;min-width:0}.s2:has(.gpn){--sisa:430px}#peta .maps{--mg:10px}#peta .maps button{height:clamp(80px,calc((100vh - var(--sisa))/2),240px);border-width:3px;border-radius:18px}#peta .maps span{padding:28px 10px 8px;font-size:12px;line-height:1.2}#peta .maps b{font-size:18px;margin-bottom:2px}#peta .maps button[aria-pressed=true]::after{font-size:12px;top:7px;right:7px;padding:2px 9px}}
+@media(max-aspect-ratio:1/1) and (max-height:600px){#peta .maps span{font-size:0}}
+/* ruang tunggu di layar besar */
+@media(min-width:1100px) and (min-height:600px){#sheet .card:has(.lb){width:min(1240px,92vw)}.lb{grid-template-columns:1fr 1.15fr;gap:4px 32px}#sheet .lb .pl span{min-height:clamp(54px,8vh,84px)}.lb .pl img{width:54px;height:54px}.lb .pl i{font-size:19px}.lb .maps{gap:12px}.lb .maps img{aspect-ratio:auto;height:clamp(92px,16.5vh,190px)}.lb .maps b{font-size:19px}.tk1 img{aspect-ratio:auto;height:clamp(200px,34vh,360px)}}

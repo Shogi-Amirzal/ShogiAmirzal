@@ -4,8 +4,8 @@ import {THREE,TAU,clamp,lerp,sst,rnd,rr,LOWQ,U,VC,Bd,box,cyl,sph,cap,tor,tube,lu
 import {R,LAPS,hit,buzz} from './race.js';import * as P from './fx.js';import {sfx} from './audio.js';import {papan} from './kampung.js';
 const PI=Math.PI,cone=(r,h,n=12)=>cyl(0,r,h,n),rf=(a,b)=>a+(b-a)*Math.random();
 /* tiap LP detik: LW detik tanda bahaya, lalu LS detik menyapu jalan dari lereng ke lembah */
-const LP=11,LW=2.6,LS=2.7,DA=30,DZ=-17;
-const fase=(t,ph)=>{const p=((t+ph)%LP+LP)%LP,a=p-(LP-LW-LS);return a<0?null:a<LW?a/LW-1:(a-LW)/LS};/* null diam, -1..0 tanda, 0..1 menyapu */
+/* makin sulit makin sering */const JD=[11,9,7.6];const LW=2.6,LS=2.7,DA=30,DZ=-17;
+const fase=(t,ph)=>{const LP=JD[R.diff|0],p=((t+ph)%LP+LP)%LP,a=p-(LP-LW-LS);return a<0?null:a<LW?a/LW-1:(a-LW)/LS};/* null diam, -1..0 tanda, 0..1 menyapu */
 const PF=[[-3.2,0],[-3.0,.42],[-2.2,.86],[-.8,1.08],[1.4,1.0],[4.4,.66],[8,.34],[13,0]],NC=LOWQ?60:130;
 export class Longsor{
  constructor(W){this.W=W;const tr=W.tr,L=tr.LEN;

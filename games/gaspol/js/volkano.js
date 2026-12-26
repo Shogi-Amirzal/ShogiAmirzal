@@ -8,7 +8,7 @@ export const lavaM=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{...
  float h=smoothstep(.42,1.02,m*.75+n*.45+(k-.5)*.25);vec3 c=mix(vec3(.085,.030,.018),vec3(.62,.11,.02),smoothstep(.05,.45,h));c=mix(c,vec3(1.35,.42,.07),smoothstep(.40,.80,h));c=mix(c,vec3(2.0,1.15,.36),smoothstep(.82,1.,h));c*=.85+.25*al*sin(t*1.3+n*9.);
  c=mix(c,uFg,smoothstep(uFr.x,uFr.y*1.15,z)*.8);gl_FragColor=vec4(c,1.);if(uDir>.5)gl_FragColor.rgb=grade(gl_FragColor.rgb);\n#include <colorspace_fragment>\n}`});lavaM.userData.keep=true;
 /* ---- semburan: diam, mendidih (tanda), lalu menyembur ---- */
-const SP=4.6,SW=1.15,SA=.95;export const fase=(o,t)=>{const p=((t+o.ph)%SP+SP)%SP,a=p-(SP-SW-SA);return a<0?0:a<SW?-a/SW:(a-SW)/SA};/* 0 diam, <0 tanda, >0 menyembur */
+const JD=[4.6,3.9,3.3],SW=1.15,SA=.95;export const fase=(o,t)=>{const SP=JD[R.diff|0],p=((t+o.ph)%SP+SP)%SP,a=p-(SP-SW-SA);return a<0?0:a<SW?-a/SW:(a-SW)/SA};/* 0 diam, <0 tanda, >0 menyembur */
 /* berbahaya kalau dilewati dalam dt detik lagi */export const awas=(o,t)=>{for(const e of[-.3,0,.3])if(fase(o,t+e)>0)return true;return false};
 const ac=x=>{const v=Math.sin(x*127.1+11.7)*43758.5453;return v-Math.floor(v)};
 const NB=LOWQ?18:26,BP=4.6,BW=1.5;
@@ -33,6 +33,7 @@ export class Gunung{
    /* kabel utama melengkung dari menara */const L=[];const n=14;for(let k=0;k<=n;k++){const u=k/n,i=Math.round(lerp(i0,i1,u)),y=1.5+4.9*Math.pow(Math.abs(u*2-1),2);L.push(pt(i,s*(h+.55),y));if(k%1===0&&k&&k<n){const a=pt(i,s*(h+.5),y/2);b.add(cyl(.02,.02,y,4),TL,a[0],a[1],a[2])}}b.add(tube(L,.09,42,6),'#5a3f2a')}
   for(const i of[i0,i1]){const t=T[i],m=new THREE.Matrix4().makeRotationY(t.h).setPosition(t.x,t.y,t.z);for(const s of[-1,1]){b.add(cyl(.26,.34,9.2,10),'#5a3f2a',s*(h+.6),2.2,0,{m});for(const y of[1.2,3.4,5.6])b.add(tor(.3,.06,TAU,12),TL,s*(h+.6),y,0,{m,rx:PI/2});b.add(sph(.3,10),'#ffd28a',s*(h+.6),7.0,0,{m,em:2.4})}b.add(box(h*2+2.4,.34,.34,.05),'#5a3f2a',0,6.2,0,{m});const o=papan('JEMBATAN GANTUNG',h*2,.95,{bg:'#e0242c',c:'#fff',z:.7});o.applyMatrix4(new THREE.Matrix4().multiplyMatrices(m,new THREE.Matrix4().makeRotationY(i===i0?PI:0).setPosition(0,5.45,i===i0?-.2:.2)));W.g.add(o)}}
  get lap3(){const tr=this.W.tr;return R.on&&R.K.some(k=>tr.akhir(k,LAPS))}
+ /* rintangan disusun ulang */ulang(){this.S=this.W.ob.L.filter(o=>o.J.kel==='sembur')}
  jaga(){return 0}
  /* batu letusan ke-i pada waktu t */batu(i,t){const T=t+i*BP/NB,c=Math.floor(T/BP),u=T-c*BP,o=this.L[i];if(o.c!==c){o.c=c;o.h=0;const a=ac(i*3.7+c*1.31),tr=this.W.tr;o.s=tr.satu?(.615+a*.33)*tr.LEN:tr.w((.04+a*.92)*tr.LEN);o.d=(ac(i*9.1+c*2.17)-.5)*10.5;const p=tr.at(o.s,o.d);o.x=p.x;o.y=p.y;o.z=p.z}o.u=u;return o}
  /* bot menghindari tanda yang akan jatuh */hindar(k,elak){if(!this.lap)return;for(const o of this.L)if(o.c>=0&&o.u<BW+.25)elak(o.s,o.d,2.1)}
