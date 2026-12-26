@@ -1,9 +1,10 @@
 {
  "name": "HARVEST! Town",
  "short_name": "HARVEST! Town",
+ "id": "/games/farm-hd/",
  "start_url": "/games/farm-hd/",
  "scope": "/games/farm-hd/",
- "display": "minimal-ui",
+ "display": "standalone",
  "display_override": [
   "fullscreen",
   "standalone"
