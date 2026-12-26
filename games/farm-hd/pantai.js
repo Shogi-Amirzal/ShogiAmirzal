@@ -2,13 +2,13 @@
 import{palet}from'./warna.js';
 import {THREE,TAU,U,Bd,VC,VD,patch,LOWQ,box,cyl,sph,cap,tor,lathe,tube,lump,rnd,rr,clamp,lerp,sst,pasangJ} from './lib.js';
 const W1='#8a5a34',W2='#a87243',W3='#c28f58',DK='#5b3a22',CR='#f6ecd6',RD='#d9493c',NV='#2c5f8e',YL='#f2b83c';
-export const MH={},DECK=.2,lamps=[],PALM=[[27.5,64.5,1.05,2.4],[28.5,62.5,1.15,1.2],[53.5,68.5,1,.4],[53.5,64.5,.9,2.1],[34.5,61.5,.95,2.7],[64.5,70.5,.9,.5],[70.5,67.5,1.05,1.6]],FIRE=[28.2,68.2];
+export const MH={},DECK=.2,lamps=[],PALM=[[27.5,64.5,1.05,2.4],[28.5,62.5,1.15,1.2],[53.5,68.5,1,.4],[53.5,64.5,.9,2.1],[34.5,61.5,.95,2.7]],FIRE=[28.2,68.2];
 // petak yang jadi padat: kursi, meja, istana pasir, api unggun, kelapa
 export const SOLID=[[47,74],[52,74],[50,74],[38,71],[28,68],...PALM.map(p=>[p[0]|0,p[1]|0])];
 export const AOX=[[21,32,2,2],[159,26,2,1.6],[135,30,2,1.4],[24,47,.9,.9],[78,8,8,3],[30.8,63.6,3.3,4.8],[47.0,73.8,1,1.9],[51.8,73.6,1,1.9],[49.7,74.2,.6,.6],[37.6,71,1.2,1],[27.6,67.7,1.1,1.1],...PALM.map(p=>[p[0]-.3,p[1]-.3,.6,.6])];
 // bahan sendiri supaya dermaga & kapal boleh melewati batas peta pulau
 const MS=patch(new THREE.MeshLambertMaterial({vertexColors:true}),'vc'),MD=patch(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),'vc');
-export const deckH=(x,z)=>{if(z>120)return DECK*clamp((z-148.55)/.55,0,1)+.05;if(z>80&&x<57)return DECK*clamp((87.1-z)/.55,0,1)+.05;const z0=x>50?70:74;return DECK*clamp((z-z0+.45)/.55,0,1)+.05};
+export const deckH=(x,z)=>{if(z>120)return DECK*clamp((z-148.55)/.55,0,1)+.05;if(z>80&&x<57)return DECK*clamp((87.1-z)/.55,0,1)+.05;const z0=74;return DECK*clamp((z-z0+.45)/.55,0,1)+.05};
 const lamp=(x,y,z,s=1)=>lamps.push({x,y,z,s});
 function lantern(b,x,y,z,s=1){b.add(box(.2*s,.05*s,.2*s),DK,x,y-.14*s,z).add(box(.15*s,.22*s,.15*s,.02),'#ffe3a0',x,y,z,{em:1}).add(cyl(.03*s,.16*s,.11*s,4),DK,x,y+.17*s,z,{ry:.785}).add(tor(.05*s,.012*s,TAU,8),DK,x,y+.25*s,z);lamp(x,y,z,s)}
 const rope=(b,a,c,sag,col='#d9bd86',r=.028)=>{const p=[];for(let i=0;i<=8;i++){const u=i/8;p.push([lerp(a[0],c[0],u),lerp(a[1],c[1],u)-sag*4*u*(1-u),lerp(a[2],c[2],u)])}b.add(tube(p,r,10,5),col,0,0,0,{g:1})};
@@ -87,8 +87,8 @@ export function build(HF,sandy){const scene=new THREE.Group(),port=new THREE.Gro
   for(const x of[41,43]){B.add(cyl(.09,.12,2.6,9),W1,x,1.3,74.0,{g:.7}).add(lump(.2,1,.1,x),'#a9a39a',x,.25,74.02)}B.add(box(2.7,.14,.18,.04),W1,42,2.48,74.0).add(box(1.5,.46,.09,.05),W3,42,2.12,74.02).add(box(1.32,.32,.1,.04),'#f3dca4',42,2.12,74.04);B.add(sph(1,12),'#3f8fc0',41.95,2.12,74.11,{s:[.2,.09,.03]}).add(cyl(.0,.1,.13,3),'#3f8fc0',41.7,2.12,74.11,{rz:-Math.PI/2,s:[1,1,.3]}).add(sph(.02,6),'#fff',42.06,2.14,74.14);for(const x of[41.25,42.75])rope(B,[x,2.42,74.02],[x,2.3,74.02],0);lantern(B,41,2.62,74.0,.95);lantern(B,43,2.62,74.0,.95);
   barrel(B,44.5,DECK+.04,76.5,.85);crate(B,39.55,DECK+.04,76.5,.46,.2);B.add(lathe([[0,0],[.14,0],[.19,.3],[.17,.3],[.13,.03],[0,.03]],12),'#6fa7c9',41.15,DECK+.05,77.4).add(tor(.17,.012,Math.PI,10),'#555',41.15,DECK+.34,77.4);for(let i=0;i<3;i++)B.add(sph(1,10),['#f08a5d','#7fb7cf','#f2c14e'][i],41.09+i*.06,DECK+.33,77.4+(i-1)*.05,{s:[.05,.13,.035],rz:.5*(i-1)});for(const x of[41,43,39.05,44.95])lantern(B,x,DECK+.94,77.95,.72);}
  // dermaga kapal
- B=S2;deck(59,61,70,82);ramp(59,61,70);{for(const x of[59.05,60.95]){const P=[70.15,72.1,74.1,76.1,78.1,80.0,81.95];P.forEach((z,i)=>post(x,z,i===0||i===6?.86:.62,.1));for(let i=0;i<6;i++)rope(B,[x,DECK+.54,P[i]],[x,DECK+.54,P[i+1]],.13)}
-  for(const x of[59.05,60.95]){lantern(B,x,DECK+1.07,70.15,.95);lantern(B,x,DECK+1.07,81.95,.95)}for(const z of[75.6,79.4])B.add(cyl(.1,.13,.3,10),'#46474d',59.3,DECK+.18,z).add(cyl(.17,.17,.07,10),'#46474d',59.3,DECK+.33,z);for(let i=0;i<4;i++)B.add(tor(.24-i*.012,.045,TAU,18),'#d9bd86',60.62,DECK+.08+i*.07,74.6,{rx:Math.PI/2});}
+ B=S2;deck(59,61,74,86);ramp(59,61,74);{for(const x of[59.05,60.95]){const P=[74.15,76.1,78.1,80.1,82.1,84.0,85.95];P.forEach((z,i)=>post(x,z,i===0||i===6?.86:.62,.1));for(let i=0;i<6;i++)rope(B,[x,DECK+.54,P[i]],[x,DECK+.54,P[i+1]],.13)}
+  for(const x of[59.05,60.95]){lantern(B,x,DECK+1.07,74.15,.95);lantern(B,x,DECK+1.07,85.95,.95)}for(const z of[79.6,83.4])B.add(cyl(.1,.13,.3,10),'#46474d',59.3,DECK+.18,z).add(cyl(.17,.17,.07,10),'#46474d',59.3,DECK+.33,z);for(let i=0;i<4;i++)B.add(tor(.24-i*.012,.045,TAU,18),'#d9bd86',60.62,DECK+.08+i*.07,78.6,{rx:Math.PI/2});}
  
  // ===== lapangan voli =====
  {const x0=36,x1=51,z0=63,z1=70,y=(x,z)=>hgt(x,z)+.025;const ln=(a,c,e,f)=>{const L=Math.hypot(e-a,f-c),n=Math.ceil(L/.75);for(let i=0;i<n;i++){const u=(i+.5)/n;S.add(box(Math.abs(e-a)/n+.075,.04,Math.abs(f-c)/n+.075,.015),'#fdfdf6',lerp(a,e,u),y(lerp(a,e,u),lerp(c,f,u)),lerp(c,f,u),{g:1})}};ln(x0,z0,x1,z0);ln(x0,z1,x1,z1);ln(x0,z0,x0,z1);ln(x1,z0,x1,z1);for(const x of[x0,x1])for(const z of[z0,z1])S.add(cyl(.07,.09,.16,10),'#e8574a',x,y(x,z)+.04,z);

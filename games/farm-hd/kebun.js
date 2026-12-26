@@ -89,7 +89,7 @@ const JENIS={
   // ayam kayu di puncak
   b.add(box(.36,.26,.14,.05),'#fdf9ef',0,4.38,d/2+.2).add(box(.18,.2,.14,.04),'#fdf9ef',.16,4.56,d/2+.2).add(box(.08,.08,.1,.02),'#e0403a',.16,4.70,d/2+.2).add(box(.1,.06,.08,.02),'#f4a52c',.29,4.55,d/2+.2);
   for(let k=i;k<b.a.length;k++)b.a[k].m.premultiply(new THREE.Matrix4().makeTranslation(0,0,z0));sak(b,-w/2+.35,0,fz+.3,'#ead8a0');sak(b,-w/2+.75,0,fz+.36);crate(b,w/2-.4,0,fz+.36,.5,.2);for(let k=0;k<6;k++)b.add(sph(1,8),k&1?'#fff3df':'#eccfa4',w/2-.52+(k%3)*.13,.55,fz+.3+(k/3|0)*.14,{s:[.065,.085,.065]});return 4.6}};
-export const kunci=(b,key)=>JENIS[key]?key:key==='rmhBesar'&&b.y<12&&(b.ox??b.x)===70?'Elias':b.lab==='Rumah Ayam Chuck'?'Chuck':null;
+export const kunci=(b,key)=>JENIS[key]?key:key==='rmhBesar'&&b.y<12&&(b.ox??b.x)===70?'Elias':b.lab==='Rumah Chuck'?'Chuck':null;
 const MUKA=new Set(['Toko Roti','Butik','Gereja','Carl','Finn','Chuck','Kandang','Lumbung','K Hewan']);
 export function bangun(g,b,key,y){const q=B(),n=lamps.length,cx=b.x+b.w/2,cz=b.y+b.h/2,h=JENIS[key](q,b.w,b.h,b.dx+.5-cx),m=q.mesh(VC);m.position.set(cx,y,cz);m.rotation.y=b.mir||0;b.hT=h-.2;b.mk=MUKA.has(key);b.mh=m;g.add(m);for(let i=n;i<lamps.length;i++){const l=lamps[i],c=Math.cos(b.mir||0),s=Math.sin(b.mir||0),x=l.x,z=l.z;l.x=cx+x*c+z*s;l.y+=y;l.z=cz-x*s+z*c}return h}
 // ---- pagar: kayu untuk desa, putih untuk peternakan ----
@@ -101,8 +101,9 @@ export function pagar(g,by,hAt){const fs=by('fence'),set=new Set(fs.map(o=>o.x+'
    const n=lamps.length;for(const x of[.42,L-.42]){G.add(cyl(.012,.012,.2,4),DK,x,hy-.2,0);lantern(G,x,hy-.48,0,.85)}turn(G,i,ry);const X=o.x+.5,Z=o.y+.5,Y=hAt(X,Z),m=new THREE.Matrix4().makeTranslation(X,Y,Z);for(let j=i;j<G.a.length;j++)G.a[j].m.premultiply(m);for(let j=n;j<lamps.length;j++){const l=lamps[j],x=l.x;l.x=X+(ry?0:x);l.z=Z+(ry?x:0);l.y+=Y}}
  for(const o of by('gpost'))if(![...by('gbx'),...by('gbz')].some(q=>(q.x===o.x&&q.y===o.y)||(q.x+q.l-1===o.x&&q.y===o.y&&by('gbx').includes(q))||(q.x===o.x&&q.y+q.l-1===o.y&&by('gbz').includes(q)))){const y=hAt(o.x+.5,o.y+.5);G.add(box(.24,1.5,.24,.05),put(o)?'#fbf6ea':W1,o.x+.5,y+.7,o.y+.5).add(box(.34,.12,.34,.04),put(o)?'#345588':W2,o.x+.5,y+1.48,o.y+.5)}
  if(G.a.length)g.add(G.mesh(VC))}
+export const JERAMI=[[162,26],[165,28],[168,25],[171,28],[174,26],[177,28],[161,37],[161,38],[161,45],[162,46]];
 // ---- perabot luar ----
-export function hias(g,hAt){const at=(x,z,f)=>{const b=B(),n=lamps.length;f(b);const m=b.mesh(VC),y=hAt(x,z);m.position.set(x,y,z);g.add(m);for(let i=n;i<lamps.length;i++){lamps[i].x+=x;lamps[i].y+=y;lamps[i].z+=z}};
+export function hias(g,hAt){{const b=new Bd();JERAMI.slice(0,6).forEach(([x,z],i)=>{const y=hAt(x+.5,z+.5);gulung(b,x+.5,y,z+.5,.62)});bal(b,161.5,hAt(161.5,38),37.5,1,.1);bal(b,161.5,hAt(161.5,38),38.5,1,-.1);bal(b,161.5,hAt(161.5,38)+.5,38,1,.2);for(const[x,z,r]of[[161.4,45.4,.9],[162.4,46.4,.85]])barrel(b,x,hAt(x,z),z,r);g.add(b.mesh(VC))}const at=(x,z,f)=>{const b=B(),n=lamps.length;f(b);const m=b.mesh(VC),y=hAt(x,z);m.position.set(x,y,z);g.add(m);for(let i=n;i<lamps.length;i++){lamps[i].x+=x;lamps[i].y+=y;lamps[i].z+=z}};
  // kotak surat
  at(12.5,35.5,b=>b.add(box(.13,.86,.13,.03),W1,0,.42,0).add(box(.40,.34,.56,.1),'#d6433a',0,1.0,.02).add(box(.30,.24,.03,.04),'#f7e6c4',0,.99,.31).add(box(.03,.24,.05,.01),YL,.23,1.16,.1).add(box(.03,.09,.14,.01),YL,.23,1.26,.14));
  // sumur
