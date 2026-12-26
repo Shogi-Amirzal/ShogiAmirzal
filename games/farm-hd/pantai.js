@@ -69,7 +69,7 @@ export function build(HF,sandy){const scene=new THREE.Group(),port=new THREE.Gro
  // ===== Gubuk Pantai =====
  {const b=new Bd(),w=4,d=2.5,st=.62,wh=1.65;for(const x of[-1,0,1])for(const z of[-1,1])b.add(cyl(.1,.12,1.4,8),DK,x*(w/2-.1),-.05,z*(d/2-.1));for(let i=0;i<13;i++)b.add(box((w+.7)/13*.95,.1,d+1.3,.03),W2,-(w+.7)/2+(w+.7)/13*(i+.5),st,.35,{j:.14});
   const n=26;for(let i=0;i<n;i++){const x=-w/2+w/n*(i+.5);if(Math.abs(x)>.46)b.add(cyl(.082,.082,wh,7),i%3?'#d9b46c':'#c89d55',x,st+wh/2,d/2,{j:.1});b.add(cyl(.082,.082,wh,7),'#c89d55',x,st+wh/2,-d/2)}for(let i=0;i<18;i++)for(const s of[-1,1])b.add(cyl(.082,.082,wh+.5,7),i%3?'#d9b46c':'#c89d55',s*w/2,st+wh/2+.2,-d/2+d/18*(i+.5),{j:.1});
-  for(const y of[.35,1.35]){b.add(cyl(.05,.05,w+.1,6),W1,0,st+y,d/2+.09,{rz:Math.PI/2})}b.add(box(.9,1.35,.1,.03),DK,0,st+.68,d/2-.04);for(let i=0;i<7;i++)D.add(box(.1,1.2,.015,.005),['#ff8f6b','#ffe08a','#66c2c9'][i%3],67-.39+i*.13,.0+st+.72,67.55+d/2+.05,{sw:(p,u)=>(1-u)*.07});windowAt(b,1.25,st+1.0,d/2+.08,.66,.56,'#3fa9a4',0);
+  for(const y of[.35,1.35]){b.add(cyl(.05,.05,w+.1,6),W1,0,st+y,d/2+.09,{rz:Math.PI/2})}b.add(box(.9,1.35,.1,.03),DK,0,st+.68,d/2-.04);for(let i=0;i<7;i++)D.add(box(.1,1.2,.015,.005),['#ff8f6b','#ffe08a','#66c2c9'][i%3],67-.39+i*.13,.0+st+.72,70.55+d/2+.05,{sw:(p,u)=>(1-u)*.07});windowAt(b,1.25,st+1.0,d/2+.08,.66,.56,'#3fa9a4',0);
   const h=1.6,ov=.62;for(const s of[1,-1])for(let r=0;r<7;r++)for(let i=0;i<30;i++){const hz=d/2+ov,u=(r+.62)/7,an=Math.atan2(h,hz);b.add(cyl(.045,.11,.72,5),['#d8b25c','#c79f49','#e4c274','#b98f3f'][(rnd()*4)|0],-w/2-ov+(w+2*ov)/29*i+rr(-.03,.03),st+wh+h*(1-u)+.08,s*hz*u,{rx:-s*(Math.PI/2-an)+rr(-.09,.09),rz:rr(-.12,.12),j:.12})}
   b.add(cyl(.17,.17,w+ov*2+.1,9),'#b98f3f',0,st+wh+h+.12,0,{rz:Math.PI/2});for(let i=0;i<6;i++)b.add(tor(.18,.03,TAU,10),W1,-w/2-.4+i*(w+.8)/5,st+wh+h+.12,0,{ry:Math.PI/2});
   for(const[i,x]of[[0,0]])for(let k=0;k<3;k++)b.add(box(1.0,.09,.30,.03),W1,x,st-.13-k*.17,d/2+1.06+k*.17);
@@ -77,7 +77,7 @@ export function build(HF,sandy){const scene=new THREE.Group(),port=new THREE.Gro
   // papan selancar + jaring + pelampung
   for(const[x,c,c2,r]of[[2.45,'#ffcf4d','#ff7a59',.16],[2.8,'#58c7cf','#ffffff',.02]]){b.add(sph(1,18),c,x,1.0,.75,{s:[.27,1.05,.05],rz:r,rx:-.13,ry:.35,g:.95}).add(box(.07,1.8,.03,.01),c2,x+.015,1.0,.80,{rz:r,rx:-.13,ry:.35})}
   for(let i=0;i<4;i++)b.add(sph(.13,10),[RD,'#fff',YL,'#58c7cf'][i],-w/2-.12,st+1.25-i*.27,.9+(.1*(i%2)));
-  const m=MH['Gubuk Pantai']=b.mesh(MS);m.position.set(67,0,67.55);port.add(m);const l=lamps[lamps.length-1];l.x+=67;l.z+=67.55;}
+  const m=MH['Gubuk Pantai']=b.mesh(MS);m.position.set(67,0,70.55);port.add(m);const l=lamps[lamps.length-1];l.x+=67;l.z+=70.55;}
  // ===== dermaga =====
  const deck=(x0,x1,z0,z1)=>{const L=z1-z0,n=Math.round(L/.29);for(let i=0;i<n;i++)B.add(box(x1-x0+rr(-.02,.06),.09,L/n*.93,.025),[W3,'#b98650','#c99a63','#b27d49'][(rnd()*4)|0],(x0+x1)/2+rr(-.02,.02),DECK,z0+L/n*(i+.5),{ry:rr(-.008,.008),j:.12,g:.9});for(const x of[x0+.2,x1-.2])B.add(box(.16,.16,L,.03),DK,x,DECK-.13,(z0+z1)/2)};
  const ramp=(x0,x1,z)=>{for(let i=0;i<2;i++)B.add(box(x1-x0,.07,.3,.02),W3,(x0+x1)/2,DECK*(.28+.4*i),z-.42+i*.27,{rx:-.28,j:.1})};
