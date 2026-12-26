@@ -80,5 +80,5 @@ export function mkDog(col){col=col||'#a8794a';const d=hs(col,-.13),lt='#fbeed6',
  const t=M(g,part(K+'t',A=>A(.13,.34,.13,.045,col,-.08,.14,0,{rz:.55})(.11,.14,.11,.04,lt,-.20,.33,0,{rz:.5})),-.48,.82,0);
  Object.assign(g.userData,{legs,t,h,hy:.94,dn:.02,rz:-.1,wag:1});return g}
 // kepala: merumput / mematuk saat diam, mengangguk saat jalan
-export function kepala(m,c,tm,mv,dt=.016){const u=m.userData;if(!u.h||u.hy==null)return;const sd=(c.sd??(c.sd=Math.random()*20)),on=!mv&&Math.sin(tm*(u.ay?.9:.42)+sd)>(u.ay?-.1:.05)?1:0;c.gz=(c.gz||0)+(on-(c.gz||0))*Math.min(1,dt*(u.ay?9:2.6));const w=u.ay?c.gz*(.45+.55*Math.max(0,Math.sin(tm*9+sd))):c.gz;
- u.h.rotation.z=u.rz*w+Math.sin(tm*(on&&!u.ay?5:1.3)+sd)*.045+(mv?Math.sin(c.mv*7)*.05:0);u.h.position.y=u.hy-u.dn*w;if(u.tr)u.tr.rotation.z=Math.sin(tm*1.1+sd)*.22+.1;if(u.t&&u.wag)u.t.rotation.x=Math.sin(tm*11+sd)*.5}
+export function kepala(m,c,tm,mv,dt=.016){const u=m.userData;if(!u.h||u.hy==null)return;const sd=(c.sd??(c.sd=Math.random()*20)),on=!mv&&!(c.mt>.2)&&Math.sin(tm*(u.ay?.9:.42)+sd)>(u.ay?-.1:.05)?1:0;c.gz=(c.gz||0)+(on-(c.gz||0))*Math.min(1,dt*(u.ay?9:2.6));const w=u.ay?c.gz*(.45+.55*Math.max(0,Math.sin(tm*9+sd))):c.gz;
+ u.h.rotation.z=u.rz*w+Math.sin(tm*(on&&!u.ay?5:1.3)+sd)*.045+(mv?Math.sin(c.mv*7)*.05:0);u.h.rotation.y=(c.my||0)*(c.mt||0);u.h.position.y=u.hy-u.dn*w;if(u.tr)u.tr.rotation.z=Math.sin(tm*1.1+sd)*.22+.1;if(u.t&&u.wag)u.t.rotation.x=Math.sin(tm*11+sd)*.5}
