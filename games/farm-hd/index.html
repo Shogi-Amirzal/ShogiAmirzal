@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><script src="/games/muat.js" data-g="farm"></script>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>HARVEST! Town</title>
 <link rel="manifest" href="/games/farm-hd/manifest.webmanifest">
 <link rel="icon" href="/games/farm-hd/ikon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/games/farm-hd/ikon-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HARVEST! Town">
 <meta name="theme-color" content="#8fc7ee">
 <style>
@@ -183,6 +184,10 @@ body.awal #hud,body.awal #mm,body.awal #bMenu,body.awal #bSnd,body.awal #bAct,bo
 #dlg.shop.pvon #pv{align-self:center}
 #dlg.talk #db .btn{flex:1 1 84px;padding-left:6px;padding-right:6px}
 @media(max-height:480px){#hb .hc{align-items:center}#hb .hc .hav{right:auto;width:auto;height:100%;aspect-ratio:1;object-position:50% 100%}#hb .hc span{left:auto;right:0;top:0;width:calc(100% - 118px);background:none;padding:0;display:flex;align-items:center;justify-content:center;text-shadow:0 2px 4px #0008}#help{display:none}}
+/* layar penuh di HP berponi: tombol dan papan menjauhi poni dan garis bawah */
+#hud,#cr{margin-left:calc(env(safe-area-inset-left,0px)/var(--u,1))}#joy{margin-left:env(safe-area-inset-left,0px);margin-bottom:env(safe-area-inset-bottom,0px)}
+#mm,#bMenu,#bSnd,#nt,#fps,#bAct{margin-right:calc(env(safe-area-inset-right,0px)/var(--u,1))}#bEmo,#emo{margin-right:env(safe-area-inset-right,0px)}#bAct,#fps,#help{margin-bottom:calc(env(safe-area-inset-bottom,0px)/var(--u,1))}
+body.awal #joy{visibility:hidden}#hb .hps{margin:0;font-size:13px;font-weight:600;text-align:center;opacity:.92;text-shadow:0 1px 4px #000a}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
@@ -1257,7 +1262,7 @@ function hbJudul(msg){hbMasuk();HB.m='judul';const r=$('hb');r.className='judul'
  if(kd.length>=8&&nm&&(kd===sv||!q)){let i=null;try{i=JSON.parse(LS('lfhd-kartu')||'null')}catch(e){}const b=hbB('hl','',()=>hbBuka(kd,nm,kd!==sv));if(i&&i.f&&HERO[i.f.h])b.append(elG(avaFit(i.f,1),'hav'));const d=hbE('div');d.append(hbE('b','','▶ Lanjut main'),hbE('small','',nm+(i&&i.r&&i.k===kd?' · '+i.r:' · dunia '+kd)));b.append(d);a.append(b)}
  else if(q.length>=8)a.append(hbB('hl','▶ Gabung ke dunia '+q,()=>hbHero('gabung',q)));
  const b2=hbE('div','h2');b2.append(hbB('hk','🌱 Main baru',()=>hbHero('baru')),hbB('hk','🔑 Gabung kode',()=>{closeDlg();askText('Gabung dunia','Masukkan kode dunia dari temanmu.','KODE',c=>{const v=c.toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length<8)return hbJudul('Kode tidak valid.');hbHero('gabung',v)});dlgE.style.zIndex=75}));a.append(b2);
- if(lama)a.append(hbB('hx','Buat dunia dari simpanan lama di perangkat ini',()=>hbHero('lama')));r.append(a)}
+ if(lama)a.append(hbB('hx','Buat dunia dari simpanan lama di perangkat ini',()=>hbHero('lama')));if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches)a.append(hbE('p','hps','📲 Layar penuh: Bagikan → Tambah ke Layar Utama'));r.append(a)}
 async function hbBuka(code,nm,j){hbTunggu('Membuka dunia...');await enterWorld(code,nm,j)}
 function hbTunggu(t){const r=$('hb');PV.on=false;r.className='judul';const a=hbE('div','ha');a.append(hbE('p','hm',t));r.replaceChildren(a)}
 // jalur: baru | gabung | lama | ganti (dari dalam game) | wajib (pemain lama yang belum punya hero)
