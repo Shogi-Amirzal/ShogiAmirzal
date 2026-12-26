@@ -22,3 +22,7 @@ export function hiasan(g,hAt){const b=new Bd();for(const[x,z]of SPOT)for(let i=0
  const y=hAt(18.1,28.2);b.add(box(.12,1.2,.12,.03),'#9a6a3e',17.7,y+.6,28.6).add(box(.12,1.2,.12,.03),'#9a6a3e',18.6,y+.6,28.6).add(box(1.3,.5,.1,.04),'#d9ab6c',18.15,y+1.05,28.62);[['#dc3a34',-.32],['#f59a24',0],['#c91f45',.32]].forEach(([c,x])=>b.add(sph(1,10),c,18.15+x,y+1.05,28.72,{s:[.13,.13,.07]}));
  b.add(cyl(.34,.27,.34,12),'#c08a4e',21.2,y+.17,28.4);for(let i=0;i<6;i++)b.add(sph(1,9),['#dc3a34','#f59a24','#f5b32e'][i%3],21.2+Math.cos(i*1.1)*.17,y+.37,28.4+Math.sin(i*1.1)*.17,{s:.11});
  g.add(b.mesh(VC))}
+
+// pohon besar keemasan: batang gemuk berakar, tajuk lebar berlapis
+export function pohonBesar(i){const b=new Bd(.5),D='#7a5233',G_=['#e0a63a','#efbf4c','#f6d266','#d9923a'];b.add(cyl(.34,.62,2.3,11),D,0,1.1,0,{j:.05});for(let k=0;k<6;k++){const a=k*TAU/6+i;b.add(cyl(.05,.2,1.1,7),D,Math.cos(a)*.62,.2,Math.sin(a)*.58,{rz:Math.cos(a)*1.05,rx:-Math.sin(a)*1.05})}for(const a of[.5,2.6,4.4])b.add(cyl(.1,.2,1.3,8),D,Math.cos(a)*.42,2.35,Math.sin(a)*.4,{rz:-Math.cos(a)*.75,rx:Math.sin(a)*.75});
+ [[0,3.5,0,1.25],[1.15,3.05,.2,.95],[-1.15,3.1,.1,.98],[.35,2.9,1.0,.92],[-.5,2.85,.9,.85],[.1,3.0,-1.0,.95],[.45,4.3,.1,.85],[-.45,4.2,-.1,.8]].forEach(([x,y,z,r],k)=>b.add(lump(1,2,.1,k+i*3),G_[(k+i)%4],x,y,z,{s:[r,r*.84,r*.95],g:.7,sw:.035}));return b.mesh(VC)}
