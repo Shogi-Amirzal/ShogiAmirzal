@@ -28,7 +28,7 @@ export function lukis(o){const{t,W,H,HF,RV,objs,blds,x0=0,x1=o.W,y0,y1,k,mana}=o
  // alun-alun: ubin dan air mancur
  if(!kota){g.strokeStyle='rgba(120,100,80,.2)';g.lineWidth=1;for(let y=24;y<=40;y+=2){g.beginPath();g.moveTo(X(80.5),Y(y));g.lineTo(X(106.5),Y(y));g.stroke()}for(let x=82;x<=106;x+=2){g.beginPath();g.moveTo(X(x),Y(23.5));g.lineTo(X(x),Y(41));g.stroke()}for(const[c,q]of[['#a5523a',3.1],['#efe3cc',2.6],['#62c9d6',2.1],['#d8f6f8',1.1],['#efe3cc',.7]]){g.fillStyle=c;g.beginPath();g.ellipse(X(93.5),Y(35.5),q*k,q*k*.72,0,0,7);g.fill()}}
  // gambar tegak: gunung, pohon, rumah diurutkan dari utara
- const L=[];if(!kota)for(const[x,y,s]of[[30,7,1.15],[37,5,1.5],[45,4.5,1.75],[53,5,1.35],[73,6,1.1],[80,6.5,.9]])L.push([y+2.5,()=>gunung(X(x),Y(y+2.5),k*4.4*s)]);
+ const L=[];if(!kota)for(const[x,y,s]of[[15,1,1.2],[21,-8,1.5],[32,-13,1.8],[44,-15,1.6],[56,-15.5,1.9],[68,-12,1.6],[78,-5,1.4],[84,3,1]])L.push([y+2.5,()=>gunung(X(x),Y(y+2.5),k*4.4*s)]);
  for(const e of objs)if(e.k==='tree'&&vis(e.y))L.push([e.y,()=>pohon(X(e.x+.5),Y(e.y+.9),k*(1+.35*hs(e.x,e.y,4)),e.x,e.y,(e.y<12&&e.x<100)||T(e.x,e.y)===13&&e.y<16)]);
  for(const b of blds)if(vis(b.y+.5))L.push([b.y+b.h-.4,()=>rumah(b)]);
  L.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]());

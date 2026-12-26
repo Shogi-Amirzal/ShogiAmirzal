@@ -3,7 +3,7 @@ import{palet}from'./warna.js';
 import {THREE,TAU,Bd,VC,VD,box,cyl,sph,tor,lathe,lump,tube,U,LOWQ} from './lib.js';import * as GY from './gaya.js';
 const PI=Math.PI,ac=(i,k=0)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5;return v-Math.floor(v)};
 // ---- di pulau ----
-export const POHON=[125.5,23.2],PINTU=[125.5,26.4],RUANG=[118,16,133,30],BATU=[[80.5,21.5,'🌙','Utara Alun-Alun'],[32.5,58.5,'🍃','Dekat Mercusuar Kebun'],[112.5,47.5,'🐢','Selatan Klinik']],SOLID=[];
+export const POHON=[125.5,23.2],PINTU=[125.5,26.4],RUANG=[118,16,133,30],BATU=[[80.5,21.5,'🌙','Utara Alun-Alun'],[32.5,58.5,'🍃','Dekat Mercusuar Kebun'],[121.5,40.5,'🐢','Dekat Lapangan Desa']],SOLID=[];
 for(let y=21;y<=24;y++)for(let x=123;x<=127;x++)SOLID.push([x,y]);SOLID.push([124,25],[126,25],[127,25],[123,25],[122,23],[128,23]);
 export function pohon(){const g=new THREE.Group(),b=new Bd(),K='#7a5233',K2='#8f6540',K3='#5f3f27';
  b.add(lathe([[0,-.4],[2.5,-.4],[2.05,.3],[1.75,1.2],[1.6,2.4],[1.55,3.8],[1.75,5],[2.2,6],[0,6.2]],22),K,0,0,0,{g:.7});
