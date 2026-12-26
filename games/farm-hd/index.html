@@ -1810,7 +1810,7 @@ function pbLangkah(raw,nw){const k=G.done.pb|0,on=MP.ready&&mode==='out'&&world=
   if(k>1&&!FILM&&!paused)PBK.RUMPUT.forEach(([x,z],i)=>{if(!G.done['rl'+i]&&Math.hypot(P.x-x,P.z-z)<.95){G.done['rl'+i]=1;save();Snd.sfx('sw',.6);for(let j=0;j<9;j++)ORG.puff(x+ORG.rf(-.3,.3),hAt(x,z)+ORG.rf(.1,.6),z,['#8fb04a','#b3b05a','#6c8a3a'][j%3],{vx:ORG.rf(-1.2,1.2),vy:ORG.rf(.8,1.9),g:-3,l:.7,s:.1,a:1})}})}}
  // Mochi
  if(MO||k>0&&k<7){moAda();const m=MO.m;if(!MO.fm){let v=on&&!FILM&&k>1&&(k<7||MO.pl)&&!(G.done.mo&&outAn);if(v){let mv=0;if(MO.pl){const dx=27.6-MO.x,dz=35.7-MO.z,d=Math.hypot(dx,dz);if(d<.3){MO.pl=0;v=false}else{MO.x+=dx/d*raw*1.1;MO.z+=dz/d*raw*1.1;MO.ry=Math.atan2(-dz,dx);mv=1;MO.mv+=raw*1.1}}else{const d=Math.hypot(P.x-MO.x,P.z-MO.z);if(d<1.05&&d>.01){P.x+=(P.x-MO.x)/d*(1.05-d);P.z+=(P.z-MO.z)/d*(1.05-d);if(hit(P.x,P.z))unstick()}}
-   if(MO.kn>0)MO.kn-=raw;m.scale.setScalar(.62);m.userData.kotor.visible=!G.done.mob;m.position.set(MO.x,hAt(MO.x,MO.z)+(MO.kn>0?Math.abs(Math.sin(MO.kn*9))*.16:0),MO.z);m.rotation.y=MO.ry;legsAnim(m,MO.mv*3.5,mv?.4:0);if(m.userData.t)m.userData.t.rotation.x=Math.sin(tm*3)*.25;HWN.kepala(m,MO,tm,mv,raw)}m.visible=v}MO.fm=0}
+   if(MO.kn>0)MO.kn-=raw;m.scale.setScalar(.62);m.userData.kotor.visible=!G.done.mob;m.position.set(MO.x,hAt(MO.x,MO.z)+(MO.kn>0?Math.abs(Math.sin(MO.kn*9))*.16:0),MO.z);m.rotation.y=MO.ry;legsAnim(m,MO.mv*3.5,mv?.4:0);if(m.userData.t)m.userData.t.rotation.x=Math.sin(tm*3)*.25;HWN.kepala(m,MO,tm,mv,raw)}m.visible=!!v}MO.fm=0}
  // ayam tetangga
  if(k===3||k===4||k===5&&AY.length||FILM&&FILM.k==='ayam'||FILM&&FILM.k==='chuck')ayLangkah(raw,k,tm,on);else if(AY.length){AY.forEach(a=>a.m.removeFromParent());AY.length=0}
 }
