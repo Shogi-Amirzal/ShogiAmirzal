@@ -4,7 +4,7 @@ const GC=new Map(),hs=(c,l,s=0)=>'#'+new THREE.Color(c).offsetHSL(0,s,l).getHexS
 const part=(k,f)=>{let g=GC.get(k);if(!g){const b=new Bd(.5).bare(),A=(w,h,d,r,c,x,y,z,o={})=>{b.add(box(w,h,d,r),c,x,y,z,{g:.9,...o});return A};f(A,b);g=b.geo();GC.set(k,g)}return g};
 const M=(p,g,x=0,y=0,z=0)=>{const q=new THREE.Group();q.position.set(x,y,z);const m=new THREE.Mesh(g,VC);m.castShadow=m.receiveShadow=true;q.add(m);p.add(q);return q};
 const mk=()=>{const g=new THREE.Group();g.userData.jd=1;return g};
-const DK='#2a1c1e';
+const DK='#2a1c1e',TAU=Math.PI*2;
 // mata balok: hitam + kilau, di sisi kepala
 const eyes=(A,x,y,z,w=.12,h=.17)=>{for(const s of[-1,1]){A(w,h,.05,.02,DK,x,y,s*z,{g:1});A(w*.38,h*.34,.03,.008,'#ffffff',x+w*.16,y+h*.22,s*(z+.022),{g:1})}};
 const kaki=(k,g,L,f)=>L.map(([x,y,z],i)=>M(g,part(k+'k'+(f.length>1?i&1:''),A=>f(A,i&1)),x,y,z));
@@ -79,6 +79,12 @@ export function mkDog(col,kl='#d6433a',rompi=0){col=col||'#a8794a';const d=hs(co
  const legs=kaki(K,g,[[.33,.44,.16],[.33,.44,-.16],[-.33,.44,.16],[-.33,.44,-.16]],A=>A(.17,.32,.17,.045,col,0,-.14,0)(.19,.13,.20,.04,lt,.01,-.365,0));
  const t=M(g,part(K+'t',A=>A(.13,.34,.13,.045,col,-.08,.14,0,{rz:.55})(.11,.14,.11,.04,lt,-.20,.33,0,{rz:.5})),-.48,.82,0);
  Object.assign(g.userData,{legs,t,h,hy:.94,dn:.02,rz:-.1,wag:1});return g}
+// hiasan yang dibeli di Butik: di kepala (h) atau di badan (b)
+export function hias(jn,i){const Q={sapi:{p:[-.02,.50,0],s:1,n:[.98,1.18,0]},anjing:{p:[-.02,.34,0],s:.72,n:[.50,.78,0]}}[jn],[x,y,z]=Q.p,s=Q.s,g=new THREE.Group(),K='hs'+jn+i;
+ if(i===1){M(g,part(K,A=>{for(const q of[-1,1])A(.10,.24*s,.26*s,.05*s,'#ff7fa6',x,y+.02,q*.17*s,{rx:q*.35})(.07,.20*s,.10*s,.03*s,'#ff9fbd',x-.02,y-.14*s,q*.12*s,{rx:q*-.5});A(.13,.13*s,.13*s,.04*s,'#e8557f',x,y+.01,0)}));return{h:g}}
+ if(i===2){M(g,part(K,A=>A(.86*s,.05,.80*s,.02,'#f0cc6a',x,y+.0,0,{rz:.06})(.46*s,.24*s,.44*s,.08*s,'#f0cc6a',x,y+.13*s,0,{rz:.06})(.48*s,.07*s,.46*s,.02,'#d9493c',x,y+.055*s,0,{rz:.06,g:1})));return{h:g}}
+ const[nx,ny]=Q.n;M(g,part(K,A=>{if(jn==='sapi'){const w=.50,co=['#ff7fa6','#ffffff','#ffd34f','#8fb8f0'];for(let n=0;n<12;n++){const a=n/12*TAU,zz=Math.cos(a)*w,yy=Math.sin(a)*.44;A(.13,.17,.17,.05,co[n%4],nx+.06+yy*-.12,ny+.12+yy,zz,{rx:a,g:1})(.15,.07,.07,.02,'#f2a53c',nx+.07+yy*-.12,ny+.12+yy,zz,{g:1})}}else A(.17,.44,.56,.05,'#3f7fc4',nx-.03,ny+.02,0,{rz:-.2})(.05,.26,.34,.02,'#3f7fc4',nx+.10,ny-.12,0,{rz:.15})(.055,.05,.05,.01,'#fff8ea',nx+.11,ny-.06,.08,{rz:.15,g:1})(.055,.05,.05,.01,'#fff8ea',nx+.11,ny-.06,-.08,{rz:.15,g:1})(.055,.05,.05,.01,'#fff8ea',nx+.09,ny-.16,0,{rz:.15,g:1})}));return{b:g}}
+export function pasangHias(m,jn,i){const u=m.userData;if(u.hsI===i)return;u.hsI=i;if(u.hsG)u.hsG.removeFromParent();u.hsG=null;if(!i)return;const q=hias(jn,i);u.hsG=q.h||q.b;(q.h?u.h:m).add(u.hsG)}
 // kepala: merumput / mematuk saat diam, mengangguk saat jalan
 export function kepala(m,c,tm,mv,dt=.016){const u=m.userData;if(!u.h||u.hy==null)return;const sd=(c.sd??(c.sd=Math.random()*20)),on=!mv&&!(c.mt>.2)&&Math.sin(tm*(u.ay?.9:.42)+sd)>(u.ay?-.1:.05)?1:0;c.gz=(c.gz||0)+(on-(c.gz||0))*Math.min(1,dt*(u.ay?9:2.6));const w=u.ay?c.gz*(.45+.55*Math.max(0,Math.sin(tm*9+sd))):c.gz;
  u.h.rotation.z=u.rz*w+Math.sin(tm*(on&&!u.ay?5:1.3)+sd)*.045+(mv?Math.sin(c.mv*7)*.05:0);u.h.rotation.y=(c.my||0)*(c.mt||0);u.h.position.y=u.hy-u.dn*w;if(u.tr)u.tr.rotation.z=Math.sin(tm*1.1+sd)*.22+.1;if(u.t&&u.wag)u.t.rotation.x=Math.sin(tm*11+sd)*.5}
