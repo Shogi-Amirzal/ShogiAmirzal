@@ -18,6 +18,7 @@ const T={
  Kandang:{fl:['jerami','#a8834f'],wl:'#b85a44',wn:'#8a4030',ac:'#fbf6ea',rak:'alat'},
  Gudang:{fl:['kayu','#94703f'],wl:'#b8935c',wn:'#8a6438',ac:'#5f8a4a',rak:'alat'},
  'Rumah Ranch':{fl:['kayu','#b8814a'],wl:'#efd9ac',wn:'#8f5f34',ac:'#3d7d4f',rak:'buku'},
+ 'Kandang ayam':{fl:['jerami','#b8935a'],wl:'#d99a4e',wn:'#a8662c',ac:'#fbf6ea'},
  Lumbung:{fl:['jerami','#a8834f'],wl:'#b85a44',wn:'#8a4030',ac:'#fbf6ea',rak:'alat'},
  'Penginapan Kota':{fl:['kayu','#9c6a44'],wl:'#f3e2c4',wn:'#6b4f96',ac:'#6b4f96',rak:'botol'},
  'Pasar Kota':{fl:['ubin','#e8d6b0','#d2b588'],wl:'#f7e8c6',wn:'#c2643f',ac:'#c8473a',rak:'toko'},
@@ -51,7 +52,7 @@ export function mulai(g,b,D){const q=new Bd(.45).bare(),tm=tema(b,D),w=D.w,L2=D.
  else if(jn==='batu'){const C=P(c1,.06);for(let z=0,r=0;z<h-.01;z+=.5,r++)for(let x=r%2?-.4:0;x<w;x+=.8){const a=Math.max(0,x),e=Math.min(w,x+.8);if(e-a>.1)q.add(box(e-a-.025,.05,.475,.02),pick(C),(a+e)/2,-.02,z+.25,{j:.07,g:1})}}
  else if(jn==='jerami'){const C=P(c1,.05);for(let z=0;z<h-.01;z+=.5)q.add(box(w,.05,.485,.015),pick(C),w/2,-.02,z+.25,{j:.06,g:1});for(let i=0;i<w*h*3;i++)q.add(box(.26+rnd()*.2,.015,.03,.004),pick(['#e2c468','#d2b050','#f0d888']),rr(.1,w-.1),.012,rr(.1,h-.6),{ry:rr(0,PI),g:1})}
  else gua(q,w,h,c1,tm,D);
- if(jn!=='gua'){const wl=tm.wl,wn=tm.wn,rel='#'+new THREE.Color(wn).lerp(new THREE.Color('#a87a4e'),.38).getHexString(),pap=b.name==='Kandang'||b.name==='Lumbung'||b.name==='Gudang'||(b.ox??b.x)===28;
+ if(jn!=='gua'){const wl=tm.wl,wn=tm.wn,rel='#'+new THREE.Color(wn).lerp(new THREE.Color('#a87a4e'),.38).getHexString(),pap=b.name==='Kandang'||b.name==='Kandang ayam'||b.name==='Lumbung'||b.name==='Gudang'||(b.ox??b.x)===28;
   // dinding belakang: plester + panel kayu + lis
   q.add(box(w+.6,2.75,.26,.03),wl,w/2,1.37,-.17,{g:.93});if(pap)for(let i=0;i<w*2.5;i++)q.add(box(.385,2.6,.05,.015),pick(P(wl,.05)),(i+.5)*.4,1.35,-.035,{j:.05,g:.95});
   if(!pap){const n=Math.round(w/.5);for(let i=0;i<n;i++)q.add(box(w/n-.03,.82,.05,.02),wn,w/n*(i+.5),.47,-.03,{j:.05,g:.9})}q.add(box(w+.06,.1,.1,.025),rel,w/2,pap?1.3:.92,-.0).add(box(w+.06,.14,.09,.025),rel,w/2,.07,-.005).add(box(w+.7,.16,.4,.04),rel,w/2,2.78,-.13);
@@ -62,7 +63,7 @@ export function mulai(g,b,D){const q=new Bd(.45).bare(),tm=tema(b,D),w=D.w,L2=D.
   }
   // jendela di celah kosong
   const isi=new Array(w).fill(0);for(const it of D.it)if((TINGGI.has(it.k)&&it.y===0))for(let i=0;i<(it.w||1);i++)isi[it.x+i]=1;const ada=[];for(let x=0;x+1<w;x++)if(!isi[x]&&!isi[x+1]&&!(ada.length&&x-ada[ada.length-1]<3)){ada.push(x)}
-  for(const x0 of ada){const x=x0+1;if(b.name==='Gereja')continue;jendela(q,x,1.72,b.name==='Kandang'||b.name==='Lumbung'||b.name==='Gudang'?0:tm.ac)}
+  for(const x0 of ada){const x=x0+1;if(b.name==='Gereja')continue;jendela(q,x,1.72,b.name==='Kandang'||b.name==='Kandang ayam'||b.name==='Lumbung'||b.name==='Gudang'?0:tm.ac)}
   // lampu dinding & gantung
   for(const x of[.28,w-.28]){q.add(box(.1,.3,.06,.02),DK,x,1.95,.0).add(box(.06,.06,.22,.015),DK,x,1.98,.1).add(cyl(.10,.07,.2,8),'#ffe3a0',x,2.06,.2,{em:1}).add(cyl(.03,.12,.08,8),DK,x,2.2,.2);q.lp.push({x,y:1.95,z:.45})}}
  q.pq=PQ;if(D.dn)DN.gambar(q,D,tm);if(polos){const o=q.add;q.add=function(g,c,...a){return o.call(this,g,a[3]&&a[3].em?c:redam(c),...a)}}return q}
