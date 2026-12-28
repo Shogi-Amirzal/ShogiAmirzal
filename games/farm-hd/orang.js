@@ -1,4 +1,5 @@
 // Karakter bersendi dengan pegas: tiap pose dituju secara halus, ada ancang-ancang dan sisa gerak
+import * as ALT from './alat.js';
 import {THREE,LOWQ,TAU,Bd,VC,VD,box,cyl,sph,cap,tor,lathe,lump,clamp,lerp,sst} from './lib.js';
 import {U} from './lib.js';
 import {mkChar,blink,face,riang} from './balok.js';
@@ -44,6 +45,10 @@ export const POSE={
  ride(p,k){const s=k.mvv?Math.sin(k.ph*1.2):Math.sin(k.t*2)*.15;p[0]=.045+Math.abs(s)*.06;p[1]=.06+(k.mvv?.08:0);p[15]=-.32;p[17]=-.32;p[16]=.34+s*.1;p[18]=.34+s*.1;p[9]=-.95+s*.1;p[12]=-.95+s*.1;p[11]=-.55;p[14]=-.55;p[10]=.18;p[13]=-.18},
  swim(p,k){const a=k.t*7;p[9]=-1.6-Math.sin(a)*1.5;p[12]=-1.6+Math.sin(a)*1.5;p[11]=-.3;p[14]=-.3;p[15]=Math.sin(a*2)*.35;p[17]=-Math.sin(a*2)*.35;p[16]=.2;p[18]=.2;p[6]=-.75;p[4]=Math.sin(a)*.25},
  talk(p,k){const t=k.t;POSE.idle(p,k);p[7]=Math.sin(t*1.1)*.1;p[6]=Math.sin(t*3.1)*.05;const a=.5+.5*Math.sin(t*1.7+k.ph0),b=.5+.5*Math.sin(t*1.3+2);p[12]=-.35-.65*a;p[14]=-1.0-.4*a+Math.sin(t*5)*.1;p[13]=.12;p[9]=-.2-.4*b;p[11]=-.7*b-.3},
+ perah(p,k){const s=Math.sin(k.t*9);p[0]=-.36;p[1]=.16;p[3]=.12;p[15]=-1.35;p[17]=-1.35;p[16]=1.35;p[18]=1.35;p[9]=-1.15+s*.20;p[12]=-1.15-s*.20;p[11]=-.35-s*.25;p[14]=-.35+s*.25;p[10]=.16;p[13]=-.16;p[6]=.14;p[2]=s*.02},
+ cukur(p,k){const s=Math.sin(k.at*3.4);p[0]=-.24;p[1]=.36;p[3]=.12;p[15]=-1.2;p[17]=-.9;p[16]=1.5;p[18]=1.3;p[12]=-1.15+Math.sin(k.t*16)*.05;p[13]=s*.55;p[14]=-.3;p[9]=-1.2;p[11]=-.35;p[10]=.15+s*.2;p[4]=s*.22;p[6]=.05},
+ sikat(p,k){const s=Math.sin(k.at*5.2),c=Math.cos(k.at*5.2);p[1]=.16+c*.05;p[0]=-.05;p[15]=-.35;p[17]=.12;p[16]=.35;p[18]=.15;p[12]=-1.25+c*.12;p[13]=s*.62;p[14]=-.25;p[9]=-.95;p[11]=-.35;p[10]=.12;p[4]=s*.26;p[2]=s*.03;p[6]=.08},
+ tuang(p,k){p[1]=.2;p[3]=.1;p[0]=-.06;p[12]=-1.35+Math.sin(k.t*13)*.06;p[14]=-.25;p[13]=-.22;p[9]=-1.3;p[11]=-.3;p[10]=.3;p[15]=-.4;p[17]=.12;p[16]=.4;p[18]=.15;p[6]=.2},
  tidur(p,k){const b=Math.sin(k.t*1.5);p[3]=b*.03;p[9]=.05;p[12]=.05;p[10]=-.2;p[13]=.2;p[11]=-.15;p[14]=-.15;p[7]=.12},
  masak(p,k){const t=k.t;POSE.idle(p,k);p[1]=.07;p[6]=.3;p[12]=-1.05+Math.sin(t*4.2)*.12;p[13]=.02+Math.cos(t*4.2)*.16;p[14]=-.75;p[9]=-.55;p[11]=-1.0;p[7]=Math.sin(t*.5)*.18},
  hips(p,k){POSE.idle(p,k);p[9]=.18;p[12]=.18;p[10]=-.72;p[13]=.72;p[11]=-1.55;p[14]=-1.55;p[1]=-.04},
@@ -139,7 +144,7 @@ const va=new THREE.Vector3();
 export const mkLine=scene=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(48),3));const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:'#f5fbff',transparent:true,opacity:.75}));l.frustumCulled=false;l.renderOrder=4;l.visible=false;scene.add(l);return l};
 export function line(l,tip,x,y,z,sag){tip.getWorldPosition(va);const a=l.geometry.attributes.position;for(let i=0;i<16;i++){const u=i/15;a.setXYZ(i,lerp(va.x,x,u),lerp(va.y,y,u)-sag*4*u*(1-u),lerp(va.z,z,u))}a.needsUpdate=true;l.visible=true;return va}
 const keep=g=>{g.traverse(m=>{if(m.isMesh)m.userData.keep=1});return g};
-export function toolsOf(o){const K=ensure(o);if(o.tools)return o.tools;const T=o.tb||(o.tb={rod:mkRod(),hoe:mkHoe(),kpk:mkKapak(),can:mkCan()});for(const k in T){keep(T[k].g);K.hand.add(T[k].g);T[k].g.visible=false}return o.tools=T}
+export function toolsOf(o){const K=ensure(o);if(o.tools)return o.tools;const T=o.tb||(o.tb={rod:mkRod(),hoe:mkHoe(),kpk:mkKapak(),can:mkCan(),skt:ALT.mkSikat(),gnt:ALT.mkGunting(),krg:ALT.mkKarung()});for(const k in T){keep(T[k].g);K.hand.add(T[k].g);T[k].g.visible=false}return o.tools=T}
 const FC=[['#e8663f','#ffd9a8'],['#3f8fd0','#dff1ff'],['#f2b83c','#fff2c0'],['#54708f','#e8f0f5'],['#5c9a6a','#e6f2c8'],['#b0744a','#f2ddb8']];
 const LGF={'Si Kumis Tua':['#3d4650','#d9c38f',1.9],'Belida Pelangi':['#7b5fd0','#ffd9f2',1.7],'Kakap Raja':['#e0402f','#ffd34f',1.8],'Koi Naga':['#ff8a1f','#fffaf0',1.7],'Marlin Badai':['#1f4f9a','#cfe8ff',2.1]};
 export const fishMesh=n=>{if(LGF[n]){const q=LGF[n],g=mkFish(q[0],q[1],q[2]),b=new Bd(.5).bare();if(n==='Si Kumis Tua')for(const s of[-1,1])b.add(cyl(.006,.012,.26,5),'#2a3038',.4,-.06,s*.07,{rz:.9,rx:s*.5});else if(n==='Marlin Badai')b.add(cyl(.004,.022,.34,6),'#16386e',.5,.01,0,{rz:-Math.PI/2}).add(sph(1,8),'#16386e',.05,.24,0,{s:[.2,.12,.014],rz:.2});else b.add(cyl(.0,.05,.07,5),'#ffd34f',.2,.2,0).add(cyl(.0,.04,.06,5),'#ffd34f',.13,.2,0).add(cyl(.0,.04,.06,5),'#ffd34f',.27,.18,0);g.add(b.mesh());return g}let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%997;const f=/Koi|Mas/.test(n)?['#f0662e','#ffffff']:/Lele/.test(n)?['#4d5560','#c9ced4']:FC[h%6];return mkFish(f[0],f[1],/Tuna|Belida|Gurame|Lele/.test(n)?1.45:1.05)};
