@@ -4,7 +4,7 @@
  "start_url": "/games/gaspol/",
  "scope": "/games/gaspol/",
  "display": "fullscreen",
- "orientation": "any",
+ "orientation": "landscape",
  "background_color": "#e9d3ad",
  "theme_color": "#2b1a12",
  "icons": [

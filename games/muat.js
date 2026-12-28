@@ -15,7 +15,7 @@ function img(n){return'<img src="/games/muat-img/'+n+'.webp" alt="">'}
 function sp(n,N,w,x,y,b,k,d){return'<div class="tk '+(k||'')+'" style="left:'+(x-w/2)+'px;top:'+(y-w*.915)+'px;width:'+w+'px;height:'+w+'px">'+(b?'<div class="by" style="width:'+(b<.21?w*.72:w*b)+'px;left:'+(b<.21?w*.14:w*(1-b)/2)+'px"></div>':'')+'<div class="gp"><div class="fr"><img src="/games/muat-img/'+n+'.webp" alt="" style="width:'+N*100+'%;animation:'+(N>1?'mst '+(d||.5)*(N===4?4:1)+'s steps('+N+') infinite':'none')+'"></div></div></div>'}
 /* petak bingkai (kolom x baris) dari kamera yang sama dengan latarnya */
 function gr(n,R,c,b,d,k){return'<div class="gr '+(k||'')+'" style="left:'+R[0]+'px;top:'+R[1]+'px;width:'+R[2]+'px;height:'+R[3]+'px"><div class="ky" style="height:'+b*100+'%;animation:mky '+d+'s steps('+b+') infinite"><img src="/games/muat-img/'+n+'.webp" alt="" style="width:'+c*100+'%!important;height:100%;animation:mst '+d/b+'s steps('+c+') infinite"></div></div>'}
-function foto(n,a){var F=G.ft,aw=img('ch-aw');return(F.malam?el('bin')+el('bulan'):F.aw?el('aws',aw+aw+aw+aw):'')+el('lt',img(n))+a.join('')}
+function foto(n,a){var F=G.ft,aw=img('ch-aw');return(F.malam?el('bin')+el('bulan'):F.aw?el('aws',aw+aw+aw+aw):'')+el('lt l1',img(n))+el('lt l2',img(n))+el('lt',img(n))+a.join('')}
 function dunia(G,a,x){var w=img(G.dn.k+'-bg'),aw=img('ch-aw');return(G.dn.malam?el('bin')+el('bulan'):el('sr')+el('aws',aw+aw+aw+aw))+el('bg',w+w+w+w+(x||''))+el('dsr')+a.join('')}
 
 /* ---------- tiap game: judul, warna, adegan, teks, tanda siap / tanda memuat lagi ---------- */
@@ -96,10 +96,12 @@ var css='#muat{position:fixed;inset:0;z-index:2147483000;overflow:hidden;display
 '#muat .lm{display:none;font:700 16px "Baloo 2",system-ui,sans-serif;text-align:center}#muat .lm button{display:block;margin:8px auto 0;padding:10px 20px;border:0;border-radius:16px;font:800 17px "Baloo 2",system-ui,sans-serif;background:'+G.a+';color:'+G.i+';cursor:pointer}#muat.lama .lm{display:block}'+
 '#muat .sbk{position:absolute;left:0;right:0;text-align:center;z-index:6;bottom:calc(max(3.500vh,14px) + 72px);font:700 15px "Baloo 2",system-ui,sans-serif;-webkit-text-stroke:.24em '+G.i+';paint-order:stroke fill;opacity:0;animation:mbs .5s 7s forwards}@keyframes mbs{to{opacity:1}}#muat.lama .sbk{display:none}@keyframes mpt{to{transform:rotate(360deg)}}'+(g==='cloudhop'?CH:DN);
 
+/* warna dasar halaman selama memuat = warna tanah adegannya (iPhone memakainya di pinggir layar dan di balik bilah browser) */
+var DS=G.ft?G.ft.b:G.dn?G.dn.b:'#fbf7ee';
 /* Selalu mendatar: di HP/tablet yang tegak, panggung .mx diputar 90 derajat. Semua ukuran murni CSS (--w, --h, --s), jadi tetap benar
    saat HP diputar walau skrip sedang tertahan menyusun game. */
-css=css.replace(/(\d*\.?\d+)v([wh])\b/g,function(m,n,k){return'calc('+n+'*var(--'+k+'))'})+
- '#muat{--w:1vw;--h:1vh}#muat .mx{position:absolute;inset:0}'+(G.penuh?'@supports (transform:scale(tan(atan2(1px,1px)))){#muat .mx{--s:clamp(.42,tan(atan2(calc(100*var(--h)),640px)),1.55)}}':'')+
+css=css.replace(/(-?\d*\.?\d+)v([wh])\b/g,function(m,n,k){return'calc('+n+'*var(--'+k+'))'})+
+ '#muat{--w:1vw;--h:1vh;inset:-120px}#muat .mx{position:absolute;inset:120px}#muat .mx:before{content:"";position:absolute;inset:-220px;background:linear-gradient('+(g==='cloudhop'?'#4fb0f5,#a5dcff 48%,#ffe9d2 88%':G.c[0]+','+G.c[1]+' 62%')+')}#muat .l1{left:-2949px;transform:scaleX(-1)}#muat .l2{left:1649px;transform:scaleX(-1)}html.mmuat,html.mmuat body{background:'+DS+'!important}'+(G.penuh?'@supports (transform:scale(tan(atan2(1px,1px)))){#muat .mx{--s:clamp(.42,tan(atan2(calc(100*var(--h)),640px)),1.55)}}':'')+
  '@media (orientation:portrait) and (pointer:coarse){#muat{--w:1vh;--h:1vw}#muat .mx{inset:auto;left:50%;top:50%;width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}'+
  '@supports (height:1dvh){#muat{--h:1dvh}@media (orientation:portrait) and (pointer:coarse){#muat{--w:1dvh;--h:1vw}#muat .mx{width:100dvh}}}';
 var st=D.createElement('style');st.textContent=css;D.head.appendChild(st);
@@ -108,16 +110,19 @@ var MQ=window.matchMedia?matchMedia('(orientation:portrait) and (pointer:fine)')
 function ukur(){if(!L)return;var X=L.querySelector('.mx');if(!X)return;if(MQ.matches)X.style.setProperty('--s',Math.max(Math.min(innerHeight/900,innerWidth/(G.dn?540:G.ft?G.ft.w:440)),.42));else if(TN)X.style.removeProperty('--s');else X.style.setProperty('--s',Math.max(Math.min(Math.min(innerWidth,innerHeight)/640,1.55),.42))}
 /* iPhone kadang memberi ukuran lama saat diputar: kabari game sekali lagi kalau ukurannya ternyata berubah */
 var uW=innerWidth,uH=innerHeight;addEventListener('resize',function(){uW=innerWidth;uH=innerHeight});
-function ulang(){if(innerWidth!==uW||innerHeight!==uH)dispatchEvent(new Event('resize'))}
+var tm=null,tmA='';
+function dasar(on){H.classList.toggle('mmuat',on);var m=D.querySelector('meta[name=theme-color]');if(m&&m!==tm){tm=m;tmA=m.content}if(tm)tm.content=on?DS:tmA}
+D.addEventListener('DOMContentLoaded',function(){if(tahap)dasar(true)});
+function ulang(){if(window.scrollX||window.scrollY)scrollTo(0,0);if(innerWidth!==uW||innerHeight!==uH)dispatchEvent(new Event('resize'))}
 addEventListener('orientationchange',function(){[120,350,800,1500].forEach(function(t){setTimeout(ulang,t)})});
 var baru=0,batas=0;
 /* tampil(ms): dipanggil game sebelum pekerjaan berat; tunda() = true untuk beberapa frame pertama supaya layar ini sempat tergambar dulu */
 function tampil(ms){batas=ms||0;baru=3;if(!L){L=D.createElement('div');L.id='muat';L.setAttribute('role','status');L.setAttribute('aria-label','Memuat '+G.j);H.appendChild(L);addEventListener('resize',ukur)}
  var t=pick(G.t,8);L.innerHTML='<div class="mx"><div class="jd">'+(G.jh||G.j)+'</div><div class="pg">'+G.s()+'</div><div class="tx">'+t.map(function(x,i){return'<span style="animation-delay:'+(i*2.4)+'s">'+x+'</span>'}).join('')+'</div>'+(G.sb?'<div class="sbk">'+G.sb+'</div>':'')+'<div class="br"><i></i></div><div class="lm">'+(G.lm||'Internetnya lagi jalan kaki, sabar ya…')+'<button>'+(G.ul||'Muat ulang')+'</button></div></div>';
- [].forEach.call(L.querySelectorAll('img'),function(m){m.onerror=function(){m.style.visibility='hidden'}});L.querySelector('button').onclick=function(){location.reload()};L.className='';ukur();mulai=performance.now();tahap=1;clearTimeout(lT);lT=setTimeout(function(){if(tahap===1)L.classList.add('lama')},45000)}
+ [].forEach.call(L.querySelectorAll('img'),function(m){m.onerror=function(){m.style.visibility='hidden'}});L.querySelector('button').onclick=function(){location.reload()};L.className='';dasar(true);ukur();mulai=performance.now();tahap=1;clearTimeout(lT);lT=setTimeout(function(){if(tahap===1)L.classList.add('lama')},45000)}
 /* siap: tunggu sampai gambar game stabil (frame berturut-turut lancar), baru dibuka */
 function buka(){if(tahap!==1)return;tahap=2;ulang();var a=performance.now(),l=0,n=0,sisa=pertama?3500:batas||G.s2||500,min=pertama?1100:batas?900:500;pertama=false;
- function f(t){var d=t-l;l=t;n=d>0&&d<46?n+1:0;var w=performance.now();if((n>=8||w-a>sisa)&&w-mulai>min){L.classList.add('jadi');setTimeout(function(){L.classList.add('pergi');setTimeout(function(){if(tahap===2){tahap=0;L.classList.add('hil');L.innerHTML=''}},420)},180)}else requestAnimationFrame(f)}requestAnimationFrame(f)}
+ function f(t){var d=t-l;l=t;n=d>0&&d<46?n+1:0;var w=performance.now();if((n>=8||w-a>sisa)&&w-mulai>min){L.classList.add('jadi');setTimeout(function(){dasar(false);L.classList.add('pergi');setTimeout(function(){if(tahap===2){tahap=0;L.classList.add('hil');L.innerHTML=''}},420)},180)}else requestAnimationFrame(f)}requestAnimationFrame(f)}
 function cek(){try{if(tahap===1&&!(G.lagi&&G.lagi())&&(!pertama||G.ok()))buka();else if(tahap!==1&&G.lagi&&G.lagi())tampil()}catch(e){}}
 tampil();baru=0;setInterval(cek,60);
 if(window.MutationObserver&&G.lagi)D.addEventListener('DOMContentLoaded',function(){['prep','load'].forEach(function(i){var e=$(i);if(e)new MutationObserver(cek).observe(e,{attributes:true,attributeFilter:['class']})})});
