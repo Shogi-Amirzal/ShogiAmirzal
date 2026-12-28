@@ -62,8 +62,8 @@ export const POSE={
  hold(p,k){const t=k.t;p[3]=.03+Math.sin(t*2)*.015;p[12]=-.75+Math.sin(t*1.3)*.04;p[14]=-.5;p[13]=.34;p[9]=-.95;p[11]=-.95;p[10]=.4;p[15]=-.18;p[17]=.12;p[16]=.12;p[18]=.08;p[6]=.12;p[7]=Math.sin(t*.5)*.1},
  reel(p,k){const t=k.t,s=Math.sin(t*17),b=Math.sin(t*3.2);p[1]=-.26+b*.1;p[3]=-.12;p[12]=-1.45+b*.18+s*.03;p[14]=-.75;p[13]=-.1;p[9]=-1.0+Math.cos(t*17)*.2;p[11]=-1.25+s*.25;p[10]=.45;p[15]=-.6;p[16]=.75;p[17]=.12;p[18]=.35;p[0]=-.1;p[6]=.1;p[2]=s*.02},
  show(p,k){const j=Math.exp(-(k.at||0)*3)*Math.abs(Math.sin((k.at||0)*9))*.35;p[0]=j;p[9]=-2.75;p[12]=-2.75;p[10]=.12;p[13]=-.12;p[11]=-.45;p[14]=-.45;p[6]=-.25;p[2]=Math.sin(k.t*5)*.04;p[15]=-.05;p[17]=.05},
- tidur(p,k){p[1]=0;p[2]=-1.5;p[9]=-.25;p[12]=-.1;p[10]=.25;p[13]=-.2;p[8]=.22;p[15]=-.15;p[17]=.1;p[16]=.25;p[18]=.35;p[19]=Math.sin(k.t*2)*.01;k.bl=.1},
- angkut(p,k){p[0]=Math.abs(Math.sin(k.t*5))*.03;const s=Math.sin(k.t*5);p[9]=-1.15;p[12]=-1.15;p[11]=-.55;p[14]=-.55;p[10]=-.12;p[13]=.12;p[1]=-.08;p[15]=s*.5;p[17]=-s*.5;p[16]=Math.max(0,-s)*.6;p[18]=Math.max(0,s)*.6},
+ tepar(p,k){p[1]=0;p[2]=-1.5;p[9]=-.25;p[12]=-.1;p[10]=.25;p[13]=-.2;p[8]=.22;p[15]=-.15;p[17]=.1;p[16]=.25;p[18]=.35;p[19]=Math.sin(k.t*2)*.01;k.bl=.1},
+ bopong(p,k){p[0]=Math.abs(Math.sin(k.t*5))*.03;const s=Math.sin(k.t*5);p[9]=-1.15;p[12]=-1.15;p[11]=-.55;p[14]=-.55;p[10]=-.12;p[13]=.12;p[1]=-.08;p[15]=s*.5;p[17]=-s*.5;p[16]=Math.max(0,-s)*.6;p[18]=Math.max(0,s)*.6},
  hoeA(p,k){p[1]=-.14;p[3]=-.1;p[12]=-2.75;p[14]=-.9;p[13]=-.2;p[9]=-2.6;p[11]=-1.0;p[10]=.45;p[15]=-.35;p[17]=.3;p[16]=.25;p[18]=.2;p[6]=-.15;p[0]=.02},
  hoeB(p,k){p[1]=.5;p[3]=.28;p[12]=-1.0;p[14]=-.12;p[13]=-.18;p[9]=-1.05;p[11]=-.3;p[10]=.42;p[15]=-.85;p[17]=.1;p[16]=.75;p[18]=.45;p[0]=-.13;p[6]=.0},
  pour(p,k){p[1]=.12;p[12]=-1.25+Math.sin(k.t*5)*.05;p[14]=-.35;p[13]=-.1;p[9]=-.9;p[11]=-1.0;p[10]=.4;p[15]=-.3;p[17]=.15;p[16]=.25;p[18]=.15;p[6]=.22;p[4]=Math.sin(k.t*2.5)*.18}};
@@ -124,7 +124,7 @@ export const outfit=(o,pal)=>{o.pal=pal};
 export const senyum=(o,v)=>{if(o.K)riang(o.K,v)};
 export const rakit=o=>ensure(o);
 export function npc(pal,sc){const o=make(pal,sc);o.g.scale.setScalar(1.04*(sc||1));o.g.userData.org=o;live.add(o);return{g:o.g,ch:o}}
-export function step(o,pose,dt,ry,opt={}){const K=ensure(o);o.man=1;K.ayun=o.ayun||0;const sn=K.new;K.new=0;K.mvv=opt.mv;if(opt.ph!=null)K.ph=opt.ph;else if(opt.mv)K.ph+=dt*(opt.rate||5.4);K.at=opt.at||0;anim(K,pose,Math.min(dt,.05),ry,{eyes:pose==='lie'||pose==='tidur'||opt.shut?'shut':0,snap:sn});o.ry=K.ry;return K}
+export function step(o,pose,dt,ry,opt={}){const K=ensure(o);o.man=1;K.ayun=o.ayun||0;const sn=K.new;K.new=0;K.mvv=opt.mv;if(opt.ph!=null)K.ph=opt.ph;else if(opt.mv)K.ph+=dt*(opt.rate||5.4);K.at=opt.at||0;anim(K,pose,Math.min(dt,.05),ry,{eyes:pose==='lie'||pose==='tidur'||pose==='tepar'||opt.shut?'shut':0,snap:sn});o.ry=K.ry;return K}
 // warga di dalam ruangan & perenang
 export function liveStep(dt,px,pz,indoor){for(const o of live){if(o.man===2)continue;const g=o.g;if(!g.parent){if(o.K&&o.seen)live.delete(o);continue}if(o.man&&!o.own)continue;let v=g.visible,q=g.parent;while(v&&q){v=q.visible;q=q.parent}if(!v)continue;o.own=1;o.seen=1;{const f=Math.hypot(px-g.position.x,pz-g.position.z)<(LOWQ?8:13);if(o.cs!==f){o.cs=f;g.traverse(m=>{if(m.isMesh){m.userData.cs??=m.castShadow;m.castShadow=f&&m.userData.cs}})}}let ry=g.userData.ry||0,ps=g.userData.pose||'idle';if(ps==='idle'&&indoor){const dx=px-g.position.x,dz=pz-g.position.z,d=Math.hypot(dx,dz);if(d<2.4)ry=Math.atan2(dx,dz);if(d<1.7)ps='talk'}step(o,ps,dt,ry,{mv:g.userData.mv||0})}}
 // ---- partikel ----
