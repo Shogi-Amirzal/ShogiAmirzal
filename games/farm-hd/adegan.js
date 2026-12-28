@@ -56,6 +56,10 @@ export const buat=A=>{const{CR,PF,Snd,fx,hAt,main,jalan,keluarga,lampu,kapal,ber
  ajakan:{n:'Main, yuk!',ic:'🙈',cr:1,lagu:'pulau',shots:[
   {d:4,jam:10,a:[84.2,2.3,40.6],b:[85.6,1.9,40.2],la:[90.4,1.1,38.2],c:'Dari Alun-Alun terdengar suara anak-anak.',on:()=>main([['lucy',89.4,38.2,'cheer',-.6],['tommy',90.6,38.8,'cheer',-.7],['dika',91.8,38.2,'wave',-.7]])},
   {d:4.8,jam:10,a:[87.6,1.6,42.4],b:[88,1.45,41.8],la:[90.4,.95,38.4],w:'Kid Lucy',c:'"Kak! Kakak yang baru pindah, kan? <b>Main petak umpet, yuk!</b>"',on:()=>main([['lucy',90,38.8,'wave',-.6],['tommy',91.1,38.4,'cheer',-.6],['dika',92,38.9,'cheer',-.7]])}]},
+ bopong:{n:'Ketiduran',ic:'👮',cr:1,lagu:'malam',shots:[
+  {d:4,jam:3,a:[50.9,1.7,40],b:[51,1.75,40.2],la:[49.4,1.1,36.6],w:'Police John',c:'"Bruno, siapa itu di jalan? ...Astaga, <b>ketiduran!</b>"',on:()=>{main([['me',48,37,'idle',0],['anto',50.1,36,'idle',-.5]]);KD.bp=0},tk:t=>A.rebah(48.6,37)},
+  {d:5.2,jam:3.1,a:[16.9,1.9,40.6],b:[11.7,1.9,40.6],la:[21.2,1.2,36.6],lb:[15.8,1.2,36.6],w:'Police John',c:'"Ayo, Bapak antar pulang. Beratnya... habis makan berapa labu?"',on:()=>main([['anto',22,36.9,'idle',-1.57],['me',22,37,'idle',0]]),tk:(t,k)=>A.bopong(22-k*5.6,36.9,-Math.PI/2)},
+  {d:4.2,jam:3.3,a:[13.4,2.2,41.4],b:[12.8,1.9,40.4],la:[10.8,1.1,35.9],w:'Police John',c:'"Nah, sampai. <b>Lain kali tidur di kasur, ya.</b>"',on:()=>main([['anto',12,36.4,'idle',-2.4],['me',11,36,'idle',0]]),tk:(t,k)=>A.bopong(12.6-k*1.6,36.7-k*.5,-2.2)}]},
  kapaltiba:{n:'Kapal pertama',ic:'⛴️',cr:1,lagu:'pulau',shots:[
   {d:5.4,jam:9,a:[52,5,96],b:[54,4.4,94],la:[60,1.4,88],lb:[61.4,1.3,84],c:'Tuuut! Kapal dari seberang merapat di dermaga.',on:()=>{bersih();Snd.nada(147);setTimeout(()=>Snd.nada(147),900)},tk:(t,k)=>kapal(63.4,96-k*13,Math.PI,'walt','wave',.8)},
   {d:4.8,jam:9.2,a:[62.8,2.1,83],b:[62.5,1.9,82.4],la:[60,1.3,79.4],w:'Harbor Master Dan',c:'"Di seberang sana ada <b>Kota Pelabuhan</b>. Toko, pasar, hewan langka, semuanya ada!"',on:()=>{main([['udin',60.3,79.6,'talk',.6]]);keluarga(60.2,81.4,'idle',Math.PI)}},

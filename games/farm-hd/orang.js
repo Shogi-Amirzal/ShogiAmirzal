@@ -62,6 +62,8 @@ export const POSE={
  hold(p,k){const t=k.t;p[3]=.03+Math.sin(t*2)*.015;p[12]=-.75+Math.sin(t*1.3)*.04;p[14]=-.5;p[13]=.34;p[9]=-.95;p[11]=-.95;p[10]=.4;p[15]=-.18;p[17]=.12;p[16]=.12;p[18]=.08;p[6]=.12;p[7]=Math.sin(t*.5)*.1},
  reel(p,k){const t=k.t,s=Math.sin(t*17),b=Math.sin(t*3.2);p[1]=-.26+b*.1;p[3]=-.12;p[12]=-1.45+b*.18+s*.03;p[14]=-.75;p[13]=-.1;p[9]=-1.0+Math.cos(t*17)*.2;p[11]=-1.25+s*.25;p[10]=.45;p[15]=-.6;p[16]=.75;p[17]=.12;p[18]=.35;p[0]=-.1;p[6]=.1;p[2]=s*.02},
  show(p,k){const j=Math.exp(-(k.at||0)*3)*Math.abs(Math.sin((k.at||0)*9))*.35;p[0]=j;p[9]=-2.75;p[12]=-2.75;p[10]=.12;p[13]=-.12;p[11]=-.45;p[14]=-.45;p[6]=-.25;p[2]=Math.sin(k.t*5)*.04;p[15]=-.05;p[17]=.05},
+ tidur(p,k){p[1]=0;p[2]=-1.5;p[9]=-.25;p[12]=-.1;p[10]=.25;p[13]=-.2;p[8]=.22;p[15]=-.15;p[17]=.1;p[16]=.25;p[18]=.35;p[19]=Math.sin(k.t*2)*.01;k.bl=.1},
+ angkut(p,k){p[0]=Math.abs(Math.sin(k.t*5))*.03;const s=Math.sin(k.t*5);p[9]=-1.15;p[12]=-1.15;p[11]=-.55;p[14]=-.55;p[10]=-.12;p[13]=.12;p[1]=-.08;p[15]=s*.5;p[17]=-s*.5;p[16]=Math.max(0,-s)*.6;p[18]=Math.max(0,s)*.6},
  hoeA(p,k){p[1]=-.14;p[3]=-.1;p[12]=-2.75;p[14]=-.9;p[13]=-.2;p[9]=-2.6;p[11]=-1.0;p[10]=.45;p[15]=-.35;p[17]=.3;p[16]=.25;p[18]=.2;p[6]=-.15;p[0]=.02},
  hoeB(p,k){p[1]=.5;p[3]=.28;p[12]=-1.0;p[14]=-.12;p[13]=-.18;p[9]=-1.05;p[11]=-.3;p[10]=.42;p[15]=-.85;p[17]=.1;p[16]=.75;p[18]=.45;p[0]=-.13;p[6]=.0},
  pour(p,k){p[1]=.12;p[12]=-1.25+Math.sin(k.t*5)*.05;p[14]=-.35;p[13]=-.1;p[9]=-.9;p[11]=-1.0;p[10]=.4;p[15]=-.3;p[17]=.15;p[16]=.25;p[18]=.15;p[6]=.22;p[4]=Math.sin(k.t*2.5)*.18}};
@@ -84,7 +86,7 @@ function mkCrab(){const g=new THREE.Group(),b=new Bd(.5).bare();b.add(sph(1,12),
 
 // ==== penghubung ke game ====
 const KEY=new WeakMap(),STY={sari:'tail',ayu:'bob',rini:'bun',dewi:'bob',lastri:'bun',ijah:'bun',mary:'bob',lucy:'pig',lena:'tail',mei:'bob',cathy:'tail',mia:'bob',joy:'long',violet:'long',gita:'tail',flora:'long',tina:'pig'},SK=new Set(['dewi','lastri','ijah','mary','lucy','joy','violet','lena','mei']),
- HT={joko:'straw',karto:'straw',chuck:'straw',maxm:'straw',gita:'straw',udin:'cap',anto:'cap',ned:'cap',sam:'sailor',walt:'cap',tommy:'cap',dedi:'fedora',elias:'fedora',finn:'bucket',zed:'bucket',lena:'straw'},
+ HT={joko:'straw',karto:'straw',chuck:'straw',maxm:'straw',gita:'straw',udin:'cap',leo:'cap',anto:'cap',ned:'cap',sam:'sailor',walt:'cap',tommy:'cap',dedi:'fedora',elias:'fedora',finn:'bucket',zed:'bucket',lena:'straw'},
  HC={'#c8352f':'kerucut','#e6c35a':'straw','#d4a82a':'straw','#f4f4f8':'sailor','#4a3a2a':'fedora','#6fbe4a':'daun','#c9973f':'selam'},live=new Set();
 export const tag=PF=>{for(const k in PF)KEY.set(PF[k],k)};
 // badan: sebagian warga gemuk, pendek, atau tinggi

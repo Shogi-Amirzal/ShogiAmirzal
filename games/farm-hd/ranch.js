@@ -4,10 +4,10 @@ import {ROOF,pelana,papan,isi,alas,sudut,GAYA} from './kebun.js';
 const PI=Math.PI,W1='#8a5a34',W2='#a87444',CR='#f6ead0',YL='#f2c14e',B=()=>new Bd();
 // k kayu, c koin, p titik papan, pagar [x0,x1,y0,y1,pintu a,pintu b] dalam petak
 export const BGN={
- anjing:{n:'Rumah anjing',ic:'🐕',k:10,c:0,p:[14.5,34.4],m:[14.5,33.4],sol:[[14,33]],t:'Anjingmu tidur nyaman di sini.'},
- ayam:{n:'Kandang ayam',ic:'🐔',k:30,c:400,p:[28,33.4],m:[29.5,29.3],sol:[[28,28],[29,28],[30,28],[28,29],[29,29],[30,29]],pagar:[24,31,27,34,27,28],rg:{x0:25.6,x1:30.4,z0:30.7,z1:33.4},t:'Muat 5 ayam. Sebelum jadi, cuma muat 2.'},
- ternak:{n:'Perluasan kandang ternak',ic:'🐄',k:60,c:1200,p:[42.4,42.2],m:[40.6,40.6],sol:[[40,40],[40,41],[41,40],[41,41]],t:'Dari 4 ekor jadi 8. Sapi, domba, dan kambing bebas dicampur.'},
- kuda:{n:'Istal kuda',ic:'🐴',k:40,c:800,p:[37,33.4],m:[42.4,31.7],sol:[[40,31],[41,31],[42,31],[43,31],[44,31],[40,32],[41,32],[42,32],[43,32],[44,32]],pagar:[34,45,30,34,36,37],rg:{x0:35.6,x1:39.2,z0:31.6,z1:33.4},t:'Rumah untuk satu kuda, dekat gerbang.'}};
+ anjing:{n:'Rumah anjing',ic:'🐕',k:15,c:300,p:[14.5,34.4],m:[14.5,33.4],sol:[[14,33]],t:'Anjingmu tidur nyaman di sini.'},
+ ayam:{n:'Kandang ayam',ic:'🐔',k:40,c:2500,p:[28,33.4],m:[29.5,29.3],sol:[[28,28],[29,28],[30,28],[28,29],[29,29],[30,29]],pagar:[24,31,27,34,27,28],rg:{x0:25.6,x1:30.4,z0:30.7,z1:33.4},t:'Muat 5 ayam. Sebelum jadi, cuma muat 2.'},
+ ternak:{n:'Perluasan kandang ternak',ic:'🐄',k:120,c:8000,p:[42.4,42.2],m:[40.6,40.6],sol:[[40,40],[40,41],[41,40],[41,41]],t:'Dari 4 ekor jadi 8. Sapi, domba, dan kambing bebas dicampur.'},
+ kuda:{n:'Istal kuda',ic:'🐴',k:80,c:5000,p:[37,33.4],m:[42.4,31.7],sol:[[40,31],[41,31],[42,31],[43,31],[44,31],[40,32],[41,32],[42,32],[43,32],[44,32]],pagar:[34,45,30,34,36,37],rg:{x0:35.6,x1:39.2,z0:31.6,z1:33.4},t:'Rumah untuk satu kuda, dekat gerbang.'}};
 export const TUA={m:[39.5,22],w:6,d:3.4,sol:[],pintu:[39.5,24.2],pagar:[33,45,24,28,38,40],rg:{x0:34.7,x1:44.3,z0:25.4,z1:27.6}};for(let x=36;x<=42;x++)for(let y=20;y<=23;y++)TUA.sol.push([x,y]);
 export const KOL={c:[28.5,23],rx:4.1,ry:2.35};
 export const HWL=[['alpaka','ms3','🦙','Alpaka'],['unta','ms6','🐦','Burung unta'],['jerapah','ms9','🦒','Jerapah'],['gajah','ms12','🐘','Gajah']];
