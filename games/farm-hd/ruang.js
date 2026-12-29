@@ -2,7 +2,7 @@
 import {THREE,TAU,LOWQ,Bd,VC,box,cyl,sph,tor,lathe,lump,rnd,rr} from './lib.js';
 import {barrel,crate,rope,W1,W2,W3,DK,CR,YL} from './pantai.js';
 import {turn,shade,pot,sak} from './kebun.js';
-import * as DN from './denah.js';export {denah,kotak,kena,batasPetak,layar,saat,UCAP,tanggaY,JT} from './denah.js';
+import * as DN from './denah.js';export {denah,kotak,kena,batasPetak,layar,saat,UCAP,tanggaY,JT,JADWAL,S as KGT} from './denah.js';
 const PI=Math.PI,FC=['#ff7fa0','#ffd34f','#ffffff'],P=(a,k=.08)=>[a,shade(a,-k),shade(a,k),shade(a,-k/2)],pick=a=>a[(rnd()*a.length)|0];
 const geser=(b,i,x,y,z)=>{const m=new THREE.Matrix4().makeTranslation(x,y,z);for(;i<b.a.length;i++)b.a[i].m.premultiply(m)};
 // tema: fl lantai [jenis,warna], wl dinding, wn panel bawah, ac aksen, rak isi rak
