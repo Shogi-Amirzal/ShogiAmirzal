@@ -7,7 +7,7 @@ const TC=new Map(),tap=(wb,db,wt,dt,h,r)=>{const k=[wb,db,wt,dt,h,r].join();let 
 // ---- wajah ----
 const S=1100,TW=1024,TH=820,Q=LOWQ?.25:.45,FM=new Map(),FG=new THREE.PlaneGeometry(TW/S,TH/S);FG.translate(0,.30,.2635);
 const hex=(c,h,s,l)=>'#'+new THREE.Color(c).offsetHSL(h,s,l).getHexString();
-export function face(c,shut,riang){const V=c.v||0,key=[riang|0,c.bl?c.eye:'',c.hair,c.bl||0,c.fem||0,V,shut|0].join('|');let m=FM.get(key);if(m)return m;
+export function face(c,shut,riang){const V=c.v||0,key=[c.kaca|0,riang|0,c.bl?c.eye:'',c.hair,c.bl||0,c.fem||0,V,shut|0].join('|');let m=FM.get(key);if(m)return m;
  const cv=document.createElement('canvas');cv.width=Math.round(TW*Q);cv.height=Math.round(TH*Q);const g=cv.getContext('2d');g.scale(Q,Q);g.translate(TW/2,TH/2);g.scale(S,-S);g.lineCap='round';g.lineJoin='round';
  const ink='#2a1a1a',rr=(x,y,w,h,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,r);g.fill()},ell=(x,y,a,b,f)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,0,0,TAU);g.fill()},ln=(p,w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);p.length===4?g.lineTo(p[2],p[3]):g.quadraticCurveTo(p[2],p[3],p[4],p[5]);g.stroke()};
  const gr=c.hair&&new THREE.Color(c.hair).getHSL({}).l>.62?hex(c.hair,0,0,-.22):hex(c.hair,0,0,-.04);
@@ -23,6 +23,7 @@ export function face(c,shut,riang){const V=c.v||0,key=[riang|0,c.bl?c.eye:'',c.h
    if(shut)ln([x-.032,y-.004,x,y-.026,x+.032,y-.004],.013,ink);else{rr(x,y,w,h,w*.44,ink);rr(x+.009,y+h*.22,.021,.026,.008,'#fff');rr(x-.010,y-h*.26,.010,.012,.004,'rgba(255,255,255,.75)');if(c.fem){ln([x+s*w*.42,y+h*.36,x+s*(w*.5+.026),y+h*.5],.011,ink);ln([x+s*w*.5,y+h*.16,x+s*(w*.5+.024),y+h*.24],.009,ink)}}
    const b=[.004,.012,-.002,.007][V%4];ln([x-s*.036,c.fem?.080:.074-b,x+s*.004,c.fem?.098:.092,x+s*.042,.076+b*.6],c.fem?.011:[.020,.024,.017,.021][V%4],gr)}
   const mc=c.fem?'#b8465a':'#8a3a34';if(riang)tawa();else if(V%4===1){g.fillStyle='#8f3034';g.beginPath();g.moveTo(-.042,-.134);g.lineTo(.042,-.134);g.quadraticCurveTo(.034,-.184,0,-.184);g.quadraticCurveTo(-.034,-.184,-.042,-.134);g.fill();rr(0,-.140,.058,.012,.004,'#fff')}else ln(V%4===2?[-.026,-.144,.008,-.160,.040,-.136]:[-.038,-.138,0,-.172,.038,-.138],.012,mc);
+  if(c.kaca){g.strokeStyle='#5a4030';g.lineWidth=.014;for(const s of[-1,1]){g.beginPath();g.roundRect(s*dx-.068,-.100,.136,.150,.05);g.stroke()}ln([-.058,-.02,0,-.006,.058,-.02],.013,'#5a4030')}
   if(V===5||V===7||c.bintik)for(const s of[-1,1])for(const[a,d]of[[.17,-.085],[.20,-.095],[.185,-.108]])ell(s*a,d,.005,.005,'rgba(150,80,50,.55)')}
  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
  m=patch(new THREE.MeshLambertMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),'chr');FM.set(key,m);return m}
@@ -55,6 +56,7 @@ function hair(b,c){if(c.sty==='ikal')return ikal(b,c);const hr=c.hair,rb=c.rib||
  else if(st==='half'){B(.62,.62,.19,0,.08,-.21,{g:.8},.08);B(.46,.13,.16,0,-.26,-.2,{g:.8},.05);for(const s of[-1,1]){B(.11,.40,.18,s*.32,.22,.05,{},.045);B(.09,.16,.14,s*.325,-.03,.07,{rz:-s*.18},.04)}for(const s of[-1,1])B(.17,.13,.07,s*.10,.50,-.345,{rz:s*.35},.03,rb);B(.07,.08,.09,0,.50,-.35,{},.02,rb)}
  else if(st==='braid'){B(.64,.42,.19,0,.22,-.21,{},.08);for(let i=0;i<6;i++)B(.165-i*.010,.115,.155-i*.008,.30-i*.012,.17-i*.098,.10+Math.min(i,2)*.045,{rz:i%2?.28:-.28},.04);B(.12,.06,.12,.235,-.40,.19,{},.02,rb);B(.10,.12,.09,.235,-.48,.19,{},.035);B(.09,.34,.2,-.32,.26,.02,{},.04)}
  else if(st==='pony'){B(.62,.30,.18,0,.26,-.21,{},.07);B(.2,.10,.2,0,.66,-.24,{rx:-.5},.03,rb);for(const s of[-1,1]){B(.18,.14,.08,s*.13,.72,-.25,{rz:s*.4},.03,rb);B(.07,.30,.10,s*.318,.24,.16,{},.025)}for(const[y,z,w,h]of[[.72,-.38,.26,.22],[.56,-.50,.27,.24],[.36,-.54,.25,.24],[.16,-.53,.21,.22],[-.01,-.50,.14,.16]])B(w,h,.2,0,y,z,{rx:.12},.06)}
+ if(c.ayam){B(.21,.17,.23,0,.76,-.02,{},.07,'#ffd84a');B(.15,.14,.14,0,.90,.06,{},.05,'#ffe067');B(.055,.03,.05,0,.89,.145,{},.01,'#f4952c');for(const s of[-1,1]){B(.024,.028,.02,s*.045,.92,.13,{},.006,'#2a1c14');B(.05,.10,.14,s*.115,.77,-.02,{},.02,'#f7c93a')}}
  if(c.beard){B(.54,.15,.12,0,.055,.235,{},.045);for(const s of[-1,1]){B(.09,.24,.14,s*.27,.14,.215,{},.035);B(.13,.05,.05,s*.066,.205,.272,{rz:-s*.16},.018)}}}
 // ---- topi & hiasan ----
 const oct=(r,h)=>cyl(r,r,h,8);

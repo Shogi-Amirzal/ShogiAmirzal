@@ -90,7 +90,7 @@ function mkGull(){const g=new THREE.Group(),b=new Bd(.5).bare();b.add(sph(1,12),
 function mkCrab(){const g=new THREE.Group(),b=new Bd(.5).bare();b.add(sph(1,12),'#ee6147',0,.1,0,{s:[.15,.08,.11]});for(const s of[-1,1]){b.add(cyl(.01,.01,.08,5),'#ee6147',s*.05,.19,.06).add(sph(.022,6),'#222',s*.05,.235,.06).add(sph(1,8),'#ff7b5e',s*.19,.12,.11,{s:[.06,.045,.06]});for(let i=0;i<3;i++)b.add(cyl(.01,.014,.15,5),'#d95540',s*.17,.06,-.07+i*.055,{rz:s*1.0})}g.add(b.mesh());return{g}}
 
 // ==== penghubung ke game ====
-const KEY=new WeakMap(),STY={sari:'tail',ayu:'bob',rini:'bun',dewi:'bob',lastri:'bun',ijah:'bun',mary:'bob',lucy:'pig',lena:'tail',mei:'bob',cathy:'tail',mia:'bob',joy:'long',violet:'long',gita:'tail',flora:'long',tina:'pig'},SK=new Set(['dewi','lastri','ijah','mary','lucy','joy','violet','lena','mei']),
+const KEY=new WeakMap(),STY={sari:'tail',ayu:'bob',rini:'bun',dewi:'bob',lastri:'bun',ijah:'bun',mary:'bob',lucy:'pig',penny:'pig',lena:'tail',mei:'bob',cathy:'tail',mia:'bob',joy:'long',violet:'long',gita:'tail',flora:'long',tina:'pig'},SK=new Set(['dewi','lastri','ijah','mary','lucy','joy','violet','lena','mei']),
  HT={joko:'straw',karto:'straw',chuck:'straw',maxm:'straw',gita:'straw',udin:'cap',leo:'cap',anto:'cap',ned:'cap',sam:'sailor',walt:'cap',tommy:'cap',dedi:'fedora',elias:'fedora',finn:'bucket',zed:'bucket',lena:'straw'},
  HC={'#c8352f':'kerucut','#e6c35a':'straw','#d4a82a':'straw','#f4f4f8':'sailor','#4a3a2a':'fedora','#6fbe4a':'daun','#c9973f':'selam'},live=new Set();
 export const tag=PF=>{for(const k in PF)KEY.set(PF[k],k)};

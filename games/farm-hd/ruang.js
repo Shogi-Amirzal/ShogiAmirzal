@@ -185,7 +185,7 @@ const X={
  Masjid:[p('lampu',1,0),p('peti',9,7)].slice(0,0),
  Sekolah:[p('peta',8,0,2),p('plant',10,0,1,1,{c:FC}),p('plant',0,6,1,1,{c:FC}),p('lampu',10,6)],
  Gereja:[p('orgel',6,0,2),p('mimbar',2,2),p('lampu',0,2),p('lampu',8,2),p('plant',0,0),p('plant',8,0)],
- Kandang:[p('alatdinding',2,0,2),p('bak',6,4,2,1),p('tong',0,0)],
+ Kandang:[p('alatdinding',2,0,2),p('bak',5,4,2,1),p('tong',0,0)],
  Gudang:[p('alatdinding',3,0,2),p('peti',0,3),p('tong',5,3),p('karung',5,0)],
  'Rumah Ranch':[p('perapian',3,0,2),p('dapur',7,0,2),p('plant',8,5,1,1,{c:FC}),p('jam',0,0),p('lampu',0,5)],
  Lumbung:[p('sekat',0,0,1),p('alatdinding',5,0,2),p('bak',0,4,2,1,{c:'#e2c468'}),p('tong',8,4),p('peti',8,0)],
