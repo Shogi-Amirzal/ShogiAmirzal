@@ -32,6 +32,21 @@ export const POSE={
  gendong(p,k){if(k.mvv)POSE.walk(p,k);else POSE.idle(p,k);p[9]=-2.7;p[12]=-2.7;p[10]=.1;p[13]=-.1;p[11]=-.5;p[14]=-.5;p[7]*=.3},
  renang(p,k){const s=Math.sin(k.t*(k.mvv?5.2:2.2)),g=k.mvv?1:.35;p[0]=-.78+Math.sin(k.t*2.2)*.03;p[1]=k.mvv?.95:.12;p[6]=k.mvv?-.8:-.15;p[9]=-1.5+s*.75*g;p[12]=-1.5+s*.75*g;p[10]=-.55-s*.45*g;p[13]=.55+s*.45*g;p[11]=-.5+s*.4*g;p[14]=-.5+s*.4*g;p[15]=.25+s*.35;p[17]=.25-s*.35;p[16]=.5;p[18]=.5},
  cuci(p,k){const s=Math.sin(k.t*11);p[1]=.5;p[0]=-.08;p[15]=-.6;p[17]=-.5;p[16]=.5;p[18]=.45;p[9]=-1.75+s*.18;p[12]=-1.75+s*.18;p[11]=-1.75;p[14]=-1.75;p[10]=.4;p[13]=-.4;p[6]=.25},
+ // ---- ibadah ----
+ tegak(p,k){p[3]=.02+Math.sin(k.t*1.6)*.01;p[9]=p[12]=.04;p[10]=-.08;p[13]=.08;p[11]=p[14]=-.12;p[6]=.16},
+ qiyam(p,k){p[3]=.02+Math.sin(k.t*1.6)*.012;p[9]=-.34;p[12]=-.40;p[10]=.30;p[13]=-.30;p[11]=-1.30;p[14]=-1.36;p[6]=.24},
+ takbir(p){p[9]=p[12]=-1.05;p[10]=-.42;p[13]=.42;p[11]=p[14]=-1.75;p[6]=.04},
+ rukuk(p){p[0]=-.03;p[1]=1.25;p[9]=p[12]=-1.02;p[10]=.05;p[13]=-.05;p[11]=p[14]=-.12;p[6]=.05;p[15]=p[17]=-.05;p[16]=p[18]=.06},
+ sujud(p){p[0]=-.27;p[1]=1.52;p[3]=.10;p[6]=.30;p[15]=p[17]=-.30;p[16]=p[18]=1.80;p[9]=p[12]=-2.05;p[10]=-.22;p[13]=.22;p[11]=p[14]=-1.15},
+ simpuh(p,k){p[0]=-.40;p[3]=.04+Math.sin(k.t*1.6)*.012;p[15]=p[17]=-1.42;p[16]=p[18]=2.72;p[9]=p[12]=-.50;p[10]=.06;p[13]=-.06;p[11]=p[14]=-.42;p[6]=.20},
+ salamR(p,k){POSE.simpuh(p,k);p[7]=-1.15;p[6]=.05},
+ salamL(p,k){POSE.simpuh(p,k);p[7]=1.15;p[6]=.05},
+ salaman(p,k){POSE.simpuh(p,k);p[3]=.16;p[12]=-1.12+Math.sin(k.t*7)*.07;p[13]=-.10;p[14]=-.25;p[6]=.02+Math.sin(k.t*3.2)*.06},
+ dudukb(p,k){p[0]=-.42;p[3]=.05+Math.sin(k.t*1.7+k.ph0)*.012;p[15]=p[17]=-1.45;p[16]=p[18]=1.40;p[9]=p[12]=-.55;p[10]=.10;p[13]=-.10;p[11]=p[14]=-.55;p[7]=Math.sin(k.t*.4+k.ph0)*.16;p[6]=.02},
+ berdoa(p,k){POSE.dudukb(p,k);p[3]=.14;p[6]=.42;p[7]=0;p[9]=p[12]=-.70;p[10]=.34;p[13]=-.34;p[11]=p[14]=-1.15},
+ berdoa2(p,k){p[3]=.06+Math.sin(k.t*1.6)*.01;p[6]=.42;p[9]=p[12]=-.55;p[10]=.34;p[13]=-.34;p[11]=p[14]=-1.25},
+ kidung(p,k){const s=Math.sin(k.t*1.5+k.ph0*.15);p[2]=s*.035;p[5]=-s*.05;p[8]=s*.05;p[9]=p[12]=-.62;p[10]=.24;p[13]=-.24;p[11]=p[14]=-.95;p[6]=-.08+Math.abs(Math.sin(k.t*2.4+k.ph0))*.09;p[19]=Math.sin(k.t*3)*.012},
+ bedug(p,k){const u=BDG.u;p[1]=.06;p[15]=.16;p[17]=-.16;p[4]=.30*(1-u);p[12]=-2.35+u*1.05;p[13]=.18-u*.20;p[14]=-.95+u*.75;p[9]=-.45;p[11]=-.5;p[10]=-.12;p[6]=-.04+u*.10},
  idle(p,k){const t=k.t;p[0]=Math.sin(t*2.1)*.008;p[3]=.02+Math.sin(t*2.1)*.018;p[2]=Math.sin(t*.55)*.02;p[5]=-p[2];const l=Math.sin(t*.37+k.ph0)*Math.sin(t*.83);p[7]=Math.abs(l)>.35?l*.85:0;p[6]=Math.sin(t*.61)*.06;p[9]=.06+Math.sin(t*2.1)*.03;p[12]=.06+Math.sin(t*2.1+.4)*.03;p[10]=-.14;p[13]=.14;p[11]=-.22;p[14]=-.22;p[19]=Math.sin(t*2.1)*.008},
  walk(p,k){const a=k.ph,s=Math.sin(a),c=Math.cos(a);const A=k.ayun||.62;p[15]=-s*A;p[17]=s*A;p[16]=.12+.95*Math.max(0,c);p[18]=.12+.95*Math.max(0,-c);p[0]=Math.abs(c)*.045-.025;p[1]=.07;p[2]=s*.04;p[4]=s*.16;p[7]=-s*.12;p[5]=-s*.03;p[9]=s*.62;p[12]=-s*.62;p[10]=-.12;p[13]=.12;p[11]=-.45-.2*s;p[14]=-.45+.2*s;p[6]=-.05},
  run(p,k){const a=k.ph,s=Math.sin(a),c=Math.cos(a);p[15]=-s*1.0-.15;p[17]=s*1.0-.15;p[16]=.25+1.35*Math.max(0,c);p[18]=.25+1.35*Math.max(0,-c);p[0]=Math.abs(c)*.14-.05;p[1]=.27;p[4]=s*.28;p[7]=-s*.22;p[6]=-.2;p[2]=s*.05;p[9]=s*1.05;p[12]=-s*1.05;p[10]=-.18;p[13]=.18;p[11]=-1.35;p[14]=-1.35;p[19]=(Math.abs(c)-.5)*.07},
@@ -72,13 +87,14 @@ export const POSE={
  hoeA(p,k){p[1]=-.14;p[3]=-.1;p[12]=-2.75;p[14]=-.9;p[13]=-.2;p[9]=-2.6;p[11]=-1.0;p[10]=.45;p[15]=-.35;p[17]=.3;p[16]=.25;p[18]=.2;p[6]=-.15;p[0]=.02},
  hoeB(p,k){p[1]=.5;p[3]=.28;p[12]=-1.0;p[14]=-.12;p[13]=-.18;p[9]=-1.05;p[11]=-.3;p[10]=.42;p[15]=-.85;p[17]=.1;p[16]=.75;p[18]=.45;p[0]=-.13;p[6]=.0},
  pour(p,k){p[1]=.12;p[12]=-1.25+Math.sin(k.t*5)*.05;p[14]=-.35;p[13]=-.1;p[9]=-.9;p[11]=-1.0;p[10]=.4;p[15]=-.3;p[17]=.15;p[16]=.25;p[18]=.15;p[6]=.22;p[4]=Math.sin(k.t*2.5)*.18}};
-const tg=Z();
+export const BDG={u:0};const tg=Z();
 export function anim(K,pose,dt,ry,o={}){K.ph0??=Math.random()*9;K.t+=dt;if(ry!=null){let d=((ry-K.ry+Math.PI)%TAU+TAU)%TAU-Math.PI;K.ry+=d*Math.min(1,dt*(o.turn||11))}tg.fill(0);POSE[pose](tg,K);const st=o.k||(pose==='castB'||pose==='hoeB'||pose==='spike'||pose==='bump'?620:pose==='walk'||pose==='run'||pose==='tired'?900:230),dm=2*Math.sqrt(st)*(pose==='walk'||pose==='run'?.95:.62),n=Math.max(1,Math.ceil(dt/.012)),h=dt/n;const p=K.p,v=K.v;if(o.snap){p.set(tg);v.fill(0)}else for(let i=0;i<n;i++)for(let j=0;j<20;j++){v[j]+=((tg[j]-p[j])*st-v[j]*dm)*h;p[j]+=v[j]*h}
  K.R.rotation.y=K.ry;K.B.position.y=.6+p[0];K.B.rotation.set(p[1],0,p[2]);K.T.rotation.set(p[3],p[4],p[5]);K.H.rotation.set(p[6],p[7],p[8]);const e=1+p[19]-p[0]*.12;K.T.scale.set(2-e>0?1+(1-e)*.6:1,e,1+(1-e)*.6);
  K.a[0].rotation.set(p[9],0,p[10]);K.f[0].rotation.x=p[11];K.a[1].rotation.set(p[12],0,p[13]);K.f[1].rotation.x=p[14];
  // paha ikut dilawan condong pinggul supaya kaki tetap menapak
  const c=pose==='lie'||pose==='swim'||pose==='sitg'?0:p[1];{// menunggang: paha dibuka ke samping mengapit punggung kuda, betis menggantung lurus di luar pelana
   const q=K.sp=(K.sp||0)+((pose==='ride'?1.32:0)-(K.sp||0))*(o.snap?1:Math.min(1,dt*12)),u=q/1.32;for(let i=0;i<2;i++){const w=i?1:-1,l=K.l[i];l.userData.x0??=l.position.x;l.position.x=l.userData.x0+w*.075*u;l.rotation.set(p[15+i*2]-c,0,w*(.03+q));K.k[i].rotation.set(Math.max(0,p[16+i*2]),0,-w*q)}}
+ if(K.mk){const y=Math.max(.24,(.6+p[0])/.6);K.mk.rotation.x=-c;K.mk.scale.set(1+(1-y)*.18,y,1+(1-y)*1.05);K.mk.position.z=(1-y)*(p[15]<-.9?.14:0)}
  K.bl-=dt;const cl=o.eyes==='shut'?1:K.bl<.13?1:0;if(K.bl<0)K.bl=Math.random()<.2?.3:2+Math.random()*3.5;blink(K,cl)}
 // ---- alat ----
 export function mkRod(){const g=new THREE.Group(),b=new Bd(.5).bare();b.add(cyl(.028,.034,.4,8),'#5b3a22',0,.05,0).add(cyl(.045,.045,.07,10),'#d9493c',.05,.12,0,{rz:Math.PI/2}).add(cyl(.012,.026,1.1,7),'#c98d4e',0,.75,0);const m=b.mesh();g.add(m);const tp=G(g,0,1.28,0),c=new Bd(.5).bare();c.add(cyl(.005,.012,.95,6),'#e9c48a',0,.47,0);tp.add(c.mesh());const tip=G(tp,0,.95,0);g.rotation.x=2.2;return{g,tp,tip}}
@@ -113,7 +129,10 @@ export const HERO={l:{n:'Cowok',b:{hair:'#4b2b1b',skin:'#f0bf95',sty:'ikal',v:3,
   {n:'Bunga',bg:'#c3aef0',s:{crown:1,shirt:'#9ccf9a',trim:'#ffffff',skirt:'#7fbd88',collar:'#ffffff',neck:'#ffd34f',boot:'#a8694a'}}]}};
 export function heroSpec(p){const H=HERO[p.h]||HERO.l,O=H.o[p.o|0]||H.o[0],c={boot:'#6b4128',slv:'#fffaf0',...H.b,...O.s},x=p.x||{};if(x.shirt){c.shirt=p.shirt;delete c.vest;delete c.jaket;delete c.kotak;delete c.apron;delete c.bib}if(x.pants){c.pants=p.pants;if(c.bib)c.bib=p.pants;if(c.skirt){c.skirt=p.pants;delete c.apron}}if(x.hair)c.hair=p.hair;if(x.hat){for(const k of['hat','hc','hb','crown','topibunga'])delete c[k];if(p.hat){c.hat=HC[p.hat]||'cap';c.hc=p.hat==='#e6c35a'?'#f0cc6a':p.hat;c.rib='#d9493c'}}
  if(x.shirt&&p.sx){delete c.bib;delete c.belt;c.slv=0;c.trim='#ffffff';delete c.collar;delete c.neck;Object.assign(c,p.sx);if(c.bl&&c.bib){c.skirt=c.bib;c.apron=c.bib2||c.bib;delete c.bib}}if(x.hat&&p.hx){delete c.hat;Object.assign(c,p.hx)}if(x.ts){delete c.bib;delete c.apron}for(const q of p.ac||[])Object.assign(c,q);return c}
-function spec(p){if(p.h)return heroSpec(p);const k=KEY.get(p),c={shirt:p.shirt,pants:p.pants,hair:p.hair,skin:new THREE.Color(p.skin).lerp(new THREE.Color('#ffd2a6'),.25).getStyle(),boot:'#6b4128',slv:'#fffaf0'};{let h=0;for(const q of k||'')h=(h*31+q.charCodeAt(0))%997;c.v=h%8;c.fem=STY[k]?1:0}
+// pakaian ibadah: peci, mukena, atau sekadar melepas topi
+const ibd=(c,w)=>{if(!w)return c;for(const k of['hat','hc','hb','logo','crown','topibunga','pin','ayam'])delete c[k];if(w==='peci'){c.hat='peci';c.hc='#23232b'}else if(w[0]==='#'){for(const k of['skirt','apron','bib','vest','jaket','scarf','coat','batik','bunga','belt','mantel','sty','bare','long','ransel','sayap','kotak','collar','neck','krah','bl'])delete c[k];c.fat=1;c.hat='mukena';c.hc=w.slice(0,7);c.lis=w.slice(7);c.shirt=c.pants=c.slv=c.hc;c.boot=0;c.mukena=1}return c};
+const spec=p=>ibd(spec0(p),p.ib);
+function spec0(p){if(p.h)return heroSpec(p);const k=KEY.get(p),c={shirt:p.shirt,pants:p.pants,hair:p.hair,skin:new THREE.Color(p.skin).lerp(new THREE.Color('#ffd2a6'),.25).getStyle(),boot:'#6b4128',slv:'#fffaf0'};{let h=0;for(const q of k||'')h=(h*31+q.charCodeAt(0))%997;c.v=h%8;c.fem=STY[k]?1:0}
  Object.assign(c,BODY[k]||{});if(BL[k]){Object.assign(c,BL[k],{bl:1,ht:1.05,bare:1,long:1,slv:0,skin:BL[k].skin||'#ffdcbf'});c.sty=BL[k].sty;return c}
  if(p.hat){c.hat=k?HT[k]||'cap':HC[p.hat]||'cap';c.hc=p.hat==='#e6c35a'?'#f0cc6a':p.hat;if(k==='udin'||k==='anto'||k==='ned'){c.logo='#f2c14e';c.badge=1}if(k==='gita')c.rib='#6a8a3a';if(k==='chuck')c.rib='#4a5a7a';if(k==='finn')c.hb='#f0c23c'}
  if(!k){c.bib=p.pants;c.slv='#ffffff'}else{c.sty=STY[k];if(SK.has(k)){c.skirt=p.pants;c.bare=1;c.boot='#5a3a2e'}if(k==='dedi')c.tie='#f2c14e';if(k==='lucy')c.skirt=p.shirt}
@@ -129,7 +148,7 @@ export const outfit=(o,pal)=>{o.pal=pal};
 export const senyum=(o,v)=>{if(o.K)riang(o.K,v)};
 export const rakit=o=>ensure(o);
 export function npc(pal,sc){const o=make(pal,sc);o.g.scale.setScalar(1.04*(sc||1));o.g.userData.org=o;live.add(o);return{g:o.g,ch:o}}
-export function step(o,pose,dt,ry,opt={}){const K=ensure(o);o.man=1;K.ayun=o.ayun||0;const sn=K.new;K.new=0;K.mvv=opt.mv;if(opt.ph!=null)K.ph=opt.ph;else if(opt.mv)K.ph+=dt*(opt.rate||5.4);K.at=opt.at||0;anim(K,pose,Math.min(dt,.05),ry,{eyes:pose==='lie'||pose==='tidur'||pose==='tepar'||opt.shut?'shut':0,snap:sn});o.ry=K.ry;return K}
+export function step(o,pose,dt,ry,opt={}){const K=ensure(o);o.man=1;K.ayun=o.ayun||0;const sn=K.new;K.new=0;K.mvv=opt.mv;if(opt.ph!=null)K.ph=opt.ph;else if(opt.mv)K.ph+=dt*(opt.rate||5.4);K.at=opt.at||0;anim(K,pose,Math.min(dt,.05),ry,{eyes:pose==='berdoa'||pose==='berdoa2'||pose==='lie'||pose==='tidur'||pose==='tepar'||opt.shut?'shut':0,snap:sn});o.ry=K.ry;return K}
 // warga di dalam ruangan & perenang
 export function liveStep(dt,px,pz,indoor){for(const o of live){if(o.man===2)continue;const g=o.g;if(!g.parent){if(o.K&&o.seen)live.delete(o);continue}if(o.man&&!o.own)continue;let v=g.visible,q=g.parent;while(v&&q){v=q.visible;q=q.parent}if(!v)continue;o.own=1;o.seen=1;{const f=Math.hypot(px-g.position.x,pz-g.position.z)<(LOWQ?8:13);if(o.cs!==f){o.cs=f;g.traverse(m=>{if(m.isMesh){m.userData.cs??=m.castShadow;m.castShadow=f&&m.userData.cs}})}}let ry=g.userData.ry||0,ps=g.userData.pose||'idle';if(ps==='idle'&&indoor){const dx=px-g.position.x,dz=pz-g.position.z,d=Math.hypot(dx,dz);if(d<2.4)ry=Math.atan2(dx,dz);if(d<1.7)ps='talk'}step(o,ps,dt,ry,{mv:g.userData.mv||0})}}
 // ---- partikel ----
