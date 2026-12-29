@@ -15,6 +15,8 @@ const T={
  'Pandai Besi':{fl:['batu','#8f8a82'],wl:'#a8a198',wn:'#6e675f',ac:'#c8603a',rak:'alat'},
  Butik:{fl:['kayu','#d9b494'],wl:'#fdeef0',wn:'#e8a0b8',ac:'#d2558a',rak:'kain'},
  Gereja:{fl:['batu','#cfc4ae'],wl:'#f8f3e6',wn:'#b9a582',ac:'#4a6aa8',rak:'buku'},
+ Masjid:{fl:['batu','#e2d8c4'],wl:'#fbf6e8',wn:'#5a9a80',ac:'#3f8468',rak:'buku'},
+ Sekolah:{fl:['kayu','#c79a62'],wl:'#fdf3d6',wn:'#6fa3b4',ac:'#c67a54',rak:'buku'},
  Kandang:{fl:['jerami','#a8834f'],wl:'#b85a44',wn:'#8a4030',ac:'#fbf6ea',rak:'alat'},
  Gudang:{fl:['kayu','#94703f'],wl:'#b8935c',wn:'#8a6438',ac:'#5f8a4a',rak:'alat'},
  'Rumah Ranch':{fl:['kayu','#b8814a'],wl:'#efd9ac',wn:'#8f5f34',ac:'#3d7d4f',rak:'buku'},
@@ -42,7 +44,7 @@ const PAL={a:{fl:['#d9c3a0','#cbb592'],k:[.46,.0],ac:['#7f9f86',.62],wl:'#f3ecdc
 export const palet=PQ;const cq=new THREE.Color(),hq={};
 export const redam=c=>{cq.set(c).getHSL(hq);let{h,s,l}=hq;const H=h*360;if(H>14&&H<48&&s>.22&&l<.72){s*=PQ.k[0]*1.15;l=Math.min(.86,l+PQ.k[1]+.03)}else s*=PQ.ac[1];return'#'+cq.setHSL(h,s,l).getHexString()};
 // ---- kulit ruangan ----
-const TINGGI=new Set(['shelf','wardrobe','cal','photo','board','sign','stove','perapian','oven','orgel','altar','kaca','tungku','peta','alatdinding','rakbaju','cermin','jam','sekat','lukisan','tangga','tv','kulkas','showcase']);
+const TINGGI=new Set(['shelf','wardrobe','cal','photo','board','sign','stove','perapian','oven','orgel','altar','kaca','tungku','peta','alatdinding','rakbaju','cermin','jam','sekat','lukisan','tangga','tv','kulkas','showcase','mihrab','mimbar2','papantulis']);
 const HARI=new THREE.MeshBasicMaterial({vertexColors:true}),SINAR=new THREE.MeshBasicMaterial({color:'#ffe2a0',transparent:true,opacity:.14,depthWrite:false,blending:THREE.AdditiveBlending});
 export function mulai(g,b,D){const q=new Bd(.45).bare(),tm=tema(b,D),w=D.w,L2=D.lt===2,h=L2?D.h-.8:D.h,hs=L2?D.h-D.bal-1:h,dx=w>>1;q.kc=new Bd(.45);q.sn=[];q.lp=[];q.tm=tm;q.D=D;let[jn,c1,c2]=tm.fl;const polos=!D.cave;if(polos){const kn=b.name==='Rumah Warga'?'w'+(b.ox??b.x):b.name;if(D.dn)Object.assign(tm,{wl:kn==='Rumah Kakek'||kn==='w35'?PQ.wl:campur(tm.wl,PQ.wl,.6),wn:kn==='Rumah Kakek'||kn==='w35'?PQ.wn:campur(tm.wn,PQ.wn,.55),ac:PQ===PAL.a&&AKS[kn]||PQ.ac[0]});else Object.assign(tm,{wl:campur(tm.wl,PQ.wl,.55),wn:campur(tm.wn,PQ.wn,.5),ac:AKS[kn]||campur(redam(tm.ac),tm.ac,.35)});if(jn==='kayu')c1=PQ.fl[0];else if(jn==='ubin'){c1=campur(c1,PQ.ub[0],.4);c2=campur(c2,c1,.6)}}
  q.add(box(w+.6,.12,h+.6,.02),shade(c1,polos?-.1:-.25),w/2,-.075,h/2,{g:1});
@@ -143,6 +145,11 @@ export function benda(q,it){const x=it.x,y=it.y,w=it.w||1,h=it.h||1,cx=x+w/2,cz=
  case'globe':q.add(cyl(.16,.2,.06,12),W1,cx,.03,cz).add(cyl(.04,.04,.6,8),W1,cx,.33,cz).add(sph(.3,16),'#4f9fd0',cx,.92,cz).add(tor(.34,.02,TAU,20),YL,cx,.92,cz,{rz:.4});for(let i=0;i<5;i++)q.add(lump(1,1,.3,i),'#7fbf66',cx+Math.sin(i*1.4)*.22,.92+Math.cos(i*2.1)*.16,cz+Math.abs(Math.cos(i*1.4))*.22,{s:[.11,.08,.07]});break;
  case'peta':q.add(box(w-.08,.98,.05,.02),W1,cx,1.66,.03).add(box(w-.2,.86,.06,.01),'#7fc4de',cx,1.66,.035,{g:1});for(const[a,e,s]of[[-.3,.12,.3],[.12,-.1,.22],[.36,.2,.15],[-.1,-.28,.13]])q.add(lump(1,1,.3,s*30|0),'#e2d08a',cx+a*w*.8,1.66+e,.07,{s:[s*w*.55,s*.7,.02]});for(let i=0;i<6;i++)q.add(box(.05,.025,.02,.004),'#d6483c',cx-.16*w+i*.07*w,1.72-i*.05,.1,{rz:-.5});break;
  case'jangkar':q.add(box(.1,.95,.1,.03),'#4a5866',cx,.62,cz,{rz:.2}).add(tor(.3,.06,PI,14),'#4a5866',cx+.07,.36,cz,{rz:PI+.2}).add(box(.5,.09,.09,.03),'#4a5866',cx-.06,.95,cz,{rz:.2}).add(tor(.09,.03,TAU,12),'#4a5866',cx-.1,1.18,cz);for(let i=0;i<3;i++)q.add(tor(.2,.045,TAU,14),'#d9bd86',cx+.28,.05+i*.08,cz+.2,{rx:PI/2});break;
+ case'mihrab':{q.add(box(1.7,2.0,.2,.04),'#e9dfc8',cx,1.0,y+.06).add(cyl(.85,.85,.2,24),'#e9dfc8',cx,1.85,y+.06,{rx:PI/2}).add(box(1.24,1.8,.1,.01),'#3f8468',cx,.92,y+.14).add(cyl(.62,.62,.1,24),'#3f8468',cx,1.8,y+.14,{rx:PI/2}).add(box(.98,1.75,.1,.01),'#2f6a55',cx,.9,y+.17).add(cyl(.49,.49,.1,22),'#2f6a55',cx,1.77,y+.17,{rx:PI/2});for(const s of[-1,1])q.add(cyl(.08,.09,1.75,10),'#fdf8ea',cx+s*.72,.9,y+.24).add(box(.24,.1,.24,.03),YL,cx+s*.72,1.8,y+.24);for(let i=0;i<8;i++)q.add(box(.1,.1,.04,.01),YL,cx+Math.cos(PI*(i+.5)/8)*.74,1.82+Math.sin(PI*(i+.5)/8)*.74,y+.18,{rz:.78});q.add(cyl(.1,.07,.22,10),'#ffe7ae',cx,1.55,y+.34,{em:1});q.lp.push({x:cx,y:1.6,z:y+.9});break}
+ case'mimbar2':for(let i=0;i<3;i++)q.add(box(1.0,.24*(i+1),.3,.03),W2,cx,.12*(i+1),y+1.0-i*.28);q.add(box(1.1,1.5,.12,.04),W1,cx,1.2,y+.1);for(const s of[-1,1])q.add(box(.09,1.3,.8,.03),W2,cx+s*.52,.72,y+.45).add(sph(.07,8),YL,cx+s*.52,1.44,y+.82);q.add(box(.86,.1,.36,.03),'#3f8468',cx,.82,y+.3);break;
+ case'karpet':{for(let r=0;r<h;r++){const z=y+r+.5;q.add(box(w,.025,.96,.008),r&1?'#4a8f76':'#438670',cx,.014,z,{g:1}).add(box(w,.028,.06,.004),'#e8d9a8',cx,.016,z-.45,{g:1});for(let i=0;i<w;i++)q.add(box(.5,.03,.56,.01),r&1?'#5b9f86':'#54977e',x+i+.5,.016,z+.08,{g:1}).add(cyl(.25,.25,.03,16),r&1?'#5b9f86':'#54977e',x+i+.5,.016,z-.18,{g:1})}break}
+ case'papantulis':q.add(box(w-.1,1.3,.08,.03),W1,cx,1.62,.04).add(box(w-.3,1.12,.09,.01),'#3f6352',cx,1.62,.045).add(box(w-.3,.06,.18,.02),W2,cx,1.0,.12);for(let r=0;r<3;r++)q.add(box((w-1.6)*(1-r*.18),.04,.02,.004),'#eef2ea',cx-.3-r*.12,1.95-r*.24,.1);q.add(cyl(.16,.16,.02,16),'#f0cf6a',cx+w*.32,1.85,.1,{rx:PI/2}).add(box(.5,.03,.02,.004),'#8fc49a',cx+w*.32,1.35,.1);for(let i=0;i<3;i++)q.add(box(.1,.03,.03,.01),['#ffffff','#f2b6c0','#bcdcf0'][i],cx-.3+i*.2,1.05,.16);break;
+ case'mejamurid':q.add(box(w-.3,.07,.5,.02),W3,cx,.62,y+.3);for(const s of[-1,1])q.add(box(.07,.6,.42,.02),W2,cx+s*(w/2-.24),.3,y+.3);for(const s of[-1,1]){const X=cx+s*w*.22;q.add(box(.42,.06,.36,.02),['#d98a5a','#6fa3b4'][s>0|0],X,.38,y+.86).add(box(.42,.34,.05,.02),['#d98a5a','#6fa3b4'][s>0|0],X,.62,y+1.02);for(const e of[-1,1])q.add(box(.05,.36,.3,.01),W1,X+e*.16,.18,y+.86);q.add(box(.24,.02,.18,.004),'#ffffff',X,.67,y+.3,{ry:s*.1}).add(cyl(.012,.012,.16,5),'#e8b040',X+.16,.67,y+.3,{rx:PI/2,ry:.4})}break;
  case'orgel':q.add(box(w-.1,1.0,.6,.04),W2,cx,.5,y+.36).add(box(w-.2,.06,.3,.02),'#ffffff',cx,.86,y+.72).add(box(w-.1,.14,.74,.03),W1,cx,1.04,y+.34);for(let i=0;i<w*5;i++){const u=Math.abs(i-(w*5-1)/2)/(w*2.5);q.add(cyl(.065,.065,.7+u*.65,8),YL,x+.16+i*(w-.32)/(w*5-1),1.45+u*.32,y+.2)}break;
  case'mimbar':q.add(box(.6,.95,.5,.04),W2,cx,.5,cz).add(box(.7,.07,.56,.02),W3,cx,1.02,cz+.02,{rx:.25}).add(box(.4,.05,.3,.01),'#ffffff',cx,1.08,cz+.02,{rx:.25});break;
  case'sekat':{// sekat kandang di dinding belakang
@@ -175,6 +182,8 @@ const X={
  'Toko Roti':[p('oven',2,0,2),p('plant',0,6,1,1,{c:FC}),p('peti',9,6)],
  'Pandai Besi':[p('alatdinding',2,0,2),p('landasan',6,4),p('tong',0,4),p('peti',7,0),p('kayubakar',0,0)],
  Butik:[p('rakbaju',2,0,2),p('cermin',5,0),p('manekin',0,4,1,1,{c:'#5a8fd0'}),p('manekin',7,4),p('manekin',7,0,1,1,{c:'#f0c050'})],
+ Masjid:[p('lampu',1,0),p('peti',9,7)].slice(0,0),
+ Sekolah:[p('peta',8,0,2),p('plant',10,0,1,1,{c:FC}),p('plant',0,6,1,1,{c:FC}),p('lampu',10,6)],
  Gereja:[p('orgel',6,0,2),p('mimbar',2,2),p('lampu',0,2),p('lampu',8,2),p('plant',0,0),p('plant',8,0)],
  Kandang:[p('alatdinding',2,0,2),p('bak',6,4,2,1),p('tong',0,0)],
  Gudang:[p('alatdinding',3,0,2),p('peti',0,3),p('tong',5,3),p('karung',5,0)],

@@ -24,7 +24,7 @@ const D_={
  G2:ATAS({w:13,zn:[[7,0,6,7,'#d8e6f2','#bcd2e6'],[0,7.1,13,2,...DK2]],it:[turun(5,0),p('lampu',0,0),p('bed',1,0,2,2),p('wardrobe',3,0),p('cermin',4,0),p('rug',1,3,3,2),p('kursi',1,4),p('mejatulis',0,5,2),p('plant',4,6,1,1,{c:FC}),
   p('lampu',7,0),p('bed',8,0,1,2),p('rakmain',9,0,3),p('bed',12,0,1,2),p('mainan',8,3,3,2),p('kudaan',12,4),p('mejatulis',11,6,2),p('santai',1,7),p('kursi',2,7,1,1,{meja:1}),p('santai',3,7),p('plant',0,8,1,1,{c:FC}),p('plant',12,8,1,1,{c:FC}),p('plant',7,8,1,1,{c:['#c070e0','#ffffff']}),p('jemur',9,7,2)]}),
  // rumah kecil: kamar, dapur + ruang utama, pojok hobi
- P44:{w:10,h:8,...KI(),it:[...KP(),p('peta',7,0,2),p('shelf',9,0),p('table',7,2,2,2),p('kursi',1,3),p('mejatulis',0,4,2),p('rug',1,5,2,1),p('globe',0,6),p('lampu',9,4),p('plant',9,6)]},
+ P44:{w:10,h:8,...KI(),it:[...KP(),p('peta',7,0,2),p('shelf',9,0),p('table',7,2,2,2),p('kursi',1,3),p('mejatulis',0,4,2),p('rug',1,5,2,1),p('globe',0,6),p('lampu',9,4),p('counter',6,5,3,1,{id:'pol',lab:'👮 Pengumuman'}),p('plant',9,6)]},
  P28:{w:10,h:8,...KI(),it:[...KP(),p('perapian',7,0,2),p('kayubakar',9,0),p('table',7,2,2,2),p('bangku',0,4,2),p('tong',0,6),p('kayubakar',9,4),p('plant',9,6)]},
  P64:{w:10,h:8,...KI(),it:[...KP(),p('lukisan',7,0),p('lukisan',8,0,1,1,{c:'#bfe0ee'}),p('lukisan',9,0,1,1,{c:'#ffd3dc'}),p('table',7,2,2,2),p('catlukis',0,3,3,3),p('kuda2',1,3),p('peticat',0,5),p('plant',9,6,1,1,{c:FC}),p('lampu',9,4)]},
  P45:{w:10,h:8,...KA(),it:[...KQ(),p('perapian',3,0,2),p('table',1,2,2,2),p('goyang',8,4),p('rajut',9,4),p('rug',7,5,2,1),p('kucing',6,4),p('plant',0,6,1,1,{c:FC}),p('plant',9,6,1,1,{c:['#c070e0','#ffffff']}),p('lampu',0,4)]},
