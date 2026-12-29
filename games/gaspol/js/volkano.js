@@ -35,7 +35,7 @@ export class Gunung{
   for(const i of[i0,i1]){const t=T[i],m=new THREE.Matrix4().makeRotationY(t.h).setPosition(t.x,t.y,t.z);for(const s of[-1,1]){b.add(cyl(.26,.34,9.2,10),'#5a3f2a',s*(h+.6),2.2,0,{m});for(const y of[1.2,3.4,5.6])b.add(tor(.3,.06,TAU,12),TL,s*(h+.6),y,0,{m,rx:PI/2});b.add(sph(.3,10),'#ffd28a',s*(h+.6),7.0,0,{m,em:2.4})}b.add(box(h*2+2.4,.34,.34,.05),'#5a3f2a',0,6.2,0,{m});const o=papan('JEMBATAN GANTUNG',h*2,.95,{bg:'#e0242c',c:'#fff',z:.7});o.applyMatrix4(new THREE.Matrix4().multiplyMatrices(m,new THREE.Matrix4().makeRotationY(i===i0?PI:0).setPosition(0,5.45,i===i0?-.2:.2)));W.g.add(o)}}
  get lap3(){const tr=this.W.tr;return R.on&&R.K.some(k=>tr.akhir(k,LAPS))}
  /* ---- gempa: gemuruh, lalu dataran bergelombang menjauhi gunung. Dihitung dari waktu balapan ---- */
- /* detik sejak gemuruh gempa terakhir, atau null */mulai(t){const P=[36,30,25][R.diff|0];return t<14?null:(t-14)%P}
+ /* detik sejak gemuruh gempa terakhir, atau null */mulai(t){const P=[25,20,15][R.diff|0];return t<14?null:(t-14)%P}
  kuat(t){const e=this.mulai(t);return e===null||e<GW||e>GW+GL?0:sst(0,.5,e-GW)*sst(0,.7,GW+GL-e)}
  fasa(x,z,t){return Math.hypot(x-this.pk[0],z-this.pk[2])*.26-t*6.6}
  /* tiap puncak gelombang lewat, mobil terlonjak; yang sedang turbo terlempar jauh */getar(k,t){const A=this.kuat(t),n=Math.floor(this.fasa(k.x,k.z,t)/TAU-.25);k.gpa=A;if(n!==k.gn){const b=k.gn!==undefined;k.gn=n;if(b&&A>.35&&!(k.gh_>t)&&!k.air&&!(k.fly>0)&&!(k.fall>0)&&k.v>4){k.air=true;k.pv=0;k.gh_=t+.85;k.vy=2.6+1.5*A+(k.bo>0?2.8:0);k.psh+=(Math.random()-.5)*2*A;if(k.bo>0)k.bo+=.45;P.puffs(k.x,k.y+.1,k.z,'#a08a7a',5,1.1);if(k===R.me){sfx.gedebuk(.5);buzz(25)}}}}
