@@ -30,7 +30,7 @@ export function melayang(scene){const M={'♪':tulis('♪','#ffe27a'),'♫':tuli
  return{naik(k,x,y,z,T=1.8,sz=.42){const o=L[i=(i+1)%L.length];o.s.material.map=M[k].map;o.s.material.needsUpdate=true;o.w=k==='hihi'?3.1:1;o.x=x;o.y=y;o.z=z;o.t=0;o.T=T;o.sz=sz;o.s.visible=true},langkah(dt){for(const o of L)if(o.s.visible){o.t+=dt;const u=o.t/o.T;if(u>=1){o.s.visible=false;continue}o.s.position.set(o.x+Math.sin(o.t*3.2+o.x)*.18,o.y+u*1.1,o.z);o.s.scale.set(o.sz*o.w,o.sz,1);o.s.material.opacity=Math.min(1,u*6)*(1-Math.max(0,u-.7)/.3)}}}}
 export const bintang=()=>{const s=new THREE.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,r=i%2?.17:.36;s[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}const g=new THREE.ExtrudeGeometry(s,{depth:.1,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:1});g.translate(0,0,-.05);return g};
 // ===== kegiatan tambahan =====
-KGT.senam={ic:'🤸',n:'Senam pagi',wd:[0,1,2,3,4,5,6],from:370,to:540,place:[93.5,38.4],r:6.5,pn:'Alun-Alun',h:'Tiap hari',buruk:[1,2],tiap:1};
+KGT.senam={ic:'🤸',n:'Senam pagi',wd:[0,1,2,3,4,5,6],from:370,to:480,place:[93.5,38.4],r:6.5,pn:'Alun-Alun',h:'Tiap hari',buruk:[1,2],tiap:1};
 KGT.bersih={ic:'🧹',n:'Bersih-bersih desa',wd:[6],from:545,to:715,place:[93.5,36.5],r:15,pn:'Alun-Alun',h:'Minggu',buruk:[1,2]};
 KGT.piknik={ic:'🧺',n:'Piknik tepi sungai',wd:[6],from:725,to:920,place:[69,43.4],r:5,pn:'Tepi sungai',h:'Minggu',buruk:[1,2]};
 PSR.senam=[['Teacher Mary',93.5,36.2,'snm',0],['Kid Tommy',90.7,38.4,'snm',Math.PI],['Kid Lucy',96.3,38.4,'snm',Math.PI],['Kid Dylan',88.5,38.6,'snm',Math.PI],['Mayor Doug',98.5,38.6,'snm',Math.PI],['Grandma Ivy',89.3,40.4,'snm',Math.PI],['Rancher Elias',97.7,40.4,'snm',Math.PI]];

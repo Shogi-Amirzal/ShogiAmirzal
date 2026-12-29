@@ -10,7 +10,7 @@ const ATAS=(o)=>({h:10,bal:2,lt:2,...o,pt:[[5,0,5,4],[5,5.3,5,7],[7,0,7,4],[7,5.
 // potongan yang dipakai bersama rumah warga
 const KI=()=>({pt:[[4,0,4,3],[0,3,2.55,3]],zn:[[4,0,6,3,...UB]]}),KP=()=>[p('bed',0,0,2,2),p('wardrobe',2,0),p('lampu',3,0),p('stove',4,0),p('dapur',5,0,2)];
 const KA=()=>({pt:[[6,0,6,3],[7.45,3,10,3]],zn:[[0,0,6,3,...UB]]}),KQ=()=>[p('stove',0,0),p('dapur',1,0,2),p('lampu',6,0),p('wardrobe',7,0),p('bed',8,0,2,2)];
-const TE=()=>({w:12,h:9,pt:[[5,0,5,3],[0,3,3.55,3],[0,6,5,6,.46],[7,6,12,6,.46]],zn:[[5,0,7,3,...UB],[0,6.1,12,2.9,...DK2]]}),SE=()=>[p('bed',0,0,2,2),p('wardrobe',2,0),p('plant',3,0),p('stove',5,0),p('dapur',6,0,3),p('kulkas',9,0),p('shelf',10,0),p('table',8,2,2,2),tv(1,3),p('rug',1,4,2,1),p('sofa',1,5,2)];
+const TE=()=>({w:12,h:9,pt:[[5,0,5,3],[0,3,3.55,3],[0,6,5,6,.46],[7,6,12,6,.46]],zn:[[5,0,7,3,...UB],[0,6.1,12,2.9,...DK2]]}),SE=()=>[p('bed',0,0,2,2),p('wardrobe',2,0),p('bed',4,0,1,2),p('stove',5,0),p('dapur',6,0,3),p('kulkas',9,0),p('shelf',10,0),p('table',8,2,2,2),tv(1,3),p('rug',1,4,2,1),p('sofa',1,5,2)];
 const cermin=D=>({...D,pt:D.pt.map(([a,b,c,d,t])=>a===c?[D.w-a,b,D.w-a,d,t]:[D.w-c,b,D.w-a,d,t]),zn:D.zn.map(([x,z,w,h,...c])=>[D.w-x-w,z,w,h,...c]),it:D.it.map(i=>({...i,x:D.w-i.x-(i.w||1)}))});
 const D_={
  K1:{w:12,h:9,pt:[[6,0,6,4],[0,4,4.2,4],[5.55,4,6,4],[8.7,4,12,4]],zn:[[6,0,6,4,...UB]],it:[p('akuarium',0,7,2,1,{id:'akua',lab:'🐠 Akuarium'}),kasur(0,0),p('cal',2,0,1,1,{id:'cal',lab:'Lihat kalender'}),p('wardrobe',3,0,1,1,{id:'ward',lab:'Ganti baju'}),kasur(4,0),p('rug',2,2,2,1),
@@ -28,16 +28,17 @@ const D_={
  P28:{w:10,h:8,...KI(),it:[...KP(),p('perapian',7,0,2),p('kayubakar',9,0),p('table',7,2,2,2),p('bangku',0,4,2),p('tong',0,6),p('kayubakar',9,4),p('plant',9,6)]},
  P64:{w:10,h:8,...KI(),it:[...KP(),p('lukisan',7,0),p('lukisan',8,0,1,1,{c:'#bfe0ee'}),p('lukisan',9,0,1,1,{c:'#ffd3dc'}),p('table',7,2,2,2),p('catlukis',0,3,3,3),p('kuda2',1,3),p('peticat',0,5),p('plant',9,6,1,1,{c:FC}),p('lampu',9,4)]},
  P45:{w:10,h:8,...KA(),it:[...KQ(),p('perapian',3,0,2),p('table',1,2,2,2),p('goyang',8,4),p('rajut',9,4),p('rug',7,5,2,1),p('kucing',6,4),p('plant',0,6,1,1,{c:FC}),p('plant',9,6,1,1,{c:['#c070e0','#ffffff']}),p('lampu',0,4)]},
- P91:{w:10,h:8,...KA(),it:[...KQ(),p('akuarium',3,0,2),p('table',1,2,2,2),p('joran',8,3,2),p('kursi',8,5),p('peti',9,5),p('jangkar',0,6),p('tong',0,4),p('plant',9,6)]},
+ P91:{w:10,h:8,...KA(),it:[p('stove',0,0),p('dapur',1,0,2),p('lampu',6,0),p('bed',7,0,1,2),p('wardrobe',8,0),p('bed',9,0,1,2),p('akuarium',3,0,2),p('table',1,2,2,2),p('joran',8,3,2),p('kursi',8,5),p('peti',9,5),p('jangkar',0,6),p('tong',0,4),p('plant',9,6)]},
  // rumah sedang: kamar, dapur, ruang TV, teras
  M63:{...TE(),it:[...SE(),p('panen',10,4,2),p('karung',11,2),p('goyang',1,7),p('kursi',2,7,1,1,{meja:1}),p('goyang',3,7),p('panen',9,7,2),p('plant',11,7,1,1,{c:FC}),p('plant',0,7,1,1,{c:FC})]},
  M97:cermin({...TE(),it:[...SE(),p('telur',10,4,2),p('hay',11,2),p('santai',1,7),p('kursi',2,7,1,1,{meja:1}),p('santai',3,7),p('hay',10,7),p('peti',9,7),p('plant',11,7,1,1,{c:FC}),p('plant',0,7,1,1,{c:FC})]}),
+ L45:{...TE(),it:[p('bed',0,0,1,2),p('lampu',1,0),p('bed',2,0,1,2),p('wardrobe',3,0),p('bed',4,0,1,2),p('stove',5,0),p('dapur',6,0,3),p('kulkas',9,0),p('perapian',10,0,2),p('table',8,2,2,2),tv(1,3),p('rug',1,4,2,1),p('sofa',1,5,2),p('kucing',7,4),p('goyang',9,4),p('rajut',10,4),p('rug',8,5,2,1),p('plant',0,7,1,1,{c:FC}),p('santai',1,7),p('kursi',2,7,1,1,{meja:1}),p('santai',3,7),p('plant',9,7,1,1,{c:['#c070e0','#ffffff']}),p('plant',11,7,1,1,{c:FC})]},
  // Rancho Elias
  E1:{w:13,h:9,pt:[[7,0,7,4],[8.7,4,13,4],[9,4,9,4.9],[9,6.3,9,8]],zn:[[7,0,6,4,...UB]],it:[naik(0,0),tv(4,0),p('perapian',6,0),p('rug',4,1,2,2),p('sofa',4,3,2),p('lampu',3,3),p('jam',0,3),p('stove',7,0),p('dapur',8,0,3),p('kulkas',11,0),p('plant',12,0,1,1,{c:FC}),p('table',9,2,2,2),p('goyang',0,5),p('rug',1,5,2,2),p('piala',0,7),p('plant',3,7),
   p('pelana',10,4),p('pelana',11,4),p('hay',12,4),p('piala',12,7),p('peti',9,7),p('karung',12,5)]},
  E2:ATAS({w:13,zn:[[0,7.1,13,2,...DK2]],it:[turun(5,0),p('lampu',0,0),p('bed',1,0,2,2),p('wardrobe',3,0),p('plant',4,0),p('rug',1,3,3,2),p('kursi',1,4),p('mejatulis',0,5,2),p('piala',4,6),
   p('lampu',7,0),p('bed',8,0,2,2),p('lukisan',10,0),p('lukisan',11,0,1,1,{c:'#bfe0ee'}),p('shelf',12,0),p('rug',8,3,3,2),p('globe',12,5),p('plant',7,6,1,1,{c:FC}),p('santai',1,7),p('kursi',2,7,1,1,{meja:1}),p('santai',3,7),p('plant',0,8,1,1,{c:FC}),p('plant',12,8,1,1,{c:FC}),p('hay',10,7)]})};
-const RW={35:['G1','G2'],70:['E1','E2'],44:['P44'],45:['P45'],28:['P28'],91:['P91'],64:['P64'],63:['M63'],97:['M97']};
+const RW={35:['G1','G2'],70:['E1','E2'],44:['P44'],45:['L45'],28:['P28'],91:['P91'],64:['P64'],63:['M63'],97:['M97']};
 // kegiatan warga per jam: [dari,sampai,lantai,petak tuju,posisi akhir,arah,pose,ucapan,tinggi]
 const S=(a,b,lt,c,q,ry,ps,ak,y=0)=>({a,b,lt,c,q,ry,ps,ak,y}),MJ={A:[[9,1],[9.54,2.2],0],B:[[10,1],[10.46,2.2],0],C:[[8,3],[9.54,3.8],PI],D:[[11,3],[10.46,3.8],PI]},mk=(a,b,k,u)=>S(a,b,1,MJ[k][0],MJ[k][1],MJ[k][2],'sit',u||'makan',.0);
 export const JADWAL={
@@ -57,8 +58,20 @@ Object.assign(JADWAL,{
  'Farmer Carl':[mj(0,390,8,'A','sarapan2'),ms(1100,1140,5),mj(1140,1165,8,'A'),S(1165,1200,1,[1,5],[1.5,5.52],PI,'sit','tv'),hb(1200,1230,[1,7],[1.5,7.5],0,'sit','teras'),td(1230,1440,0),hb(0,1440,[1,7],[1.5,7.5],0,'sit','teras')],
  'Chicken Farmer Chuck':[mj(0,390,2,'A','sarapan2'),ms(1130,1155,6),mj(1155,1180,2,'A'),S(1180,1225,1,[9,5],[9.5,5.52],PI,'sit','tv'),td(1225,1440,10),hb(0,1440,[2,5],[2.2,5.35],PI,'masak','telur')],
  'Rancher Elias':[ms(0,410,7),mj(410,480,9,'A','sarapan2'),mj(1190,1215,9,'A'),hb(1215,1235,[10,5],[10.6,5.3],PI,'masak','kuda'),hb(1235,1440,[5,8],[5.6,8.45],0,'idle','balkon',2),hb(0,1440,[10,5],[10.6,5.3],PI,'masak','kuda')]});
+// keluarga yang tinggal serumah
+const mB=(a,b,tx,u='makan',y=0)=>S(a,b,1,[tx+1,1],[tx+1.46,2.2],0,'sit',u,y),kc=(a,b,x)=>S(a,b,1,[x,2],[x+.5,1.72],0,'tidur','tidur',.4),kb=(s,y)=>({...s,y});
+Object.assign(JADWAL,{
+ 'Farmer Carl':[mj(0,390,8,'A','sarapan2'),S(1100,1140,1,[1,5],[1.5,5.52],PI,'sit','tv'),mj(1140,1165,8,'A'),S(1165,1200,1,[1,5],[1.5,5.52],PI,'sit','tv'),hb(1200,1230,[1,7],[1.5,7.5],0,'sit','teras'),td(1230,1440,0),hb(0,1440,[1,7],[1.5,7.5],0,'sit','teras')],
+ 'Shopkeeper Sarah':[ms(0,385,5),mB(385,455,8,'sarapan2'),ms(1080,1140,5),mB(1140,1165,8),S(1165,1230,1,[2,5],[2.5,5.52],PI,'sit','tv'),S(1230,1440,1,[1,2],[1.38,1.85],0,'tidur','tidur',.4),hb(0,1440,[2,5],[2.5,5.52],PI,'sit','tv')],
+ 'Kid Tommy':[kc(0,400,4),kb(mj(400,485,8,'C','sarapan'),.3),S(1190,1236,1,[1,4],[2,4.45],0,'sitg','main'),kc(1236,1440,4),S(0,1440,1,[1,4],[2,4.45],0,'sitg','main')],
+ 'Kid Penny':[kc(0,400,7),mB(400,485,2,'sarapan',.32),S(1180,1230,1,[9,4],[9.9,4.45],0,'sitg','main'),kc(1230,1440,7),S(0,1440,1,[9,4],[9.9,4.45],0,'sitg','main')],
+ 'Grandma Lily':[ms(0,385,5),mj(385,480,8,'A','sarapan2'),mj(1140,1170,8,'A'),hb(1170,1225,[9,5],[9.5,4.5],0,'sit','rajutL'),kc(1225,1440,0),hb(0,1440,[9,5],[9.5,4.5],0,'sit','rajutL')],
+ 'Baker Rose':[kc(0,370,2),mB(370,455,8,'sarapan2'),ms(1080,1140,5),mB(1140,1170,8),S(1170,1225,1,[1,5],[1.5,5.52],PI,'sit','tv'),kc(1225,1440,2),S(0,1440,1,[1,5],[1.5,5.52],PI,'sit','tv')],
+ 'Tailor Daisy':[kc(0,400,4),mj(400,455,8,'C','sarapan2'),ms(1080,1140,7),mj(1140,1170,8,'C'),S(1170,1225,1,[2,5],[2.5,5.52],PI,'sit','tv'),kc(1225,1440,4),S(0,1440,1,[2,5],[2.5,5.52],PI,'sit','tv')],
+ 'Fisher Finn':[ms(0,385,0),mj(385,420,1,'A','sarapan2'),ms(1130,1160,0),mj(1160,1190,1,'A'),hb(1190,1250,[8,5],[8.5,5.5],0,'sit','pancing'),kc(1250,1440,9),hb(0,1440,[8,5],[8.5,5.5],0,'sit','pancing')],
+ 'Dock Worker Walt':[kc(0,385,7),mB(385,485,1,'sarapan2'),kc(1325,1440,7),mB(0,1440,1,'sarapan2')]});
 export const saat=(n,m)=>JADWAL[n]&&JADWAL[n].find(s=>m>=s.a&&m<s.b);
-export const UCAP={kopi:['Kopi dulu sebelum ke balai desa.','Pagi! Duduklah, masih ada roti hangat.'],kerja:['Surat desa menumpuk. Sebentar, ya.','Aku sedang menyusun jadwal acara musim ini.'],makan:['Pas sekali, kami sedang makan malam. Mau ikut?','Masakan rumah memang paling enak.'],tv:['Ssst, acaranya lagi seru!','Duduk sini, kita nonton bareng.'],balkon:['Dari sini seluruh desa kelihatan. Tenang sekali.'],
+export const UCAP={ajar:['Selamat datang di kelas! Duduk saja di belakang.','Anak-anak, siapa yang tahu berapa lama telur menetas?'],kelas:['Ssst! Nanti ketahuan Bu Mary.','Aku sudah bisa berhitung sampai seratus!','Sebentar lagi istirahat. Main ayunan, yuk!'],kopi:['Kopi dulu sebelum ke balai desa.','Pagi! Duduklah, masih ada roti hangat.'],kerja:['Surat desa menumpuk. Sebentar, ya.','Aku sedang menyusun jadwal acara musim ini.'],makan:['Pas sekali, kami sedang makan malam. Mau ikut?','Masakan rumah memang paling enak.'],tv:['Ssst, acaranya lagi seru!','Duduk sini, kita nonton bareng.'],balkon:['Dari sini seluruh desa kelihatan. Tenang sekali.'],
  masak:['Supnya sebentar lagi matang. Wangi, kan?','Labu dari kebunmu enak sekali untuk sup.'],baca:['Aku menyiapkan pelajaran untuk besok.'],rajut:['Nenek sedang merajut syal. Duduk, Nak.','Dulu Nenek dan kakekmu sering mengobrol sampai malam.'],tidur:['Zzz... Zzz...'],sarapan:['Aku habiskan susunya dulu, baru main!'],main:['Lihat, menaraku paling tinggi!','Ayo main sama-sama!'],
  sarapan2:['Sarapan dulu sebelum mulai kerja.','Pagi-pagi sudah bertamu? Ayo, duduk.'],patroli:['Aku sedang menulis laporan patroli.'],rajutL:['Kucingku ini tidur seharian, tahu.','Syal ini nanti untuk musim dingin.'],kayu:['Aku sedang membuat rumah burung.','Awas, serbuk kayunya beterbangan.'],pancing:['Jorannya harus dirawat supaya tidak patah.','Ikan di akuarium itu teman-temanku.'],lukis:['Jangan bergerak... eh, aku melukis bukit, kok.','Warna langit sore paling susah ditiru.'],teras:['Duduk di teras, angin malamnya enak.','Hasil panen hari ini lumayan.'],telur:['Telurnya kupilih satu-satu, biar tidak ada yang retak.'],kuda:['Pelana ini kupoles tiap malam.','Piala itu dari lomba kuda pertamaku.']};
 // ---- pilih denah; null = pakai ruangan lama ----
