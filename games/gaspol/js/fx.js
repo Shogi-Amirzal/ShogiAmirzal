@@ -1,6 +1,6 @@
 // Partikel, bekas ban, kilat
 import {THREE,U,LOWQ,TAU} from './engine.js';
-import {scene,cam,R} from './gfx.js';
+import {scene,cam,R,skala} from './gfx.js';
 const rf=(a,b)=>a+(b-a)*Math.random(),_c=new THREE.Color(),cc=new Map(),col=h=>{let c=cc.get(h);if(!c)cc.set(h,c=new THREE.Color(h));return c};
 class Pool{constructor(N,add){this.N=N;this.i=0;this.a=Array.from({length:N},()=>({l:0}));this.p=new Float32Array(N*3);this.c=new Float32Array(N*4);this.s=new Float32Array(N);const g=this.g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(this.p,3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('color',new THREE.BufferAttribute(this.c,4).setUsage(THREE.DynamicDrawUsage));g.setAttribute('size',new THREE.BufferAttribute(this.s,1).setUsage(THREE.DynamicDrawUsage));
  this.m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{h:{value:700}},vertexShader:'attribute vec4 color;attribute float size;varying vec4 c;uniform float h;void main(){c=color;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=min(size*h/max(.3,-m.z),h*.5);}',fragmentShader:add?'varying vec4 c;void main(){float d=length(gl_PointCoord-.5);float k=smoothstep(.5,.0,d);gl_FragColor=vec4(c.rgb*(k*k*1.6+step(d,.16)),c.a);}':'varying vec4 c;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(c.rgb,c.a*smoothstep(.5,.22,d));}'});
@@ -9,8 +9,9 @@ class Pool{constructor(N,add){this.N=N;this.i=0;this.a=Array.from({length:N},()=
  step(dt){for(let i=0;i<this.N;i++){const p=this.a[i];if(p.l<=0){this.s[i]=0;continue}p.l-=dt;p.vy+=p.g*dt;const k=1-p.dr*dt;p.vx*=k;p.vz*=k;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.s+=p.gr*dt;const u=Math.max(0,p.l/p.m);this.p[i*3]=p.x;this.p[i*3+1]=p.y;this.p[i*3+2]=p.z;this.s[i]=p.l>0?Math.max(0,p.s):0;this.c[i*4]=p.r;this.c[i*4+1]=p.gn;this.c[i*4+2]=p.b;this.c[i*4+3]=p.a*Math.min(1,u*1.8)}for(const k of['position','color','size'])this.g.attributes[k].needsUpdate=true;this.m.uniforms.h.value=R.domElement.height/(2*Math.tan(cam.fov*Math.PI/360))}}
 const S=new Pool(LOWQ?220:460,false),G=new Pool(LOWQ?260:560,true);
 export const smoke=(x,y,z,c,o={})=>S.add(x,y,z,c,o),glow=(x,y,z,c,o={})=>G.add(x,y,z,c,o);
-export function burst(x,y,z,cs,n=18,k=1){for(let i=0;i<n;i++){const a=Math.random()*TAU,v=rf(2,8)*k;glow(x,y,z,cs[i%cs.length],{vx:Math.cos(a)*v,vy:rf(2,9)*k,vz:Math.sin(a)*v,g:-18,l:rf(.4,.9),s:rf(.25,.5)*k,hot:1.6})}}
-export function puffs(x,y,z,c,n=8,k=1){for(let i=0;i<n;i++){const a=Math.random()*TAU,v=rf(1,3.4)*k;smoke(x+Math.cos(a)*.6,y+.2,z+Math.sin(a)*.6,c,{vx:Math.cos(a)*v,vy:rf(.5,1.8),vz:Math.sin(a)*v,l:rf(.4,.8),s:rf(.5,1)*k,gr:1.6,a:.55,dr:2})}}
+/* perangkat yang sudah berat: serpihan lebih sedikit */const hm=n=>skala<.8?Math.ceil(n*.55):n;
+export function burst(x,y,z,cs,n=18,k=1){n=hm(n);for(let i=0;i<n;i++){const a=Math.random()*TAU,v=rf(2,8)*k;glow(x,y,z,cs[i%cs.length],{vx:Math.cos(a)*v,vy:rf(2,9)*k,vz:Math.sin(a)*v,g:-18,l:rf(.4,.9),s:rf(.25,.5)*k,hot:1.6})}}
+export function puffs(x,y,z,c,n=8,k=1){n=hm(n);for(let i=0;i<n;i++){const a=Math.random()*TAU,v=rf(1,3.4)*k;smoke(x+Math.cos(a)*.6,y+.2,z+Math.sin(a)*.6,c,{vx:Math.cos(a)*v,vy:rf(.5,1.8),vz:Math.sin(a)*v,l:rf(.4,.8),s:rf(.5,1)*k,gr:1.6,a:.55,dr:2})}}
 // ---- bekas ban ----
 const Q=LOWQ?260:700,sp=new Float32Array(Q*12),sa=new Float32Array(Q*4),sg=new THREE.BufferGeometry(),ix=[];let qi=0;for(let i=0;i<Q;i++)ix.push(i*4,i*4+1,i*4+2,i*4+1,i*4+3,i*4+2);
 sg.setAttribute('position',new THREE.BufferAttribute(sp,3));sg.setAttribute('a',new THREE.BufferAttribute(sa,1));sg.setIndex(ix);

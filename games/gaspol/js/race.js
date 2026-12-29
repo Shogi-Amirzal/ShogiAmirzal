@@ -66,7 +66,7 @@ export function drive(k,dt){let tr=TR(k);const L=tr.LEN;if(R.st!=='race'&&R.st!=
  tr=TR(k);/* skill Swap bisa memindahkan jalur */if(k.inv>0)k.inv-=dt;
  if(k.fall>0){k.fall-=dt;k.vy-=26*dt;k.y+=k.vy*dt;if(k.fall<=0){k.B=null;tr=R.W.tr;const s=k.back,p=tr.at(s,0);Object.assign(k,{x:p.x,z:p.z,y:p.y+5,ang:p.h,vh:p.h,i:tr.ix(Math.round(tr.w(s)/tr.DS)),s:tr.w(s),d:0,v:16,vy:0,air:true,spin:0,inv:1.6});k.prog=k.lap*L+k.s;k.V.root.visible=true;P.puffs(p.x,p.y+4,p.z,'#ffffff',14,1.4)}return}
  if(k.spin>0){k.spin-=dt;I.st*=.6;I.br=false}/* kena serangan: setir tetap hidup, hanya lebih berat */
- /* setir: masuk cepat, lepas lebih cepat lagi */const back=Math.abs(I.st)<Math.abs(k.steer)||I.st*k.steer<0,sr=dt*(back?11:5.5);k.steer+=clamp(I.st-k.steer,-sr,sr);const st=k.steer,T=tr.q(k.s);if(k.lic>0)k.lic-=dt;const li=(T.ic||k.zo==='es')&&!k.air&&!(k.fly>0),ice=li||(k.lic>0||k.zo==='abu'||k.gpa>.3)&&!k.air;/* di es: bantuan setir hampir hilang dan mobil terus meluncur ke arah semula */if(li!==!!k.li){k.li=li;if(li&&isMe(k)&&k.v>8&&!k.fin){sfx.es(1);if(!(k.esT>R.t)){R.ui.warn&&R.ui.warn('ICE!')}k.esT=R.t+9}}if(li&&isMe(k)&&k.v>8&&!(k.esS>R.t)&&!k.fin){k.esS=R.t+.22;sfx.es(.25+.75*clamp(Math.abs(angDiff(k.ang,k.vh))*4,0,1))}
+ /* setir: masuk cepat, lepas lebih cepat lagi */const back=Math.abs(I.st)<Math.abs(k.steer)||I.st*k.steer<0,sr=dt*(back?11:5.5);k.steer+=clamp(I.st-k.steer,-sr,sr);const st=k.steer,T=tr.q(k.s);if(k.lic>0)k.lic-=dt;const li=(T.ic||k.zo==='es')&&!k.air&&!(k.fly>0),ice=li||(k.lic>0||k.zo==='abu')&&!k.air;/* di es: bantuan setir hampir hilang dan mobil terus meluncur ke arah semula */if(li!==!!k.li){k.li=li;if(li&&isMe(k)&&k.v>8&&!k.fin){sfx.es(1);if(!(k.esT>R.t)){R.ui.warn&&R.ui.warn('ICE!')}k.esT=R.t+9}}if(li&&isMe(k)&&k.v>8&&!(k.esS>R.t)&&!k.fin){k.esS=R.t+.22;sfx.es(.25+.75*clamp(Math.abs(angDiff(k.ang,k.vh))*4,0,1))}
  const face=angDiff(k.ang,T.h),fol=!k.air&&k.spin<=0&&k.v>4&&Math.abs(face)<1.1;
  /* belok dibatasi daya cengkeram ban: makin kencang makin melebar. Mengerem memindahkan beban ke depan, jadi belok lebih tajam */
  const zo=k.air||k.fly>0?null:tr.zona(k.s,k.d);k.zo=zo;if(zo!=='air')k.cb_=0;
@@ -89,7 +89,7 @@ export function drive(k,dt){let tr=TR(k);const L=tr.LEN;if(R.st!=='race'&&R.st!=
  if(k.air){k.vy-=27*dt;k.y+=k.vy*dt;
   if(k.y<=gy&&!gap&&k.y>gy-2.6){const hard=k.vy<-5;k.y=gy;k.air=false;k.sqv=-clamp(-k.vy*.35,0,4.5);k.vy=0;if(hard){P.puffs(k.x,k.y,k.z,U.uSn.value?'#ffffff':'#e9d3b0',10,1.2);if(isMe(k)){sfx.land();buzz(25)}}}
   if(k.y<tr.y(k.s)-7){k.fall=.9;k.back=tr.gap?tr.gap[1]+5:k.s;k.bo=0;k.air=false;if(isMe(k)){msg('Oops!',1);sfx.hit()}}}
- if(!k.air&&!(k.fly>0))for(const p of tr.pads)if(Math.abs(k.s-p.s)<3.9&&Math.abs(k.d-p.d)<2.9)boost(k,.8,1);
+ /* loncatan kecil tidak membuat booster terlewat */if((!k.air||k.y-gy<1.4)&&!(k.fly>0))for(const p of tr.pads)if(Math.abs(k.s-p.s)<3.9&&Math.abs(k.d-p.d)<2.9)boost(k,.8,1);
  rintang(k);R.W.kereta&&R.W.kereta.tabrak(k);R.W.kereta?.getar?.(k,R.t);
  // sesama kart: saling dorong
  for(const o of R.K){if(o===k||o.fall>0||o.gh>0||k.gh>0)continue;const dx=o.x-k.x,dz=o.z-k.z,d=Math.hypot(dx,dz);const rr=(k.V.r+o.V.r)*1.08;if(d<rr&&d>.01&&Math.abs(o.y-k.y)<1.8){/* yang besar lebih sulit terdorong */const m=clamp(.5+(o.V.r-k.V.r)*.42,.14,.86),ps=(rr-d)*m;k.x-=dx/d*ps;k.z-=dz/d*ps;if(!(k.bt>0)){k.bt=.35;P.burst((k.x+o.x)/2,k.y+.8,(k.z+o.z)/2,['#fff2b0'],5,.5);if(isMe(k)||isMe(o))sfx.wall()}}}if(k.bt>0)k.bt-=dt;

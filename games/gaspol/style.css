@@ -147,3 +147,18 @@ body.kb :is(#kl,#kr,#zl,#zr,#bb){display:none}body.kb #bi{left:auto;right:calc(v
 /* HP hanya mendatar */
 #rot{display:none;position:fixed;inset:-120px;z-index:900;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#e9d3ad;color:var(--ink);text-align:center;font-size:16px}#rot b{font-size:24px;font-weight:800}#rot svg{width:84px;height:84px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;animation:rot 2.4s ease-in-out infinite}@keyframes rot{0%,25%{transform:none}65%,100%{transform:rotate(-90deg)}}
 @media(orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+.maps span i,.maps span u{display:none}.maps span small{font:inherit}.maps img{object-position:50% 62%}
+/* ---- notebook dan PC: pilihan peta memenuhi layar, empat kartu berjajar ---- */
+@media(min-width:900px) and (min-height:500px) and (min-aspect-ratio:1/1){
+#home[data-s="2"]{background:linear-gradient(180deg,#1b120ae0,#1b120a99 34%,#1b120af0)}
+#home[data-s="2"] .s2{inset:0;width:auto;min-width:0;transform:none;padding:max(3.2vh,16px) max(3.4vw,28px) max(3.2vh,16px);display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"kop md" "gpn gpn" "map map" "lw go";gap:max(1.8vh,10px) 24px;align-items:center}
+.s2 .kop{grid-area:kop;margin:0}.s2 .kop h2{font-size:clamp(34px,5.6vh,58px)}#peta{display:contents}#peta .md{grid-area:md;pointer-events:auto}.s2 .gpn{grid-area:gpn;margin:0;justify-self:start}.s2 .gps{display:contents}
+#peta .maps{grid-area:map;height:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:max(1.3vw,12px);pointer-events:auto}.gps .maps{pointer-events:none}
+#peta .maps button{height:100%;min-height:0;border-radius:22px;border:2px solid #c79a4e99;box-shadow:0 12px 30px #0007;transition:transform .15s,border-color .15s;overflow:hidden}
+#peta .maps span{padding:28% 18px 20px;font-size:clamp(14px,1.12vw,19px);background:linear-gradient(#21170e00,#21170ed0 42%,#21170ef5);display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left}
+#peta .maps span i{display:block;font:800 clamp(12px,.95vw,15px)/1 var(--f);padding:5px 11px 4px;border-radius:9px;background:#e0a83a;color:#2b1a12}
+#peta .maps b{font-size:clamp(24px,2.25vw,40px);line-height:1.02;margin:0}#peta .maps small{color:#ecdcbd;min-height:2.5em}
+#peta .maps u{display:block;text-decoration:none;visibility:hidden;margin-top:4px;padding:6px 16px 5px;border-radius:11px;font:800 clamp(14px,1.15vw,18px)/1.1 var(--f);background:linear-gradient(#8ccc4c,#5fa032);color:#fff}
+#peta .maps button[aria-pressed=true]{border:3px solid #ffd777;box-shadow:0 0 0 4px #ffd77744,0 12px 36px #000a;transform:translateY(-4px)}#peta .maps button[aria-pressed=true] u{visibility:visible}#peta .maps button[aria-pressed=true]::after{display:none}
+.lw{grid-area:lw;pointer-events:auto}.lw .ld{flex:0 1 auto;font-size:16px;color:#ecdcbd}.s2 .nav2{grid-area:go;margin:0}.s2 .nav2 .go{padding:14px 54px;font-size:clamp(22px,2vw,30px)}}
+@media(hover:hover) and (min-width:900px){#peta .maps button:hover{transform:translateY(-4px);border-color:#ffd777}}
