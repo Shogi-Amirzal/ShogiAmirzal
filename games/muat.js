@@ -103,11 +103,14 @@ var DS=G.ft?G.ft.b:G.dn?G.dn.b:'#fbf7ee';
 css=css.replace(/(-?\d*\.?\d+)v([wh])\b/g,function(m,n,k){return'calc('+n+'*var(--'+k+'))'})+
  '#muat{--w:1vw;--h:1vh;inset:-120px}#muat .mx{position:absolute;inset:120px}#muat .mx:before{content:"";position:absolute;inset:-220px;background:linear-gradient('+(g==='cloudhop'?'#4fb0f5,#a5dcff 48%,#ffe9d2 88%':G.c[0]+','+G.c[1]+' 62%')+')}#muat .l1{left:-2949px;transform:scaleX(-1)}#muat .l2{left:1649px;transform:scaleX(-1)}html.mmuat,html.mmuat body{background:'+DS+'!important}'+(G.penuh?'@supports (transform:scale(tan(atan2(1px,1px)))){#muat .mx{--s:clamp(.42,tan(atan2(calc(100*var(--h)),640px)),1.55)}}':'')+
  '@media (orientation:portrait) and (pointer:coarse){#muat{--w:1vh;--h:1vw}#muat .mx{inset:auto;left:50%;top:50%;width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}'+
- '@supports (height:1dvh){#muat{--h:1dvh}@media (orientation:portrait) and (pointer:coarse){#muat{--w:1dvh;--h:1vw}#muat .mx{width:100dvh}}}';
+ '@supports (height:1dvh){#muat{--h:1dvh}@media (orientation:portrait) and (pointer:coarse){#muat{--w:1dvh;--h:1vw}#muat .mx{width:100dvh}}}'+
+ /* iPhone dari ikon layar utama: tinggi halaman dilaporkan kurang setinggi bilah jam, sisanya jadi pita polos. --kur = kekurangannya (lihat kurang()) */
+ '@media (orientation:portrait) and (pointer:coarse){html.mkur{--kur:min(var(--kx),env(safe-area-inset-top,0px))}html.mkur.mmuat{height:calc(100% + var(--kur))!important}html.mkur.mmuat body{height:calc(100% - var(--kur))}html.mkur #muat{--w:calc((100vh + var(--kur))/100)}html.mkur #muat .mx{top:calc(50% + var(--kur)/2);width:calc(100vh + var(--kur))}@supports (height:1dvh){html.mkur #muat{--w:calc((100dvh + var(--kur))/100)}html.mkur #muat .mx{width:calc(100dvh + var(--kur))}}}';
 var st=D.createElement('style');st.textContent=css;D.head.appendChild(st);
 var L=null,mulai=0,tahap=0,lT=0,pertama=true;
 var MQ=window.matchMedia?matchMedia('(orientation:portrait) and (pointer:fine)'):{matches:false},TN=!!(window.CSS&&CSS.supports&&CSS.supports('transform','scale(tan(atan2(1px,1px)))'));
-function ukur(){if(!L)return;var X=L.querySelector('.mx');if(!X)return;if(MQ.matches)X.style.setProperty('--s',Math.max(Math.min(innerHeight/900,innerWidth/(G.dn?540:G.ft?G.ft.w:440)),.42));else if(TN)X.style.removeProperty('--s');else X.style.setProperty('--s',Math.max(Math.min(Math.min(innerWidth,innerHeight)/640,1.55),.42))}
+function kurang(){var k=navigator.standalone&&innerHeight>innerWidth?Math.max(screen.width,screen.height)-innerHeight:0,a=k>0&&k<=130;H.classList.toggle('mkur',a);if(a)H.style.setProperty('--kx',k+'px');else H.style.removeProperty('--kx')}
+function ukur(){kurang();if(!L)return;var X=L.querySelector('.mx');if(!X)return;if(MQ.matches)X.style.setProperty('--s',Math.max(Math.min(innerHeight/900,innerWidth/(G.dn?540:G.ft?G.ft.w:440)),.42));else if(TN)X.style.removeProperty('--s');else X.style.setProperty('--s',Math.max(Math.min(Math.min(innerWidth,innerHeight)/640,1.55),.42))}
 /* iPhone kadang memberi ukuran lama saat diputar: kabari game sekali lagi kalau ukurannya ternyata berubah */
 var uW=innerWidth,uH=innerHeight;addEventListener('resize',function(){uW=innerWidth;uH=innerHeight});
 var tm=null,tmA='';
