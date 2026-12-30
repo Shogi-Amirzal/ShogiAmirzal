@@ -61,6 +61,12 @@ Object.assign(POSE,{
  palu(p,k){const u=(k.at%.34)/.34,s=u<.55?S(0,.55,u):1-S(.55,.78,u);L(p,{0:-.08,1:.24-s*.10,3:.06,4:-s*.22,15:-.5,17:.05,16:.55,18:.3,12:-1.12-s*1.35,13:-.05,14:-.22-s*.75,9:-1.18,10:.22,11:-.22,6:.06})},
  obor(p,k){const s=S(.05,.35,k.at);L(p,{1:.05*s,3:-.02,15:-.22,17:.12,16:.2,18:.1,12:-.6-s*1.42,13:.02,14:-.75+s*.58,9:.12,10:-.32,11:-.35,6:-.05-s*.28,0:.012*s})},
  lempar(p,k){const t=k.at,u=t<.3?-S(0,.26,t):S(.3,.48,t);L(p,{1:u<0?.10:.12,4:u<0?u*-.35:-.2*u,15:-.35,17:.22,16:.35,18:.25,12:u<0?-u*.75:-1.95*u,13:.04,14:u<0?-.25:-.25,9:u<0?-.5:.25,10:-.2,11:-.5,6:-.12*Math.max(0,u)})},
+ // menggantung hiasan: berjinjit, satu tangan menahan, satu mengaitkan
+ gantung(p,k){const s=S(.1,.45,k.at)*(1-S(1.0,1.3,k.at)),w=Math.sin(k.at*11)*.05*s;POSE.idle(p,k);L(p,{0:.05*s,1:.08*s,12:-.9-s*1.65+w,13:-.05,14:-.7+s*.5,9:-.9-s*1.35,10:.14,11:-.7+s*.35,6:-.34*s,7:0,15:-.12*s,17:.10*s})},
+ // menggoyang batang pohon dengan dua tangan
+ goyang(p,k){const s=Math.sin(k.at*17)*(k.at<1.1?1:0);L(p,{0:-.08,1:.16+s*.10,3:.06+s*.04,15:-.55,17:.20,16:.60,18:.25,9:-1.45-s*.10,12:-1.45-s*.10,10:.16,13:-.16,11:-.30+s*.28,14:-.30+s*.28,6:-.12})},
+ // memutar keran: dua tangan berlawanan mengikuti roda
+ putar(p,k){const a=k.at*5.2,s=Math.sin(a),c=Math.cos(a);L(p,{0:-.12,1:.30,3:.08,4:s*.12,15:-.55,17:-.10,16:.65,18:.4,9:-1.10-c*.28,12:-1.10+c*.28,10:.05-s*.30,13:-.05-s*.30,11:-.35,14:-.35,6:.12})},
  tarik(p,k){const s=.5+.5*Math.cos(k.at*Math.PI*2/.62);L(p,{0:-.05-(1-s)*.12,1:.10+(1-s)*.12,15:-.3-(1-s)*.35,17:-.12-(1-s)*.35,16:.35+(1-s)*.6,18:.3+(1-s)*.6,9:-2.75+(1-s)*1.25,12:-2.75+(1-s)*1.25,10:.22,13:-.22,11:-.35-(1-s)*.95,14:-.35-(1-s)*.95,6:-.34+(1-s)*.3})},
  // naik kuda: tangan di pelana dan satu kaki di sanggurdi, tolak ke atas, ayun kaki, duduk
  naik(p,k){const u=k.at,a={0:0,1:.10,9:-2.05,12:-1.85,11:-.30,14:-.40,15:-1.55,16:1.55,17:.05,18:.05,6:-.18},b={0:.02,1:.42,9:-1.25,12:-1.20,11:-.25,14:-.25,15:-.10,16:.12,17:.55,18:.65,6:-.05},c={0:.04,1:.12,9:-1.0,12:-1.0,11:-.62,14:-.62,15:-.42,16:.55,17:-.42,18:.55,6:0};if(u<.62)campur(p,a,b,S(.34,.62,u));else campur(p,b,c,S(.64,.95,u));L(p,{10:.18,13:-.18})},
@@ -72,7 +78,7 @@ Object.assign(POSE,{
 // ---- alat ----
 export const PANJANG=2.05;
 // ---- jalannya tiap aksi: mengembalikan [pose, alat, arah] ----
-const T_={ambil:1.55,elus:1.55,makan:1.85,minum:1.75,taruh:1.0,beri:1.25,jaring:1.6,palu:1.08,obor:1.25,lempar:.85,tarik:1.9};
+const T_={ambil:1.55,elus:1.55,makan:1.85,minum:1.75,taruh:1.0,beri:1.25,jaring:1.6,palu:1.08,obor:1.25,lempar:.85,tarik:1.9,gantung:1.35,goyang:1.3,putar:1.4};
 export const ada=k=>k in T_,tumpang=k=>k==='makan'||k==='minum';
 // A aksi, c konteks {x,y,z,ry,fx,fz,snd,scene,tangan(ka,ki)}
 export function jalan(A,dt,c){const t=A.t,T=T_[A.k],kali=(s,f)=>{const n='w'+s;if(t>s&&!A[n]){A[n]=1;f()}},depan=(d,y)=>[c.x+c.fx*d,c.y+y,c.z+c.fz*d];let r=['idle',null];
@@ -87,6 +93,9 @@ export function jalan(A,dt,c){const t=A.t,T=T_[A.k],kali=(s,f)=>{const n='w'+s;i
  else if(A.k==='obor'){r=['obor','obr'];kali(.62,()=>{c.snd('sw',.5);if(A.f)A.f()})}
  else if(A.k==='lempar'){r=['lempar',null];kali(.36,()=>{c.snd('sw',.4);if(A.f)A.f()})}
  else if(A.k==='tarik')r=['tarik',null];
+ else if(A.k==='gantung')r=['gantung',null];
+ else if(A.k==='goyang'){r=['goyang',null];kali(.5,()=>c.snd('sw',.4))}
+ else if(A.k==='putar'){r=['putar',null];kali(.7,()=>c.snd('reel',.5))}
  return{r,habis:t>T}}
 // benda di tangan mengikuti kedua tangan; saat lepas ia berpindah ke tujuan lalu hilang
 const va=new THREE.Vector3(),vb=new THREE.Vector3();

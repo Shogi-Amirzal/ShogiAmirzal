@@ -31,7 +31,7 @@ const D_={
  RJ:{w:13,h:10,pt:[[4,0,4,4],[0,4,2.55,4],[8,0,8,4],[5,4,8,4],[9,4,13,4,.46]],zn:[[8,0,5,4,...UB]],it:[p('bed',0,0,2,2),p('lampu',2,0),p('wardrobe',3,0),p('mejatulis',0,3,2),p('wardrobe',4,0),p('lampu',5,0),p('bed',6,0,2,2),p('plant',7,3,1,1,{c:FC}),p('rug',5,2,2,2),
   p('stove',8,0),p('dapur',9,0,3),p('kulkas',12,0),p('table',9,2,2,2),tv(1,4),p('rug',1,5,2,1),p('sofa',1,6,2),p('jam',0,4),p('plant',0,8,1,1,{c:FC}),p('piala',5,4),p('counter',7,6,4,1,{id:'ranch',lab:'Lihat hewan',npcName:'Rancher Jack'}),p('hay',12,5),p('pelana',12,8),p('karung',12,6),p('peti',12,7)]},
  PB:{w:12,h:10,pt:[[4,0,4,4],[0,4,2.55,4],[8,0,8,4],[4,4,6.55,4,.46]],zn:[[0,0,4,4,'#c9a878'],[4,0,4,4,...UB]],it:[p('bed',0,0,2,2),p('wardrobe',2,0),p('lampu',3,0),p('mejatulis',0,3,2),p('stove',4,0),p('dapur',5,0,2),p('kulkas',7,0),p('table',5,2,2,2),
-  p('tungku',8,0,2),p('alatdinding',10,0,2),p('landasan',9,2),p('tong',11,2),p('kayubakar',11,3),p('counter',4,6,4,1,{id:'smith',lab:'Upgrade alat',npcName:'Blacksmith Ben'}),p('kayubakar',0,5),p('tong',0,6),p('peti',0,8),p('peti',11,6),p('tong',11,7),p('karung',11,8)]},
+  p('tungku',8,0,2),p('alatdinding',10,0,2),p('landasan',8,5),p('tong',11,2),p('kayubakar',11,3),p('counter',4,6,4,1,{id:'smith',lab:'Upgrade alat',npcName:'Blacksmith Ben'}),p('kayubakar',0,5),p('tong',0,6),p('peti',0,8),p('peti',11,6),p('tong',11,7),p('karung',11,8)]},
  KL:{w:12,h:10,pt:[[4,0,4,4],[8,0,8,4],[5,4,8,4,.46],[9,4,12,4]],zn:[[4,0,4,4,...UB],[8,0,4,4,'#c9a878']],it:[p('shelf',0,0),p('shelf',1,0),p('shelf',2,0),p('lampu',3,0),p('periksa',1,2,1,2),
   p('kulkas',4,0),p('dapur',5,0,2),p('stove',7,0),p('table',5,2,2,2),p('wardrobe',8,0),p('lampu',9,0),p('bed',10,0,2,2),p('mejatulis',10,3,2),p('bed',0,6,1,2),p('bed',2,6,1,2),p('mejatulis',5,6,3,1,{id:'talk',lab:'Ngobrol',npcName:'Doctor Amy'}),p('bangku2',9,7,2),p('plant',11,8,1,1,{c:FC}),p('plant',0,5,1,1,{c:FC})]},
  ST:{w:12,h:10,pt:[[5,0,5,4],[0,4,3.55,4],[9,0,9,4],[6,4,9,4,.46]],zn:[[5,0,4,4,...UB]],it:[p('bed',0,0,1,2),p('lampu',1,0),p('bed',2,0,1,2),p('wardrobe',3,0,1,1),p('mejatulis',0,3,2),p('stove',5,0),p('dapur',6,0,2),p('kulkas',8,0),p('table',6,2,2,2),
@@ -66,12 +66,12 @@ const mj=(a,b,tx,k,u='makan')=>k==='A'?S(a,b,1,[tx,1],[tx+.54,2.2],0,'sit',u):S(
 Object.assign(JADWAL,{
  'Police John':[ms(0,385,5),mj(385,420,5,'A','sarapan2'),hb(0,1440,[3,5],[3.5,5.5],0,'sit','patroli')],
  'Grandma Lily':[ms(0,420,0),mj(420,480,1,'A','sarapan2'),mj(1140,1170,1,'A'),hb(1170,1225,[8,4],[8.5,4.5],0,'sit','rajutL'),td(1225,1440,8),hb(0,1440,[8,4],[8.5,4.5],0,'sit','rajutL')],
- 'Woodcutter Wade':[ms(0,385,4),mj(385,420,7,'A','sarapan2'),ms(1100,1140,4),mj(1140,1170,7,'A'),hb(1170,1225,[1,3],[1,3.55],0,'masak','kayu'),td(1225,1440,0),hb(0,1440,[1,3],[1,3.55],0,'masak','kayu')],
+ 'Woodcutter Wade':[ms(0,385,4),mj(385,420,7,'A','sarapan2'),ms(1100,1140,4),mj(1140,1170,7,'A'),hb(1170,1225,[1,3],[1,3.55],0,'tukang','kayu'),td(1225,1440,0),hb(0,1440,[1,3],[1,3.55],0,'tukang','kayu')],
  'Fisher Finn':[ms(0,385,0),mj(385,420,1,'A','sarapan2'),ms(1130,1160,0),mj(1160,1190,1,'A'),hb(1190,1440,[8,5],[8.5,5.5],0,'sit','pancing'),hb(0,1440,[8,5],[8.5,5.5],0,'sit','pancing')],
- 'Artist Remi':[ms(0,400,4),mj(400,480,7,'A','sarapan2'),mj(1140,1165,7,'A'),hb(1165,1230,[1,4],[1.5,4.35],PI,'masak','lukis'),td(1230,1440,0),hb(0,1440,[1,4],[1.5,4.35],PI,'masak','lukis')],
+ 'Artist Remi':[ms(0,400,4),mj(400,480,7,'A','sarapan2'),mj(1140,1165,7,'A'),hb(1165,1230,[1,4],[1.5,4.35],PI,'lukis','lukis'),td(1230,1440,0),hb(0,1440,[1,4],[1.5,4.35],PI,'lukis','lukis')],
  'Farmer Carl':[mj(0,390,8,'A','sarapan2'),ms(1100,1140,5),mj(1140,1165,8,'A'),S(1165,1200,1,[1,5],[1.5,5.52],PI,'sit','tv'),hb(1200,1230,[1,7],[1.5,7.5],0,'sit','teras'),td(1230,1440,0),hb(0,1440,[1,7],[1.5,7.5],0,'sit','teras')],
- 'Chicken Farmer Chuck':[mj(0,390,2,'A','sarapan2'),ms(1130,1155,6),mj(1155,1180,2,'A'),S(1180,1225,1,[9,5],[9.5,5.52],PI,'sit','tv'),td(1225,1440,10),hb(0,1440,[2,5],[2.2,5.35],PI,'masak','telur')],
- 'Rancher Elias':[ms(0,410,7),mj(410,480,9,'A','sarapan2'),mj(1190,1215,9,'A'),hb(1215,1235,[10,5],[10.6,5.3],PI,'masak','kuda'),hb(1235,1440,[5,8],[5.6,8.45],0,'idle','balkon',2),hb(0,1440,[10,5],[10.6,5.3],PI,'masak','kuda')]});
+ 'Chicken Farmer Chuck':[mj(0,390,2,'A','sarapan2'),ms(1130,1155,6),mj(1155,1180,2,'A'),S(1180,1225,1,[9,5],[9.5,5.52],PI,'sit','tv'),td(1225,1440,10),hb(0,1440,[2,5],[2.2,5.35],PI,'tataT','telur')],
+ 'Rancher Elias':[ms(0,410,7),mj(410,480,9,'A','sarapan2'),mj(1190,1215,9,'A'),hb(1215,1235,[10,5],[10.6,5.3],PI,'lap','kuda'),hb(1235,1440,[5,8],[5.6,8.45],0,'idle','balkon',2),hb(0,1440,[10,5],[10.6,5.3],PI,'lap','kuda')]});
 // keluarga yang tinggal serumah
 const mB=(a,b,tx,u='makan',y=0)=>S(a,b,1,[tx+1,1],[tx+1.46,2.2],0,'sit',u,y),kc=(a,b,x)=>S(a,b,1,[x,2],[x+.5,1.72],0,'tidur','tidur',.4),kb=(s,y)=>({...s,y});
 Object.assign(JADWAL,{
@@ -87,14 +87,14 @@ Object.assign(JADWAL,{
 // ---- yang tinggal di tempat kerja ----
 const mt=(a,b,x,y,k,u='makan',h=0)=>k<2?S(a,b,1,[x+k,y-1],[x+(k?1.46:.54),y+.2],0,'sit',u,h):S(a,b,1,[k===2?x-1:x+2,y+1],[x+(k===2?.54:1.46),y+1.8],PI,'sit',u,h),bk=(a,b,x,y,ps='idle',u)=>S(a,b,1,[x,y],[x+.5,y+.55],0,ps,u);
 Object.assign(JADWAL,{
- 'Rancher Jack':[ms(330,385,8),mt(385,450,9,2,0,'sarapan2'),bk(450,1085,8,5),mt(1140,1170,9,2,0),S(1170,1225,1,[1,5],[1.5,6.52],PI,'sit','tv'),td(1225,1440,0),bk(0,1440,8,5)],
+ 'Rancher Jack':[ms(330,385,8),mt(385,450,9,2,0,'sarapan2'),bk(450,1085,8,5,'catat'),mt(1140,1170,9,2,0),S(1170,1225,1,[1,5],[1.5,6.52],PI,'sit','tv'),td(1225,1440,0),bk(0,1440,8,5,'catat')],
  'Rancher Cathy':[mt(330,420,9,2,1,'sarapan2'),ms(1090,1140,9),mt(1140,1170,9,2,1),S(1170,1230,1,[2,5],[2.5,6.52],PI,'sit','tv'),td(1230,1440,6),S(0,1440,1,[2,5],[2.5,6.52],PI,'sit','tv')],
- 'Blacksmith Ben':[ms(330,385,4),mt(385,450,5,2,0,'sarapan2'),bk(450,1085,5,5),S(1085,1120,1,[9,3],[9.5,3.35],PI,'masak','tempa'),ms(1120,1145,4),mt(1145,1180,5,2,0),S(1180,1230,1,[9,3],[9.5,3.35],PI,'masak','tempa'),td(1230,1440,0),bk(0,1440,5,5)],
- 'Doctor Amy':[ms(330,385,7),mt(385,450,5,2,0,'sarapan2'),bk(450,1085,6,5),S(1085,1110,1,[2,1],[2.5,1.35],PI,'masak','obat'),ms(1110,1140,7),mt(1140,1175,5,2,0),S(1175,1235,1,[10,2],[10.9,2.6],0,'sit','obat'),td(1235,1440,10),bk(0,1440,6,5)],
- 'Harbor Master Dan':[ms(330,375,5),mt(375,420,6,2,0,'sarapan2'),ms(1090,1140,5),mt(1140,1170,6,2,0),bk(1170,1225,6,5),kc(1225,1440,0),bk(0,1440,6,5)],
+ 'Blacksmith Ben':[ms(330,385,4),mt(385,450,5,2,0,'sarapan2'),S(450,1085,1,[7,5],[7.5,5.55],PI/2,'tempa'),S(1085,1120,1,[7,5],[7.5,5.55],PI/2,'tempa','tempa'),ms(1120,1145,4),mt(1145,1180,5,2,0),S(1180,1230,1,[7,5],[7.5,5.55],PI/2,'tempa','tempa'),td(1230,1440,0),S(0,1440,1,[7,5],[7.5,5.55],PI/2,'tempa')],
+ 'Doctor Amy':[ms(330,385,7),mt(385,450,5,2,0,'sarapan2'),bk(450,1085,6,5,'catat'),S(1085,1110,1,[2,1],[2.5,1.35],PI,'tataP','obat'),ms(1110,1140,7),mt(1140,1175,5,2,0),S(1175,1235,1,[10,2],[10.9,2.6],0,'sit','obat'),td(1235,1440,10),bk(0,1440,6,5,'catat')],
+ 'Harbor Master Dan':[ms(330,375,5),mt(375,420,6,2,0,'sarapan2'),ms(1090,1140,5),mt(1140,1170,6,2,0),bk(1170,1225,6,5,'catat'),kc(1225,1440,0),bk(0,1440,6,5,'catat')],
  'Courier Leo':[mt(355,390,6,2,1,'sarapan2'),mt(1140,1175,6,2,1),S(1175,1235,1,[1,6],[1.55,7.45],0,'sit','antar'),kc(1235,1440,2),bk(0,1440,9,5)],
- 'Innkeeper Harry':[mt(330,410,10,6,0,'sarapan2'),bk(410,1120,6,5),mt(1135,1165,10,6,0),bk(1165,1290,6,5),td(1290,1440,0),bk(0,1440,6,5)],
- 'Waitress Tina':[ms(330,395,7),mt(395,440,10,6,1,'sarapan2'),bk(440,1050,3,5),ms(1050,1140,7),mt(1140,1165,10,6,1),bk(1165,1230,3,5),kc(1230,1440,6),bk(0,1440,3,5)],
+ 'Innkeeper Harry':[mt(330,410,10,6,0,'sarapan2'),bk(410,1120,6,5,'lap'),mt(1135,1165,10,6,0),bk(1165,1290,6,5,'lap'),td(1290,1440,0),bk(0,1440,6,5,'lap')],
+ 'Waitress Tina':[ms(330,395,7),mt(395,440,10,6,1,'sarapan2'),bk(440,1050,2,5,'lap'),ms(1050,1140,7),mt(1140,1165,10,6,1),bk(1165,1230,2,5,'lap'),kc(1230,1440,6),bk(0,1440,2,5,'lap')],
  'Kid Noah':[mt(385,480,10,6,2,'sarapan',.3),mt(1140,1168,10,6,2,'makan',.3),mt(1168,1230,1,6,0,'main',.3),kc(1230,1440,3),mt(0,1440,1,6,0,'main',.3)],
  'Pastor Joseph':[ms(330,375,4),mt(375,420,5,2,0,'sarapan2'),ms(1140,1160,4),mt(1160,1185,5,2,0),S(1185,1235,1,[1,4],[1.5,4.5],0,'sit','doa'),td(1235,1440,0),S(0,1440,1,[1,4],[1.5,4.5],0,'sit','doa')]});
 JADWAL['Mayor Doug'].unshift(S(1290,1440,2,[2,2],[1.62,1.85],0,'tidur','tidur',.4));JADWAL['Teacher Mary'].unshift(S(1285,1440,2,[2,2],[2.38,1.85],0,'tidur','tidur',.4));JADWAL['Rancher Elias'].unshift(td(1300,1440,1,0,2));JADWAL['Police John'].unshift(td(330,390,0));
