@@ -15,6 +15,7 @@ const T={
  'Pandai Besi':{fl:['batu','#8f8a82'],wl:'#a8a198',wn:'#6e675f',ac:'#c8603a',rak:'alat'},
  Butik:{fl:['kayu','#d9b494'],wl:'#fdeef0',wn:'#e8a0b8',ac:'#d2558a',rak:'kain'},
  Gereja:{fl:['batu','#cfc4ae'],wl:'#f8f3e6',wn:'#b9a582',ac:'#4a6aa8',rak:'buku'},
+ 'Kamar Pastor':{fl:['kayu','#b98350'],wl:'#f3eee0',wn:'#8fa0b8',ac:'#4a6aa8',rak:'buku'},
  Masjid:{fl:['batu','#e2d8c4'],wl:'#fbf6e8',wn:'#5a9a80',ac:'#3f8468',rak:'buku'},
  Sekolah:{fl:['kayu','#c79a62'],wl:'#fdf3d6',wn:'#6fa3b4',ac:'#c67a54',rak:'buku'},
  Kandang:{fl:['jerami','#a8834f'],wl:'#b85a44',wn:'#8a4030',ac:'#fbf6ea',rak:'alat'},
@@ -177,17 +178,13 @@ const p=(k,x,y,w=1,h=1,o={})=>({k,x,y,w,h,...o});
 const X={
  'Rumah Kakek':[p('dapur',7,0,2),p('plant',9,6,1,1,{c:FC}),p('lampu',0,3),p('tong',9,0),p('jam',0,0)],
  Toko:[p('tong',0,5),p('peti',8,5),p('karung',8,4),p('plant',0,0),p('peti',8,0)],
- Klinik:[p('lampu',0,0),p('mejatulis',5,3,2),p('plant',0,4,1,1,{c:FC}),p('cermin',4,0)],
- Penginapan:[p('perapian',3,0,2),p('plant',8,5,1,1,{c:FC}),p('lampu',0,5),p('tong',8,0),p('jam',0,0)],
  'Toko Roti':[p('oven',2,0,2),p('plant',0,6,1,1,{c:FC}),p('peti',9,6)],
- 'Pandai Besi':[p('alatdinding',2,0,2),p('landasan',6,4),p('tong',0,4),p('peti',7,0),p('kayubakar',0,0)],
  Butik:[p('rakbaju',2,0,2),p('cermin',5,0),p('manekin',0,4,1,1,{c:'#5a8fd0'}),p('manekin',7,4),p('manekin',7,0,1,1,{c:'#f0c050'})],
  Masjid:[p('lampu',1,0),p('peti',9,7)].slice(0,0),
  Sekolah:[p('peta',8,0,2),p('plant',10,0,1,1,{c:FC}),p('plant',0,6,1,1,{c:FC}),p('lampu',10,6)],
- Gereja:[p('orgel',6,0,2),p('mimbar',2,2),p('lampu',0,2),p('lampu',8,2),p('plant',0,0),p('plant',8,0)],
+ Gereja:[p('orgel',6,0,2),p('mimbar',2,2),p('lampu',0,2),p('lampu',8,2),p('pintuk',0,0,1,1,{id:'kamarJ',lab:'🚪 Kamar pastor'}),p('plant',8,0)],
  Kandang:[p('alatdinding',2,0,2),p('bak',5,4,2,1),p('tong',0,0)],
  Gudang:[p('alatdinding',3,0,2),p('peti',0,3),p('tong',5,3),p('karung',5,0)],
- 'Rumah Ranch':[p('perapian',3,0,2),p('dapur',7,0,2),p('plant',8,5,1,1,{c:FC}),p('jam',0,0),p('lampu',0,5)],
  Lumbung:[p('sekat',0,0,1),p('alatdinding',5,0,2),p('bak',0,4,2,1,{c:'#e2c468'}),p('tong',8,4),p('peti',8,0)],
  'Penginapan Kota':[p('plant',8,5,1,1,{c:FC}),p('lampu',0,0),p('jam',4,0),p('plant',0,3)],
  'Pasar Kota':[p('peti',7,4),p('tong',7,3),p('karung',2,4),p('peti',7,0),p('karung',0,0)],
@@ -197,7 +194,6 @@ const X={
  'Toko Bibit':[p('plant',0,4,1,1,{c:FC}),p('plant',7,4,1,1,{c:['#ff9a4f','#ffd34f']}),p('karung',7,0),p('karung',0,0),p('plant',1,4,1,1,{c:['#c070e0','#ffffff']})],
  'Toko Hewan':[p('kandangk',0,4),p('kandangk',1,4,1,1,{c:'#e8a050'}),p('kandangk',7,4,1,1,{c:'#8a8f98'}),p('akuarium',4,0,2),p('karung',7,0)],
  'Agen Kapal':[p('peta',4,0,2),p('globe',0,4),p('jangkar',0,0),p('plant',7,0),p('shelf',7,0)].filter(q=>q.k!=='plant'),
- 'Stasiun Pelabuhan':[p('peta',2,0,2),p('jangkar',8,0),p('lampu',0,0),p('globe',3,4)],
  'Gubuk Pantai':[p('tong',5,3),p('jangkar',3,0),p('peti',0,0),p('lampu',5,0)]};
 export const tambah=R=>{for(const k in X)if(R[k]){const D=R[k],pakai=new Set();for(const i of D.it)if(i.k!=='rug')for(let b=0;b<(i.h||1);b++)for(let a=0;a<(i.w||1);a++)pakai.add(i.x+a+','+(i.y+b));D.it.push(...X[k].filter(i=>{for(let b=0;b<i.h;b++)for(let a=0;a<i.w;a++)if(pakai.has(i.x+a+','+(i.y+b)))return console.warn('ruang tabrakan',k,i.k,i.x,i.y),0;return 1}))}};
 const HX={44:[p('mejatulis',0,0,2),p('peta',2,0,1),p('plant',5,3)],45:[p('perapian',0,0,2),p('rajut',5,3),p('plant',5,0,1,1,{c:FC}),p('goyang',0,3)],64:[p('kuda2',5,3),p('lukisan',0,0),p('lukisan',2,0,1,1,{c:'#bfe0ee'}),p('lukisan',4,0,1,1,{c:'#ffd3dc'})],63:[p('dapur',0,0,2),p('karung',6,3),p('plant',4,0,1,1,{c:FC})],28:[p('perapian',0,0,2),p('kayubakar',5,3),p('tong',5,0)],91:[p('akuarium',0,0,2),p('jangkar',5,3),p('tong',5,0)],97:[p('dapur',0,0,2),p('hay',6,3),p('plant',0,3,1,1,{c:FC})],70:[p('jam',0,0),p('perapian',3,0,1),p('plant',0,5,1,1,{c:FC}),p('hay',8,5),p('lampu',8,3),p('dapur',5,0,1)],35:[p('jam',0,0),p('perapian',3,0,1),p('plant',0,5,1,1,{c:FC}),p('mejatulis',7,5,2),p('lampu',8,3),p('dapur',5,0,1)]};
