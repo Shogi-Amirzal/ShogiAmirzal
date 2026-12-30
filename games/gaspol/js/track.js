@@ -38,7 +38,15 @@ export const MAPS=[
   /* ombak besar: rentang u */omb:[.625,.735],
   br:[[.20,.345]],gap:null,ramp:[.055,.775,.90],hump:[[.13,2.0,14],[.47,2.2,14],[.84,2.4,15]],pad:[[.27,0],[.93,0]],
   kawan:[[.430,9,'kepiting',0],[.810,9,'kepiting',1.3]],
-  ob:[[.105,-3.2,'istana'],[.112,3,'istana'],[.165,0,'kelapa',0],[.235,-3.2,'kerucut'],[.30,3.2,'kerucut'],[.50,3.2,'payung'],[.520,0,'kuda',1],[.555,0,'kelapa',2],[.755,-3.4,'istana'],[.765,2.5,'istana'],[.870,0,'kuda',0],[.885,3.4,'payung'],[.40,1.4,'istana',0,1],[.62,-1.4,'istana',0,1]],tun:[],ice:[]}];
+  ob:[[.105,-3.2,'istana'],[.112,3,'istana'],[.165,0,'kelapa',0],[.235,-3.2,'kerucut'],[.30,3.2,'kerucut'],[.50,3.2,'payung'],[.520,0,'kuda',1],[.555,0,'kelapa',2],[.755,-3.4,'istana'],[.765,2.5,'istana'],[.870,0,'kuda',0],[.885,3.4,'payung'],[.40,1.4,'istana',0,1],[.62,-1.4,'istana',0,1]],tun:[],ice:[]},
+ {id:'city',pm:1.0,ph:.72,n:'Midnight City',sub:'Red lights, a busway shortcut, an unfinished flyover',hard:2,hw:8,lv:[.84,.92,1],
+  p:[[0,0,0],[0,0,48],[15,0,74],[33,0,106],[21,0,140],[-13,0,152],[-60,0,148],[-110,0,150],[-160,0,154],[-201,0,146],[-228,0,118],[-234,0,80],[-244,0,40],[-234,0,2],[-238,0,-40],[-216,.4,-76],[-178,3,-92],[-140,7,-97],[-104,9,-100],[-68,9,-100],[-34,6,-108],[-2,2,-118],[23,.3,-108],[33,0,-82],[23,0,-57],[8,0,-34],[0,0,-14]],
+  /* perempatan lampu merah (x dunia), bundaran (x, z), dan tol di atas kepala (u) */lampu:{x:-100},bundar:[-8,102],tol:[.432,.578],
+  /* busway: memotong belokan besar; kadang ada bus dari depan */cb:{a:.312,b:.664,sd:1,hw:4.6,tipe:'bus',lj:1,p:[[-166,0,135],[-180,0,116],[-188,0,88],[-193,0,50],[-199,0,10],[-205,0,-28],[-205,.2,-54],[-201,.6,-68]]},
+  zn:[[.222,.234,0,7.6,'air'],[.292,.302,-7.6,-1,'air'],[.446,.458,-7.6,0,'air'],[.496,.508,.5,7.6,'air'],[.548,.558,-7.6,-.5,'air'],[.612,.622,-7.6,0,'air'],[.948,.956,-7.6,-.5,'air']],
+  br:[[.682,.848]],gap:[.772,13],ramp:[.472],hump:[[.205,2.0,14],[.566,2.0,14]],pad:[[.255,0],[.427,0],[.735,0]],
+  kawan:[[.236,5,'kucing',0],[.535,5,'kucing',1.4]],
+  ob:[[.055,-3.6,'kerucut'],[.095,2.6,'nasgor',0],[.135,-3.6,'barier'],[.208,-4.4,'motor'],[.262,4.4,'motor'],[.372,-4,'barier'],[.398,3.8,'kerucut'],[.440,3.6,'motor'],[.512,-2.6,'nasgor',2],[.523,4.2,'motor'],[.587,-3.8,'barier'],[.700,3.8,'kerucut'],[.688,-3.8,'barier'],[.822,3.6,'barier'],[.862,-3.6,'kerucut'],[.945,4,'kerucut'],[.30,-2.2,'kerucut',0,1],[.72,2.2,'kerucut',0,1]],tun:[[.876,.936]],ice:[]}];
 export class Track{
  /* satu: jalur sekali jalan, ujungnya tidak bersambung */constructor(def){this.def=def;const sj=this.satu=!!def.satu;const c=new THREE.CatmullRomCurve3(def.p.map(p=>new THREE.Vector3(...p)),!sj,'centripetal');c.arcLengthDivisions=sj?4000:1200;const L=this.LEN=c.getLength(),N=this.N=Math.round(L/1.2),DS=this.DS=L/N,T=this.T=[],ii=i=>sj?clamp(i,0,N-1):((i%N)+N)%N;/* garis start dan garis finis (m) */this.S0=sj?72:0;this.SF=sj?L-120:0;
   for(let i=0;i<N;i++){const u=i/N,p=c.getPointAt(u),t=c.getTangentAt(u),h=Math.atan2(t.x,t.z);T.push({x:p.x,y:p.y,z:p.z,h,rx:-Math.cos(h),rz:Math.sin(h),sl:t.y,k:0,br:0,ed:0,ln:0,ic:0})}
