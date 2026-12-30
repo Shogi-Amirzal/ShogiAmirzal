@@ -17,7 +17,7 @@ export const TH={
   land:[[52,102,80],[214,166,70]],pond:[],hill:2.6,sat:1.02},
  snow:{sky:['#ffe6c4',3.0,[-11,7.5,7],'#dbe9ff','#b4c8f0',2.0,'#d6ecff','#3a86e2','#fffdfb',1.0,'#ffe9d0',.10],fr:[100,470],g:['#e6f0fc','#ffffff'],d:['#b4cae8','#e8f2fd'],r:['#5f7092','#93a6c8'],curb:['#2f7de0','#ffffff'],fence:2,fol:['#ffffff','#e9f2f8','#dcebf2'],
   land:[[-40,-112,104]],pond:[],hill:5,sat:1.1}};
-TH.city={sky:['#a9bfe8',1.25,[-7,8,-6],'#93a4d0','#6e5a4c',1.75,'#444a74','#111d40','#fff6ec',1.34,'#8fa8d8',.85],fr:[120,560],g:['#4e4c52','#66625f'],d:['#5a5654','#75706b'],r:['#4a464a','#6a6462'],curb:['#2a2626','#efe2c6'],fence:5,fol:['#5f7a4a','#6f8a52','#4f6a42'],flat:1,land:[[-120,20,60]],pond:[],hill:0,sat:1.06};
+/* senja: langit jingga ke ungu lembut, lampu baru mulai menyala */TH.city={sky:['#ffcfa0',2.6,[-9,9,-6],'#eadbe2','#c9a58c',2.75,'#f3cbab','#8a9ac8','#fffaf4',1.12,'#ffd2b0',.16],fr:[95,520],g:['#a0917f','#b8a78f'],d:['#a89480','#c2ae98'],r:['#82766e','#a09388'],curb:['#a8553c','#e3d6bd'],fence:5,fol:['#5f7a4a','#6f8a52','#4f6a42'],flat:1,land:[[-120,20,60]],pond:[],hill:0,sat:1.06};
 TH.jungle={sky:['#ffdf9c',4.2,[-5,11,4],'#cfe0bc','#7a7550',2.05,'#86a27a','#a9c4a0','#fbfff2',1.22,'#ffe9b0',.10],fr:[34,215],g:['#2c4020','#4a4c26'],d:['#5e452f','#80603f'],r:['#6c6652','#9a9478'],curb:['#a8452f','#efe2c6'],fence:1,fol:['#5f8a3e','#6f9a44','#4f7a3a'],
   land:[[-212,384,62]],pond:[],hill:2.2,sat:1.04};
 for(const k in TH)TH[k]=suasana(k,TH[k]);
@@ -108,7 +108,7 @@ class World{
   if(tr.B)this.gang(kawah||(id==='city'?roadMat(buswayT()):null)||roadMat(stonesTex('#5d5048',['#a08c78','#8f7c6a','#ab9782','#94705a'],20)));
   if(this.def.off){this.medan();return}
   // curb di tikungan
-  const N=tr.N,cu=this.th.curb;for(const sd of[-1,1]){let i=0;const on=i=>{const t=tr.T[tr.ix(i)];return(id==='city'?!this.silang(i*tr.DS):Math.abs(t.k)>1/62)&&!t.br&&!t.tn&&!t.lp&&!(t.eo&&t.es===sd)};while(i<N){if(!on(i)){i++;continue}let e=i;while(e<N&&on(e)&&e-i<40)e++;if(e-i>5){const f=(d,y)=>(t,s,q)=>[sd*(hw+d),y,Math.floor(s/2.1)%2?cu[0]:cu[1]];const c=[f(-.42,.04),f(-.30,.17),f(.30,.20),f(.5,-.1)];if(sd<0)c.reverse();this.rib(c,i*tr.DS,e*tr.DS,VC,{fx0:1})}i=e}}}
+  const N=tr.N,cu=this.th.curb;for(const sd of[-1,1]){let i=0;const on=i=>{const t=tr.T[tr.ix(i)];return(id==='city'?!this.silang(i*tr.DS):Math.abs(t.k)>1/62)&&!t.br&&!t.tn&&!t.lp&&!(t.eo&&t.es===sd)};while(i<N){if(!on(i)){i++;continue}let e=i;while(e<N&&on(e)&&e-i<40)e++;if(e-i>5){/* kota: kanstin polos, belang hanya di tikungan. Belang di sepanjang jalan berkedip dan membuat pusing */const f=(d,y)=>(t,s,q)=>[sd*(hw+d),y,id==='city'&&Math.abs((q&&q.ks)??tr.q(s).ks)<1/62?'#b3a797':Math.floor(s/2.1)%2?cu[0]:cu[1]];const c=[f(-.42,.04),f(-.30,.17),f(.30,.20),f(.5,-.1)];if(sd<0)c.reverse();this.rib(c,i*tr.DS,e*tr.DS,VC,{fx0:1})}i=e}}}
  /* candi punya tembok sendiri, sungai punya tebing */batasJ(s){const d=this.def;return!!d.candi&&(s>d.candi[0]*this.tr.LEN&&s<d.candi[1]*this.tr.LEN||s>d.arus[0]*this.tr.LEN&&s<d.arus[1]*this.tr.LEN)}
  /* perempatan: tanpa pagar dan kanstin */silang(s){const l=this.def.lampu;if(!l)return false;const q=this.tr.at(s,0);return q.z>100&&Math.abs(q.x-l.x)<8.6}
  /* permukaan offroad di atas jalan: lumpur, batu, abu; tepinya memudar tidak rata */
