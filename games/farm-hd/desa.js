@@ -116,11 +116,12 @@ const at=(g,x,y,z,f)=>{const b=B(),n=lamps.length;f(b);const m=b.mesh(VC);m.posi
 const umbul=(b,a,c,sag,n,C=['#e0463a','#f6c640','#3f8fd0','#5ab05a','#ef86ad'])=>{rope(b,a,c,sag,'#e8dcc0',.016);for(let i=0;i<n;i++){const u=(i+.5)/n;b.add(cyl(.0,.15,.28,3),C[i%C.length],a[0]+(c[0]-a[0])*u,a[1]+(c[1]-a[1])*u-sag*4*u*(1-u)-.15,a[2]+(c[2]-a[2])*u,{rx:PI,s:[1,1,.14],sw:.04,g:1})}};
 // ---- alun-alun ----
 // letak panggung [x,z,arah]; pilihan b = mundur ke utara, a = sisi barat, c = pojok timur laut
-const TATA={a:[82.6,30.2,PI/2],b:[93.5,22.7,0],c:[101.8,26.6,-PI/4]},PG=TATA[new URLSearchParams(location.search).get('panggung')]||TATA.c;
+const TATA={a:[82.6,30.2,PI/2],b:[93.5,22.7,0],c:[103.7,26.3,-PI/4]},PG=TATA[new URLSearchParams(location.search).get('panggung')]||TATA.c;
 {const[X,Z,r]=PG,c=Math.cos(r),q=Math.sin(r);for(let y=20;y<38;y++)for(let x=80;x<107;x++){const dx=x+.5-X,dz=y+.5-Z;if(Math.abs(dx*c-dz*q)<3.4&&Math.abs(dx*q+dz*c)<1.35)SOLID.push([x,y])}}
-export const MANCUR=[93.5,31.5];
+// air mancur di kiri atas, tengah Alun-Alun kosong untuk acara. BKA: bangku [x,z,arah], semua menghadap ke tengah
+export const MANCUR=[85.5,28.8],BKA=[[81.1,34,PI/2],[81.4,40.1,PI*.75],[85.9,40.2,PI],[101.6,40.2,PI],[105.7,40.1,-PI*.75],[105.9,34.3,-PI/2],[105.9,31.3,-PI/2],[89.7,32.7,.8]];
 export function alun(g,hAt){const Y=hAt(93.5,36);
- at(g,93.5,Y,31.5,b=>{// lantai melingkar
+ at(g,MANCUR[0],Y,MANCUR[1],b=>{// lantai melingkar
   for(const[r,n,w,C]of[[3.55,30,.62,['#e6dcc6','#ddd1b8','#eee5d2']],[4.2,36,.62,['#d9cdb4','#e2d7c0','#d2c5aa']],[4.72,54,.34,['#c06a50','#b45f47','#ca765b']]])for(let i=0;i<n;i++){const a=(i+(r>4&&r<4.5?.5:0))*TAU/n;b.add(box(r*TAU/n*.955,.07,w*.95,.02),C[(rnd()*3)|0],Math.sin(a)*r,.005,Math.cos(a)*r,{ry:a,j:.05,g:1})}
   // kolam batu
   for(let q=0;q<2;q++)for(let i=0;i<26;i++){const a=(i+q*.5)*TAU/26;b.add(box(.69,.30,.42,.06),['#c9c0b0','#b9afa0','#d4ccbd'][(rnd()*3)|0],Math.sin(a)*2.78,.15+q*.29,Math.cos(a)*2.78,{ry:a,j:.07})}for(let i=0;i<26;i++){const a=i*TAU/26;b.add(box(.74,.11,.56,.04),'#ece4d4',Math.sin(a)*2.78,.64,Math.cos(a)*2.78,{ry:a,j:.05})}
@@ -132,11 +133,11 @@ export function alun(g,hAt){const Y=hAt(93.5,36);
   b.add(cyl(.10,.14,.5,8),DK,0,3.05,0).add(cyl(.42,.34,.12,6),'#6b4a2f',0,3.34,0).add(cyl(.40,.40,.74,6),'#ffe3a0',0,3.76,0,{em:1});for(let i=0;i<6;i++){const a=i*TAU/6+PI/6*0;b.add(box(.06,.8,.06,.015),'#6b4a2f',Math.sin(a)*.4,3.76,Math.cos(a)*.4,{ry:a})}b.add(cyl(.12,.60,.36,6),ROOF.merah[0],0,4.32,0).add(sph(.1,10),YL,0,4.56,0);lamps.push({x:0,y:3.8,z:0,s:1.7});
   for(let i=0;i<4;i++){const a=i*PI/2+PI/4,x=Math.cos(a)*2.78,z=Math.sin(a)*2.78;b.add(box(.36,.5,.36,.05),'#d4ccbd',x,.90,z).add(box(.46,.1,.46,.03),'#ece4d4',x,1.18,z);lantern(b,x,1.42,z,1.15)}});
  // bangku
- for(const[x,z,r]of[[90.5,34.5,0],[96.5,34.5,0],[90.5,28.5,PI],[96.5,28.5,PI]])at(g,x,Y,z,b=>bangku(b,0,0,0,1.6,r));
+ for(const[x,z,r]of BKA)at(g,x,Y,z,b=>bangku(b,0,0,0,1.6,r));
  // lampu sudut dengan bak bunga
  for(const[x,z]of[[81.5,25.5],[104.5,25.5],[81.5,38.5],[104.5,38.5]].filter(q=>PG!==TATA.c||q[0]<100||q[1]>30))at(g,x,Y,z,b=>{b.add(box(.92,.36,.92,.06),'#c9c0b0',0,.17,0).add(box(.76,.08,.76,.03),'#5b3d28',0,.35,0);for(let i=0;i<8;i++){const a=i*TAU/8;b.add(lump(.16,1,.2,i%4),'#ffffff',Math.cos(a)*.27,.46,Math.sin(a)*.27,{lf:1,sw:.02}).add(lump(.075,0,0,0),FC[i%3],Math.cos(a)*.3,.61,Math.sin(a)*.3,{sw:.02})}b.add(cyl(.07,.10,2.7,8),DK,0,1.55,0).add(cyl(.13,.15,.2,8),DK,0,.55,0).add(box(1.25,.07,.07,.02),DK,0,2.72,0).add(sph(.1,8),YL,0,2.95,0);for(const s of[-1,1])b.add(box(.36,.05,.05,.015),DK,s*.26,2.55,0,{rz:-s*.7}).add(box(.025,.16,.025,.006),DK,s*.55,2.62,0),lantern(b,s*.55,2.36,0,1.15)});
  // umbul-umbul
- for(const[x,z,c]of[[83,25.6,'#d8463a'],[103,25.6,'#3f7fc0'],[83,38.6,'#eab63a'],[103,38.6,'#4f9f5a']].filter(q=>PG!==TATA.c||q[0]<100||q[1]>30))at(g,x,Y,z,b=>{b.add(cyl(.17,.2,.14,8),'#b9afa0',0,.06,0).add(cyl(.045,.06,3.3,8),W1,0,1.7,0).add(sph(.1,8),YL,0,3.4,0).add(box(.72,.05,.05,.015),W1,.34,3.1,0).add(box(.6,1.25,.035,.01),c,.38,2.46,0,{sw:p=>.05*(.6-p.y)}).add(box(.6,.12,.045,.01),'#fff3da',.38,2.98,0);for(const s of[-1,0,1])b.add(cyl(0,.10,.2,3),c,.38+s*.2,1.75,0,{rx:PI,s:[1,1,.2],sw:.07});b.add(box(.2,.28,.05,.03),'#ffe3a0',.38,2.5,0).add(box(.26,.05,.06,.01),'#fff3da',.38,2.66,0).add(box(.26,.05,.06,.01),'#fff3da',.38,2.34,0)});
+ for(const[x,z,c]of[[89.6,24.7,'#d8463a'],[103,25.6,'#3f7fc0'],[83,38.6,'#eab63a'],[103,38.6,'#4f9f5a']].filter(q=>PG!==TATA.c||q[0]<100||q[1]>30))at(g,x,Y,z,b=>{b.add(cyl(.17,.2,.14,8),'#b9afa0',0,.06,0).add(cyl(.045,.06,3.3,8),W1,0,1.7,0).add(sph(.1,8),YL,0,3.4,0).add(box(.72,.05,.05,.015),W1,.34,3.1,0).add(box(.6,1.25,.035,.01),c,.38,2.46,0,{sw:p=>.05*(.6-p.y)}).add(box(.6,.12,.045,.01),'#fff3da',.38,2.98,0);for(const s of[-1,0,1])b.add(cyl(0,.10,.2,3),c,.38+s*.2,1.75,0,{rx:PI,s:[1,1,.2],sw:.07});b.add(box(.2,.28,.05,.03),'#ffe3a0',.38,2.5,0).add(box(.26,.05,.06,.01),'#fff3da',.38,2.66,0).add(box(.26,.05,.06,.01),'#fff3da',.38,2.34,0)});
  // panggung
  at(g,PG[0],hAt(PG[0],PG[1]),PG[1],b=>{const l0=lamps.length;for(let i=0;i<15;i++)b.add(box(.405,.09,2.3,.025),W3,-2.84+i*.406,.60,0,{j:.12});b.add(box(6.0,.5,2.1,.04),W2,0,.30,0);for(let i=0;i<9;i++)b.add(box(.56,.38,.05,.02),W1,-2.6+i*.65,.30,1.07);for(const[y,z]of[[.13,1.55],[.35,1.27]])b.add(box(1.5,.2,.36,.04),W3,0,y,z,{j:.05});
   for(const s of[-1,1]){b.add(box(.18,3.0,.18,.04),CR,s*2.9,2.1,-.95).add(box(.18,2.7,.18,.04),CR,s*2.9,1.95,.95).add(box(.12,.12,2.2,.03),W1,s*2.9,3.42,0,{rx:.15});for(let k=0;k<5;k++)b.add(box(.22,2.55-k*.12,.09,.05),k&1?'#b83a34':'#d0483f',s*(2.68-k*.17),2.05+k*.06,-.86+(k&1)*.05,{sw:p=>.02*(1.3-p.y)*.5})}

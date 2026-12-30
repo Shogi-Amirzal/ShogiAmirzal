@@ -346,8 +346,8 @@ bld('Masjid',60,21,7,5,'#fdf8ea','#4a8f72');bld('Gereja',82,58,6,5,'#ece6d8','#4
 // halaman batu gereja dan masjid, jalan setapak di depan supermarket
 for(let y=63;y<=64;y++)for(let x=81;x<=88;x++)set(x,y,7);for(let y=26;y<=27;y++)for(let x=60;x<=65;x++)set(x,y,7);for(let x=88;x<=97;x++)set(x,23,1);resv(57,20,68,28);resv(79,56,91,65);resv(79,42,91,56);resv(88,18,97,23);resv(110,26,116,31);
 bldO(63,'Rumah Warga',60,39,5,4,'#cfd9b8','#a04a3a');
-for(let y=27;y<=35;y++)for(let x=86;x<=100;x++){if(Math.hypot(x+.5-93.5,y+.5-31.5)<2.9)sol(x,y)}
-for(const[a,b]of[[81,25],[104,25],[81,38],[104,38]])sol(a,b);for(const[a,b]of[[90,34],[96,34],[90,28],[96,28]])sol(a,b);
+{const[mx,mz]=DS.MANCUR;for(let y=24;y<=35;y++)for(let x=80;x<=100;x++)if(Math.hypot(x+.5-mx,y+.5-mz)<2.9)sol(x,y)}
+for(const[a,b]of[[81,25],[104,25],[81,38],[104,38]])sol(a,b);for(const[a,b]of DS.BKA)sol(Math.floor(a),Math.floor(b));sol(89,24);
 resv(80,22,107,42);
 bld('Pandai Besi',48,22,4,4,'#a8a8ad','#4a4a55');bld('Butik',91,44,5,4,'#f0d0d8','#b0508a');
 bld('Tambang',28,2,4,4,'#6a665e','#3a3834');
@@ -426,7 +426,7 @@ for(let y=YA;y<116;y++)for(let x=0;x<W;x++){const c=t[I(x,y)];if(res[I(x,y)]||so
 // bunga lereng gunung dan dataran onsen
 for(let y=-14;y<12;y++)for(let x=16;x<90;x++){const c=t[I(x,y)];if(solid[I(x,y)])continue;if(c===13&&hs(x,y,88)>.8)objs.push({k:'flower',x,y,v:hs(x,y,89)});else if(c===0&&x>=20&&x<=74&&y<=8&&hs(x,y,87)>(x>54&&y>-1?.55:.82))objs.push({k:'flower',x,y,v:hs(x,y,89)})}
 // plaza flowers
-for(const[x,y]of[[82,26],[104,26],[82,38],[104,38]])objs.push({k:'flower',x,y,v:.1});
+for(const[x,y]of[[82,38],[104,38]])objs.push({k:'flower',x,y,v:.1});
 for(let i=0;i<W;i++){sol(i,YA);sol(i,115);sol(i,YB-1)}for(let j=YA;j<YB;j++){sol(0,j);sol(W-1,j)}
 for(let i=0;i<W*H;i++){if(t[i]===8||t[i]===13||t[i]===14||t[i]===15)solid[i]=1;if(t[i]===9)solid[i]=0;if(t[i]===10)solid[i]=1}
 for(let y=64;y<=67;y++)for(let x=31;x<=33;x++)solid[I(x,y)]=1;for(let y=VB.y0;y<=VB.y1;y++)solid[I(VB.nx,y)]=1;for(let y=74;y<=77;y++)for(let x=38;x<=45;x++)if(t[I(x,y)]===2||t[I(x,y)]===8)solid[I(x,y)]=1;
@@ -791,22 +791,22 @@ let wxLast=0;function applyRain(){if(wxLast===G.day)return;wxLast=G.day;const w=
 function wxNotice(){const a=WXI[wxOf(G.day)],b=WXI[wxOf(G.day+1)];notif('Cuaca hari ini: '+a[1]+' '+a[0]+' · Besok: '+b[1]+' '+b[0],{ms:4500});const bd=bdToday();if(bd.length)notif('🎂 Hari ini ulang tahun '+bd.join(' & ')+'!',{ms:5000})}
 // ===== events =====
 const EV=[
- {id:'bunga',ic:'🌸',name:'Festival Bunga',s:0,dom:3,from:9*60,to:16*60,place:[93.5,35.3],r:7,pn:'Alun-Alun',how:'Datang ke Alun-Alun. Petik bunga gratis (maks 5 per hari), lalu rangkai 3 bunga untuk dinilai juri. Hadiah 600/360/200 gold.'},
+ {id:'bunga',ic:'🌸',name:'Festival Bunga',s:0,dom:3,from:9*60,to:16*60,place:[93.5,33],r:7,pn:'Alun-Alun',how:'Datang ke Alun-Alun. Petik bunga gratis (maks 5 per hari), lalu rangkai 3 bunga untuk dinilai juri. Hadiah 600/360/200 gold.'},
  {id:'sapi',ic:'🐄',name:'Kontes Sapi',s:0,dom:7,from:10*60,to:15*60,place:[172,43],r:8,pn:'Peternakan',how:'Punya sapi dewasa? Datang ke Peternakan. Sapi warna unik dan sapi yang terawat (diberi pakan kemarin) dapat nilai lebih. Hadiah 600/360/200.'},
  {id:'ayam',ic:'🐓',name:'Balap Ayam Jago',s:0,dom:11,from:13*60,to:16*60,place:[139,31.5],r:7,pn:'Kandang Ayam Chuck',how:'Punya ayam dewasa? Datang ke Kandang Ayam. Saat balapan, tekan tombol aksi berulang kali untuk menyemangati ayammu. Hadiah 400/240/140/60/20.'},
- {id:'pasar',ic:'🧺',name:'Hari Pasar',s:0,dom:14,from:8*60,to:17*60,place:[93.5,35.3],r:7,pn:'Alun-Alun',how:'Seharian harga jual di toko desa naik ×1.3. Di lapak plaza harga jual ×1.5, plus benih dan pakan diskon. Bisa dipakai berkali-kali.'},
+ {id:'pasar',ic:'🧺',name:'Hari Pasar',s:0,dom:14,from:8*60,to:17*60,place:[93.5,33],r:7,pn:'Alun-Alun',how:'Seharian harga jual di toko desa naik ×1.3. Di lapak plaza harga jual ×1.5, plus benih dan pakan diskon. Bisa dipakai berkali-kali.'},
  {id:'renang',ic:'🏊',name:'Balap Renang',s:1,dom:3,from:10*60,to:15*60,place:[41.5,72.5],r:8,pn:'Pantai dekat Dermaga',how:'Kamu sendiri yang berenang! Datang ke Pantai dekat Dermaga, lomba di laut. Ketuk/tekan tombol aksi berulang kali untuk mengayuh (staminamu ikut menentukan). Lawan 4 perenang desa. Hadiah 480/280/160/80/40.'},
  {id:'mancing',ic:'🎣',name:'Festival Memancing',s:1,dom:7,from:9*60,to:15*60,place:[55.5,66],r:12,pn:'Dermaga',how:'Mancing di mana saja (danau/laut) antara 09:00–15:00; hanya ikan yang ditangkap saat festival dihitung. Lalu datang ke Dermaga untuk menimbang. Nilai total terbesar menang. Hadiah 600/360/200.'},
  {id:'voli',ic:'🏐',name:'Voli Pantai',s:1,dom:9,from:10*60,to:16*60,place:[43.5,66.5],r:9,pn:'Lapangan Voli Pantai',how:'Voli pantai di pantai barat! 6 servis: tekan Pukul! tepat saat penanda putih ada di zona hijau agar bola melewati net. Nilai dibanding 3 pasangan lain. Hadiah 600/360/200.'},
- {id:'tomat',ic:'🍅',name:'Festival Tomat',s:1,dom:11,from:10*60,to:16*60,place:[93.5,35.3],r:7,pn:'Alun-Alun',how:'Lempar tomat ke target: 6 lemparan. Tekan Lempar! (atau Spasi) tepat saat penanda putih ada di zona hijau. Rata-rata nilai dibanding peserta lain. Hadiah 600/360/200.'},
+ {id:'tomat',ic:'🍅',name:'Festival Tomat',s:1,dom:11,from:10*60,to:16*60,place:[93.5,33],r:7,pn:'Alun-Alun',how:'Lempar tomat ke target: 6 lemparan. Tekan Lempar! (atau Spasi) tepat saat penanda putih ada di zona hijau. Rata-rata nilai dibanding peserta lain. Hadiah 600/360/200.'},
  {id:'domba',ic:'🐑',name:'Kontes Domba',s:1,dom:14,from:10*60,to:15*60,place:[172,43],r:8,pn:'Peternakan',how:'Punya domba dewasa? Datang ke Peternakan. Domba warna unik dan yang siap dicukur wolnya dapat nilai lebih. Hadiah 600/360/200.'},
  {id:'balap',ic:'🐕',name:'Lomba Balap Anjing',s:2,dom:3,from:14*60,to:17*60,place:[116.5,49.8],r:9,pn:'Lapangan Desa',how:'Punya anjing (beli di Peternakan)? Datang ke Lapangan Desa. Tekan tombol aksi berulang kali untuk menyemangati anjingmu. Hadiah 480/280/160/80/40. Tanpa anjing boleh menonton.'},
  {id:'kuda',ic:'🐎',name:'Balap Kuda',s:2,dom:7,from:14*60,to:17*60,place:[116.5,49.8],r:9,pn:'Lapangan Desa',how:'Punya kuda dewasa (umur 12 hari ke atas)? Datang ke Lapangan Desa. Kuda yang disikat hari itu sedikit lebih cepat. Tekan tombol aksi untuk menyemangati. Hadiah 800/480/280/120/40.'},
- {id:'kontes',ic:'🎃',name:'Kontes Hasil Panen',s:2,dom:11,from:10*60,to:16*60,place:[93.5,35.3],r:6,pn:'Alun-Alun',how:'Bawa 1 labu hasil panen ke Alun-Alun untuk dinilai juri. Hadiah 600/320/160.'},
- {id:'masak',ic:'🍲',name:'Festival Masak',s:2,dom:14,from:10*60,to:16*60,place:[93.5,35.3],r:7,pn:'Alun-Alun',how:'Siapkan minimal 2 jenis bahan di tas (labu, stroberi, semangka, jagung, telur, susu, ikan). Pilih sampai 3 bahan; makin beragam makin tinggi nilainya. Lalu jaga api: tekan tepat di zona hijau. Hadiah 720/400/240.'},
- {id:'salju',ic:'⛄',name:'Lempar Bola Salju',s:3,dom:5,from:10*60,to:16*60,place:[93.5,35.3],r:7,pn:'Alun-Alun',how:'8 lemparan bola salju ke target. Tekan Lempar! tepat saat penanda ada di zona hijau (zona kecil, penanda cepat). Hadiah 600/360/200.'},
- {id:'lentera',ic:'🏮',name:'Festival Lentera',s:3,dom:8,from:18*60,to:21*60,place:[93.5,35.3],r:7,pn:'Alun-Alun',how:'Malam hari di Alun-Alun. Lepas satu lentera harapan (gratis) dan pilih permohonan: stamina penuh, rezeki gold, persahabatan dengan semua warga, atau siram semua ladang.'},
- {id:'tahunbaru',ic:'🎆',name:'Malam Tahun Baru',s:3,dom:15,from:21*60,to:1439,place:[93.5,35.3],r:7,pn:'Alun-Alun',how:'Malam terakhir tahun ini di Alun-Alun. Nyalakan kembang api (30 gold, maks 5), dan ambil hadiah tahun baru: 500 gold, 2 bunga, dan 1 kue.'}];
+ {id:'kontes',ic:'🎃',name:'Kontes Hasil Panen',s:2,dom:11,from:10*60,to:16*60,place:[93.5,33],r:6,pn:'Alun-Alun',how:'Bawa 1 labu hasil panen ke Alun-Alun untuk dinilai juri. Hadiah 600/320/160.'},
+ {id:'masak',ic:'🍲',name:'Festival Masak',s:2,dom:14,from:10*60,to:16*60,place:[93.5,33],r:7,pn:'Alun-Alun',how:'Siapkan minimal 2 jenis bahan di tas (labu, stroberi, semangka, jagung, telur, susu, ikan). Pilih sampai 3 bahan; makin beragam makin tinggi nilainya. Lalu jaga api: tekan tepat di zona hijau. Hadiah 720/400/240.'},
+ {id:'salju',ic:'⛄',name:'Lempar Bola Salju',s:3,dom:5,from:10*60,to:16*60,place:[93.5,33],r:7,pn:'Alun-Alun',how:'8 lemparan bola salju ke target. Tekan Lempar! tepat saat penanda ada di zona hijau (zona kecil, penanda cepat). Hadiah 600/360/200.'},
+ {id:'lentera',ic:'🏮',name:'Festival Lentera',s:3,dom:8,from:18*60,to:21*60,place:[93.5,33],r:7,pn:'Alun-Alun',how:'Malam hari di Alun-Alun. Lepas satu lentera harapan (gratis) dan pilih permohonan: stamina penuh, rezeki gold, persahabatan dengan semua warga, atau siram semua ladang.'},
+ {id:'tahunbaru',ic:'🎆',name:'Malam Tahun Baru',s:3,dom:15,from:21*60,to:1439,place:[93.5,33],r:7,pn:'Alun-Alun',how:'Malam terakhir tahun ini di Alun-Alun. Nyalakan kembang api (30 gold, maks 5), dan ambil hadiah tahun baru: 500 gold, 2 bunga, dan 1 kue.'}];
 EV.push(...RAY.EVR);
 const marketDay=()=>evToday().some(e=>e.id==='pasar'&&evState(e)==='live');
 const SOON=[];
@@ -2500,7 +2500,7 @@ const elus=(p,tx,o={})=>{let c=null,bd=.7;if(!o.b)for(const q of[...crit,...VA])
  P.fa=Math.atan2(-dx,-dz);if(bk){c.hn=1;c.hry=c.ry}else if(c&&c.tx!=null){c.tx=c.x;c.tz=c.z;c.wt=Math.max(c.wt||0,2.2)}gyAct('elus',{b,ke:d<2.6?[p.x+dx/d*r,p.z+dz/d*r]:null,end:()=>{if(bk&&!AKH)c.hn=0}});setTimeout(()=>cinta(p),420);if(tx)say(tx,1500)};
 // ---- duduk ----  x, z, tinggi, arah hadap, pose, tombol, jenis
 const DUDUK=[[47.5,74.75,.40,.25,'lie','🏖️ Rebahan','pantai'],[52.3,74.6,.40,-.3,'lie','🏖️ Rebahan','pantai'],[60,85.7,0,0,'sit','🪑 Duduk','laut'],[42,77.74,0,0,'sit','🪑 Duduk','laut']];
-{const f=PTI.FIRE;for(const[a,e]of[[-1.45,.1],[.2,-1.45],[1.45,.35]])DUDUK.push([f[0]+a,f[1]+e,.2,Math.atan2(-a,-e),'sit','🔥 Duduk','api']);for(const[x,z,q]of[[90.5,34.5,0],[96.5,34.5,0],[90.5,28.5,Math.PI],[96.5,28.5,Math.PI]])for(const k of[-.32,.32])DUDUK.push([x+k,z+(q?-.06:.06),.3,q,'sit','🪑 Duduk','taman']);for(const k of[-.38,.38])DUDUK.push([66.8+k,2.16,.3,0,'sit','🪑 Duduk','taman']);for(const z of[64.8,66,67.2])DUDUK.push([33.55,z,.3,Math.PI/2,'sit','🪑 Nonton','voli'])}
+{const f=PTI.FIRE;for(const[a,e]of[[-1.45,.1],[.2,-1.45],[1.45,.35]])DUDUK.push([f[0]+a,f[1]+e,.2,Math.atan2(-a,-e),'sit','🔥 Duduk','api']);for(const[x,z,q]of DS.BKA)for(const k of[-.32,.32])DUDUK.push([x+k*Math.cos(q)+.06*Math.sin(q),z-k*Math.sin(q)+.06*Math.cos(q),.3,q,'sit','🪑 Duduk','taman']);for(const k of[-.38,.38])DUDUK.push([66.8+k,2.16,.3,0,'sit','🪑 Duduk','taman']);for(const z of[64.8,66,67.2])DUDUK.push([33.55,z,.3,Math.PI/2,'sit','🪑 Nonton','voli'])}
 const GNG=(()=>{const L=[];for(let y=6;y<71;y++)for(let x=10;x<172;x++){const k=t[I(x,y)];if(k!==1&&k!==7||solid[I(x,y)])continue;const h=Math.abs(Math.sin(x*12.9898+y*78.233)*43758.5453)%1;if(h<(k===1?.09:.05)&&!L.some(q=>Math.hypot(q[0]-x,q[1]-y)<5))L.push([x+.5,y+.5,k===1?.45+(h*97%1)*.35:.5+(h*97%1)*.5,h*60])}return L.slice(0,70)})();
 for(const q of PSP){q.g=new THREE.Group();q.m=q.j==='apel'?BHN.pohon(0,3):BHN.pohonBesar(q.i);q.g.add(q.m);q.g.position.set(q.x,hAt(q.x,q.z)-.02,q.z);q.g.rotation.y=0;if(q.j==='apel'){q.B=BHN.titik(0,2+(q.i%2)).map(p=>{const m=BHN.buah(0);m.scale.setScalar(1.25);m.position.set(...p);q.g.add(m);return m})}outdoor.add(q.g)}
 const apMatang=q=>q.j==='apel'&&cal(G.day).s<3&&(!G.done['al'+q.i]||G.day-G.done['al'+q.i]>=3);
@@ -2987,7 +2987,7 @@ function ryPasang(){const n=ryHias();if(n>=RAY.NHIAS)return;P.fa=Math.atan2(RAY.
 const RYO=new Map(),ryObor=(ch,on)=>{let q=RYO.get(ch);if(!on){if(q&&q.visible){q.visible=false;if(ch.K)ch.K.ob=0}return}if(!ch.K)return;if(!q){q=RAY.obor();RYO.set(ch,q)}const K=ch.K;K.ob=1;if(q.parent!==K.hand)K.hand.add(q);q.rotation.x=2.05-K.p[1]-K.p[3];q.visible=true;const u=performance.now()/90+q.id;q.userData.f.scale.set(1+.12*Math.sin(u),1+.22*Math.sin(u*1.3),1)};
 const ryLp=[0,1,2].map(()=>({x:0,y:-50,z:0,s:1}));
 function ryLangkah(raw){if(!MP.ready)return;const r=rayaD(),luar=mode==='out'&&world==='island',dkt=r&&(r.id==='lebaran'?r.o>=-2&&r.o<=1:r.o>=-2&&r.o<=2),kd=G.day+(dkt?r.id:'')+(nkHari()?'nk'+NKK().i:'');
- if(rySl!==kd){rySl=kd;if(dkt&&!RYG[r.id]){const g=RYG[r.id]=r.id==='lebaran'?RAY.hiasLebaran(hAt):RAY.hiasNatal(hAt);outdoor.add(g)}for(const id in RYG)RYG[id].visible=!!dkt&&r.id===id;const s=dkt&&r.id==='natal'?1:0;for(const[x,y]of[[83,30],[84,30],[85,30],[83,29],[84,29],[85,29],[80,28],[81,28],[88,28]])solid[I(x,y)]=s;if(dkt&&hit(P.x,P.z)&&mode==='out')unstick();
+ if(rySl!==kd){rySl=kd;if(dkt&&!RYG[r.id]){const g=RYG[r.id]=r.id==='lebaran'?RAY.hiasLebaran(hAt):RAY.hiasNatal(hAt);outdoor.add(g)}for(const id in RYG)RYG[id].visible=!!dkt&&r.id===id;const s=dkt&&r.id==='natal'?1:0;for(const[x,y]of[[93,30],[94,30],[95,30],[93,29],[94,29],[95,29],[90,28],[91,28],[98,28]])solid[I(x,y)]=s;if(dkt&&hit(P.x,P.z)&&mode==='out')unstick();
   for(const o of NP){const k=nkHari()&&FAV[o.d.n]?NKH.baju(o.d.n,NKK().t||NKK().i):RAY.baju(r,o.d.n),v=k?PF['ib_'+k+o.d.pf]||ryPal(o.d.pf,k):PF[o.d.pf];if(o.ch.pal!==v)ORG.outfit(o.ch,v)}}
  if(RYG.natal&&RYG.natal.visible){const u=RYG.natal.userData,ny=ryNyala(),n=ryNyala()?RAY.NHIAS:ryHias();u.h.forEach((m,i)=>m.visible=i<n);u.l.visible=!!ny;u.b.visible=!ny;if(!u.lp)u.lp=[[0,2.4,1.6,1.4],[-1.3,1.1,1.2,1],[1.3,1.1,1.2,1]].map(q=>({x:RAY.POHON[0]+q[0],y:hAt(...RAY.POHON)+q[1],z:RAY.POHON[1]+q[2],s:q[3]}));if(!!ny!==!!u.ln){u.ln=ny;for(const l of u.lp){const i=LOOK.lamps.indexOf(l);if(ny&&i<0)LOOK.lamps.push(l);if(!ny&&i>=0)LOOK.lamps.splice(i,1)}}}
  // pawai obor & bedug bertalu

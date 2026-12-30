@@ -6,12 +6,12 @@ export const RAYA={lebaran:{s:0,dom:13},natal:{s:3,dom:12}};
 export const raya=c=>{for(const id in RAYA)if(RAYA[id].s===c.s)return{id,o:c.dom-RAYA[id].dom};return null};
 export const libur=c=>{const r=raya(c);return !!r&&r.o===0};
 export const cuaca=c=>{const r=raya(c);return r&&(r.o===0||r.o===-1)?(r.id==='natal'?3:0):null};
-export const POHON=[84.5,30],TMN=[63.5,30.5],OBOR=['Farmer Carl','Baker Rose','Courier Leo','Kid Noah','Kid Tommy','Kid Dylan','Kid Lucy','Kid Penny'];
+export const POHON=[94.5,30],TMN=[63.5,30.5],OBOR=['Farmer Carl','Baker Rose','Courier Leo','Kid Noah','Kid Tommy','Kid Dylan','Kid Lucy','Kid Penny'];
 export const EVR=[
  {id:'obor',ic:'🔥',name:'Pawai Obor',s:0,dom:12,from:1140,to:1285,place:[63.5,27.4],r:6,pn:'Halaman Masjid',how:'Malam takbiran. Ambil obor di halaman masjid, lalu keliling desa bersama anak-anak: Alun-Alun, depan toko, dan kembali ke masjid. Bedug berbunyi sepanjang pawai.'},
  {id:'lebaran',ic:'🌙',name:'Lebaran',s:0,dom:13,from:465,to:720,place:[63.5,32.6],r:9,pn:'Taman Bersama',how:'Salat Idulfitri jam 07:00 di masjid, lalu seluruh warga berkumpul di Taman Bersama. Bersalaman, makan ketupat, dan bagi THR ke anak-anak.'},
- {id:'malamnatal',ic:'🎄',name:'Malam Natal',s:3,dom:11,from:1205,to:1325,place:[84.5,33.4],r:7,pn:'Alun-Alun',how:'Ibadah malam jam 19:15 di gereja, lalu seluruh warga menyalakan pohon Natal di Alun-Alun jam 20:05. Sebelumnya kamu bisa ikut memasang hiasannya.'},
- {id:'natal',ic:'🎁',name:'Natal',s:3,dom:12,from:600,to:840,place:[84.5,33.4],r:7,pn:'Alun-Alun',how:'Seluruh warga berkumpul di sekitar pohon Natal. Ucapkan selamat, minum cokelat panas, dan tukar kado.'}];
+ {id:'malamnatal',ic:'🎄',name:'Malam Natal',s:3,dom:11,from:1205,to:1325,place:[94.5,33.4],r:7,pn:'Alun-Alun',how:'Ibadah malam jam 19:15 di gereja, lalu seluruh warga menyalakan pohon Natal di Alun-Alun jam 20:05. Sebelumnya kamu bisa ikut memasang hiasannya.'},
+ {id:'natal',ic:'🎁',name:'Natal',s:3,dom:12,from:600,to:840,place:[94.5,33.4],r:7,pn:'Alun-Alun',how:'Seluruh warga berkumpul di sekitar pohon Natal. Ucapkan selamat, minum cokelat panas, dan tukar kado.'}];
 // ---- tempat berdiri ----
 const fx=(x,z,fa,po)=>({fix:[x,z],fa,po}),sl=(a,b,f)=>[a,b,[f.fix[0]-1,f.fix[1]-1,f.fix[0]+1,f.fix[1]+1],f];
 export const TIKAR=[[61.3,33.9],[67.6,33.5],[55.2,33.5]];
@@ -23,7 +23,7 @@ const OB={'Woodcutter Wade':[[1138,1288,[59,27,60,28],{fix:[59.57,27.42],fa:-2.7
 OBOR.forEach((n,i)=>{const dx=(i%4-1.5)*.85,dz=(i>>2)*.9;OB[n]=[[1140,1160,61.9,26.8],[1160,1205,93.5,36.6],[1205,1230,114.5,36.7],[1230,1288,61.9,26.8]].map(([a,b,x,z])=>sl(a,b,fx(x+dx,z+dz,0,'idle')))});
 const SM=['Pastor Joseph','Innkeeper Harry','Waitress Tina','Kid Noah','Kid Lucy','Kid Dylan','Kid Tommy','Kid Penny','Grandma Lily','Grandma Ivy','Doctor Amy','Police John','Rancher Jack','Rancher Cathy','Rancher Elias','Artist Remi','Mayor Doug','Teacher Mary','Farmer Carl','Shopkeeper Sarah','Baker Rose','Tailor Daisy','Harbor Master Dan','Courier Leo','Woodcutter Wade','Blacksmith Ben','Chicken Farmer Chuck','Fisher Finn','Dock Worker Walt'],MN={},NT={};
 // 16 orang mengelilingi pohon dalam dua baris longgar, sisanya mengobrol berdua di sekitar Alun-Alun
-{const R=[[3.5,7,1.15],[5.0,9,1.12]],PS=[[89.6,37.4],[94.0,38.7],[98.3,37.2],[102.0,34.4],[99.2,31.0],[84.6,38.6],[88.4,26.4]];let r=0,k=0;SM.forEach((n,i)=>{let f,g;if(r<2){const[q,m,A]=R[r],a=-A+2*A*(k+.5)/m,x=POHON[0]+Math.sin(a)*q,z=POHON[1]+.3+Math.cos(a)*q,fa=Math.atan2(POHON[0]-x,POHON[1]-z);f=fx(x,z,fa,i%4===1?'cheer':'kidung');g=fx(x,z,fa,['idle','cheer','idle','wave'][i%4]);if(++k>=m){k=0;r++}}else{const j=i-16,p=PS[(j>>1)%PS.length],s=j&1;f=g=fx(p[0]+s*1.15,p[1],s?-PI/2:PI/2,s?'talk':'idle')}f.dkt=g.dkt=1;MN[n]=[sl(1202,1325,f)];NT[n]=[sl(600,840,g)]})}
+{const R=[[3.5,7,1.15],[5.0,9,1.12]],PS=[[89.6,37.4],[94.0,38.7],[98.3,37.2],[102.0,34.4],[86.8,35.6],[84.6,38.6],[82.9,35.4]];let r=0,k=0;SM.forEach((n,i)=>{let f,g;if(r<2){const[q,m,A]=R[r],a=-A+2*A*(k+.5)/m,x=POHON[0]+Math.sin(a)*q,z=POHON[1]+.3+Math.cos(a)*q,fa=Math.atan2(POHON[0]-x,POHON[1]-z);f=fx(x,z,fa,i%4===1?'cheer':'kidung');g=fx(x,z,fa,['idle','cheer','idle','wave'][i%4]);if(++k>=m){k=0;r++}}else{const j=i-16,p=PS[(j>>1)%PS.length],s=j&1;f=g=fx(p[0]+s*1.15,p[1],s?-PI/2:PI/2,s?'talk':'idle')}f.dkt=g.dkt=1;MN[n]=[sl(1202,1325,f)];NT[n]=[sl(600,840,g)]})}
 for(const T of[LB,OB])for(const n in T)for(const s of T[n])if(s[3])s[3].dkt=1;
 // jadwal warga saat hari raya; ringan = perangkat pelan, warganya dikurangi supaya tidak patah-patah
 export function slot(r,n,m,ringan){if(!r)return null;const T=r.id==='lebaran'?(r.o===-1?OB:r.o===0?LB:null):r.o===-1?MN:r.o===0?NT:null,L=T&&T[n];if(!L||ringan&&r.id==='natal'&&SM.indexOf(n)>19)return null;for(const s of L)if(m>=s[0]&&m<s[1])return s;return null}
