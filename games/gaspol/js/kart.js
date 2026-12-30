@@ -1,6 +1,6 @@
 // Daftar pembalap, kendaraan, dan pose mengemudi
 import {THREE,LOWQ,U,KP,denganNada} from './engine.js';import {kendaraan,wakil} from './palet.js';
-import {rinci,ringan,sedang} from './bodi.js';import {bajaj,motor,angkot,odong,bakso} from './kampungan.js';import {pajero,pesawat,tank} from './armada.js';import {orang,siapOrang} from './orang.js';import {KACA} from './racers.js';import {pasang} from './senjata.js';
+import {rinci,ringan,sedang} from './bodi.js';import {bajaj,motor,angkot,odong,becak} from './kampungan.js';import {pajero,pesawat,tank} from './armada.js';import {orang,siapOrang} from './orang.js';import {KACA} from './racers.js';import {pasang} from './senjata.js';
 const PI=Math.PI,dua=(x,y,z,s)=>[[-x,y,z,s],[x,y,z,s]];
 /* semua kendaraan setara dalam kecepatan dan kendali; g: nama 3 gaya; r jari-jari tabrak; cam, ty: jarak dan tinggi kamera */
 export const CH=[
@@ -9,11 +9,11 @@ export const CH=[
  {n:'City Van',mk:angkot,g:['Route 99','Full Bass','Picnic'],c:'#13a7d8',k:'roni',t:'Never the same trick twice',r:1.48,cam:1.16,ty:.25,fire:dua(.6,.42,-2.12,1),lean:.05},
  {n:'FUSO Canter',mk:ringan,g:['Painted Bed','Express','Builder'],c:'#f2b71c',k:'jon',t:'Delivers straight to first place',r:1.66,cam:1.34,ty:.45,fire:dua(.5,.58,-2.42,1.1),lean:.04},
  {n:'FUSO Fighter',mk:sedang,g:['Race','Rally','Tanker'],c:'#d9262e',k:'bram',t:'Everyone else is a speed bump',r:1.85,cam:1.50,ty:.62,fire:dua(.55,.66,-2.86,1.3),lean:.03},
- {n:'Pajero Sport',mk:pajero,g:['Desert Rally','Road Trip','Explorer'],c:'#27b3a4',k:'sari',t:'Reels in anyone who gets ahead',r:1.50,cam:1.18,ty:.32,fire:dua(.6,.52,-2.2,1),lean:.05},
- {n:'Meatball Cart',mk:bakso,g:['Classic','Giant Bowl','Old Times'],c:'#1fa36b',k:'tejo',t:'Hot soup, served at speed',r:1.10,cam:1.02,ty:.02,fire:dua(.38,.62,-1.54,.9),lean:.14},
+ {n:'Pajero Sport',mk:pajero,g:['Desert Rally','Road Trip','Explorer'],c:'#27b3a4',k:'sari',t:'Reels in anyone who gets ahead',r:1.50,cam:1.18,ty:.32,fire:dua(.6,.52,-2.5,1),lean:.05},
+ {n:'Becak',mk:becak,g:['Painted','City Tour','DJ'],c:'#24405c',k:'tejo',t:'Pedal power, fresh coconuts, no brakes',r:1.12,cam:1.04,ty:.05,fire:[[[0,.5,-1.7,.8]],[[0,.5,-1.7,.8]],dua(.40,.68,-1.46,.8)],lean:.12},
  {n:'Old Plane',mk:pesawat,sp:'p',g:['Ace','Air Mail','Crop Duster'],c:'#a8362a',k:'dodo',t:'Built to fly, too stubborn to land',r:1.18,cam:1.10,ty:.12,fire:dua(.56,.74,.62,.8),lean:.09},
  {n:'Tank',mk:tank,sp:'t',g:['Village Army','Flower Power','Durian'],c:'#5f6b45',k:'karyo',t:'Street legal in exactly zero towns',r:1.55,cam:1.24,ty:.38,fire:dua(.34,1.16,-2.02,.9),lean:.03},
- {n:'Party Train',mk:odong,g:['Locomotive','Dragon','Duck'],c:'#ff5fa2',k:'ina',t:'One moment behind you, the next in front',r:1.38,cam:1.16,ty:.28,fire:dua(.6,.44,-1.86,1),lean:.04}];
+ {n:'Odong-Odong',mk:odong,g:['Bunny','Dragon','Duck'],c:'#ff5fa2',k:'ina',t:'One moment behind you, the next in front',r:1.38,cam:1.16,ty:.28,fire:dua(.6,.44,-1.86,1),lean:.04}];
 CH.forEach((h,i)=>{if(![1,5,7,8].includes(i))h.c=wakil(i)||h.c});
 const FV='varying vec2 v;varying float z;void main(){v=uv;z=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const fireM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{t:U.uT,n:U.uNt},vertexShader:FV,fragmentShader:'varying vec2 v;uniform float t;uniform sampler2D n;void main(){float k=texture2D(n,vec2(v.x*.5,v.y*.35+t*1.6)).b;float a=smoothstep(0.,.35,1.-v.y-k*.55);vec3 c=mix(vec3(1.,.22,.03),vec3(1.,.85,.35),smoothstep(.2,.9,1.-v.y-k*.4))*2.6;gl_FragColor=vec4(c*a,a);}'});
@@ -21,7 +21,7 @@ const fireG=new THREE.ConeGeometry(.17,1.5,12,6,true).rotateX(-PI/2).translate(0
 const bubM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:U.uT,n:U.uNt},vertexShader:'varying vec3 N,V,p;void main(){p=position;N=normalMatrix*normal;vec4 m=modelViewMatrix*vec4(position,1.);V=-m.xyz;gl_Position=projectionMatrix*m;}',fragmentShader:'varying vec3 N,V,p;uniform float t;uniform sampler2D n;void main(){float f=1.-abs(dot(normalize(N),normalize(V)));float k=texture2D(n,p.xy*.12+t*.05).g;vec3 c=mix(vec3(.25,.75,1.),vec3(.8,1.,1.),f)*1.6;gl_FragColor=vec4(c,pow(f,2.6)*.6+k*k*.10);}'});
 const bubG=new THREE.SphereGeometry(2.15,28,20);
 /* cetakan tiap kendaraan dan gaya dibuat sekali, lalu disalin (bentuk dan bahan dipakai bersama) */
-const cet={};function cetak(i,g,hi){const k=i+'_'+g+(hi?'h':'l');if(!cet[k]){rinci(hi?1:0);/* kendaraan baru sudah memakai warna palet sejak dibuat */cet[k]=denganNada([1,5,7,8].includes(i)?null:kendaraan(i,g),()=>CH[i].mk(g))}return cet[k]}
+const cet={};function cetak(i,g,hi){const k=i+'_'+g+(hi?'h':'l');if(!cet[k]){rinci(hi?1:0);/* kendaraan baru sudah memakai warna palet sejak dibuat */cet[k]=denganNada([1,5,7,8].includes(i)||i===6&&!g?null:kendaraan(i,g),()=>CH[i].mk(g))}return cet[k]}
 export const siapkan=(i,g,hi)=>cetak(i,g,hi&&!LOWQ);
 function makeRide(scene,i,g,hi){KACA.envMap=KP.envMap;const h=CH[i],root=new THREE.Group(),tilt=new THREE.Group(),body=new THREE.Group(),hull=new THREE.Group();scene.add(root);root.add(tilt);tilt.add(body);body.add(hull);const t=cetak(i,g,hi),inn=t.G.clone(true),bl=inn.getObjectByName('BL'),q={G:inn,D:inn.getObjectByName('D'),H:inn.getObjectByName('H'),who:t.who,iris:t.iris,lean:h.lean,r:h.r,cam:h.cam,ty:h.ty};hull.add(inn);if(bl)q.tick=()=>{bl.rotation.z=(performance.now()*.021)%6.2832};
  const wheels=[];for(const m of inn.children.filter(o=>o.name==='W')){const w=new THREE.Group();w.position.copy(m.position);m.position.set(0,0,0);w.add(m);body.add(w);wheels.push({w,sp:m,f:m.userData.f,r:m.userData.r,y:m.userData.r})}

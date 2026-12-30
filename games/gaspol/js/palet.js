@@ -26,10 +26,10 @@ const KD={a:[ // [utama, pendamping, aksen] tiap gaya
  [['#d29a2f','#4a3226',KR],['#ece1ca','#8c2f27',G],['#b9602d','#33302f',KR]],
  [['#8f2524',KR,G],['#dccfae','#a4552a',HT],['#27455a',KR,G]],
  [['#6a6d45','#d8c598',G],['#b7683c',KR,G],['#c9b283','#4c4a38',G]],
- [['#2f5a48',KR,G],['#a23a2b',KR,G],['#7a5233','#d8c598',G]],
+ [['#24405c',KR,G],['#6d2a2c',KR,G],['#3a3431','#c4602a',G]],
  [['#b8321f',KR,G],['#e6dabf','#2f5a66',G],['#b98a55','#7c2d2c',KR]],
  [['#24405c',KR,G],['#6d2a2c',KR,G],['#3a3431','#c4602a',G]],
- [['#9c4a4c',KR,G],['#3d6656','#c4602a',G],['#d9a94a','#a8512c',KR]]]};
+ [['#efe0cc','#9c4a4c',G],['#3d6656','#c4602a',G],['#d9a94a','#a8512c',KR]]]};
 const alih=(f,k)=>k.map(v=>v.map(w=>w.map(f)));
 KD.b=alih(nada(...PTS.b),KD.a);KD.c=alih(c=>{const[h,s,l]=hsl(c);return hex(h,s*.62,lerp(l,.62,.38))},KD.a);
 /* warna utama asal dicari dari luas bagian, lalu keluarganya diganti; bahan alam (kayu, kulit) hanya dihangatkan */
