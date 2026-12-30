@@ -15,7 +15,7 @@ export function puffs(x,y,z,c,n=8,k=1){n=hm(n);for(let i=0;i<n;i++){const a=Math
 // ---- bekas ban ----
 const Q=LOWQ?260:700,sp=new Float32Array(Q*12),sa=new Float32Array(Q*4),sg=new THREE.BufferGeometry(),ix=[];let qi=0;for(let i=0;i<Q;i++)ix.push(i*4,i*4+1,i*4+2,i*4+1,i*4+3,i*4+2);
 sg.setAttribute('position',new THREE.BufferAttribute(sp,3));sg.setAttribute('a',new THREE.BufferAttribute(sa,1));sg.setIndex(ix);
-const sm=new THREE.Mesh(sg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,vertexShader:'attribute float a;varying float v;void main(){v=a;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float v;void main(){gl_FragColor=vec4(.07,.04,.08,v);}'}));sm.frustumCulled=false;sm.renderOrder=2;scene.add(sm);
+const sm=new THREE.Mesh(sg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,vertexShader:'attribute float a;varying float v;void main(){v=a;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float v;void main(){gl_FragColor=vec4(.055,.045,.04,v);}'}));sm.frustumCulled=false;sm.renderOrder=2;scene.add(sm);
 export function skid(st,x,y,z,rx,rz,w,on){if(on&&st.on){const i=qi=(qi+1)%Q,o=i*12;sp.set([st.x-st.rx*w,st.y,st.z-st.rz*w,st.x+st.rx*w,st.y,st.z+st.rz*w,x-rx*w,y,z-rz*w,x+rx*w,y,z+rz*w],o);sa.fill(on*.42,i*4,i*4+4);sg.attributes.position.needsUpdate=true}st.on=on;st.x=x;st.y=y;st.z=z;st.rx=rx;st.rz=rz}
 let fade=0;export function clearFx(){sa.fill(0);sg.attributes.a.needsUpdate=true;for(const P of[S,G])P.a.forEach(p=>p.l=0)}
 // ---- kilat ----
