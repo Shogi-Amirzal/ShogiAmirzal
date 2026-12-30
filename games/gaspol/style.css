@@ -170,3 +170,7 @@ body.kb :is(#kl,#kr,#zl,#zr,#bb){display:none}body.kb #bi{left:auto;right:calc(v
 @media(min-width:900px) and (min-height:500px) and (min-aspect-ratio:1/1){#peta .maps{grid-template-columns:repeat(5,minmax(0,1fr));gap:max(1vw,10px)}#peta .maps button,#peta .maps button:last-child:nth-child(odd){height:100%;grid-column:auto}#peta .maps span{padding:30% 14px 18px;font-size:clamp(13px,1vw,18px)}#peta .maps b{font-size:clamp(20px,1.85vw,34px)}}
 @media(min-width:1100px) and (min-height:600px){.lb .maps img{height:clamp(70px,11.5vh,140px)}}
 .maps button[data-m="4"] img{object-position:50% 36%}
+/* enam peta: di layar lebar 3 kolom x 2 baris */
+@media(min-width:900px) and (min-height:500px) and (min-aspect-ratio:1/1){#peta .maps{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));min-height:0;gap:max(1.1vw,10px)}#peta .maps span{padding:60px 18px 14px;gap:4px;background:linear-gradient(#21170e00 42%,#21170eb8 70%,#21170ef0)}#peta .maps small{min-height:0}#peta .maps span{position:absolute;inset:0;justify-content:flex-end}#peta .maps u{position:absolute;right:14px;top:14px;margin:0}#peta .maps b{font-size:clamp(20px,2vw,38px)}.maps img{object-position:50% 58%}}
+.maps button[data-m="5"] img{object-position:50% 22%}
+@media(max-aspect-ratio:1/1) and (max-height:740px){#peta .maps small{display:none}}
