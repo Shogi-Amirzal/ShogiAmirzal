@@ -13,8 +13,8 @@ export const SJ=[
  {p:'Wheel Wrench',k:'attack',n:'Mega Wrecker',d:'Grow huge and swing a wrecking ball. Flatten everyone you touch',cd:14,ps:['atas',0,1.0,.8]},
  {p:'Golf Club',k:'utility',n:'Grapple',d:'Hook the vehicle ahead: it slows down, you fly forward',cd:12,ps:['atas',0,.2,.85]},
  {p:'Ladle',k:'attack',n:'Meatball Cannon',d:'One meatball each for the 3 nearest rivals ahead',cd:10,ps:['atas',0,.7,.85]},
- {p:'Racket',k:'boost',n:'Glider',d:'Take off and fly over rivals, obstacles and rough ground',cd:17,ps:['belakang',0,.95,.55]},
- {p:'Umbrella',k:'attack',n:'Homing Rocket',d:'Chases the rival right in front of you. Hits hard',cd:12,ps:['atas',0,.55,.75]},
+ {p:'Racket',k:'boost',n:'Glider',d:'Take off and fly over rivals, obstacles and rough ground',cd:17,ps:['atas',0,-1.0,.001]},
+ {p:'Umbrella',k:'attack',n:'Homing Rocket',d:'Chases the rival right in front of you. Hits hard',cd:12,ps:['atas',.5,-.9,.6]},
  {p:'Squeaky Hammer',k:'utility',n:'Swap',d:'Trade places with the vehicle ahead',cd:16,ps:['atas',0,-.1,.9]},
  {k:'utility',n:'Shield',d:'Blocks every hit. Attack and utility skills turn into this while you lead',cd:10}];
 /* jeda pukulan (detik): kena sasaran, atau meleset */export const CDP=4,CDM=2;const PD=.60,PI_K=.47;/* lama ayunan dan titik kenanya */

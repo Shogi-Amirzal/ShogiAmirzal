@@ -124,3 +124,12 @@ export function tataJ(W){const tr=W.tr,L=tr.LEN,hw=tr.HW,b=W.st,B=tr.B,df=W.def,
  const sem=(k,n,a,z,r,s0,s1)=>{for(let i=0,c=0;i<n*6&&c<n;i++){const p=tr.at(rnd()*L,(rnd()<.5?-1:1)*rr(a,z));if(W.try(k,p.x,p.z,rnd()*6,rr(s0,s1),r,{a:.35}))c++}};
  sem(['pakuT','pakuB'],LOWQ?70:170,hw+6,34,.9,.9,1.5);sem(['pisangD','pisangB'],LOWQ?34:70,hw+5.6,30,1,1.1,1.7);sem('lebar',LOWQ?230:640,hw+5.5,hw+17,.4,1.3,2.9);sem('pakis',LOWQ?260:760,hw+5.5,hw+22,.35,1.1,2.4);sem('batang',LOWQ?18:36,hw+6.6,30,1.6,1,1.6);sem('batuK',LOWQ?24:54,hw+6,30,1.1,.8,1.9);
  /* akar merambat menutupi gerbang candi */for(const u of[c0+.004,c1-.006]){const m=mat(u*L),w=hw+3.4;for(let i=0;i<7;i++){const s=i%2?1:-1,x=s*(w+rr(-1,3.4)),o=(i%3-1)*2.7;b.add(tube([[x*.25,14.6,o*.6],[x*.75,14.2,o],[x,11,o*1.1],[x*1.03,5,o*1.15],[x*1.1,-.4,o*1.5]],rr(.24,.46),12,6),'#54432f',0,0,0,{m})}}}
+
+/* buaya sungai: kepala besar dengan mulut menganga, muncul dari air menghadap pembalap. Depan = +z */
+export function buayaM(){const b=new Bd(),C='#86a04a',D='#5f7434',K='#e6dcae',T='#fbf6e6';
+ b.add(sph(1,20),C,0,.10,-1.45,{s:[1.0,.62,1.35],g:.86});for(let i=0;i<5;i++)for(const s of[-1,1])b.add(cyl(0,.15,.30,5),D,s*.24,.74-Math.abs(i-1.6)*.09,-.72-i*.40,{s:[.7,1,1.3]});
+ b.add(box(1.46,.92,1.20,.26),C,0,.82,-.36,{g:.88});b.add(box(1.22,.40,1.75,.17),C,0,1.24,.82,{rx:-.40,g:.9});b.add(box(1.06,.36,.44,.16),C,0,1.62,1.62,{rx:-.40});b.add(box(1.10,.10,1.66,.04),'#d0606a',0,1.06,.86,{rx:-.40,g:1});
+ b.add(box(1.28,.34,1.95,.15),K,0,.40,.72,{rx:.06,g:.9});b.add(box(1.30,.14,1.90,.06),C,0,.30,.70,{rx:.06});b.add(box(.86,.12,1.50,.05),'#c8606a',0,.58,.68,{rx:.06,g:1});b.add(box(.95,.60,.30,.08),'#7a2f38',0,.80,.02);
+ b.add(box(1.20,.50,.70,.18),C,0,1.36,-.34,{g:.9});for(const s of[-1,1]){for(let i=0;i<6;i++){b.add(cyl(0,.075,.24,6),T,s*.54,.98+i*.110,.42+i*.258,{rx:PI-.40,g:1});b.add(cyl(0,.070,.22,6),T,s*.55,.64-i*.012,.36+i*.25,{g:1})}b.add(sph(.075,8),'#2f3a1c',s*.26,1.84,1.66,{s:[1,.6,1]});
+  b.add(sph(.33,16),C,s*.46,1.74,-.24,{g:.9});b.add(sph(.23,16),'#f2d24e',s*.49,1.80,-.06,{g:1,em:.25});b.add(box(.07,.30,.05,.02),'#17110f',s*.49,1.80,.165,{g:1});b.add(sph(.045,6),'#ffffff',s*.49+.06,1.89,.14,{g:1});b.add(box(.52,.13,.34,.05),D,s*.48,2.05,-.06,{rz:s*.28,rx:.15})}
+ for(const x of[-.27,-.09,.09,.27])b.add(cyl(0,.065,.20,6),T,x,1.46,1.74,{rx:PI-.40,g:1});return b.geo()}

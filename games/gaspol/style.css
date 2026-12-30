@@ -182,3 +182,8 @@ body.kb :is(#kl,#kr,#zl,#zr,#bb){display:none}body.kb #bi{left:auto;right:calc(v
 @media(max-aspect-ratio:1/1){.lw>div{display:grid;grid-template-columns:auto auto;justify-content:start}.lw>div p{grid-column:1/-1;max-width:none}}
 @media(max-height:460px){.lw .ld,.lw .ld2,.ld2{display:none}}
 @media(max-aspect-ratio:1/1) and (max-height:600px){.lw .ld,.lw .ld2{display:none}}
+
+/* kendaraan terkunci dan hadiah */
+#hero button{position:relative}#hero button u{display:none}#hero button.kc img{filter:brightness(0) opacity(.42)}#hero button.kc u{display:grid;place-items:center;position:absolute;inset:0;color:#fff6e2}#hero button.kc svg{width:44%;filter:drop-shadow(0 1px 2px #0009)}
+#hs .kci{background:#e0a83a;color:#2b1a12;border-radius:14px;padding:9px 12px;align-items:center}#hs .kci svg{width:38px;flex:none}#hs .kci b{color:#2b1a12}#hs .kci small{color:#2b1a12}#lanjut:disabled{filter:grayscale(.8) brightness(.8);cursor:not-allowed}
+.hd{display:flex;align-items:center;gap:12px;background:#e0a83a;color:#2b1a12;border-radius:16px;padding:8px 14px;margin:8px 0 2px;text-align:left;line-height:1.2}.hd img{width:58px;height:58px;border-radius:50%}.hd b{display:block;font-size:18px}.hd.kcl{background:#f1e6d0;font-size:14px;padding:6px 14px}.hd.kcl b{font-size:16px}@media(max-height:460px){.hd{padding:4px 12px;margin:4px 0}.hd img{width:38px;height:38px}.hd b{font-size:15px}}
