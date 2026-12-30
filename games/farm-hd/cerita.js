@@ -28,11 +28,21 @@ function hancurkan(k,q,Y0,H,T,R){const pindah=(y,f)=>{const m=new THREE.Matrix4(
 export function sinar(c){const n=document.createElement('canvas');n.width=n.height=64;const k=n.getContext('2d'),g=k.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,c);g.addColorStop(1,'transparent');k.fillStyle=g;k.fillRect(0,0,64,64);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(n),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.7}));s.scale.setScalar(3.6);return s}
 
 // petak: tengah tiap mercusuar, semak, lahan emas (x0,z0,x1,z1), rumah pohon
-export const MS={kebun:[28,53],laut:[86,73],gunung:[53,-7],desa:[109,28]},SEMAK=[[12,52],[14,53],[16,52],[18,54],[19,52],[25,54],[26,52],[30,54],[31,52],[23,51]],EMAS=[12,52,19,54],PHN=[21,53];
+export const MS={kebun:[28,53],laut:[86,73],gunung:[53,-7],desa:[109,28]},SEMAK=[[12,52],[14,53],[16,52],[18,54],[19,52],[25,54],[26,52],[30,54],[31,52],[23,51]],EMAS=[32,52,36,54],PHN=[21,53];
 export const SOLID=[];for(const k in MS)for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)SOLID.push([MS[k][0]+a,MS[k][1]+b]);for(let a=0;a<2;a++)for(let b=0;b<2;b++)SOLID.push([PHN[0]+a,PHN[1]+b]);
 export function semak(i){const q=new Bd();for(let j=0;j<9;j++){const a=j*2.4+i,r=j?.32:0;q.add(lump(1,1,.2,i*9+j),['#4f8a35','#5e9a3e','#6ba648'][j%3],Math.sin(a)*r,.2+(j%3)*.13,Math.cos(a)*r*.9,{s:[.27,.24,.27],g:.7})}for(let j=0;j<6;j++){const a=j*1.05+i;q.add(cyl(.0,.035,.55+(j%3)*.16,4),'#7fa83e',Math.sin(a)*.3,.45,Math.cos(a)*.3,{rz:Math.sin(a)*-.5,rx:Math.cos(a)*.5})}for(let j=0;j<3;j++)q.add(sph(.05,6),['#e8d36a','#ffffff','#e8a0b8'][(i+j)%3],Math.sin(j*2+i)*.25,.62,Math.cos(j*2+i)*.25);return q.mesh(VC)}
-export function lahan(){const q=new Bd(),[x0,z0,x1,z1]=EMAS,w=x1-x0+1,h=z1-z0+1,cx=x0+w/2,cz=z0+h/2;for(const[X,Z,L,V]of[[cx,z0-.02,w,0],[cx,z1+1.02,w,0],[x0-.02,cz,h,1],[x1+1.02,cz,h,1]])for(let i=0;i<L*2;i++){const u=-L/2+.25+i*.5;q.add(box(.42,.17,.16,.05),i%4?'#cdbf9f':'#f0c24a',X+(V?0:u),.07,Z+(V?u:0),{ry:V?PI/2:0})}
- q.add(cyl(.05,.06,1.0,8),'#7a5230',x1+1.45,.5,z0-.1).add(box(.78,.42,.07,.03),'#c28f58',x1+1.45,.95,z0-.05).add(box(.7,.34,.075,.02),'#f3ddb0',x1+1.45,.95,z0-.045).add(sph(.1,10),'#f08a2e',x1+1.3,.93,z0,{s:[1,.8,.5]}).add(sph(.1,10),'#f0c24a',x1+1.6,.93,z0,{s:[1,.8,.5]});return q.mesh(VC)}
+// Kebun Mercusuar: dua bedeng kayu 2x3, jalan setapak di tengah
+export const emasX=x=>x>=EMAS[0]&&x<=EMAS[2]&&x!==EMAS[0]+2;
+export function lahan(){const q=new Bd(),[x0,z0,x1,z1]=EMAS,h=z1-z0+1,cz=z0+h/2,P=['#b9783f','#ad6e38','#c58448'];
+ for(const cx of[x0+1,x1]){q.add(box(2.02,.10,h+.02,.02),'#8f5d30',cx,.0,cz,{g:1});for(let i=0;i<4;i++)q.add(box(.2,.05,h-.14,.024),i&1?'#a8713c':'#9c6634',cx-.75+i*.5,.05,cz,{g:1,j:.05});
+  for(const s of[-1,1]){for(let k=0;k<3;k++)q.add(box(.13,.27,h/3-.02,.03),P[k],cx+s*1.07,.11,z0+h/6+k*h/3,{j:.05});for(let k=0;k<2;k++)q.add(box(1.0,.27,.13,.03),P[k+1],cx-.51+k*1.02,.11,cz+s*(h/2+.07),{j:.05});for(const e of[-1,1])q.add(box(.2,.42,.2,.04),'#8a5630',cx+s*1.07,.17,cz+e*(h/2+.07)).add(sph(.095,12),'#f2c14e',cx+s*1.07,.43,cz+e*(h/2+.07))}}
+ // jalan setapak batu di tengah
+ for(let i=0;i<5;i++)q.add(cyl(.27+(i%2)*.05,.3+(i%2)*.05,.07,9),['#cfc6b4','#bfb5a2'][i&1],x0+2.5+(i&1?.09:-.09),.02,z0-.15+i*.82,{ry:i});
+ // papan nama dengan lentera kecil
+ const X=x1+1.75,Z=z0+.1;q.add(cyl(.06,.07,1.25,8),'#7a5230',X,.62,Z).add(box(.92,.48,.08,.03),'#c28f58',X,1.05,Z+.06).add(box(.82,.38,.085,.02),'#f3ddb0',X,1.05,Z+.065).add(cyl(.05,.09,.22,8),'#fffaf0',X,1.03,Z+.12).add(cyl(.0,.075,.09,8),'#5f8f4e',X,1.18,Z+.12).add(sph(.035,8),'#ffd34f',X,1.14,Z+.15,{em:1});for(const s of[-1,1])q.add(sph(.075,10),s<0?'#e2503c':'#f08a2e',X+s*.25,1.0,Z+.12,{s:[1,.9,.6]});
+ return q.mesh(VC)}
+// tanah basah, satu lembar tiap petak
+export function basah(x,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(.98,.98).rotateX(-PI/2),new THREE.MeshLambertMaterial({color:'#4a2c14',transparent:true,opacity:.5,depthWrite:false}));m.position.set(x+.5,.085,z+.5);m.visible=false;return m}
 export function pohon(jadi){const q=new Bd(),cx=PHN[0]+1,cz=PHN[1]+1,W='#a87243',D='#8a5a34',L='#c28f58';
  q.add(cyl(.42,.62,2.5,9),'#7d5433',cx,1.2,cz-.25,{g:.7});for(let i=0;i<5;i++){const a=i*TAU/5+.4;q.add(cyl(.1,.24,.7,6),'#7d5433',cx+Math.sin(a)*.55,.2,cz-.25+Math.cos(a)*.5,{rx:-Math.cos(a)*.7,rz:Math.sin(a)*.7})}
  if(!jadi){for(const[a,b,c,r]of[[0,3.6,-.3,1.25],[.95,3.2,0,.85],[-.95,3.25,-.1,.9],[.3,4.4,-.4,.95],[-.4,4.2,.2,.8],[.1,3.1,.55,.8]])q.add(lump(1,1,.13,(a*9+b*3)|0),['#4f9440','#5fae45','#6fbe50'][Math.abs(a*7+b|0)%3],cx+a,b,cz+c,{s:[r,r*.8,r],g:.6});for(let i=0;i<3;i++)q.add(box(.5,.07,.08,.02),W,cx-.35,.55+i*.42,cz+.42,{rz:[.1,-.35,.5][i]});q.add(cyl(.04,.05,.7,6),D,cx+.75,.35,cz+.75).add(box(.55,.34,.06,.02),L,cx+.75,.72,cz+.79);return q.mesh(VT)}
