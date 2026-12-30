@@ -3,6 +3,7 @@
 import {THREE,Bd,VC,box,cyl,sph,tor,lump,TAU} from './lib.js';
 import {POSE,OVR,puff,rf} from './orang.js';
 const B=()=>new Bd(.5).bare(),GR=()=>new THREE.Group(),jadi=f=>{const g=GR(),b=B();f(b,g);g.add(b.mesh());return g};
+const DKK='#4a2f1e';
 const S=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},campur=(p,a,b,u)=>{for(const k in a)p[k]=a[k]+(b[k]-a[k])*u};
 // ---- benda di tangan ----
 export const BENDA={
@@ -26,8 +27,16 @@ export const BENDA={
  keranjang:()=>jadi(b=>{b.add(cyl(.23,.16,.19,14),'#b57d45',0,0,0).add(tor(.23,.025,TAU,18),'#8a5a34',0,.09,0,{rx:Math.PI/2});for(let i=0;i<5;i++)b.add(sph(.085,10),['#f0862a','#e8324c','#ffd34f','#7cb845','#f0862a'][i],Math.cos(i*1.26)*.10,.12,Math.sin(i*1.26)*.10)}),
  kado:()=>jadi(b=>{b.add(box(.28,.22,.28,.02),'#ff8fb0',0,0,0).add(box(.06,.225,.285,.01),'#fff6ea',0,0,0).add(box(.285,.225,.06,.01),'#fff6ea',0,0,0);for(const s of[-1,1])b.add(tor(.055,.018,TAU,10),'#fff6ea',s*.05,.15,0,{rz:s*.5})}),
  bunga:()=>jadi(b=>{b.add(cyl(.05,.11,.22,10),'#fff2dc',0,-.05,0,{rx:Math.PI});for(let i=0;i<6;i++){const a=i*TAU/6,r=i?.085:0;b.add(sph(.06,8),['#ff5f7f','#ffb3c4','#ffd34f'][i%3],Math.cos(a)*r,.12+(i%2)*.04,Math.sin(a)*r)}b.add(tor(.06,.015,TAU,10),'#e0503f',0,-.03,0,{rx:Math.PI/2})}),
+ tangkai:()=>jadi(b=>{for(const[x,h,c,r]of[[-.07,.20,'#ff8fb0',-.22],[.07,.24,'#ffd34f',.2],[0,.32,'#ff5f7f',0]]){b.add(cyl(.012,.014,.34+h*.3,6),'#5a9a3e',x*.6,-.02,0,{rz:-r});for(let i=0;i<6;i++){const a=i*TAU/6;b.add(sph(1,8),c,x*1.7+Math.cos(a)*.065,h+Math.sin(a)*.065,0,{s:[.045,.045,.025]})}b.add(sph(.038,8),'#fff2a0',x*1.7,h,.02)}b.add(box(.13,.05,.02,.02),'#6fb04a',.08,-.06,0,{rz:.6}).add(box(.13,.05,.02,.02),'#6fb04a',-.08,-.10,0,{rz:-.6})}),
+ jamur:()=>jadi(b=>{for(const[x,z,s]of[[-.06,0,1],[.10,.03,.7]]){b.add(cyl(.045*s,.06*s,.18*s,10),'#fff4e0',x,-.02,z).add(sph(1,14),'#e8463a',x,.09*s,z,{s:[.14*s,.10*s,.14*s]});for(const[a,e]of[[0,.5],[2,.4],[4,.6]])b.add(sph(.025*s,6),'#ffffff',x+Math.cos(a)*.09*s,.15*s,z+Math.sin(a)*.09*s)}}),
+ papan:()=>jadi(b=>{b.add(box(.62,.05,.17,.015),'#c98f58',0,.03,0,{rz:.12}).add(box(.58,.05,.17,.015),'#b57c46',0,-.04,.02,{rz:-.06});for(const s of[-1,1])b.add(cyl(.014,.014,.02,8),DKK,s*.22,.065+s*.026,.03)}),
+ sampah:()=>jadi(b=>{b.add(cyl(.065,.07,.26,12),'#8fd0e8',-.05,0,0,{rz:.25,g:1}).add(cyl(.03,.03,.06,10),'#e0503f',-.09,.16,0,{rz:.25}).add(cyl(.065,.065,.17,12),'#d6483c',.12,-.03,.02,{rz:-.2}).add(cyl(.06,.06,.012,12),'#c3cad2',.137,.055,.02,{rz:-.2})}),
+ bintang:()=>jadi(b=>{for(let i=0;i<5;i++){const a=i*TAU/5;b.add(cyl(0,.075,.2,4),'#ffe27a',Math.sin(a)*.11,Math.cos(a)*.11,0,{rz:-a,em:.8})}b.add(sph(1,10),'#fff1a8',0,0,0,{s:[.11,.11,.06],em:.8})}),
+ buahan:()=>jadi(b=>{for(const[x,y,c]of[[-.09,0,'#b06ad8'],[.09,0,'#b06ad8'],[0,.13,'#ffb43a'],[0,-.10,'#8fd86a']])b.add(sph(.10,12),c,x,y,0,{g:1})}),
+ remah:()=>jadi(b=>{b.add(lump(1,1,.2,2),'#e8b86a',0,0,0,{s:[.20,.15,.16]}).add(lump(1,1,.2,4),'#d79a4a',.09,.08,.05,{s:[.10,.08,.09]})}),
  lumut:()=>jadi(b=>{for(let i=0;i<5;i++)b.add(lump(1,1,.25,i%6),['#5f7a34','#7f8a45','#4f6a2c'][i%3],Math.cos(i*1.3)*.13,(i%2)*.06,Math.sin(i*1.3)*.13,{s:[.17,.10,.15]})})
 };
+export const kaca=c=>jadi(b=>{b.add(box(.30,.38,.035,.01),c,0,0,0,{em:.35}).add(box(.34,.03,.05,.008),'#fff6e0',0,.19,0).add(box(.34,.03,.05,.008),'#fff6e0',0,-.19,0)});
 // ---- tangan saja, menumpang di atas pose apa pun (berdiri, duduk, rebahan) ----
 const gigit=t=>Math.max(0,Math.sin((t-.22)*Math.PI*2/.52))*S(.15,.35,t);
 OVR.makan=(p,k,t)=>{const s=gigit(t);p[9]=-.92-s*.42;p[12]=-.92-s*.42;p[10]=.42;p[13]=-.42;p[11]=-1.05-s*.62;p[14]=-1.05-s*.62;p[7]=0;p[6]=.10-s*.12;p[19]+=s*.01};
@@ -39,6 +48,8 @@ Object.assign(POSE,{
  elusA(p,k){const s=Math.sin(k.at*6);L(p,{0:-.29,1:.30,15:-1.75,17:-1.75,16:2.1,18:2.1,12:-1.12+Math.cos(k.at*6)*.10,13:s*.28-.05,14:-.22,9:-.75,10:.20,11:-.95,6:.20,5:.08+s*.03,7:0})},
  elusB(p,k){const s=Math.sin(k.at*5.6);L(p,{0:-.10,1:.42,3:.08,15:-.55,17:-.25,16:.55,18:.4,12:-1.22+Math.cos(k.at*5.6)*.08,13:s*.38,14:-.14,9:-.55,10:.30,11:-1.1,6:.02,5:.08})},
  elusC(p,k){const s=Math.sin(k.at*4.6);L(p,{1:.10,3:.05,15:-.22,17:.10,16:.2,18:.1,12:-1.62+Math.cos(k.at*4.6)*.20,13:s*.30,14:-.16,9:-1.15,10:.10,11:-.30,6:-.08,5:.10+s*.03,4:s*.06})},
+ // barang yang baru diambil diangkat di depan dada dan dilihat
+ pamer(p,k){POSE.idle(p,k);L(p,{1:-.05,9:-1.30,12:-1.30,10:.26,13:-.26,11:-.95,14:-.95,6:.06,7:0,5:.09})},
  // membawa di depan dada, lalu menaruh ke bawah atau memasukkan setinggi pinggang
  bawa(p,k){POSE.idle(p,k);L(p,{1:-.04,9:-.95,12:-.95,10:.24,13:-.24,11:-.78,14:-.78,6:.14,7:0})},
  taruh(p,k){L(p,{0:-.24,1:.58,3:.16,15:-1.05,17:-.75,16:1.35,18:1.15,9:-1.0,12:-1.0,10:.16,13:-.16,11:-.12,14:-.12,6:-.08})},
@@ -61,7 +72,7 @@ Object.assign(POSE,{
 // ---- alat ----
 export const PANJANG=2.05;
 // ---- jalannya tiap aksi: mengembalikan [pose, alat, arah] ----
-const T_={elus:1.55,makan:1.85,minum:1.75,taruh:1.0,beri:1.25,jaring:1.6,palu:1.08,obor:1.25,lempar:.85,tarik:1.9};
+const T_={ambil:1.55,elus:1.55,makan:1.85,minum:1.75,taruh:1.0,beri:1.25,jaring:1.6,palu:1.08,obor:1.25,lempar:.85,tarik:1.9};
 export const ada=k=>k in T_,tumpang=k=>k==='makan'||k==='minum';
 // A aksi, c konteks {x,y,z,ry,fx,fz,snd,scene,tangan(ka,ki)}
 export function jalan(A,dt,c){const t=A.t,T=T_[A.k],kali=(s,f)=>{const n='w'+s;if(t>s&&!A[n]){A[n]=1;f()}},depan=(d,y)=>[c.x+c.fx*d,c.y+y,c.z+c.fz*d];let r=['idle',null];
@@ -70,6 +81,7 @@ export function jalan(A,dt,c){const t=A.t,T=T_[A.k],kali=(s,f)=>{const n='w'+s;i
  else if(A.k==='minum'){for(const s of[.62,.90,1.18])kali(s,()=>c.snd('drip',.6))}
  else if(A.k==='taruh'){const m=(A.h||0)>.45;r=[t<.34?'bawa':t<.78?m?'masuk':'taruh':'idle',null];kali(.58,()=>{c.snd(A.s||'wood',.6);A.lp=1})}
  else if(A.k==='beri'){r=[t<.26?'bawa':t<1.02?'beri':'idle',null];kali(.70,()=>{A.lp=1})}
+ else if(A.k==='ambil'){r=[t<.38?'pick':t<1.32?'pamer':'idle',null];kali(.62,()=>{const[x,y,z]=depan(.42,1.25);for(let j=0;j<6;j++)puff(x+rf(-.25,.25),y+rf(-.1,.25),z,'#fff3b0',{vy:.35,l:.6,s:.045,hot:1.7,a:1})})}
  else if(A.k==='jaring'){r=['jaring','jrg'];kali(.36,()=>c.snd('cipak',.6));kali(1.30,()=>c.snd('plop',.6))}
  else if(A.k==='palu'){r=['palu','pal'];for(const s of[.24,.58,.92])kali(s,()=>{c.snd(A.s||'wood',.8);const[x,y,z]=depan(.95,.72);for(let j=0;j<6;j++)puff(x+rf(-.12,.12),y,z+rf(-.1,.1),(A.c||['#e0bd88','#c4955f','#fff1c8'])[j%3],{vx:rf(-1,1),vy:rf(.8,2),vz:rf(-.7,.7),g:-7,l:.45,s:rf(.05,.10),a:1})})}
  else if(A.k==='obor'){r=['obor','obr'];kali(.62,()=>{c.snd('sw',.5);if(A.f)A.f()})}
@@ -80,5 +92,6 @@ export function jalan(A,dt,c){const t=A.t,T=T_[A.k],kali=(s,f)=>{const n='w'+s;i
 const va=new THREE.Vector3(),vb=new THREE.Vector3();
 export function pegang(A,K,c,dt){const m=A.m;if(!m)return;K.hand.getWorldPosition(va);K.handL.getWorldPosition(vb);
  if(A.k==='minum'){m.position.copy(va);m.position.x+=c.fx*.05;m.position.z+=c.fz*.05;m.position.y+=.05;const s=S(.25,.55,A.t)*(1-S(1.35,1.6,A.t));m.rotation.set(0,0,0);m.rotateY(c.ry);m.rotateX(-s*1.0);m.visible=A.t>.06&&A.t<1.68;return}
+ if(A.k==='ambil'){m.position.addVectors(va,vb).multiplyScalar(.5);m.position.x+=c.fx*.10;m.position.z+=c.fz*.10;m.position.y+=.12;const q=S(1.22,1.45,A.t);m.position.y-=q*.35;m.position.x-=c.fx*q*.25;m.position.z-=c.fz*q*.25;m.rotation.set(0,c.ry+Math.sin(A.t*3)*.25,0);m.visible=A.t>.26&&A.t<1.44;m.scale.setScalar(Math.max(.01,(A.z||1)*S(.26,.44,A.t)*(1-q*.8)*(1+.12*Math.sin(Math.max(0,A.t-.5)*9)*Math.exp(-Math.max(0,A.t-.5)*4))));return}
  if(!A.lp){m.position.addVectors(va,vb).multiplyScalar(.5);m.position.x+=c.fx*(A.k==='makan'?.03:.12);m.position.z+=c.fz*(A.k==='makan'?.03:.12);m.position.y+=A.k==='makan'?.08:.10;m.rotation.set(0,c.ry,0);if(A.k==='makan'){A.sc=(A.sc??1)+((A.sk??1)-(A.sc??1))*Math.min(1,dt*14);m.scale.setScalar(A.t>1.5?Math.max(.01,A.sc*(1-S(1.5,1.7,A.t))):A.sc)}else m.scale.setScalar(S(0,.12,A.t)||.01);A.p0=m.position.clone();return}
  const g=A.tg||[c.x+c.fx*.95,c.y+(A.k==='beri'?.95:A.h||.08),c.z+c.fz*.95],u=Math.min(1,(A.lt=(A.lt||0)+dt)/(A.k==='beri'?.26:.16));m.position.lerpVectors(A.p0,va.set(...g),u);m.position.y+=Math.sin(u*Math.PI)*(A.k==='beri'?.10:.03);const e=A.lt-.24;m.scale.setScalar(A.k==='beri'?1-.35*u:e>0?Math.max(.01,1-e/.18):1);if(A.k==='beri'&&A.lt>.3)m.visible=false}

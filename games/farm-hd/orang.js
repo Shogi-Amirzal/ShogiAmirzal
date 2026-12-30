@@ -49,7 +49,7 @@ export const POSE={
  // ayunan: badan ikut miring dengan tali, kaki diayun; k.ay = sudut
  ayun(p,k){const a=k.ay||0,v=k.av||0;p[0]=-.42;p[1]=a*.9;p[3]=.05;p[15]=p[17]=-1.45+a*.9;p[16]=p[18]=.95-v*.75;p[9]=p[12]=-1.25;p[10]=-.22;p[13]=.22;p[11]=p[14]=-1.15;p[6]=-a*.35},
  salamS(p,k){p[3]=.14+Math.sin(k.t*1.7+k.ph0)*.03;p[12]=-1.05+Math.sin(k.t*6)*.07;p[13]=-.10;p[14]=-.35;p[9]=.05;p[10]=-.08;p[11]=-.2;p[6]=.06+Math.sin(k.t*2.6+k.ph0)*.07},
- bedug(p,k){const u=BDG.u;p[1]=.06;p[15]=.16;p[17]=-.16;p[4]=.30*(1-u);p[12]=-2.35+u*1.05;p[13]=.18-u*.20;p[14]=-.95+u*.75;p[9]=-.45;p[11]=-.5;p[10]=-.12;p[6]=-.04+u*.10},
+ bedug(p,k){const u=BDG.u,w=1-u;L_(p,{0:-.03*u,1:.06+.12*u,4:.34*w-.10,15:-.32,17:.20,16:.30,18:.16,12:-2.45+u*.95,13:.12-u*.10,14:-.75+u*.55,9:-.35-w*.25,10:-.22,11:-.7,6:-.04})},
  // berdua: bergandengan, berpelukan, dan berlutut melamar
  gandeng(p,k){p[3]=.03+Math.sin(k.t*1.7+k.ph0)*.012;p[9]=p[12]=-.78+Math.sin(k.t*1.3)*.03;p[10]=.16;p[13]=-.16;p[11]=p[14]=-.42;p[6]=-.03;p[5]=.05},
  peluk(p,k){p[3]=.10+Math.sin(k.t*1.6)*.015;p[2]=Math.sin(k.t*1.1)*.03;p[9]=-1.28;p[12]=-1.05;p[10]=.34;p[13]=-.34;p[11]=p[14]=-.72;p[6]=.10;p[5]=.18},
@@ -97,7 +97,7 @@ export const POSE={
  pour(p,k){p[1]=.12;p[12]=-1.25+Math.sin(k.t*5)*.05;p[14]=-.35;p[13]=-.1;p[9]=-.9;p[11]=-1.0;p[10]=.4;p[15]=-.3;p[17]=.15;p[16]=.25;p[18]=.15;p[6]=.22;p[4]=Math.sin(k.t*2.5)*.18}};
 export const BDG={u:0};const tg=Z();
 // OVR: gerak tangan yang menumpang di atas pose apa pun (makan, minum). KDA.ph: langkah kuda yang ditunggangi pemain
-export const OVR={};const SPL={ride:1.16,kepik:1.0};
+const L_=(p,o)=>{for(const k in o)p[k]=o[k]};export const OVR={};const SPL={ride:1.16,kepik:1.0};
 export function anim(K,pose,dt,ry,o={}){K.ph0??=Math.random()*9;K.t+=dt;if(ry!=null){let d=((ry-K.ry+Math.PI)%TAU+TAU)%TAU-Math.PI;K.ry+=d*Math.min(1,dt*(o.turn||11))}tg.fill(0);POSE[pose](tg,K);if(K.ob){tg[12]=-1.45;tg[13]=-.12;tg[14]=-.62}if(K.ov)OVR[K.ov[0]](tg,K,K.ov[1]);const st=o.k||(pose==='castB'||pose==='hoeB'||pose==='spike'||pose==='bump'?620:pose==='walk'||pose==='run'||pose==='tired'?900:230),dm=2*Math.sqrt(st)*(pose==='walk'||pose==='run'?.95:.62),n=Math.max(1,Math.ceil(dt/.012)),h=dt/n;const p=K.p,v=K.v;if(o.snap){p.set(tg);v.fill(0)}else for(let i=0;i<n;i++)for(let j=0;j<20;j++){v[j]+=((tg[j]-p[j])*st-v[j]*dm)*h;p[j]+=v[j]*h}
  K.R.rotation.y=K.ry;K.B.position.y=.6+p[0];K.B.rotation.set(p[1],0,p[2]);K.T.rotation.set(p[3],p[4],p[5]);K.H.rotation.set(p[6],p[7],p[8]);const e=1+p[19]-p[0]*.12;K.T.scale.set(2-e>0?1+(1-e)*.6:1,e,1+(1-e)*.6);
  K.a[0].rotation.set(p[9],0,p[10]);K.f[0].rotation.x=p[11];K.a[1].rotation.set(p[12],0,p[13]);K.f[1].rotation.x=p[14];
@@ -158,7 +158,7 @@ export const outfit=(o,pal)=>{o.pal=pal};
 export const senyum=(o,v)=>{if(o.K)riang(o.K,v)};
 export const rakit=o=>ensure(o);
 export function npc(pal,sc){const o=make(pal,sc);o.g.scale.setScalar(1.04*(sc||1));o.g.userData.org=o;live.add(o);return{g:o.g,ch:o}}
-export function step(o,pose,dt,ry,opt={}){const K=ensure(o);o.man=1;K.ayun=o.ayun||0;const sn=K.new;K.new=0;K.mvv=opt.mv;if(opt.ph!=null)K.ph=opt.ph;else if(opt.mv)K.ph+=dt*(opt.rate||5.4);K.at=opt.at||0;anim(K,pose,Math.min(dt,.05),ry,{eyes:pose==='berdoa'||pose==='berdoa2'||pose==='lie'||pose==='tidur'||pose==='tepar'||opt.shut?'shut':0,snap:sn});o.ry=K.ry;return K}
+export function step(o,pose,dt,ry,opt={}){const K=ensure(o);o.man=1;K.ayun=o.ayun||0;const sn=K.new;K.new=0;K.mvv=opt.mv;if(opt.ph!=null)K.ph=opt.ph;else if(opt.mv)K.ph+=dt*(opt.rate||5.4);K.at=opt.at||0;if(pose==='bedug'&&!K.pmk){K.pmk=keep(ALT.mkPemukul());K.hand.add(K.pmk)}if(K.pmk)K.pmk.visible=pose==='bedug';anim(K,pose,Math.min(dt,.05),ry,{eyes:pose==='berdoa'||pose==='berdoa2'||pose==='lie'||pose==='tidur'||pose==='tepar'||opt.shut?'shut':0,snap:sn});o.ry=K.ry;return K}
 // warga di dalam ruangan & perenang
 export function liveStep(dt,px,pz,indoor){for(const o of live){if(o.man===2)continue;const g=o.g;if(!g.parent){if(o.K&&o.seen)live.delete(o);continue}if(o.man&&!o.own)continue;let v=g.visible,q=g.parent;while(v&&q){v=q.visible;q=q.parent}if(!v)continue;o.own=1;o.seen=1;{const f=Math.hypot(px-g.position.x,pz-g.position.z)<(LOWQ?8:13);if(o.cs!==f){o.cs=f;g.traverse(m=>{if(m.isMesh){m.userData.cs??=m.castShadow;m.castShadow=f&&m.userData.cs}})}}let ry=g.userData.ry||0,ps=g.userData.pose||'idle';if(ps==='idle'&&indoor){const dx=px-g.position.x,dz=pz-g.position.z,d=Math.hypot(dx,dz);if(d<2.4)ry=Math.atan2(dx,dz);if(d<1.7)ps='talk'}step(o,ps,dt,ry,{mv:g.userData.mv||0})}}
 // ---- partikel ----

@@ -104,6 +104,12 @@ Object.assign(JENIS,{
    // kuda-kuda lukis
    const X=1.6,Z=z+.5;for(const s of[-1,1])b.add(box(.05,1.25,.05,.012),W2,X+s*.2,.6,Z,{rz:s*.14,rx:-.1});b.add(box(.05,1.2,.05,.012),W2,X,.58,Z-.22,{rx:.2}).add(box(.72,.56,.05,.015),'#ffffff',X,.98,Z+.05,{rx:-.12}).add(box(.62,.2,.03,.01),'#7cc6f2',X,1.10,Z+.075,{rx:-.12}).add(box(.62,.2,.03,.01),'#7fbf5a',X,.86,Z+.10,{rx:-.12}).add(sph(.07,8),'#ffb03a',X+.16,1.12,Z+.09);
    for(const[x,c]of[[-1.75,'#ef5a7a'],[-1.5,'#4aa6d8'],[-1.62,'#ffce3a']])b.add(cyl(.1,.1,.2,10),'#d5dde1',x,.1,z+.4+(x===-1.62?.2:0)).add(cyl(.085,.085,.03,10),c,x,.2,z+.4+(x===-1.62?.2:0));lantern(b,dx+.7,1.55,z+.2,.75)})}});
+// muka jam dinding luar; jarumnya mesh terpisah yang mengikuti waktu permainan (JAMD diisi letaknya)
+export const JAMD=[];
+export function mukaJam(b,x,y,z,r){b.add(cyl(r*1.2,r*1.2,.12,28),W1,x,y,z-.02,{rx:PI/2}).add(cyl(r,r,.14,28),'#fffaf0',x,y,z,{rx:PI/2,em:.25});for(let i=0;i<12;i++){const a=i*TAU/12,k=i%3===0;b.add(box(k?.05:.028,k?.10:.055,.02,.005),DK,x+Math.sin(a)*r*.82,y+Math.cos(a)*r*.82,z+.072,{rz:-a})}b.add(cyl(.04,.04,.05,12),'#d6483c',x,y,z+.09,{rx:PI/2});JAMD.push([x,y,z+.085,r])}
+export function pasangJarum(g,b){for(const[x,y,z,r]of JAMD.splice(0))jarum(g,b.x+b.w/2+x,b.mh.position.y+y,b.y+b.h/2+z,r)}
+export function jarum(g,x,y,z,r){const mk=(w,l)=>{const b=new Bd(0).bare();b.add(box(w,l,.022,.005),DK,0,l*.38,0);const m=b.mesh(VC);m.position.set(x,y,z);g.add(m);return m};MAIN.jam.push([mk(r*.13,r*.62),mk(r*.09,r*.95)])}
+export const setJam=m=>{for(const[h,n]of MAIN.jam){h.rotation.z=-(m%720)/720*TAU;n.rotation.z=-(m%60)/60*TAU}};
 const RW={44:'John',63:'Carl',35:'Doug',28:'Wade',91:'Finn',45:'Lily',46:'LilyTua',64:'Remi'};
 export const kunci=(b,key)=>b.y>=78?null:b.name==='Rumah Warga'?RW[b.ox??b.x]||null:['Toko','Klinik','Penginapan','Toko Roti','Butik','Gereja','Masjid','Sekolah','Pandai Besi','Tambang'].includes(key)?key:null;
 const at=(g,x,y,z,f)=>{const b=B(),n=lamps.length;f(b);const m=b.mesh(VC);m.position.set(x,y,z);g.add(m);for(let i=n;i<lamps.length;i++){lamps[i].x+=x;lamps[i].y+=y;lamps[i].z+=z}return m};
@@ -210,7 +216,7 @@ Object.assign(JENIS,{
    for(const s of[-1,1])b.add(box(.14,2.9,.14,.03),'#ffffff',dx+s*.98,1.7,z+.46);b.add(box(1.25,1.72,.08,.03),'#ffffff',dx,1.12,z+.48);for(const s of[-1,1])b.add(box(.5,1.5,.1,.03),'#4f8ba0',dx+s*.27,1.04,z+.50).add(box(.32,.5,.12,.02),'#bfe3ea',dx+s*.27,1.36,z+.51,{em:.8}).add(sph(.035,8),YL,dx+s*.07,.98,z+.58);b.add(box(1.7,.16,.6,.05),'#c9c2b6',dx,.08,z+.78);
    // papan nama bergambar buku terbuka, lalu jam
    b.add(box(1.5,.42,.08,.05),W1,dx,2.28,z+.50).add(box(1.36,.3,.1,.03),'#f8ead0',dx,2.28,z+.51);for(const s of[-1,1])b.add(box(.26,.2,.05,.01),'#ffffff',dx+s*.13,2.29,z+.57,{rz:-s*.1}).add(box(.18,.02,.06,.004),'#7f8f98',dx+s*.13,2.32,z+.575,{rz:-s*.1}).add(box(.18,.02,.06,.004),'#7f8f98',dx+s*.13,2.26,z+.575,{rz:-s*.1}).add(sph(.05,8),['#e0604a','#5aa06a'][s>0|0],dx+s*.5,2.28,z+.56);
-   b.add(cyl(.34,.34,.08,22),W1,dx,2.95,z+.49,{rx:PI/2}).add(cyl(.28,.28,.1,20),'#fffaf0',dx,2.95,z+.50,{rx:PI/2}).add(box(.03,.18,.03,.005),DK,dx,3.03,z+.56).add(box(.14,.03,.03,.005),DK,dx+.06,2.95,z+.56);
+   mukaJam(b,dx,3.03,z+.80,.40);
    // rumah lonceng
    const Y=y+1.42;b.add(box(.8,.22,.7,.03),'#ffffff',dx,Y,-.05);for(const s of[-1,1])for(const q of[-1,1])b.add(box(.09,.62,.09,.02),'#ffffff',dx+s*.31,Y+.4,-.05+q*.26);b.add(cyl(.07,.2,.26,12),YL,dx,Y+.44,-.05).add(sph(.05,8),'#b8862e',dx,Y+.30,-.05);const q=b.a.length;limas(b,1.05,.95,Y+.7,.5,.1,ROOF.bata,2);geser(b,q,dx,0,-.05);
    for(const s of[-1,1]){lantern(b,dx+s*1.22,1.55,z+.3,.8);semakK(b,dx+s*2.3,0,z+.42,1.5)}})+1.6},
@@ -235,13 +241,18 @@ Object.assign(JENIS,{
    for(const s of[-1,1])for(let k=0;k<7;k++)b.add(lump(.15-.008*k,1,.2,k%4),'#ffffff',s*(W/2-.02),.35+k*.25,z+.05-(k%2)*.12,{lf:1}).add(lump(.065,0,0,0),MW[k%3],s*(W/2+.06),.4+k*.25,z+.17-(k%2)*.12);
    for(const[x,c]of[[-W/2+.35,['#c79ad8','#ffffff']],[dx-.85,FC],[dx+.85,['#f49ab6','#ffffff']],[W/2-.35,['#ffb27a','#ffe08a']]])pot(b,x,0,z+.46,c,.95);lantern(b,dx+1.0,1.78,z+.2,.75)})}});
 // ---- halaman bangunan desa: [padat] untuk petak yang tidak bisa dilewati ----
-export const TAMAN=[112.9,29.0],MEJA=[[62.6,74.3],[63.1,71.9]],AYUN=[[82.1,50.4],[83.3,50.4]],TMB=[63.5,30.5],BKT=[[60.75,30.5,PI/2],[66.25,30.5,-PI/2],[63.5,33.05,PI]],JKT=[88.5,51.45],MAIN={ay:[],jk:null};
+export const TAMAN=[112.9,29.0],MEJA=[[62.6,74.3],[63.1,71.9]],AYUN=[[82.1,50.4],[83.3,50.4]],TMB=[63.5,30.5],BKT=[[60.75,30.5,PI/2],[66.25,30.5,-PI/2],[63.5,33.05,PI]],JKT=[88.5,51.45],MAIN={ay:[],jk:null,bd:null,jam:[]},BEDUG=[58.95,26.1];
 for(let y=29;y<=31;y++)for(let x=62;x<=64;x++)SOLID.push([x,y]);SOLID.push([60,30],[66,30],[63,33],[61,28],[65,28],[69,28]);
-SOLID.push([59,24],[59,25],[60,26],[66,26],[82,50],[83,50],[81,50],[84,50],[87,49],[88,49],[87,51],[88,51],[89,51],[112,28],[113,28],[112,29],[113,29],[62,74],[63,71],[80,57],[89,57],[80,61],[89,61],[69,73]);
+SOLID.push([58,25],[58,26],[59,25],[59,26],[60,26],[66,26],[82,50],[83,50],[81,50],[84,50],[87,49],[88,49],[87,51],[88,51],[89,51],[112,28],[113,28],[112,29],[113,29],[62,74],[63,71],[80,57],[89,57],[80,61],[89,61],[69,73]);
 const pohonM=(b,x,y,z,s,k)=>{b.add(tube([[x,y-.1,z],[x+.06*s,y+.6*s,z],[x+.02,y+1.35*s,z+.04]],.13*s,4,7),'#7b5a42');for(const[X,Y,Z,r]of[[0,1.75,0,.72],[-.55,1.5,.12,.5],[.55,1.55,.08,.52],[.12,2.15,-.05,.5],[-.2,1.4,-.4,.42],[.25,1.42,.42,.40]])b.add(lump(r*s,1,.1,k++%7),['#eeb3c6','#f3c3d1','#e8a6bb'][k%3],x+X*s,y+Y*s,z+Z*s,{sw:.03,g:.8});for(let i=0;i<9;i++)b.add(box(.1,.012,.07,.004),'#f3c3d1',x+rr(-.9,.9)*s,y+.015,z+rr(-.5,.8)*s,{ry:rr(0,3)})};
 export function halaman(g,hAt){
  // bedug di bawah atap kecil
- at(g,59.6,hAt(59.6,25.2),25.2,b=>{for(const s of[-1,1])for(const q of[-1,1])b.add(box(.09,1.75,.09,.02),W1,s*.62,.88,q*.5);const i=b.a.length;limas(b,1.8,1.5,1.72,.55,.08,ROOF.zamrud,3);b.add(cyl(.42,.42,1.05,20),'#8a5a34',0,.86,0,{rz:PI/2,s:[1,1,1]});for(const s of[-1,1])b.add(cyl(.44,.44,.07,20),'#f3e6c8',s*.54,.86,0,{rz:PI/2}).add(tor(.43,.035,TAU,20),'#5b3a22',s*.5,.86,0,{ry:PI/2});for(const s of[-1,1])b.add(box(.1,.44,.86,.03),W1,s*.36,.24,0);b.add(cyl(.035,.035,.55,8),W3,.1,.12,.62,{rz:PI/2,ry:.3}).add(sph(.07,8),'#d9c9a4',.36,.12,.54)});
+ {const[bx,bz]=BEDUG;at(g,bx,hAt(bx,bz),bz,b=>{for(const s of[-1,1])for(const q of[-1,1])b.add(box(.11,2.25,.11,.02),W1,s*.86,1.12,q*.66).add(box(.24,.12,.24,.03),'#b9b2a4',s*.86,.05,q*.66);limas(b,2.35,1.95,2.2,.62,.08,ROOF.zamrud,3);
+  // kuda-kuda penyangga
+  for(const q of[-1,1])b.add(box(1.02,.11,.13,.03),W1,0,.14,q*.40).add(box(.11,.78,.13,.03),W1,-.46,.46,q*.40,{rz:-.16}).add(box(.11,.78,.13,.03),W1,.46,.46,q*.40,{rz:.16}).add(box(1.02,.11,.13,.03),W1,0,.56,q*.40)});
+  // badan bedug terpisah supaya bisa bergetar; kulitnya menghadap depan
+  const b=B();b.add(cyl(.60,.60,1.12,26),'#8a5a34',0,0,0,{rx:PI/2}).add(cyl(.64,.64,.44,26),'#9a673c',0,0,0,{rx:PI/2});for(const s of[-1,1]){b.add(cyl(.62,.62,.10,26),'#f6ead0',0,0,s*.56,{rx:PI/2}).add(tor(.61,.05,TAU,28),'#5b3a22',0,0,s*.52).add(tor(.30,.012,TAU,24),'#dcc9a0',0,0,s*.615).add(cyl(.17,.17,.02,18),'#d9c39a',0,0,s*.612,{rx:PI/2});for(let i=0;i<16;i++){const a=i*TAU/16;b.add(sph(.035,8),YL,Math.cos(a)*.63,Math.sin(a)*.63,s*.47)}}
+  const m=b.mesh(VC);m.position.set(bx,hAt(bx,bz)+1.17,bz+.06);m.rotation.y=.28;g.add(m);MAIN.bd=m;}
  // tempat wudu: tembok rendah dengan keran
  at(g,66.5,hAt(66.5,26.5),26.35,b=>{b.add(box(1.5,1.05,.2,.04),'#fdf8ea',0,.55,-.3).add(box(1.6,.1,.3,.03),'#3f8468',0,1.10,-.3).add(box(1.5,.2,.62,.04),'#cfc7b6',0,.1,.05).add(box(1.3,.04,.4,.01),'#8fcbe0',0,.2,.05);for(const x of[-.45,0,.45])b.add(cyl(.025,.025,.2,6),'#b9c2c8',x,.74,-.12,{rx:PI/2}).add(cyl(.02,.02,.08,6),'#b9c2c8',x,.70,-.03).add(box(.1,.03,.03,.01),'#b9c2c8',x,.79,-.14)});
  // Taman Bersama di depan masjid: kolam kecil, bangku, lampu, dan jalan batu
