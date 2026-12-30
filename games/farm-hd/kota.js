@@ -1,6 +1,7 @@
 // Tahap 6: Kota Pelabuhan — gedung bertingkat, mercusuar, derek, kios, taman
 import {THREE,TAU,LOWQ,Bd,VC,box,cyl,sph,tor,lathe,lump,tube,rnd,rr} from './lib.js';
 import {lamps,lantern,rope,barrel,crate,windowAt,door,W1,W2,W3,DK,CR,YL} from './pantai.js';
+import {JAMD} from './desa.js';
 import {JENIS,ROOF,turn,shade,pelana,isi,alas,cerobong,pot,sak} from './kebun.js';
 const PI=Math.PI,B=()=>new Bd(),GL='#7fb3cf',FC=['#ff7fa0','#ffd34f','#ffffff'],ST=['#b8b0a4','#aaa196','#c4bcb0'];
 export const SOLID=[];for(let y=85;y<=87;y++)for(let x=63;x<=65;x++)SOLID.push([x,y]);for(const q of[[74,98],[78,100]])SOLID.push(q);
@@ -33,7 +34,7 @@ Object.assign(JENIS,{
    for(const s of[-1,1]){lamp2(b,dx+s*.95,1.62,z+1.05,.9);semak(b,dx+s*2.0,z+.45,1.1)}cerobong(b,W/2-.8,-d/2+.8,H+.2,1.3);return H+1.4})},
  'K Agen'(b,w,D,dx){return gedung(b,w,D,dx,{lt:2,c:'#eef2f4',t:'#ffffff',q:'#2f5f8f',sh:'#2f5f8f',p:'#2f5f8f',d:2.75},(z,H,W,d)=>{limas(b,W,d,H,.9,.26,ROOF.laut,1.3);
    // menara pandang berjam
-   const X=-W/2+.95,Y=H+.35;b.add(box(1.3,1.5,1.3,.05),'#eef2f4',X,Y+.5,-.1).add(box(1.5,.14,1.5,.04),'#ffffff',X,Y+1.28,-.1).add(cyl(.42,.42,.08,20),'#ffffff',X,Y+.62,.56,{rx:PI/2}).add(cyl(.36,.36,.1,20),'#fff3da',X,Y+.62,.57,{rx:PI/2,em:.5}).add(box(.04,.26,.03,.01),DK,X,Y+.72,.64).add(box(.18,.04,.03,.01),DK,X+.08,Y+.62,.64);for(let i=0;i<4;i++)b.add(cyl(.95*(1-i/4)*.9,1.15*(1-i/4*.95),.26,4),ROOF.laut[i],X,Y+1.46+i*.22,-.1,{ry:PI/4,g:.9});b.add(cyl(.03,.03,.9,6),W1,X,Y+2.6,-.1).add(box(.5,.3,.04,.01),'#d6483c',X+.27,Y+2.85,-.1,{sw:p=>.08*(p.x+.25)});
+   const X=-W/2+.95,Y=H+.35;JAMD.push([X,Y+.62,.645,.36]);b.add(box(1.3,1.5,1.3,.05),'#eef2f4',X,Y+.5,-.1).add(box(1.5,.14,1.5,.04),'#ffffff',X,Y+1.28,-.1).add(cyl(.42,.42,.08,20),'#ffffff',X,Y+.62,.56,{rx:PI/2}).add(cyl(.36,.36,.1,20),'#fff3da',X,Y+.62,.57,{rx:PI/2,em:.5});for(let i=0;i<4;i++)b.add(cyl(.95*(1-i/4)*.9,1.15*(1-i/4*.95),.26,4),ROOF.laut[i],X,Y+1.46+i*.22,-.1,{ry:PI/4,g:.9});b.add(cyl(.03,.03,.9,6),W1,X,Y+2.6,-.1).add(box(.5,.3,.04,.01),'#d6483c',X+.27,Y+2.85,-.1,{sw:p=>.08*(p.x+.25)});
    awning(b,dx,2.0,z+.03,W-.3,.7,'#2f5f8f','#ffffff');papan(b,dx+.35,2.72,z+.08,1.0,.66,W1,'#fff3da');b.add(box(.07,.42,.05,.015),'#2f5f8f',dx+.35,2.72,z+.17).add(tor(.17,.035,PI,12),'#2f5f8f',dx+.35,2.62,z+.17,{rz:PI}).add(box(.26,.05,.05,.01),'#2f5f8f',dx+.35,2.86,z+.17).add(tor(.05,.02,TAU,8),'#2f5f8f',dx+.35,2.98,z+.17);
    b.add(tor(.24,.075,TAU,18),'#ffffff',W/2-.4,.62,z+.32,{rx:-.2});for(let k=0;k<4;k++)b.add(box(.17,.12,.17,.05),'#e0503f',W/2-.4+Math.cos(k*PI/2)*.24,.62+Math.sin(k*PI/2)*.24,z+.33);barrel(b,-W/2+.45,0,z+.45,.85);lamp2(b,dx+.72,1.5,z+.2,.8);return H+1.2})},
  'K Permata'(b,w,D,dx){return gedung(b,w,D,dx,{lt:2,c:'#e4d6f0',t:'#fffaf0',q:'#fffaf0',k:YL,p:'#5a3a86',d:2.75},(z,H,W,d)=>{b.add(box(W+.1,.5,.2,.05),'#fffaf0',0,H+.28,z-.02).add(box(W-.1,.4,d-.2,.05),'#cdbde0',0,H+.2,-.05);

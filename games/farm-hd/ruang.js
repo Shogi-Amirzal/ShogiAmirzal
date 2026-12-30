@@ -2,7 +2,7 @@
 import {THREE,TAU,LOWQ,Bd,VC,box,cyl,sph,tor,lathe,lump,rnd,rr} from './lib.js';
 import {barrel,crate,rope,W1,W2,W3,DK,CR,YL} from './pantai.js';
 import {turn,shade,pot,sak} from './kebun.js';
-import * as DN from './denah.js';export {denah,kotak,kena,batasPetak,layar,saat,UCAP,tanggaY,JT,JADWAL,S as KGT} from './denah.js';
+import {jarum} from './desa.js';import * as DN from './denah.js';export {denah,kotak,kena,batasPetak,layar,saat,UCAP,tanggaY,JT,JADWAL,S as KGT} from './denah.js';
 const PI=Math.PI,FC=['#ff7fa0','#ffd34f','#ffffff'],P=(a,k=.08)=>[a,shade(a,-k),shade(a,k),shade(a,-k/2)],pick=a=>a[(rnd()*a.length)|0];
 const geser=(b,i,x,y,z)=>{const m=new THREE.Matrix4().makeTranslation(x,y,z);for(;i<b.a.length;i++)b.a[i].m.premultiply(m)};
 // tema: fl lantai [jenis,warna], wl dinding, wn panel bawah, ac aksen, rak isi rak
@@ -162,13 +162,13 @@ export function benda(q,it){const x=it.x,y=it.y,w=it.w||1,h=it.h||1,cx=x+w/2,cz=
  case'kayubakar':for(let r=0;r<3;r++)for(let k=0;k<4-r;k++)q.add(cyl(.11,.11,.6,8),W2,x+.17+k*.22+r*.11,.12+r*.19,cz,{rx:PI/2,j:.12}).add(cyl(.085,.085,.62,8),'#e8c792',x+.17+k*.22+r*.11,.12+r*.19,cz,{rx:PI/2});break;
  case'rajut':q.add(cyl(.28,.22,.26,14),W3,cx,.14,cz);for(let i=0;i<4;i++)q.add(sph(.11,10),['#f07a9a','#7ab8e0','#ffd34f','#b48cf0'][i],cx+Math.cos(i*1.57)*.12,.3,cz+Math.sin(i*1.57)*.12);q.add(cyl(.012,.012,.5,4),YL,cx+.05,.45,cz,{rz:.5});break;
  case'goyang':q.add(box(.6,.08,.56,.03),W3,cx,.42,cz).add(box(.6,.75,.08,.03),W3,cx,.82,cz-.27,{rx:-.15}).add(box(.5,.09,.46,.04),ac,cx,.48,cz);for(const s of[-1,1])q.add(box(.06,.06,.9,.02),W1,cx+s*.26,.05,cz).add(box(.05,.36,.05,.01),W1,cx+s*.26,.23,cz+.2).add(box(.05,.36,.05,.01),W1,cx+s*.26,.23,cz-.2).add(box(.07,.05,.5,.02),W1,cx+s*.31,.66,cz);break;
- case'jam':q.add(box(.6,1.9,.4,.05),W2,cx,.97,y+.24).add(box(.7,.14,.5,.04),W1,cx,1.98,y+.25).add(cyl(.21,.21,.05,20),'#fff8e6',cx,1.62,y+.45,{rx:PI/2}).add(box(.025,.15,.02,.004),DK,cx,1.67,y+.485).add(box(.11,.025,.02,.004),DK,cx+.05,1.62,y+.485).add(box(.34,.8,.04,.01),'#3a2a22',cx,.86,y+.45).add(cyl(.02,.02,.5,6),YL,cx,.95,y+.48).add(cyl(.09,.09,.03,14),YL,cx,.68,y+.48,{rx:PI/2});break;
+ case'jam':(q.jm||(q.jm=[])).push([cx,1.62,y+.487]);q.add(box(.6,1.9,.4,.05),W2,cx,.97,y+.24).add(box(.7,.14,.5,.04),W1,cx,1.98,y+.25).add(cyl(.21,.21,.05,20),'#fff8e6',cx,1.62,y+.45,{rx:PI/2}).add(box(.34,.8,.04,.01),'#3a2a22',cx,.86,y+.45).add(cyl(.02,.02,.5,6),YL,cx,.95,y+.48).add(cyl(.09,.09,.03,14),YL,cx,.68,y+.48,{rx:PI/2});break;
  default:DN.perabot(q,it,cx,cz,ac);
  }}
 // ---- batu tambang ----
 export function batu(g,it){const q=new Bd(.45).bare(),cx=it.x+.5,cz=it.y+.5,k=it.slot||0,C=P('#8b857e',.08);q.add(lump(1,LOWQ?1:2,.2,k),pick(C),0,.26,0,{s:[.42,.34,.36],ry:k,g:.7}).add(lump(1,1,.2,k+2),pick(C),.24,.15,.16,{s:[.2,.18,.18]}).add(lump(1,1,.2,k+4),pick(C),-.26,.12,.14,{s:[.16,.14,.15]});for(let i=0;i<3;i++)q.add(box(.2,.02,.02,.004),'#4a4642',rr(-.15,.15),.34+rnd()*.1,.27,{rz:rr(-1,1)});const m=q.mesh(VC),s=new THREE.Group();s.position.set(cx,0,cz);s.add(m);g.add(s);it.grp=s;it.rock={material:null};it.fl=[]}
 // ---- rampungkan ----
-export function selesai(g,q){DN.akhiri(g,q);const m=q.mesh(VC);g.add(m);if(q.kc.a.length){const k=new THREE.Mesh(q.kc.geo(),HARI);g.add(k)}
+export function selesai(g,q){for(const[x,y,z]of q.jm||[])jarum(g,x,y,z,.19);DN.akhiri(g,q);const m=q.mesh(VC);g.add(m);if(q.kc.a.length){const k=new THREE.Mesh(q.kc.geo(),HARI);g.add(k)}
  if(q.sn.length){const V=[];for(const x of q.sn){const a=[x-.5,.03,.55],b=[x+.5,.03,.55],c=[x+1.35,.03,2.6],d=[x+.2,.03,2.6];V.push(...a,...c,...b,...a,...d,...c)}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(V,3));const s=new THREE.Mesh(G,SINAR);s.renderOrder=3;g.add(s)}g.userData.lp=q.lp}
 const cH=new THREE.Color(),K0=[[0,'#1c2a52'],[4.8,'#22305e'],[6.2,'#f0b8a0'],[8,'#ffffff'],[16,'#fff6e0'],[17.6,'#ffc890'],[18.8,'#8a6a9a'],[20,'#26305c'],[24,'#1c2a52']],c1=new THREE.Color();
 export function waktu(h,basah){let i=0;while(i<K0.length-2&&h>=K0[i+1][0])i++;const a=K0[i],b=K0[i+1],u=Math.min(1,(h-a[0])/(b[0]-a[0]));HARI.color.copy(cH.set(a[1])).lerp(c1.set(b[1]),u);if(basah)HARI.color.multiplyScalar(.72);const s=Math.max(0,Math.min(1,(h-6.5)/1.5,(18-h)/1.5));SINAR.opacity=basah?.02:.15*s;const mlm=1-Math.max(0,Math.min(1,(h-5.2)/1.6,(19.2-h)/1.6));DN.warnaDesa(HARI.color,mlm);return mlm}
