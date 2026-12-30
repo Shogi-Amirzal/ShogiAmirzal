@@ -10,7 +10,7 @@ export const CH=[
  {n:'FUSO Canter',mk:ringan,g:['Painted Bed','Express','Builder'],c:'#f2b71c',k:'jon',t:'Delivers straight to first place',r:1.66,cam:1.34,ty:.45,fire:dua(.5,.58,-2.42,1.1),lean:.04},
  {n:'FUSO Fighter',mk:sedang,g:['Race','Rally','Tanker'],c:'#d9262e',k:'bram',t:'Everyone else is a speed bump',r:1.85,cam:1.50,ty:.62,fire:dua(.55,.66,-2.86,1.3),lean:.03},
  {n:'Pajero Sport',mk:pajero,g:['Desert Rally','Road Trip','Explorer'],c:'#27b3a4',k:'sari',t:'Reels in anyone who gets ahead',r:1.50,cam:1.18,ty:.32,fire:dua(.6,.52,-2.5,1),lean:.05},
- {n:'Becak',mk:becak,g:['Painted','City Tour','DJ'],c:'#24405c',k:'tejo',t:'Pedal power, front row seat, no brakes',r:1.12,cam:1.04,ty:.05,fire:[[[0,.5,-1.7,.8]],[[0,.5,-1.7,.8]],dua(.40,.68,-1.46,.8)],lean:.12},
+ {n:'Becak',mk:becak,g:['Market Run','City Tour','DJ'],c:'#24405c',k:'tejo',t:'Pedal power, front row seat, no brakes',r:1.12,cam:1.04,ty:.05,fire:[[[0,.5,-1.7,.8]],[[0,.5,-1.7,.8]],dua(.40,.68,-1.46,.8)],lean:.12},
  {n:'Old Plane',mk:pesawat,sp:'p',g:['Ace','Air Mail','Crop Duster'],c:'#a8362a',k:'dodo',t:'Built to fly, too stubborn to land',r:1.18,cam:1.10,ty:.12,fire:dua(.56,.74,.62,.8),lean:.09},
  {n:'Tank',mk:tank,sp:'t',g:['Village Army','Flower Power','Durian'],c:'#5f6b45',k:'karyo',t:'Street legal in exactly zero towns',r:1.55,cam:1.24,ty:.38,fire:dua(.34,1.16,-2.02,.9),lean:.03},
  {n:'Odong-Odong',mk:odong,g:['Bunny','Dragon','Duck'],c:'#ff5fa2',k:'ina',t:'One moment behind you, the next in front',r:1.38,cam:1.16,ty:.28,fire:dua(.6,.44,-1.86,1),lean:.04}];
