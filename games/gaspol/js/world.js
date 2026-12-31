@@ -211,4 +211,4 @@ class World{
   if(this.grassM)for(const m of this.grassM){const b=m.boundingSphere;m.visible=b.center.distanceTo(cam.position)-b.radius<(LOWQ?48:85)}}
  dispose(){this.scene.remove(this.g);const keep=new Set([VC,VD,GM,WM,GS,CLM]);this.g.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m&&!keep.has(m)&&!m.userData.keep&&!PMAT.has(m)){for(const k of['map','emissiveMap','alphaMap']){const t=m[k];if(!t)continue;t.dispose();/* kanvas sumbernya ikut dikosongkan. Tanpa ini memori menumpuk tiap ganti peta sampai HP memuat ulang halaman */const c=t.image;if(c&&c.getContext&&c.width){c.width=c.height=0}}m.dispose()}o.isInstancedMesh&&o.dispose()})}
 }
-const L_=tr=>tr.LEN,PMAT=new Set(Object.values(PROTO).map(p=>p[1]).filter(Boolean));
+const L_=tr=>tr.LEN,PMAT=new Set(Object.values(PROTO).map(p=>p[1]).filter(Boolean));for(const m of PMAT)m.userData.tetap=1;

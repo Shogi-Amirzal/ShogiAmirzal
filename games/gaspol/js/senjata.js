@@ -95,12 +95,15 @@ const siap=k=>R.st==='race'&&!k.fin&&!(k.fall>0)&&!(k.spin>.35);
 const kirim=e=>{kejadian(e);NET.send('ev',e)};
 export function pukul(k){if(!siap(k)||k.cp>0||k.fly>0)return false;const o=sasaranP(k),e={k:'pukul',f:k.slot,to:o?o.slot:-1,sd:o?Math.sign(o.d-k.d)||1:(k.slot%2?1:-1)};k.cp=k.cq=o?CDP:CDM;kirim(e);return true}
 const foto=k=>[k.x,k.y,k.z,k.ang,k.vh,k.v,k.s,k.d,k.lap,k.B?1:0].map(v=>Math.round(v*1000)/1000);
-export function tembak(k){const me=k===R.me;if(!siap(k)||k.cw>0||k.air&&skillK(k)===7&&!k.bp)return false;const w=skillK(k),f=depan(k),g=f.filter(bisa),e={k:'sj',w,f:k.slot,id:k.slot+'-'+(R.nid++),s:k.s,d:k.d,v:k.v,to:-1};
+/* jangkauan pemain sendiri sedikit lebih jauh dari batas bot. Lawan yang sedang kebal tetap bisa ditukar atau dikait (kaitnya hanya menarik kita maju) */const JK={5:72,8:135,9:80};
+/* ada yang bisa dituju sekarang? Kalau tidak, tombolnya redup */export function adaS(k){const w=skillK(k),f=depan(k);if(JK[w]){const l=f.filter(bisa);return!!(l[0]&&jr(l[0],k)<JK[w]||w!==8&&f.some(o=>cadang(o)&&jr(o,k)<JK[w]))}return w===6?f.some(o=>bisa(o)&&jr(o,k)<80):true}
+const cadang=o=>!o.fin&&!(o.fall>0)&&!(o.gh>0)&&!(o.mega>0);
+export function tembak(k,diam){const me=k===R.me;if(!siap(k)||k.cw>0||k.air&&skillK(k)===7&&!k.bp)return false;const w=skillK(k),f=depan(k),g=f.filter(bisa),e={k:'sj',w,f:k.slot,id:k.slot+'-'+(R.nid++),s:k.s,d:k.d,v:k.v,to:-1};
  const dekat=m=>g[0]&&jr(g[0],k)<m?g[0]:null;let gagal=false;
  if(w===3){const o=f[f.length-1];/* seperlima jatuh meleset ke samping, supaya peluang kena 60 sampai 80% */if(o){e.to=o.slot;e.ms=Math.random()<.2?(o.d>0?-1:1):0}else gagal=true}
- else if(w===5||w===8||w===9){const o=dekat(w===5?60:w===8?135:62);if(o){e.to=o.slot;if(w===9){e.A=foto(k);e.B=foto(o)}}else gagal=true}
+ else if(w===5||w===8||w===9){const o=dekat(k.bot?(w===5?60:w===8?135:62):JK[w])||(!k.bot&&w!==8?f.find(o=>cadang(o)&&jr(o,k)<JK[w]):null);if(o){e.to=o.slot;if(w===9){e.A=foto(k);e.B=foto(o)}}else gagal=true}
  else if(w===6){e.ts=g.filter(o=>jr(o,k)<80).slice(0,3).map(o=>o.slot);gagal=!e.ts.length}
- if(gagal){if(me){R.ui.feed('No rival in range');sfx.kosong()}return false}
+ if(gagal){if(me&&!diam){R.ui.feed('No rival in range');sfx.kosong()}return false}
  k.cw=k.cm=w===10?SJ[10].cd:SJ[k.c].cd;kirim(e);if(me)buzz(25);return true}
 const kart=i=>R.K[i],suara=(k,f)=>{const m=R.me;if(m&&(k===m||Math.abs(ds(k,m))<45))f()};
 /* lama kait melayang */const KT=.9,KC=16;/* jarak roket dan bakso berhenti membelok, meter */const SR=1.3;/* laju tanda Air Strike ke samping, m per detik */

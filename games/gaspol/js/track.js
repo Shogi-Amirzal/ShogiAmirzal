@@ -97,7 +97,8 @@ class Cabang{
   this.m0=T[this.i0].ms;this.m1=T[this.i1].ms;
   /* s tiap titik: di mulut gang sama dengan jalan utama, di tengah dibagi rata, jadi peringkat tidak melompat saat pindah jalur */
   T.forEach((t,i)=>t.s=i<=this.i0?t.ms:i>=this.i1?t.ms:lerp(this.m0,this.m1,(i-this.i0)/(this.i1-this.i0)));T[0].s=a;T[N].s=b;for(let i=1;i<=N;i++)T[i].s=Math.max(T[i].s,T[i-1].s+.01);this.s1=T[N].s;
-  /* pagar jalan utama terbuka di mulut gang: eo = batas baru di sisi itu */for(let i=0;i<=N;i++)if(i<this.i0+1||i>this.i1-1){const m=M.T[M.ix(Math.round(T[i].ms/M.DS))];for(const o of[-1,0,1]){const q=M.T[M.ix(M.ix(Math.round(T[i].ms/M.DS))+o)];q.eo=Math.max(q.eo||0,q.ed,Math.abs(T[i].md)+def.hw+.75)}m.es=sd}for(const t of M.T)if(t.eo)t.es=sd}
+  /* pagar jalan utama terbuka di mulut gang: eo = batas baru di sisi itu */for(let i=0;i<=N;i++)if(i<this.i0+1||i>this.i1-1){const m=M.T[M.ix(Math.round(T[i].ms/M.DS))];for(const o of[-1,0,1]){const q=M.T[M.ix(M.ix(Math.round(T[i].ms/M.DS))+o)];q.eo=Math.max(q.eo||0,q.ed,Math.abs(T[i].md)+def.hw+.75)}m.es=sd}for(const t of M.T)if(t.eo)t.es=sd;
+  /* ec: batas untuk mobil. Sama dengan eo di mulut, lalu menyempit perlahan sesudahnya, jadi pagar tidak tiba-tiba mendorong */const E=M.T.map(t=>t.eo||0);M.T.forEach((t,i)=>{let e=E[i];if(!e)for(let n=1;n<=14;n++)for(const o of[-n,n]){const j=M.ix(i+o);if(E[j]&&!e)e=lerp(Math.min(E[j],t.ed+4),t.ed,n/15)}t.ec=e?Math.max(e,t.ed):0;t.ecs=sd})}
  ix(i){return clamp(i,0,this.N)}w(s){return this.M.w(s)}ada(s){return s>=this.s0&&s<=this.s1}
  f(s){const T=this.T;let a=0,b=this.N;while(b-a>1){const m=a+b>>1;T[m].s<=s?a=m:b=m}return a+clamp((s-T[a].s)/(T[b].s-T[a].s),0,1)}
  /* s setelah maju m meter di jalur ini */maju(s,m){if(s>=this.s1||s<this.s0)return s+m;const f=this.f(s)+m/this.DS;if(f>=this.N)return this.s1+(f-this.N)*this.DS;const i=Math.max(0,Math.floor(f));return lerp(this.T[i].s,this.T[Math.min(this.N,i+1)].s,clamp(f-i,0,1))}
@@ -107,6 +108,10 @@ class Cabang{
  sl(s){return this.q(s).sl}inGap(){return false}zona(){return null}get pads(){return[]}get ramps(){return[]}
  cari(k,i,n){const T=this.T;let b=i,bd=1e12;for(let j=Math.max(0,i-n);j<=Math.min(this.N,i+n);j++){const q=T[j],d=(k.x-q.x)**2+(k.z-q.z)**2;if(d<bd){bd=d;b=j}}const q=T[b];return{i:b,d:(k.x-q.x)*q.rx+(k.z-q.z)*q.rz,al:(k.x-q.x)*Math.sin(q.h)+(k.z-q.z)*Math.cos(q.h)}}
  locate(k){const c=this.cari(k,k.i,9),L=this.LEN;k.i=c.i;k.d=c.d;k.s=this.maju(this.T[c.i].s,c.al);k.prog=k.lap*L+k.s}
- /* pindah jalur di mulut gang: dari utama ke gang, atau sebaliknya */
- pindah(k){const M=this.M;if(!k.B){const awal=k.s>this.s0+3&&k.s<this.m0+4,akhir=k.s>this.m1-4&&k.s<this.s1-3;if(!awal&&!akhir||k.d*this.sd<M.HW*.55)return;const c=this.cari(k,awal?0:this.N,this.N>>1);if(Math.abs(c.d)<this.HW+.4&&k.d*this.sd>M.HW-.4){k.B=this;k.i=c.i;this.locate(k)}return}
-  const buka=k.i<this.i0+2||k.i>this.i1-2;if(!buka)return;const q=M.dekat(k.x,k.z,this.T[k.i].ms);if(q.d*this.sd<M.HW-1.2||k.i>=this.N-1&&k.s>=this.s1-.5){k.B=null;k.i=q.i;M.locate(k)}}}
+ /* keadaan di mulut gang, dilihat dari dua jalan sekaligus: eM dan eB = jarak ke tepi masing-masing jalan (minus berarti di dalam). null kalau bukan di mulut */
+ mulut(k){const s=k.s,M=this.M;if(!(s>this.s0-1&&s<this.m0+16||s>this.m1-16&&s<this.s1+1))return null;let i,d,j,D;if(k.B){i=k.i;d=k.d;const q=M.dekat(k.x,k.z,this.T[i].ms);j=q.i;D=q.d}else{const c=this.cari(k,Math.round(this.f(clamp(s,this.s0,this.s1))),16);i=c.i;d=c.d;j=k.i;D=k.d}const eM=Math.abs(D)-M.HW,eB=Math.abs(d)-this.HW,a=M.T[j],b=this.T[i];return{i,d,j,D,eM,eB,a,b,/* bobot gang: letak saja, sama nilainya dilihat dari jalan mana pun */p:clamp(.5+(eM-eB)/4,0,1)}}
+ /* pindah jalur di mulut gang: yang lebih dekat yang berlaku. Selama masih di aspal jalan utama, tetap jalan utama */
+ pindah(k){const m=this.mulut(k);if(!m)return null;if(!k.B){if(m.D*this.sd>0&&k.s>this.s0+3&&k.s<this.s1-3&&m.eM>-.4&&m.eB<m.eM-.1){k.B=this;k.i=m.i;this.locate(k);return this.mulut(k)}return m}
+  if(m.D*this.sd<0||m.eM<-1.2||m.eM<m.eB-.9&&(k.i<this.i0+2||k.i>this.i1-2)||k.i>=this.N-1&&k.s>=this.s1-.5||k.i<1&&k.s<=this.s0+.5){if(k.i<this.i0+4||k.i>this.i1-4){k.B=null;k.i=m.j;this.M.locate(k);return this.mulut(k)}}return m}
+ /* tepi sebelah dalam gang: di mulut terbuka, lalu menyempit perlahan seperti corong supaya mobil digiring, bukan digeser mendadak */
+ tepi(i,luar){if(luar){const t=this.T[i];return i<=this.i0||i>=this.i1?Math.max(this.HW+.75,this.M.q(t.ms).ed-Math.abs(t.md)):this.HW+.75}const C=12,a=i-this.i0,b=this.i1-i,n=Math.min(a,b);return n<0?99:this.HW+.75+3*Math.max(0,1-n/C)}}
