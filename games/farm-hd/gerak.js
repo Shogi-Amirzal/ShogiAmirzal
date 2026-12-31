@@ -65,6 +65,8 @@ Object.assign(POSE,{
  gantung(p,k){const s=S(.1,.45,k.at)*(1-S(1.0,1.3,k.at)),w=Math.sin(k.at*11)*.05*s;POSE.idle(p,k);L(p,{0:.05*s,1:.08*s,12:-.9-s*1.65+w,13:-.05,14:-.7+s*.5,9:-.9-s*1.35,10:.14,11:-.7+s*.35,6:-.34*s,7:0,15:-.12*s,17:.10*s})},
  // menggoyang batang pohon dengan dua tangan
  goyang(p,k){const s=Math.sin(k.at*17)*(k.at<1.1?1:0);L(p,{0:-.08,1:.16+s*.10,3:.06+s*.04,15:-.55,17:.20,16:.60,18:.25,9:-1.45-s*.10,12:-1.45-s*.10,10:.16,13:-.16,11:-.30+s*.28,14:-.30+s*.28,6:-.12})},
+ // memotong di talenan: tangan kiri menahan bahan, tangan kanan naik turun cepat
+ potong(p,k){const s=Math.max(0,Math.sin(k.at*24.2-1.4));L(p,{0:-.03,1:.16,3:.06,15:-.18,17:.10,16:.18,18:.1,12:-1.02-s*.26,13:-.06,14:-.42-s*.28,9:-.98,10:.24,11:-.46,6:.34})},
  // memutar keran: dua tangan berlawanan mengikuti roda
  putar(p,k){const a=k.at*5.2,s=Math.sin(a),c=Math.cos(a);L(p,{0:-.12,1:.30,3:.08,4:s*.12,15:-.55,17:-.10,16:.65,18:.4,9:-1.10-c*.28,12:-1.10+c*.28,10:.05-s*.30,13:-.05-s*.30,11:-.35,14:-.35,6:.12})},
  tarik(p,k){const s=.5+.5*Math.cos(k.at*Math.PI*2/.62);L(p,{0:-.05-(1-s)*.12,1:.10+(1-s)*.12,15:-.3-(1-s)*.35,17:-.12-(1-s)*.35,16:.35+(1-s)*.6,18:.3+(1-s)*.6,9:-2.75+(1-s)*1.25,12:-2.75+(1-s)*1.25,10:.22,13:-.22,11:-.35-(1-s)*.95,14:-.35-(1-s)*.95,6:-.34+(1-s)*.3})},
@@ -78,7 +80,7 @@ Object.assign(POSE,{
 // ---- alat ----
 export const PANJANG=2.05;
 // ---- jalannya tiap aksi: mengembalikan [pose, alat, arah] ----
-const T_={ambil:1.55,elus:1.55,makan:1.85,minum:1.75,taruh:1.0,beri:1.25,jaring:1.6,palu:1.08,obor:1.25,lempar:.85,tarik:1.9,gantung:1.35,goyang:1.3,putar:1.4};
+const T_={ambil:1.55,elus:1.55,makan:1.85,minum:1.75,taruh:1.0,beri:1.25,jaring:1.6,palu:1.08,obor:1.25,lempar:.85,tarik:1.9,gantung:1.35,goyang:1.3,putar:1.4,masak:2.5};
 export const ada=k=>k in T_,tumpang=k=>k==='makan'||k==='minum';
 // A aksi, c konteks {x,y,z,ry,fx,fz,snd,scene,tangan(ka,ki)}
 export function jalan(A,dt,c){const t=A.t,T=T_[A.k],kali=(s,f)=>{const n='w'+s;if(t>s&&!A[n]){A[n]=1;f()}},depan=(d,y)=>[c.x+c.fx*d,c.y+y,c.z+c.fz*d];let r=['idle',null];
@@ -94,6 +96,7 @@ export function jalan(A,dt,c){const t=A.t,T=T_[A.k],kali=(s,f)=>{const n='w'+s;i
  else if(A.k==='lempar'){r=['lempar',null];kali(.36,()=>{c.snd('sw',.4);if(A.f)A.f()})}
  else if(A.k==='tarik')r=['tarik',null];
  else if(A.k==='gantung')r=['gantung',null];
+ else if(A.k==='masak'){const pt=t<1.0;r=[pt?'potong':'masak',pt?'psu':'sdk'];for(const s of[.22,.48,.74])kali(s,()=>{c.snd('wood',.5);const[x,y,z]=depan(.55,1.02);for(let j=0;j<3;j++)puff(x+rf(-.1,.1),y,z,A.w||'#f0a04a',{vx:rf(-.6,.6),vy:rf(.5,1.1),vz:rf(-.3,.3),g:-6,l:.4,s:.05,a:1})});for(const s of[1.15,1.6,2.05])kali(s,()=>c.snd('drip',.5));if(!pt&&Math.random()<dt*16){const[x,y,z]=depan(.62,1.25);puff(x+rf(-.15,.15),y,z,'#ffffff',{vy:rf(.5,1.0),vx:rf(-.12,.12),g:.1,l:1.1,s:rf(.09,.17),gr:.16,a:.5})}}
  else if(A.k==='goyang'){r=['goyang',null];kali(.5,()=>c.snd('sw',.4))}
  else if(A.k==='putar'){r=['putar',null];kali(.7,()=>c.snd('reel',.5))}
  return{r,habis:t>T}}

@@ -176,7 +176,7 @@ export function waktu(h,basah){let i=0;while(i<K0.length-2&&h>=K0[i+1][0])i++;co
 // ---- perabot tambahan per ruangan (petaknya ikut padat) ----
 const p=(k,x,y,w=1,h=1,o={})=>({k,x,y,w,h,...o});
 const X={
- 'Rumah Kakek':[p('dapur',7,0,2),p('plant',9,6,1,1,{c:FC}),p('lampu',0,3),p('tong',9,0),p('jam',0,0)],
+ 'Rumah Kakek':[p('dapur',7,0,2,1,{id:'masak',lab:'🍳 Masak'}),p('plant',9,6,1,1,{c:FC}),p('lampu',0,3),p('tong',9,0),p('jam',0,0)],
  Toko:[p('tong',0,5),p('peti',8,5),p('karung',8,4),p('plant',0,0),p('peti',8,0)],
  'Toko Roti':[p('oven',2,0,2),p('plant',0,6,1,1,{c:FC}),p('peti',9,6)],
  Butik:[p('rakbaju',2,0,2),p('cermin',5,0),p('manekin',0,4,1,1,{c:'#5a8fd0'}),p('manekin',7,4),p('manekin',7,0,1,1,{c:'#f0c050'})],
