@@ -1,7 +1,7 @@
-// Perang Bola Salju di Alun-Alun (5 Dingin): 3 lawan 3, 90 detik, benteng salju kiri dan kanan
+// Perang Bola Salju di Alun-Alun (5 Dingin): 3 lawan 3, 40 detik, benteng salju kiri dan kanan
 import {THREE,Bd,VC,box,sph,cyl} from './lib.js';
 const PI=Math.PI,rf=(a,b)=>a+Math.random()*(b-a),jep=(v,a,b)=>Math.max(a,Math.min(b,v)),nrm=()=>(Math.random()+Math.random()+Math.random()-1.5)*1.15;
-export const LAPANG={x0:85.4,x1:102.6,z0:32.5,z1:40.3,cx:94,cz:36.4,lama:90};
+export const LAPANG={x0:85.4,x1:102.6,z0:32.5,z1:40.3,cx:94,cz:36.4,lama:40};
 // benteng: petak x, z awal, panjang (searah z)
 export const BENTENG=[[89,35,3],[91,33,1],[91,39,1],[98,35,3],[96,33,1],[96,39,1]];
 const TB=1.2,WRN=['#3f8fe0','#e2503f'];
@@ -29,7 +29,7 @@ export function buat(X){const{P,ORG,Snd,hAt,scene,solid,I}=X,g=new THREE.Group()
  // ---- bola ----
  function lontar(o,tx,tz,jr){const m=new THREE.Mesh(bg,bm);m.castShadow=true;m.userData.noClip=1;scene.add(m);const T=.24+jr*.062,a=Math.atan2(tx-o.x,tz-o.z),x=o.x+Math.sin(a)*.35,z=o.z+Math.cos(a)*.35,y=1.5;S.B.push({m,w:o.w,dr:o,x,y,z,vx:(tx-x)/T,vz:(tz-z)/T,vy:(.75-y)/T+4.5*T,t:0,tx,tz,T});Snd.sfx('sw',.5)}
  function pecah(b){const y=hAt(b.x,b.z)+b.y;for(let i=0;i<9;i++)ORG.puff(b.x,y,b.z,i%3?'#ffffff':'#d5e4f2',{vx:rf(-1.4,1.4),vy:rf(.3,1.8),vz:rf(-1.2,1.2),g:-5,l:rf(.35,.7),s:rf(.07,.14),a:1})}
- function kena(o,b){S.sk[b.w]++;S.sr=1.1;S.srw=b.w;o.hp--;o.kj=.35;Snd.sfx('salju',o.aku||b.dr.aku?1:.45);if(b.dr.aku){S.kn++;Snd.sfx('coin',.5)}if(o.hp<=0){o.dj=4;o.hp=0;if(o.aku){besar('💫');X.say('Kena 3 kali! Istirahat sebentar.',1800)}for(let i=0;i<8;i++)ORG.puff(o.x+rf(-.4,.4),hAt(o.x,o.z)+rf(.6,1.7),o.z+rf(-.3,.3),'#ffffff',{vy:rf(.2,.9),g:-1.5,l:.8,s:.13,a:1})}}
+ function kena(o,b){S.sk[b.w]++;S.sr=1.1;S.srw=b.w;o.hp--;o.kj=.35;Snd.sfx('salju',o.aku||b.dr.aku?1:.45);if(b.dr.aku){S.kn++;Snd.sfx('coin',.5)}if(o.hp<=0){o.dj=2.5;o.hp=0;if(o.aku){besar('💫');X.say('Kena 3 kali! Istirahat sebentar.',1800)}for(let i=0;i<8;i++)ORG.puff(o.x+rf(-.4,.4),hAt(o.x,o.z)+rf(.6,1.7),o.z+rf(-.3,.3),'#ffffff',{vy:rf(.2,.9),g:-1.5,l:.8,s:.13,a:1})}}
  function bola(dt){const all=[...S.A,S.aku];for(let i=S.B.length-1;i>=0;i--){const b=S.B[i];b.t+=dt;b.x+=b.vx*dt;b.z+=b.vz*dt;b.y+=b.vy*dt;b.vy-=9*dt;let h=b.y<.06||b.t>2.5;if(!h&&b.t>.1&&b.y<TB+.12&&nabrak(b.x,b.z,.02))h=1;if(!h&&!S.sel)for(const o of all)if(o.w!==b.w&&o.dj<=0&&o.kb<=0&&Math.hypot(o.x-b.x,o.z-b.z)<(o.aku?.36:.42)&&b.y<(o.aku?2:1.75)){h=1;kena(o,b);break}
    if(h){pecah(b);b.m.removeFromParent();S.B.splice(i,1)}else{b.m.position.set(b.x,hAt(b.x,b.z)+b.y,b.z);b.m.rotation.x+=dt*9}}}
  // ---- akal anak-anak ----
