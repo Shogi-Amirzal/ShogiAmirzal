@@ -1,7 +1,7 @@
 // Snowy Peak: gunung bersalju, longsoran berkala, gua es, kereta gantung, dan perlengkapannya.
 // Longsoran dihitung dari waktu balapan, jadi sama di semua perangkat.
 import {THREE,TAU,clamp,lerp,sst,rnd,rr,LOWQ,U,VC,Bd,box,cyl,sph,cap,tor,tube,lump} from './engine.js';
-import {R,LAPS,hit,buzz} from './race.js';import * as P from './fx.js';import {sfx} from './audio.js';import {papan} from './kampung.js';
+import {R,LAPS,hit,buzz} from './race.js';import * as P from './fx.js';import {sfx} from './audio.js';import {papan} from './kampung.js';import {gerbangS} from './lorong.js';
 const PI=Math.PI,cone=(r,h,n=12)=>cyl(0,r,h,n),rf=(a,b)=>a+(b-a)*Math.random();
 /* tiap LP detik: LW detik tanda bahaya, lalu LS detik menyapu jalan dari lereng ke lembah */
 /* makin sulit makin sering */const JD=[12,10.5,9];const LW=2.6,LS=2.7,DA=30,DZ=-17;
@@ -45,24 +45,28 @@ const tiang=()=>{const b=new Bd();for(let i=0;i<5;i++)b.add(cyl(.075,.075,.56,8)
 const menaraL=()=>{const b=new Bd();b.add(cyl(.22,.42,1,10),'#7d5434',0,.5,0);b.add(box(4.2,.32,.4,.06),'#7d5434',0,1.0,0);for(const s of[-1,1])b.add(cyl(.3,.3,.3,12),'#4a4a52',s*1.5,1.0,0,{rx:PI/2});return b.geo()};
 const ski=()=>{const b=new Bd();b.add(cyl(.06,.06,3,6),'#7d5434',0,1.1,0,{rz:PI/2});for(const s of[-1,1])b.add(cyl(.07,.07,1.4,6),'#7d5434',s*1.3,.6,0);['#a8402f','#d9962f','#2f5560','#efe2c6','#a8402f','#2f5560'].forEach((c,i)=>{b.add(box(.17,2.3,.05,.02),c,-1.1+i*.42,1.2,.12,{rx:-.12});b.add(box(.17,.3,.05,.02),c,-1.1+i*.42,2.4,.06,{rx:.5})});return b.geo()};
 const stalag=()=>{const b=new Bd();for(let i=0;i<4;i++){const a=i*2.1;b.add(cone(.24-.03*i,1.7-.35*i,6),i%2?'#bfe3f5':'#93cbe8',Math.cos(a)*.3*(i?1:0),.8-.17*i,Math.sin(a)*.3*(i?1:0),{g:1})}return b.geo()};
-export const BENDA_S={gund0:[gund(0)],gund1:[gund(1)],gund2:[gund(2)],batuS:[batuS],tiang:[tiang],menaraL:[menaraL],ski:[ski],stalag:[stalag]};
-export function tataS(W){const tr=W.tr,L=tr.LEN,hw=tr.HW,b=W.st,B=tr.B;
+export const BENDA_S={gerbangS0:[gerbangS(0)],gerbangS1:[gerbangS(1)],gund0:[gund(0)],gund1:[gund(1)],gund2:[gund(2)],batuS:[batuS],tiang:[tiang],menaraL:[menaraL],ski:[ski],stalag:[stalag]};
+export function tataS(W){const tr=W.tr,L=tr.LEN,U_=tr.U,V_=tr.V,hw=tr.HW,b=W.st,B=tr.B;
  for(const[x,z,r]of W.def.pk)W.spots.push([x,z,r*.55]);
- const ppn=(t,u,sd,o,w=5.2,h=1.05)=>{const s=u*L,T=tr.q(s);if(T.eo&&T.es===sd)return;const p=tr.at(s,sd*(T.ed+1.4)),m=papan(t,w,h,o),y0=Math.max(p.y,W.H(p.x,p.z));m.position.set(p.x,y0+2.4,p.z);m.rotation.y=p.h+PI+(sd>0?-.45:.45);W.g.add(m);const y=m.rotation.y;b.add(box(w+.1,h+.1,.06),'#8a5f3c',p.x-Math.sin(y)*.06,y0+2.4,p.z-Math.cos(y)*.06,{ry:y});b.add(box(w+.3,.2,.34,.08),'#f7f9fc',p.x,y0+2.4+h/2+.1,p.z,{ry:y});for(const e of[-1,1])b.add(cyl(.07,.08,3.2,7),'#6b4326',p.x+Math.cos(y)*e*w*.42,y0+1.3,p.z-Math.sin(y)*e*w*.42);W.spots.push([p.x,p.z,1.6])};
+ const ppn=(t,u,sd,o,w=5.2,h=1.05)=>{const s=U_(u),T=tr.q(s);if(T.eo&&T.es===sd)return;const p=tr.at(s,sd*(T.ed+1.4)),m=papan(t,w,h,o),y0=Math.max(p.y,W.H(p.x,p.z));m.position.set(p.x,y0+2.4,p.z);m.rotation.y=p.h+PI+(sd>0?-.45:.45);W.g.add(m);const y=m.rotation.y;b.add(box(w+.1,h+.1,.06),'#8a5f3c',p.x-Math.sin(y)*.06,y0+2.4,p.z-Math.cos(y)*.06,{ry:y});b.add(box(w+.3,.2,.34,.08),'#f7f9fc',p.x,y0+2.4+h/2+.1,p.z,{ry:y});for(const e of[-1,1])b.add(cyl(.07,.08,3.2,7),'#6b4326',p.x+Math.cos(y)*e*w*.42,y0+1.3,p.z-Math.sin(y)*e*w*.42);W.spots.push([p.x,p.z,1.6])};
  const A={bg:'#f4ecd8',c:'#a8322a',b:'#a8322a'},C={bg:'#a8322a',c:'#fff6e6'},Y={bg:'#e0a83a',c:'#2a1b14',b:'#2a1b14'};ppn('PUNCAK',.034,1,A,3.6);ppn('DINGIN, BANG!',.06,-1,C);ppn('AWAS LONGSOR',.076,1,Y);ppn('AWAS LICIN',.15,-1,Y);ppn('PEGANGAN!',.27,1,C);ppn('AWAS JURANG',.372,1,Y);ppn('GUA ES  »',.424,-1,Y,4.4,1.1);ppn('AWAS LONGSOR',.583,-1,Y);ppn('REM? BEKU.',.68,1,C);ppn('WEDANG JAHE 1 KM',.62,1,A,5.6);ppn('AWAS LONGSOR',.796,1,Y);ppn('LARI!',.76,-1,C,3.4);ppn('DESA SEBENTAR LAGI',.87,-1,A,5.8);
  // kereta gantung dari desa ke dekat puncak
  {const a=[-352,W.H(-352,440)+9,440],b1=[-352,W.H(-352,30)+9,30];W.lift=[a,b1];const l=Math.hypot(b1[0]-a[0],b1[2]-a[2]),ry=Math.atan2(b1[0]-a[0],b1[2]-a[2]),nx=-(b1[2]-a[2])/l*1.5,nz=(b1[0]-a[0])/l*1.5;for(const s of[-1,1])b.add(tube([[a[0]+nx*s,a[1],a[2]+nz*s],[lerp(a[0],b1[0],.5)+nx*s,lerp(a[1],b1[1],.5)-.5,lerp(a[2],b1[2],.5)+nz*s],[b1[0]+nx*s,b1[1],b1[2]+nz*s]],.05,24,5),'#3a3a42');for(let i=0;i<=9;i++){const u=i/9,x=lerp(a[0],b1[0],u),z=lerp(a[2],b1[2],u),y=lerp(a[1],b1[1],u)-.5*Math.sin(u*PI),g=W.H(x,z);if(y-g>1)W.put('menaraL',x,g-.4,z,ry,[1,y-g+.4,1]);W.spots.push([x,z,3])}}
  // desa ski di kaki gunung
- const S0=tr.S0,SF=tr.SF;W.stands('stand2',[[S0+14,1],[S0+14,-1],[SF-20,-1],[SF-20,1],[SF+22,-1]]);W.crowd([[S0+36,1,10],[S0+50,-1,10],[SF-56,1,14],[SF-60,-1,14],[SF+10,1,12],[L*.70,1,8]]);
- for(let i=0;i<24;i++){const u=i<20?.80+i*.0095:.01+(i-20)*.012;W.beside('lodge'+(i%4),u*L,i%2?1:-1,hw+10+rr(0,4),rr(2.2,2.6),5)}
- for(const[u,d,k,z,rr_]of[[.965,-24,'xtree',1.5,6],[.925,24,'xtree',1.2,5],[.905,38,'castle',1.6,17],[.975,42,'castle',1.7,17]]){const p=tr.at(u*L,d),q=tr.at(u*L,0);W.try(k,p.x,p.z,Math.atan2(q.x-p.x,q.z-p.z),z,rr_)}
- for(const[u,sd]of[[.034,-1],[.045,1],[.80,1],[.90,-1],[.93,1],[.945,-1]])W.beside('ski',u*L,sd,hw+6.6,1.2,1.6);
- for(const[u,sd,k]of[[.038,1,0],[.22,-1,2],[.555,1,1],[.70,1,0],[.86,-1,2],[.92,-1,0],[.935,1,1]])W.beside('lapak'+k,u*L,sd,hw+8,1.15,2.8);
- for(let i=0;i<60;i++){const u=rnd(),p=tr.at(L*u,(rnd()<.5?-1:1)*rr(hw+7,hw+17));if(u>.05&&u<.76)continue;W.try(rnd()<.25?'igloo':'snowman',p.x,p.z,rnd()*6,rr(1.3,1.7),2.4)}
- for(let i=0;i<(LOWQ?140:280);i++){const p=tr.at(L*rr(.04,.80),(rnd()<.5?-1:1)*rr(hw+6.2,hw+24));W.try(rnd()<.55?'batuS':rnd()<.5?'cry0':'stalag',p.x,p.z,rnd()*6,rr(1,2.6),1.6)}
+ const S0=tr.S0,SF=tr.SF;W.stands('stand2',[[S0+14,1],[S0+14,-1],[SF-20,-1],[SF-20,1],[SF+22,-1]]);W.crowd([[S0+36,1,10],[S0+50,-1,10],[SF-56,1,14],[SF-60,-1,14],[SF+10,1,12],[U_(.70),1,8],[245,1,10],[262,-1,10],[575,1,12]]);
+ for(let i=0;i<24;i++){const u=i<20?.80+i*.0095:.01+(i-20)*.012;W.beside('lodge'+(i%4),U_(u),i%2?1:-1,hw+10+rr(0,4),rr(2.2,2.6),5)}
+ for(const[u,d,k,z,rr_]of[[.965,-24,'xtree',1.5,6],[.925,24,'xtree',1.2,5],[.905,38,'castle',1.6,17],[.975,42,'castle',1.7,17]]){const p=tr.at(U_(u),d),q=tr.at(U_(u),0);W.try(k,p.x,p.z,Math.atan2(q.x-p.x,q.z-p.z),z,rr_)}
+ for(const[u,sd]of[[.034,-1],[.045,1],[.80,1],[.90,-1],[.93,1],[.945,-1]])W.beside('ski',U_(u),sd,hw+6.6,1.2,1.6);
+ for(const[u,sd,k]of[[.038,1,0],[.22,-1,2],[.555,1,1],[.70,1,0],[.86,-1,2],[.92,-1,0],[.935,1,1]])W.beside('lapak'+k,U_(u),sd,hw+8,1.15,2.8);
+ for(let i=0;i<60;i++){const u=rnd(),p=tr.at(L*u,(rnd()<.5?-1:1)*rr(hw+7,hw+17));if(V_(L*u)>.05&&V_(L*u)<.76)continue;W.try(rnd()<.25?'igloo':'snowman',p.x,p.z,rnd()*6,rr(1.3,1.7),2.4)}
+ for(let i=0;i<(LOWQ?140:280);i++){const p=tr.at(rr(70,U_(.80)),(rnd()<.5?-1:1)*rr(hw+6.2,hw+24));W.try(rnd()<.55?'batuS':rnd()<.5?'cry0':'stalag',p.x,p.z,rnd()*6,rr(1,2.6),1.6)}
  // gua es: dinding, kristal, dan mulut gua
  if(B&&B.gua){const h=B.HW,i0=Math.round(B.gua[0]*B.N),i1=Math.round(B.gua[1]*B.N),s0=B.T[i0].s,s1=B.T[i1].s,Rr=h+1.75,nn=16,TI=1.28;
   W.sweep((i,s,u)=>{const o=[],lip=Math.max(0,1-Math.min(u,1-u)*22);for(let q=0;q<=nn;q++){const t=lerp(-.16,1.16,q/nn)*PI,r=Rr*(1+.05*Math.sin(q*1.7+i*.9)+.03*Math.sin(q*3.1-i*1.7)),k=(i*3+q)%4;o.push([Math.cos(t)*r,Math.sin(t)*r*TI,k===0?'#b4ecff':k===1?'#3fa9e6':k===2?'#7accf5':'#2f8ed2',0])}for(let q=nn;q>=0;q--){const t=lerp(-.16,1.16,q/nn)*PI,r=(Rr+1.7+lip*1.0)*(1+.09*Math.sin(q*2.7+i*.8)+.06*Math.sin(q*1.3-i*1.3));o.push([Math.cos(t)*r,Math.sin(t)*r*TI+.1,Math.sin(t)>.42?'#f7f9fc':q%2?'#5f7296':'#8399bd'])}o.push(o[0]);return o},s0,s1,{flat:1,st:LOWQ?4.2:3.0,tr:B});
   for(let i=i0+2;i<i1-1;i+=3){const t=B.T[i],sd=i%2?1:-1,e=(d)=>[t.x+t.rx*d,t.y,t.z+t.rz*d],p=e(sd*(h+1.0)),q=e(-sd*(h+1.1));W.put(['cry0','cry2'][i%4>1?1:0],p[0],p[1]-.1,p[2],rnd()*6,rr(.6,1.1));W.put('stalag',q[0],q[1]-.1,q[2],rnd()*6,rr(.7,1.3));if(i%2){const v=e(rr(-1.8,1.8));b.add(cone(.26,rr(1.0,1.9),6),'#cdeaf7',v[0],v[1]+Rr*TI-.7,v[2],{rx:PI,g:1,em:.6})}if(i%9===0){const v=e(sd*(h+.9));b.add(sph(.22,10),'#ffd28a',v[0],v[1]+2.6,v[2],{em:2.5})}}}
  /* dasar jurang es */if(W.jr){const q=W.jr,m=new THREE.Mesh(new THREE.PlaneGeometry(112,20).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:'#6fb2d6'}));m.position.set(q.x,q.y-13,q.z);m.rotation.y=q.h;W.g.add(m)}
+  // kampung ski di puncak: rumah kayu di dua sisi, sewa papan, pohon natal, lalu jalur slalom
+ for(let i=0;i<14;i++)W.beside('lodge'+(i%4),92+i*12.5,i%2?1:-1,hw+9+rr(0,3),rr(2.2,2.7),5);for(const[s,sd]of[[118,-1],[150,1],[188,-1],[232,1],[270,-1]])W.beside('ski',s,sd,hw+6.6,1.2,1.6);for(const[s,sd,k]of[[128,1,0],[172,-1,1],[214,1,2],[600,-1,0]])W.beside('lapak'+k,s,sd,hw+8,1.15,2.8);for(const[s,d]of[[140,-22],[200,23],[262,22],[610,-20]]){const p=tr.at(s,d);W.try('xtree',p.x,p.z,rnd()*6,rr(1.2,1.6),5)}for(let i=0;i<(LOWQ?14:26);i++){const p=tr.at(rr(90,270),(i%2?1:-1)*rr(hw+6.5,hw+13));W.try('snowman',p.x,p.z,rnd()*6,rr(1.2,1.6),1.8)}
+ for(const g of tr.gates){const p=tr.at(g.s,g.d);W.put('gerbangS'+(g.i%2),p.x,p.y+.02,p.z,p.h,1);for(const sd of[-1,1])for(let j=0;j<3;j++){const q=tr.at(g.s+j*5,sd*(tr.q(g.s).ed+1.6));if(j===1)W.put('fan'+(rnd()*6|0),q.x,W.H(q.x,q.z)-.02,q.z,p.h+(sd>0?PI/2:-PI/2),1.25)}}
+ ppn('KAMPUNG SKI',-104,1,A,4.6);ppn('SLALOM 8 GERBANG',-272,-1,C,6);ppn('LEWAT TENGAH TIANG',-300,1,Y,6.2);ppn('LUTUT DITEKUK',-500,-1,A,5);ppn('TIKUNGAN LICIN',-625,1,Y,5);
  W.trees([['pineS','ptrunk']],[1],LOWQ?170:260)}
