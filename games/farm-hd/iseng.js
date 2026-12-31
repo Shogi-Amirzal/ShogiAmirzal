@@ -2,7 +2,7 @@
 import {THREE,Bd,VC,VD,box,cyl,sph,lump,TAU} from './lib.js';
 const PI=Math.PI,ac=(i,k=0)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5;return v-Math.floor(v)},sst=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)},rf=(a,b)=>a+Math.random()*(b-a);
 // kawanan: jenis (0 merpati, 1 camar, 2 pipit), x, z, jumlah
-export const KAWAN=[[0,87.6,38.2,7],[0,97.6,31.6,6],[1,56.4,72.6,6],[1,31.5,72.2,5],[1,112.5,73.2,6],[1,203.5,56,5],[2,50.5,33.4,6],[2,120.5,38.4,5],[2,70,46,5],[2,165,33.5,6],[2,24.5,53.4,5]];
+export const KAWAN=[[0,97.6,31.6,8],[1,56.4,72.6,6],[1,203.5,56,5],[2,165,33.5,6]];
 const WRN=[['#8c97a8','#6f7a8c','#5f8f7f','#e08a5a'],['#fbfaf4','#9aa7b4','#fbfaf4','#f0a83a'],['#a8794f','#8a5f3c','#c49a6a','#d9a04a']];
 function burungGeo(k){const[w,s,h,p]=WRN[k],b=new Bd(.4),y=.13;b.add(sph(1,9),w,0,y,0,{s:[.17,.105,.1]}).add(sph(1,8),h,.15,y+.115,0,{s:[.07,.07,.066]}).add(cyl(0,.022,.07,5),p,.235,y+.11,0,{rz:-PI/2}).add(box(.16,.025,.1,.01),s,-.2,y+.02,0,{rz:.12});for(const q of[-1,1])b.add(cyl(.008,.008,.09,4),p,.01,.04,q*.035).add(sph(.012,5),'#20242c',.185,y+.135,q*.05);
  const v=new Bd(.4);v.add(box(.17,.018,.21,.008),s,-.02,0,.105).add(box(.1,.014,.12,.006),k===1?'#4a5058':s,-.05,0,.25);return[b.geo(),v.geo()]}
@@ -51,7 +51,7 @@ export function buat(X){const{P,G,VA,crit,dogE,ORG,Snd,hAt,walkT,out,trees,pohon
  const CT=new THREE.Matrix4();
  function kejutan(q){const r=Math.random();
   if(r<.2){LB=4.2;say('🐝 Lebah! Lari!',2000);Snd.sfx('lebah',1)}
-  else if(r<.62&&adaBurung()){const K=KW.find(k=>k.k===2&&k.st==='pergi')||KW[8];if(Math.hypot(K.x-P.x,K.z-P.z)>24||K.st==='pergi'){const L={k:2,x:q.x,z:q.z,st:'darat',t:0,sekali:1,B:Array.from({length:4},(_,j)=>({x:q.x+rf(-.5,.5),z:q.z+rf(-.4,.4),ry:0,f:j,dl:j*.09}))};kaget(L,P.x,P.z);L.B.forEach(b=>{b.vy=rf(1.6,2.6)});PHB=L}}}
+  else if(r<.62&&adaBurung()){const K=KW.find(k=>k.k===2&&k.st==='pergi')||KW.find(k=>k.k===2);if(Math.hypot(K.x-P.x,K.z-P.z)>24||K.st==='pergi'){const L={k:2,x:q.x,z:q.z,st:'darat',t:0,sekali:1,B:Array.from({length:4},(_,j)=>({x:q.x+rf(-.5,.5),z:q.z+rf(-.4,.4),ry:0,f:j,dl:j*.09}))};kaget(L,P.x,P.z);L.B.forEach(b=>{b.vy=rf(1.6,2.6)});PHB=L}}}
  let PHB=null;
  // ---- genangan sesudah hujan ----
  const GN=X.genang,gm=new THREE.MeshBasicMaterial({color:'#8fb9cc',transparent:true,opacity:.6,depthWrite:false}),gg=(()=>{const s=new THREE.Shape();for(let i=0;i<=22;i++){const a=i/22*TAU,r=1+.16*Math.sin(a*3+1)+.1*Math.sin(a*5);i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(r,0)}const q=new THREE.ShapeGeometry(s,2).rotateX(-PI/2);return q})(),GM=new THREE.InstancedMesh(gg,gm,GN.length),GK=new THREE.InstancedMesh(gg,new THREE.MeshBasicMaterial({color:'#e9f6fb',transparent:true,opacity:.5,depthWrite:false}),GN.length);for(const[m,o]of[[GM,3],[GK,4]]){m.renderOrder=o;m.frustumCulled=false;m.visible=false;m.userData.noClip=1;g.add(m)}let gnS=-1,gnI=-1;
