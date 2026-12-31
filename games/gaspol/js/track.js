@@ -66,7 +66,7 @@ export class Track{
   const hw=this.HW=def.hw;T.forEach((t,i)=>{let b=0;for(let j=-10;j<=10;j++)b=Math.max(b,(T[ii(i+j)].br||T[ii(i+j)].tn)?1-Math.abs(j)/11:0);t.ed=lerp(hw+4.2,hw+.9,sst(0,.6,b));let l=0;for(let j=-8;j<=8;j++)l+=T[ii(i+j)].lp;t.ed+=l/17*7.5});
   // garis balap: ke dalam tikungan, dihaluskan
   const kk=T.map(t=>t.k);T.forEach((t,i)=>{let s=0,w=0;for(let j=-26;j<=26;j++){const g=1-Math.abs(j)/27;s+=kk[ii(i+j)]*g;w+=g}t.ln=clamp(-s/w*150,-hw+2.4,hw-2.4)});
-  /* lengkung dihaluskan, untuk rem bot */T.forEach((t,i)=>{let s=0;for(let j=-4;j<=4;j++)s+=kk[ii(i+j)];t.ks=s/9});this.gap=def.gap?[def.gap[0]*L,def.gap[0]*L+def.gap[1]]:null;this.ramps=def.ramp.map(u=>u*L);this.pads=def.pad.map(a=>({s:a[0]*L,d:a[1]}));this.B=def.cb?new Cabang(this,def.cb):null;this.TS=this.B?[...T,...this.B.T]:T;
+  /* lengkung dihaluskan, untuk rem bot */T.forEach((t,i)=>{let s=0;for(let j=-4;j<=4;j++)s+=kk[ii(i+j)];t.ks=s/9});this.gap=def.gap?[def.gap[0]*L,def.gap[0]*L+def.gap[1]]:null;this.ramps=def.ramp.map(u=>u*L);/* booster harus selalu bisa dipakai: tidak di tikungan tajam, tidak di bawah lintasan loncat. Yang melanggar digeser ke tempat sah terdekat */const sah=s=>{for(const r of[...this.ramps,...(this.gap?[this.gap[0]-4]:[])]){const e=s-r;if(e>-20&&e<66)return false}for(let j=-14;j<=8;j+=2)if(Math.abs(T[ii(Math.round((s+j)/this.DS))].ks)>1/38)return false;return s>8&&s<L-12};this.pads=def.pad.map(a=>{let s=a[0]*L;if(!sah(s))for(let j=2;j<160;j+=2){if(sah(s+j)){s+=j;break}if(sah(s-j)){s-=j;break}}return{s,d:a[1]}});this.B=def.cb?new Cabang(this,def.cb):null;this.TS=this.B?[...T,...this.B.T]:T;
  }
  maju(s,m){return this.w(s+m)}
  ix(i){const N=this.N;return this.satu?clamp(i,0,N-1):((i%N)+N)%N}

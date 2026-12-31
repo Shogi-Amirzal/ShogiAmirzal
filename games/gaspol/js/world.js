@@ -209,6 +209,6 @@ class World{
   this.g.traverse(m=>{if(m.isMesh||m.isPoints){m.updateMatrixWorld()}})}
  tick(T,dt,cam){if(this.kereta)this.kereta.tick(R.t,dt);for(const s of this.spin)s.rotation.z-=dt*.6;for(const[g,y,o]of this.fly){g.position.y=y+Math.sin(T*.5+o)*1.4;g.rotation.y=Math.sin(T*.2+o)*.4}this.padT.offset.y=-(T*1.7)%1;this.rampT.offset.y=-(T*.8)%1;
   if(this.grassM)for(const m of this.grassM){const b=m.boundingSphere;m.visible=b.center.distanceTo(cam.position)-b.radius<(LOWQ?48:85)}}
- dispose(){this.scene.remove(this.g);const keep=new Set([VC,VD,GM,WM,GS,CLM]);this.g.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m&&!keep.has(m)&&!m.userData.keep&&!PMAT.has(m)){m.map&&m.map.dispose();m.dispose()}o.isInstancedMesh&&o.dispose()})}
+ dispose(){this.scene.remove(this.g);const keep=new Set([VC,VD,GM,WM,GS,CLM]);this.g.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m&&!keep.has(m)&&!m.userData.keep&&!PMAT.has(m)){for(const k of['map','emissiveMap','alphaMap']){const t=m[k];if(!t)continue;t.dispose();/* kanvas sumbernya ikut dikosongkan. Tanpa ini memori menumpuk tiap ganti peta sampai HP memuat ulang halaman */const c=t.image;if(c&&c.getContext&&c.width){c.width=c.height=0}}m.dispose()}o.isInstancedMesh&&o.dispose()})}
 }
 const L_=tr=>tr.LEN,PMAT=new Set(Object.values(PROTO).map(p=>p[1]).filter(Boolean));
